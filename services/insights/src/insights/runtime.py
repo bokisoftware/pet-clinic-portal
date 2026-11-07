@@ -69,10 +69,8 @@ class Runtime:
         self.relay = OutboxRelay(self.engine, self.publisher, self.clock)
         self.trainer = ModelTrainer(
             self.engine,
-            self.registry,
             self.detector,
             self.relay,
-            self.clock,
             TrainingSchedule(settings.retrain_interval_seconds, settings.untrained_retry_seconds),
         )
         self.processor = EventProcessor(

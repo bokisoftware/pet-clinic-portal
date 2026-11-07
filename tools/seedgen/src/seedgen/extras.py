@@ -16,6 +16,7 @@ from seedgen.generate import Generator
 from seedgen.rules import ClinicPlan, OwnerState, PetState
 
 TITLE_LENGTH = 80
+CAUGHT_UP_SHARE = 0.5
 FIXED_OWNER_CHATS = ("max", "pepper", "luna", "rocky", "kiwi", "biscuit")
 FIXED_OWNER_THREADS = (
     ("pepper", "annJames", "Eating less than usual"),
@@ -125,7 +126,7 @@ class Extras:
             own = [
                 m["minutesAgo"] for m, line in zip(messages, template.lines, strict=True) if line.by == role
             ]
-            caught_up = template.status == "closed" or role == last_by or self.rng.random() < 0.5
+            caught_up = template.status == "closed" or role == last_by or self.rng.random() < CAUGHT_UP_SHARE
             if caught_up:
                 reads.append({"userId": user_id, "minutesAgo": messages[-1]["minutesAgo"]})
             elif own:

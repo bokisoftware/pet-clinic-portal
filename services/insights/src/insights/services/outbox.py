@@ -1,6 +1,7 @@
 import asyncio
 import contextlib
 import logging
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Final
 from uuid import UUID, uuid5
@@ -35,23 +36,26 @@ def retry_delay(attempts: int) -> timedelta:
     return timedelta(seconds=min(2 ** min(attempts, 16), MAX_RETRY_DELAY_SECONDS))
 
 
-async def enqueue_insight(
-    connection: AsyncConnection,
-    insight_key: str,
-    event_type: str,
-    subject: str,
-    payload: OutboundPayload,
-    clock: Clock,
-) -> bool:
+@dataclass(frozen=True, slots=True)
+class PendingInsight:
+    key: str
+    event_type: str
+    subject: str
+    payload: OutboundPayload
+
+
+async def enqueue_insight(connection: AsyncConnection, insight: PendingInsight, clock: Clock) -> bool:
     now = clock()
-    event = build_insight_event(event_type, subject, payload, now, event_id=insight_event_id(insight_key))
+    event = build_insight_event(
+        insight.event_type, insight.subject, insight.payload, now, event_id=insight_event_id(insight.key)
+    )
     statement = (
         insert(insight_outbox)
         .values(
-            insight_key=insight_key,
+            insight_key=insight.key,
             event_id=event.id,
             topic=INSIGHTS_TOPIC,
-            event_type=event_type,
+            event_type=insight.event_type,
             envelope=event.model_dump(mode="json"),
             created_at=now,
             attempts=0,

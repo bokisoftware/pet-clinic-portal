@@ -12,9 +12,7 @@ from insights.analytics.no_show_model import (
 )
 from insights.db.repository import all_appointments, save_model_run
 from insights.services.detector import InsightDetector
-from insights.services.model_registry import ModelRegistry
 from insights.services.outbox import OutboxRelay
-from petportal_service.clock import Clock
 from petportal_service.telemetry import internal_span
 
 logger = logging.getLogger(__name__)
@@ -28,19 +26,13 @@ class TrainingSchedule:
 
 class ModelTrainer:
     def __init__(
-        self,
-        engine: AsyncEngine,
-        registry: ModelRegistry,
-        detector: InsightDetector,
-        relay: OutboxRelay,
-        clock: Clock,
-        schedule: TrainingSchedule,
+        self, engine: AsyncEngine, detector: InsightDetector, relay: OutboxRelay, schedule: TrainingSchedule
     ) -> None:
         self.engine = engine
-        self.registry = registry
         self.detector = detector
+        self.registry = detector.registry
+        self.clock = detector.clock
         self.relay = relay
-        self.clock = clock
         self.schedule = schedule
         self.first_attempt_done = asyncio.Event()
 

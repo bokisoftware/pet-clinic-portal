@@ -18,7 +18,7 @@ from insights.events.types import NO_SHOW_RISK_TYPE, WEIGHT_ANOMALY_TYPE
 from insights.projection.apply import AppointmentProjected, ProjectionOutcome, WeightProjected
 from insights.projection.records import UPCOMING_STATUSES, AppointmentRecord
 from insights.services.model_registry import ModelRegistry
-from insights.services.outbox import enqueue_insight
+from insights.services.outbox import PendingInsight, enqueue_insight
 from insights.services.risk import assess
 from petportal_service.clock import Clock
 
@@ -76,14 +76,10 @@ class InsightDetector:
             delta_pct=expectation.delta_pct,
             measured_at=newest.measured_at,
         )
-        return await enqueue_insight(
-            connection,
-            weight_anomaly_key(newest.record_id),
-            WEIGHT_ANOMALY_TYPE,
-            str(pet_id),
-            payload,
-            self.clock,
+        insight = PendingInsight(
+            weight_anomaly_key(newest.record_id), WEIGHT_ANOMALY_TYPE, str(pet_id), payload
         )
+        return await enqueue_insight(connection, insight, self.clock)
 
     async def check_appointments(self, connection: AsyncConnection, appointment_ids: list[UUID]) -> int:
         targets = await appointments_by_ids(connection, appointment_ids)
@@ -113,8 +109,7 @@ class InsightDetector:
                 probability=assessment.probability,
             )
             key = no_show_risk_key(appointment.appointment_id)
-            if await enqueue_insight(
-                connection, key, NO_SHOW_RISK_TYPE, str(appointment.appointment_id), payload, self.clock
-            ):
+            insight = PendingInsight(key, NO_SHOW_RISK_TYPE, str(appointment.appointment_id), payload)
+            if await enqueue_insight(connection, insight, self.clock):
                 enqueued += 1
         return enqueued

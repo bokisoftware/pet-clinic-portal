@@ -31,6 +31,7 @@ CLINIC_PRIOR_WEIGHT: Final = 20.0
 MEDIUM_RISK_FROM: Final = 0.2
 HIGH_RISK_FROM: Final = 0.35
 TOP_FACTOR_COUNT: Final = 3
+BOTH_CLASSES: Final = 2
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,7 +102,7 @@ def fit_pipeline(matrix: NDArray[np.float64], labels: NDArray[np.int_]) -> Pipel
 def holdout_auc(matrix: NDArray[np.float64], labels: NDArray[np.int_]) -> tuple[float | None, int]:
     split = int(len(labels) * (1 - HOLDOUT_FRACTION))
     train_labels, test_labels = labels[:split], labels[split:]
-    if len(set(train_labels.tolist())) < 2 or len(set(test_labels.tolist())) < 2:
+    if len(set(train_labels.tolist())) < BOTH_CLASSES or len(set(test_labels.tolist())) < BOTH_CLASSES:
         return None, len(test_labels)
     pipeline = fit_pipeline(matrix[:split], train_labels)
     scores = pipeline.predict_proba(matrix[split:])[:, 1]

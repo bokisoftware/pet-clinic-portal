@@ -14,6 +14,9 @@ from documents.files.sniff import FileKind
 logger = logging.getLogger(__name__)
 
 PREVIEW_MAX_PX: Final = 1600
+MULTI_FRAME_GREY_DIMS: Final = 3
+MULTI_FRAME_COLOUR_DIMS: Final = 4
+RGB_SAMPLES: Final = 3
 THUMBNAIL_MAX_PX: Final = 320
 MAX_SOURCE_PIXELS: Final = 40_000_000
 
@@ -85,9 +88,10 @@ def study_date(dataset: pydicom.Dataset) -> date | None:
 def windowed(dataset: pydicom.Dataset) -> Image.Image:
     check_pixels(dicom_pixel_count(dataset))
     pixels = dataset.pixel_array
-    if pixels.ndim == 4 or (pixels.ndim == 3 and int(dataset.get("SamplesPerPixel", 1)) == 1):
+    samples = int(dataset.get("SamplesPerPixel", 1))
+    if pixels.ndim == MULTI_FRAME_COLOUR_DIMS or (pixels.ndim == MULTI_FRAME_GREY_DIMS and samples == 1):
         pixels = pixels[0]
-    if int(dataset.get("SamplesPerPixel", 1)) == 3:
+    if samples == RGB_SAMPLES:
         return Image.fromarray(np.asarray(pixels, dtype=np.uint8))
     values = np.asarray(apply_modality_lut(pixels, dataset), dtype=np.float64)
     center = first_number(dataset.get("WindowCenter"))

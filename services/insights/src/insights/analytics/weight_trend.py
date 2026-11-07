@@ -9,6 +9,7 @@ from insights.analytics.robust_line import Line, theil_sen
 type WeightVerdict = Literal["stable", "gaining", "losing"]
 
 DAYS_PER_MONTH: Final = 30.4375
+MIN_TREND_POINTS: Final = 2
 SECONDS_PER_DAY: Final = 86400.0
 MIN_PRIOR_POINTS_FOR_EXPECTATION: Final = 3
 PROJECTION_DAYS: Final = 90
@@ -104,7 +105,7 @@ def weight_trend(
         return WeightTrend(history, None, None, None, None, (), None)
     last = history[-1]
     expectation = expect_weight(history[:-1], last, thresholds)
-    if len(history) < 2 or history[0].measured_at == last.measured_at:
+    if len(history) < MIN_TREND_POINTS or history[0].measured_at == last.measured_at:
         return WeightTrend(history, None, None, last, expectation, (), None)
     origin = history[0].measured_at
     line = fit_points(history, origin)

@@ -1,4 +1,5 @@
 from collections import defaultdict
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 
 from seedgen.bookings import Bookings
@@ -18,12 +19,53 @@ from seedgen.rules import (
     RECENT_VISITS_PER_DAY,
     UNPAID_PER_CLINIC,
     UNPAID_WINDOW_DAYS,
+    BookingAsk,
     ClinicPlan,
     PetState,
     Vet,
     World,
     weekday_key,
 )
+
+
+@dataclass
+class RecentPicker:
+    world: World
+    pets: list[PetState]
+    vets: list[Vet]
+    seen: dict[tuple[str, str], int]
+    booked: dict[str, int] = field(default_factory=lambda: defaultdict(int))
+
+    @classmethod
+    def for_clinic(cls, world: World, plan: ClinicPlan) -> "RecentPicker":
+        pets = [
+            pet
+            for owner in world.owners_by_clinic[plan.key]
+            if not owner.lapsed
+            for pet in owner.pets
+            if pet.anomaly_from is None
+        ]
+        seen: dict[tuple[str, str], int] = defaultdict(int)
+        for row in world.output["appointments"]:
+            seen[(row["petId"], row["vetUserId"])] += 1
+        return cls(world, pets, world.vets_by_clinic[plan.key], seen)
+
+    def least_booked(self, count: int, vet: Vet | None = None) -> list[PetState]:
+        shuffled = self.world.rng.sample(self.pets, len(self.pets))
+        chosen = sorted(
+            shuffled, key=lambda pet: (self.booked[pet.id], self.seen[(pet.id, vet.id)] if vet else 0)
+        )[:count]
+        for pet in chosen:
+            self.booked[pet.id] += 1
+        return chosen
+
+    def new_face(self, pet: PetState) -> Vet:
+        vet = min(
+            self.world.rng.sample(self.vets, len(self.vets)),
+            key=lambda candidate: self.seen[(pet.id, candidate.id)],
+        )
+        self.seen[(pet.id, vet.id)] += 1
+        return vet
 
 
 class Histories:
@@ -42,7 +84,7 @@ class Histories:
         follow_ups = 0
         for index in range(visits):
             day = pet.history_from + timedelta(days=int(index * step + self.world.rng.random() * step))
-            booking = self.bookings.book(pet, vets, day, past=True, status=status)
+            booking = self.bookings.book(pet, vets, day, BookingAsk(past=True, status=status))
             if booking is None:
                 continue
             visit, condition = booking
@@ -56,7 +98,7 @@ class Histories:
             follow_day = date.fromisoformat(visit["date"]) + timedelta(days=follow_up)
             if follow_day <= pet.history_to and visits + follow_ups < MAX_VISITS:
                 follow_ups += 1
-                self.bookings.book(pet, vets, follow_day, past=True, reason="Follow-up visit", status=status)
+                self.bookings.book(pet, vets, follow_day, BookingAsk(True, "Follow-up visit", status))
 
     def add_anomaly_history(self, pet: PetState, vets: list[Vet]) -> None:
         pet.monthly_trend = 0.0
@@ -66,64 +108,32 @@ class Histories:
         self.add_history(pet, vets, count=ANOMALY_HISTORY_VISITS, status="completed")
         pet.history_to = ANCHOR - timedelta(days=1)
         pet.anomaly_from = recent
-        while (
-            self.bookings.book(pet, vets, recent, past=True, reason="Weight check", status="completed")
-            is None
-        ):
+        while self.bookings.book(pet, vets, recent, BookingAsk(True, "Weight check", "completed")) is None:
             recent -= timedelta(days=1)
             pet.anomaly_from = recent
         self.world.anomaly_pets[pet.clinic_key] += 1
 
     def add_future_visit(self, pet: PetState, vets: list[Vet]) -> None:
         day = ANCHOR + timedelta(days=self.world.rng.randint(FUTURE_START_DAYS, FUTURE_END_DAYS))
-        self.bookings.book(pet, vets, day, past=False)
+        self.bookings.book(pet, vets, day, BookingAsk(past=False))
 
     def add_recent_activity(
         self, plan: ClinicPlan, every_vet_days: int = EVERY_VET_DAYS, future_days: int = RECENT_FUTURE_DAYS
     ) -> None:
-        pets = [
-            pet
-            for owner in self.world.owners_by_clinic[plan.key]
-            if not owner.lapsed
-            for pet in owner.pets
-            if pet.anomaly_from is None
-        ]
-        vets = self.world.vets_by_clinic[plan.key]
-        booked: dict[str, int] = defaultdict(int)
-
-        seen: dict[tuple[str, str], int] = defaultdict(int)
-        for row in self.world.output["appointments"]:
-            seen[(row["petId"], row["vetUserId"])] += 1
-
-        def least_booked(count: int, vet: Vet | None = None) -> list[PetState]:
-            shuffled = self.world.rng.sample(pets, len(pets))
-            chosen = sorted(shuffled, key=lambda pet: (booked[pet.id], seen[(pet.id, vet.id)] if vet else 0))[
-                :count
-            ]
-            for pet in chosen:
-                booked[pet.id] += 1
-            return chosen
-
-        def new_face(pet: PetState) -> Vet:
-            vet = min(
-                self.world.rng.sample(vets, len(vets)), key=lambda candidate: seen[(pet.id, candidate.id)]
-            )
-            seen[(pet.id, vet.id)] += 1
-            return vet
-
+        picker = RecentPicker.for_clinic(self.world, plan)
         for offset in range(-RECENT_PAST_DAYS, future_days):
             day = ANCHOR + timedelta(days=offset)
             if plan.hours[weekday_key(day)] is None:
                 continue
             if 0 <= offset < every_vet_days:
-                for vet in vets:
-                    for pet in least_booked(1, vet):
-                        seen[(pet.id, vet.id)] += 1
-                        self.bookings.book(pet, [vet], day, past=False)
+                for vet in picker.vets:
+                    for pet in picker.least_booked(1, vet):
+                        picker.seen[(pet.id, vet.id)] += 1
+                        self.bookings.book(pet, [vet], day, BookingAsk(past=False))
                 continue
             per_day = LATER_VISITS_PER_DAY if offset >= EVERY_VET_DAYS else RECENT_VISITS_PER_DAY
-            for pet in least_booked(self.world.rng.randint(*per_day)):
-                self.bookings.book(pet, [new_face(pet)], day, past=offset < 0)
+            for pet in picker.least_booked(self.world.rng.randint(*per_day)):
+                self.bookings.book(pet, [picker.new_face(pet)], day, BookingAsk(past=offset < 0))
 
     def pick_unpaid(self, plan: ClinicPlan) -> None:
         clinic_id = self.world.clinic_id(plan)

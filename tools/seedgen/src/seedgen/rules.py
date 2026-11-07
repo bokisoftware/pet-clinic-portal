@@ -42,6 +42,20 @@ GENERATED_ROW_BASE = 10_000_000
 ROW_BASES = {"conversations": 20_000_000}
 EXTRA_TABLE_CODES = {"conversations": 9, "assistantChats": 10}
 SLOT_STEP_MINUTES = 15
+CANCEL_SHARE = 0.09
+CONDITION_VISIT_SHARE = 0.6
+REQUESTED_SHARE = 0.55
+WEIGHED_OTHER_SPECIES_SHARE = 0.5
+NOTE_SHARE = 0.15
+ALLERGY_SHARE = 0.07
+LAB_SHARE = 0.3
+IMAGING_SHARE = 0.6
+PROCEDURE_SHARE = 0.06
+LATE_GAIN_SHARE = 0.08
+NEUTERED_SHARE = 0.65
+ONE_PET_SHARE = 0.4
+UP_TO_TWO_PETS_SHARE = 0.85
+SATURDAY = 5
 
 Hours = dict[str, tuple[str, str] | None]
 WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
@@ -181,6 +195,19 @@ class PetState:
     allergy_checked: bool = False
     anomaly_from: date | None = None
     last_records: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Slot:
+    day: date
+    minute: int
+
+
+@dataclass(frozen=True)
+class BookingAsk:
+    past: bool
+    reason: str | None = None
+    status: str | None = None
 
 
 @dataclass(frozen=True)
@@ -341,7 +368,7 @@ def lab_result(test: LabTest, rng: random.Random) -> dict[str, str]:
 
 
 def weekday_on_or_before(day: date) -> date:
-    while day.weekday() >= 5:
+    while day.weekday() >= SATURDAY:
         day -= timedelta(days=1)
     return day
 
@@ -353,9 +380,9 @@ def breed_middle(species: str, breed: str) -> float:
 
 def pick_count(rng: random.Random) -> int:
     roll = rng.random()
-    if roll < 0.4:
+    if roll < ONE_PET_SHARE:
         return 1
-    if roll < 0.85:
+    if roll < UP_TO_TWO_PETS_SHARE:
         return 2
     return 3
 

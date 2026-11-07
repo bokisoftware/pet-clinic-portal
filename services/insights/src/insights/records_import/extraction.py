@@ -39,6 +39,9 @@ class ExtractionResult:
     truncated: bool
 
 
+TEEN_DAYS: Final = range(11, 14)
+
+
 def validated_candidates(answer: Any) -> tuple[list[RecordCandidate], int]:
     raw_records = answer.get("records") if isinstance(answer, dict) else None
     if not isinstance(raw_records, list):
@@ -49,7 +52,7 @@ def validated_candidates(answer: Any) -> tuple[list[RecordCandidate], int]:
 
 
 def ordinal(day: int) -> str:
-    suffix = "th" if 11 <= day % 100 <= 13 else {1: "st", 2: "nd", 3: "rd"}.get(day % 10, "th")
+    suffix = "th" if day % 100 in TEEN_DAYS else {1: "st", 2: "nd", 3: "rd"}.get(day % 10, "th")
     return f"{day}{suffix}"
 
 

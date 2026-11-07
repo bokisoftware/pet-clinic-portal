@@ -22,7 +22,7 @@ class PortalClient:
             response = await self.http.request(method, path, json=body, headers=headers)
         except httpx.HTTPError as error:
             raise PortalError(f"{method} {path} failed: {error}") from error
-        if response.status_code >= 400:
+        if response.is_error:
             raise PortalError(f"{method} {path} returned {response.status_code}: {response.text[:200]}")
         return response.json()
 

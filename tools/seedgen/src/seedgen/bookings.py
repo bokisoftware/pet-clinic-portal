@@ -6,9 +6,13 @@ from seedgen.charts import Charts
 from seedgen.fixed import ScriptedVisit
 from seedgen.rules import (
     ANCHOR,
+    CANCEL_SHARE,
+    CONDITION_VISIT_SHARE,
     PREFERRED_VET_SHARE,
     RECENT_BOOKING_DAYS,
+    REQUESTED_SHARE,
     Booking,
+    BookingAsk,
     PetState,
     Vet,
     World,
@@ -43,22 +47,14 @@ class Bookings:
 
     def past_status(self, pet: PetState, lead: int, start: int, day: date, urgency: str) -> str:
         roll = self.world.rng.random()
-        if roll < 0.09:
+        if roll < CANCEL_SHARE:
             return "cancelled"
-        if roll < 0.09 + no_show_probability(pet.owner_reliability, lead, start, day, urgency):
+        if roll < CANCEL_SHARE + no_show_probability(pet.owner_reliability, lead, start, day, urgency):
             return "no_show"
         return "completed"
 
-    def book(
-        self,
-        pet: PetState,
-        vets: list[Vet],
-        day: date,
-        *,
-        past: bool,
-        reason: str | None = None,
-        status: str | None = None,
-    ) -> Booking | None:
+    def book(self, pet: PetState, vets: list[Vet], day: date, ask: BookingAsk) -> Booking | None:
+        past, reason, status = ask.past, ask.reason, ask.status
         day, hours = self.open_day(pet.clinic_key, day)
         if past and day >= ANCHOR:
             return None
@@ -66,7 +62,7 @@ class Bookings:
         vet = pet.preferred_vet if preferred else self.world.rng.choice(vets)
         condition: Condition | None = None
         if reason is None:
-            if self.world.rng.random() < 0.6:
+            if self.world.rng.random() < CONDITION_VISIT_SHARE:
                 condition = self.world.rng.choice(CONDITIONS[pet.species])
                 reason = condition.reason
                 urgency = condition.urgency
@@ -82,7 +78,7 @@ class Bookings:
         lead = lead_days_for(self.world.rng, urgency)
         booked = self.booked_on(day, lead)
         if not past:
-            status = "requested" if self.world.rng.random() < 0.55 else "confirmed"
+            status = "requested" if self.world.rng.random() < REQUESTED_SHARE else "confirmed"
         elif status is None:
             status = self.past_status(pet, lead, start, day, urgency)
         appointment: dict[str, Any] = {

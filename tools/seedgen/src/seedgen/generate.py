@@ -32,6 +32,8 @@ from seedgen.rules import (
     LAPSED_OWNER_INDEX,
     LAPSED_SPAN_DAYS,
     LAPSED_VISITS,
+    LATE_GAIN_SHARE,
+    NEUTERED_SHARE,
     PETS_PER_OWNER,
     ClinicPlan,
     Ids,
@@ -95,13 +97,15 @@ class Generator:
         existing = self.manifest["clinics"].get(plan.key)
         return str(existing["name"]) if existing is not None else plan.name
 
-    def run(self) -> dict[str, Any]:
+    def add_new_clinics(self) -> None:
         self.new_clinic_ids: dict[str, str] = {}
         for plan in CLINIC_PLANS:
             if plan.key not in self.manifest["clinics"]:
                 clinic_id = self.ids.next("clinics")
                 self.new_clinic_ids[plan.key] = clinic_id
                 self.output["clinics"].append(clinic_row(clinic_id, plan))
+
+    def add_staff(self) -> None:
         for user in self.manifest["users"].values():
             if user["role"] == "vet":
                 self.vets_by_clinic[user["clinic"]].append(Vet(user["id"], user["clinic"]))
@@ -113,6 +117,10 @@ class Generator:
                 vet = self.add_vet(plan, is_manager=is_manager)
                 if is_manager:
                     self.managers_by_clinic[plan.key] = vet.id
+
+    def run(self) -> dict[str, Any]:
+        self.add_new_clinics()
+        self.add_staff()
         self.add_fixed_histories()
         for plan in CLINIC_PLANS:
             fixed = sum(pet.clinic_key == plan.key for pet in self.fixture_pets.values())
@@ -242,7 +250,7 @@ class Generator:
             species=spec.species,
             base_kg=spec.base_kg,
             monthly_trend=self.rng.gauss(0, 0.004),
-            late_gain=self.rng.random() < 0.08,
+            late_gain=self.rng.random() < LATE_GAIN_SHARE,
             preferred_vet=self.rng.choice(vets),
             history_from=history_from,
             history_to=owner.history_to,
@@ -258,7 +266,7 @@ class Generator:
                     "breed": spec.breed,
                     "sex": spec.sex,
                     "birthDate": birth.isoformat(),
-                    "neutered": self.rng.random() < 0.65,
+                    "neutered": self.rng.random() < NEUTERED_SHARE,
                     "microchip": self.next_microchip() if spec.species in ("dog", "cat") else None,
                 }
             )

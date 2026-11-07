@@ -5,6 +5,7 @@ import logging
 import sys
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
+from http import HTTPStatus
 from typing import Final, Literal, TextIO
 from uuid import UUID, uuid5
 
@@ -149,7 +150,7 @@ async def seed_demo_files(engine: AsyncEngine, upstream: Upstream, plan: DemoFil
         try:
             data = await upstream.report_data(entry.appointment_id)
         except ApiError as error:
-            if error.status != 404:
+            if error.status != HTTPStatus.NOT_FOUND:
                 raise
             logger.warning(
                 "demo file skipped, no such appointment", extra={"appointmentId": str(entry.appointment_id)}

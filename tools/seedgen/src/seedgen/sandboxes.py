@@ -19,6 +19,7 @@ from seedgen.rules import (
     OwnerState,
     PetSpec,
     PetState,
+    Slot,
     Vet,
     clinic_row,
     person_name,
@@ -75,6 +76,16 @@ def sandbox_plan(number: int) -> ClinicPlan:
     )
 
 
+@dataclass(frozen=True)
+class SandboxVisit:
+    day: date
+    start: str
+    status: str
+    reason: str
+    lead: int = 14
+    urgency: str = "routine"
+
+
 class SandboxBuilder:
     def __init__(self, manifest: dict[str, Any], seed: int, ids: Ids, number: int) -> None:
         self.number = number
@@ -128,33 +139,22 @@ class SandboxBuilder:
         pet.history_from = ANCHOR - timedelta(days=SANDBOX_HISTORY_DAYS)
         return pet
 
-    def visit(
-        self,
-        pet: PetState,
-        vet: Vet,
-        day: date,
-        start: str,
-        *,
-        status: str,
-        reason: str,
-        lead: int = 14,
-        urgency: str = "routine",
-    ) -> None:
-        minute = to_minutes(start)
-        self.gen.schedule.busy[(vet.id, day)].append((minute, minute + 30))
+    def visit(self, pet: PetState, vet: Vet, visit: SandboxVisit) -> None:
+        minute = to_minutes(visit.start)
+        self.gen.schedule.busy[(vet.id, visit.day)].append((minute, minute + 30))
         self.gen.output["appointments"].append(
             {
                 "id": self.gen.ids.next("appointments"),
                 "petId": pet.id,
                 "clinicId": self.clinic_id,
                 "vetUserId": vet.id,
-                "date": day.isoformat(),
-                "time": start,
+                "date": visit.day.isoformat(),
+                "time": visit.start,
                 "minutes": 30,
-                "status": status,
-                "reason": reason,
-                "urgency": urgency,
-                "bookedDate": (day - timedelta(days=lead)).isoformat(),
+                "status": visit.status,
+                "reason": visit.reason,
+                "urgency": visit.urgency,
+                "bookedDate": (visit.day - timedelta(days=visit.lead)).isoformat(),
                 "bookedTime": "12:00",
                 "cancelReason": None,
             }
@@ -174,11 +174,7 @@ class SandboxBuilder:
         self.visit(
             miso,
             manager,
-            ANCHOR + timedelta(days=2),
-            "10:30",
-            status="requested",
-            reason="Booster vaccination",
-            lead=1,
+            SandboxVisit(ANCHOR + timedelta(days=2), "10:30", "requested", "Booster vaccination", 1),
         )
         unreliable = self.add_owner(UNRELIABLE_OWNER)
         pepper = self.add_pet(
@@ -208,18 +204,12 @@ class SandboxBuilder:
     def likely_no_show(self, pet: PetState, vet: Vet) -> None:
         for index, status in enumerate(PEPPER_OUTCOMES):
             day = ANCHOR - timedelta(days=SANDBOX_HISTORY_DAYS - 30 - index * 45)
-            self.visit(pet, vet, day, "08:00", status=status, reason="Check-up", lead=35)
+            self.visit(pet, vet, SandboxVisit(day, "08:00", status, "Check-up", 35))
             if status == "completed":
                 weight = {"kg": round(18.4 + index * 0.1, 1)}
-                self.gen.charts.record(pet, vet, day, to_minutes("08:10"), "weight", weight)
+                self.gen.charts.record(pet, vet, Slot(day, to_minutes("08:10")), "weight", weight)
         self.visit(
-            pet,
-            vet,
-            ANCHOR + timedelta(days=1),
-            "08:00",
-            status="confirmed",
-            reason="Annual check-up",
-            lead=60,
+            pet, vet, SandboxVisit(ANCHOR + timedelta(days=1), "08:00", "confirmed", "Annual check-up", 60)
         )
 
     def random_owners(self, vets: list[Vet], pets: int) -> None:

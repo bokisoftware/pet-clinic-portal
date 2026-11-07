@@ -1,3 +1,4 @@
+import re
 from datetime import date
 from typing import Annotated, Any, Final, Literal
 
@@ -141,10 +142,11 @@ type RecordCandidate = Annotated[
 ]
 
 candidate_adapter: TypeAdapter[RecordCandidate] = TypeAdapter(RecordCandidate)
+ISO_DATE: Final = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
 def strict_date(value: Any) -> bool:
-    return isinstance(value, str) and len(value) == 10 and value[4] == "-" and value[7] == "-"
+    return isinstance(value, str) and ISO_DATE.fullmatch(value) is not None
 
 
 def parse_candidate(raw: Any) -> RecordCandidate | None:

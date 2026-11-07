@@ -107,7 +107,7 @@ class OpenAiCompatibleClient:
             raise LlmError("The model took too long to answer") from error
         except httpx.HTTPError as error:
             raise LlmError("The model server is unreachable") from error
-        if response.status_code >= 400:
+        if response.is_error:
             raise LlmError(f"The model server returned {response.status_code}")
         try:
             data = response.json()

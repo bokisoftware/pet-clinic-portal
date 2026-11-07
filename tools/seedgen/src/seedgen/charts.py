@@ -3,14 +3,29 @@ from typing import Any
 
 from seedgen.catalog import ALLERGIES, IMAGING_BY_REASON, LAB_TESTS, NOTES, PROCEDURES, VACCINES, Condition
 from seedgen.fixed import RecordSpec
-from seedgen.rules import LAB_TESTS_BY_NAME, PetState, Vet, World, lab_result, to_hhmm, weight_on
+from seedgen.rules import (
+    ALLERGY_SHARE,
+    IMAGING_SHARE,
+    LAB_SHARE,
+    LAB_TESTS_BY_NAME,
+    NOTE_SHARE,
+    PROCEDURE_SHARE,
+    WEIGHED_OTHER_SPECIES_SHARE,
+    PetState,
+    Slot,
+    Vet,
+    World,
+    lab_result,
+    to_hhmm,
+    weight_on,
+)
 
 
 class Charts:
     def __init__(self, world: World) -> None:
         self.world = world
 
-    def record(self, pet: PetState, vet: Vet, day: date, minute: int, kind: str, data: dict[str, Any]) -> str:
+    def record(self, pet: PetState, vet: Vet, slot: Slot, kind: str, data: dict[str, Any]) -> str:
         record_id = self.world.ids.next("records")
         self.world.output["records"].append(
             {
@@ -19,8 +34,8 @@ class Charts:
                 "clinicId": self.world.clinic_id(self.world.plan(pet.clinic_key)),
                 "authorUserId": vet.id,
                 "kind": kind,
-                "date": day.isoformat(),
-                "time": to_hhmm(minute),
+                "date": slot.day.isoformat(),
+                "time": to_hhmm(slot.minute),
                 "data": data,
             }
         )
@@ -31,8 +46,8 @@ class Charts:
         self, pet: PetState, vet: Vet, day: date, start: int, condition: Condition | None
     ) -> None:
         minute = start + self.world.rng.randint(5, 20)
-        if pet.species in ("dog", "cat", "rabbit") or self.world.rng.random() < 0.5:
-            self.record(pet, vet, day, minute, "weight", {"kg": weight_on(pet, day, self.world.rng)})
+        if pet.species in ("dog", "cat", "rabbit") or self.world.rng.random() < WEIGHED_OTHER_SPECIES_SHARE:
+            self.record(pet, vet, Slot(day, minute), "weight", {"kg": weight_on(pet, day, self.world.rng)})
         if condition is not None and condition.diagnosis != "Healthy, no findings":
             visit: dict[str, Any] = {
                 "diagnosis": condition.diagnosis,
@@ -47,7 +62,7 @@ class Charts:
             }
             if condition.follow_up_days is not None:
                 visit["followUpAt"] = (day + timedelta(days=condition.follow_up_days)).isoformat()
-            self.record(pet, vet, day, minute + 1, "visit", visit)
+            self.record(pet, vet, Slot(day, minute + 1), "visit", visit)
         for vaccine in () if pet.has_fixture_vaccinations else VACCINES[pet.species]:
             due = pet.vaccines_due.get(vaccine)
             if due is None or due <= day + timedelta(days=30):
@@ -56,13 +71,12 @@ class Charts:
                 self.record(
                     pet,
                     vet,
-                    day,
-                    minute + 2,
+                    Slot(day, minute + 2),
                     "vaccination",
                     {"vaccine": vaccine, "nextDueAt": next_due.isoformat()},
                 )
-        if self.world.rng.random() < 0.15:
-            self.record(pet, vet, day, minute + 3, "note", {"text": self.world.rng.choice(NOTES)})
+        if self.world.rng.random() < NOTE_SHARE:
+            self.record(pet, vet, Slot(day, minute + 3), "note", {"text": self.world.rng.choice(NOTES)})
         self.add_clinical_records(pet, vet, day, minute + 4, condition)
 
     def add_clinical_records(
@@ -71,35 +85,37 @@ class Charts:
         rng = self.world.clinical_rng
         if not pet.allergy_checked:
             pet.allergy_checked = True
-            if rng.random() < 0.07:
+            if rng.random() < ALLERGY_SHARE:
                 substance, reaction, severity = rng.choice(ALLERGIES)
                 allergy = {"substance": substance, "reaction": reaction, "severity": severity}
-                self.record(pet, vet, day, minute, "allergy", allergy)
+                self.record(pet, vet, Slot(day, minute), "allergy", allergy)
         sick = condition is not None and condition.diagnosis != "Healthy, no findings"
-        if sick and rng.random() < 0.3:
+        if sick and rng.random() < LAB_SHARE:
             for test in rng.sample(LAB_TESTS, 3):
-                self.record(pet, vet, day, minute + 1, "lab", lab_result(test, rng))
+                self.record(pet, vet, Slot(day, minute + 1), "lab", lab_result(test, rng))
         if condition is not None:
             for keyword, modality, region, findings in IMAGING_BY_REASON:
-                if keyword.lower() in condition.reason.lower() and rng.random() < 0.6:
+                if keyword.lower() in condition.reason.lower() and rng.random() < IMAGING_SHARE:
                     imaging = {"modality": modality, "region": region, "findings": findings}
-                    self.record(pet, vet, day, minute + 2, "imaging", imaging)
-        if rng.random() < 0.06:
+                    self.record(pet, vet, Slot(day, minute + 2), "imaging", imaging)
+        if rng.random() < PROCEDURE_SHARE:
             procedure = {"procedure": rng.choice(PROCEDURES[pet.species])}
-            self.record(pet, vet, day, minute + 3, "procedure", procedure)
+            self.record(pet, vet, Slot(day, minute + 3), "procedure", procedure)
 
     def scripted_record(self, pet: PetState, vet: Vet, day: date, minute: int, spec: RecordSpec) -> None:
         if spec.kind == "weight":
             kg = spec.data.get("kg")
-            self.record(pet, vet, day, minute, "weight", {"kg": kg or weight_on(pet, day, self.world.rng)})
+            self.record(
+                pet, vet, Slot(day, minute), "weight", {"kg": kg or weight_on(pet, day, self.world.rng)}
+            )
         elif spec.kind == "lab":
             for name in spec.data["tests"]:
                 result = lab_result(LAB_TESTS_BY_NAME[name], self.world.clinical_rng)
-                self.record(pet, vet, day, minute, "lab", result)
+                self.record(pet, vet, Slot(day, minute), "lab", result)
         elif spec.kind == "vaccination":
             next_due = day + timedelta(days=365)
             pet.vaccines_due[spec.data["vaccine"]] = next_due
             data = {"vaccine": spec.data["vaccine"], "nextDueAt": next_due.isoformat()}
-            self.record(pet, vet, day, minute, "vaccination", data)
+            self.record(pet, vet, Slot(day, minute), "vaccination", data)
         else:
-            self.record(pet, vet, day, minute, spec.kind, dict(spec.data))
+            self.record(pet, vet, Slot(day, minute), spec.kind, dict(spec.data))

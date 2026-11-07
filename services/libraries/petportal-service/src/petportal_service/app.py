@@ -4,7 +4,7 @@ import json
 from collections.abc import AsyncIterator, Callable, Coroutine, Sequence
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Final, Protocol
 
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
@@ -71,6 +71,9 @@ def problems_as_problem_json(schema: dict[str, Any]) -> dict[str, Any]:
     return schema
 
 
+SERVICE_VERSION: Final = "0.1.0"
+
+
 class ContractApp(FastAPI):
     def openapi(self) -> dict[str, Any]:
         if self.openapi_schema is None:
@@ -80,13 +83,13 @@ class ContractApp(FastAPI):
 
 
 def service_app(
-    service_name: str, title: str, api_prefix: str, lifespan: Lifespan, log_level: str, version: str = "0.1.0"
+    service_name: str, title: str, api_prefix: str, lifespan: Lifespan, log_level: str
 ) -> FastAPI:
     configure_logging(log_level)
     telemetry = start_telemetry(service_name)
     app = ContractApp(
         title=title,
-        version=version,
+        version=SERVICE_VERSION,
         lifespan=lifespan,
         openapi_url=f"{api_prefix}/openapi.json",
         docs_url=f"{api_prefix}/docs",

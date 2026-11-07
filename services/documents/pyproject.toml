@@ -56,11 +56,15 @@ target-version = "py312"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "N", "PL"]
-ignore = ["PLR0913", "PLR2004", "PLR0911", "PLC0415"]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "N", "PL", "C90"]
+ignore = ["PLR0911", "PLC0415"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["PLR0915", "S101"]
+"src/documents/api/routes_*.py" = ["PLR0913"]
+"tests/**" = ["PLR0913", "PLR0915", "PLR2004", "S101"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["documents", "petportal_service"]
