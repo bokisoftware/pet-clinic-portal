@@ -1,21 +1,4 @@
 .patient-detail-page {
-  .owner {
-    display: inline-flex;
-    flex-wrap: wrap;
-    column-gap: 10px;
-  }
-
-  .contact {
-    font-weight: 400;
-    color: var(--mui-palette-text-secondary);
-    text-decoration: none;
-
-    &:hover {
-      color: var(--mui-palette-primary-main);
-      text-decoration: underline;
-    }
-  }
-
   .photo-error {
     margin-bottom: 16px;
   }

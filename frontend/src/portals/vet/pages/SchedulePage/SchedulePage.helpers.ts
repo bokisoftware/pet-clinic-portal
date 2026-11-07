@@ -1,6 +1,14 @@
 import { dateTimeFormat } from '../../../../lib/regional';
 import type { Appointment, OpeningHours } from '../../../../api/generated';
-import type { CalendarWindow, View, PlacedAppointment, VisibleRange } from './SchedulePage.types';
+import type { CalendarColumn } from './CalendarGrid/CalendarGrid.types';
+import type {
+  CalendarWindow,
+  ColumnSource,
+  Scope,
+  View,
+  PlacedAppointment,
+  VisibleRange,
+} from './SchedulePage.types';
 
 export function localDateIso(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -146,4 +154,36 @@ export function formatClock(minute: number): string {
 export function formatHour(minute: number): string {
   const date = new Date(Date.UTC(2000, 0, 1, Math.floor(minute / 60), minute % 60));
   return dateTimeFormat({ hour: 'numeric', timeZone: 'UTC' }).format(date);
+}
+
+export function viewOf(requested: string | null, phone: boolean): View {
+  return requested === 'day' || (phone && requested !== 'week') ? 'day' : 'week';
+}
+
+export function scopeOf(requested: string | null): Scope {
+  return requested === 'clinic' ? 'clinic' : 'mine';
+}
+
+export function vetColumns({ view, scope, date, today, staff, onDay }: ColumnSource): CalendarColumn[] {
+  if (view !== 'day' || scope !== 'clinic') return [];
+  return staff.map((vet) => ({
+    key: vet.id,
+    title: vet.displayName,
+    subtitle: vet.specialties.join(', '),
+    date,
+    isToday: date === today,
+    appointments: onDay(date).filter((appointment) => appointment.vetUserId === vet.id),
+    dayTestId: false,
+  }));
+}
+
+export function dayColumns({ view, today, days, onDay }: ColumnSource): CalendarColumn[] {
+  return days.map((day) => ({
+    key: day,
+    title: dayTitle(day, view),
+    date: day,
+    isToday: day === today,
+    appointments: onDay(day),
+    dayTestId: true,
+  }));
 }

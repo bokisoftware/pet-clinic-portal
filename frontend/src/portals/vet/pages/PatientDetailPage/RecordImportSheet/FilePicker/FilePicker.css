@@ -1,0 +1,22 @@
+.file-picker {
+  display: contents;
+
+  .file {
+    display: none;
+  }
+
+  .picker {
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .picker .MuiButton-root {
+    flex: none;
+  }
+
+  .file-name {
+    min-width: 0;
+    color: var(--mui-palette-text-secondary);
+  }
+}

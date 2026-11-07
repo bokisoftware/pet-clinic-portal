@@ -1,0 +1,11 @@
+.draft-invoices {
+  gap: 8px;
+
+  .draft {
+    justify-content: space-between;
+  }
+
+  .amount {
+    font-variant-numeric: tabular-nums;
+  }
+}

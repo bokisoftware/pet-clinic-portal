@@ -1,5 +1,4 @@
-import { InvoiceStatus } from '../api/generated';
-import type { InvoiceReader } from './invoices.types';
+import { InvoiceStatus, type Portal } from '../api/generated';
 import type { StatusDotProps, Tone } from './status.types';
 
 const INVOICE_TONE: Record<InvoiceStatus, Tone> = {
@@ -26,10 +25,10 @@ export function invoiceTone(status: InvoiceStatus): Tone {
   return INVOICE_TONE[status];
 }
 
-export function invoiceLabel(status: InvoiceStatus, reader: InvoiceReader): string {
+export function invoiceLabel(status: InvoiceStatus, reader: Portal): string {
   return (reader === 'owner' ? OWNER_LABEL : STAFF_LABEL)[status];
 }
 
-export function invoiceStatus(status: InvoiceStatus, reader: InvoiceReader): StatusDotProps {
+export function invoiceStatus(status: InvoiceStatus, reader: Portal): StatusDotProps {
   return { label: invoiceLabel(status, reader), tone: invoiceTone(status) };
 }

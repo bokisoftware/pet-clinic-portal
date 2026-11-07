@@ -1,0 +1,1 @@
+export { OwnerContact } from './OwnerContact';

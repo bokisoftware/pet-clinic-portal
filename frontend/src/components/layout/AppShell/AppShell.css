@@ -19,87 +19,6 @@
     min-height: var(--topbar-height);
     padding: 0 4px 0 10px;
   }
-
-  .shell-nav {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    overflow-y: auto;
-  }
-
-  .shell-nav-item {
-    flex: 0 0 auto;
-    min-height: 40px;
-    padding: 6px 10px;
-    color: var(--mui-palette-text-secondary);
-  }
-
-  .shell-nav-item.shell-large {
-    min-height: 48px;
-    padding: 10px 14px;
-    border-radius: 10px;
-  }
-
-  .shell-nav-item:hover {
-    background: var(--mui-palette-action-hover);
-    color: var(--mui-palette-text-primary);
-  }
-
-  .shell-nav-item.active,
-  .shell-nav-item.active:hover {
-    background: rgb(var(--mui-palette-primary-mainChannel) / 12%);
-    color: var(--mui-palette-text-primary);
-  }
-
-  .shell-nav-icon {
-    min-width: 34px;
-    color: inherit;
-  }
-
-  .shell-large .shell-nav-icon {
-    min-width: 38px;
-  }
-
-  .shell-nav-item.active .shell-nav-icon {
-    color: var(--mui-palette-primary-main);
-  }
-
-  .shell-nav-label {
-    margin: 0;
-  }
-
-  .shell-nav-label .MuiTypography-root {
-    font-size: 14.5px;
-    font-weight: 500;
-    white-space: nowrap;
-  }
-
-  .shell-large .shell-nav-label .MuiTypography-root {
-    font-size: 16px;
-  }
-
-  .shell-account {
-    align-items: center;
-    gap: 4px;
-    padding: 8px 4px 8px 10px;
-    border-top: 1px solid var(--mui-palette-divider);
-  }
-
-  .shell-user {
-    flex: 1 1 auto;
-    min-width: 0;
-    color: var(--mui-palette-text-secondary);
-  }
-
-  .shell-logout,
-  .shell-switch-wrap {
-    display: inline-flex;
-  }
-
-  .shell-switch {
-    color: var(--mui-palette-text-secondary);
-  }
 }
 
 .app-shell {
@@ -145,21 +64,6 @@
     padding: 24px var(--page-pad) 48px;
   }
 
-  .shell-footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 20px;
-    padding: 16px var(--page-pad) calc(16px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--mui-palette-divider);
-    color: var(--mui-palette-text-secondary);
-  }
-
-  .shell-footer-title {
-    font-weight: 600;
-    color: var(--mui-palette-text-primary);
-  }
-
   @media (width <= 1099px) {
     .shell-sidebar {
       flex-basis: var(--sidebar-rail);
@@ -203,10 +107,6 @@
       flex-direction: column;
       padding-top: 16px;
       padding-bottom: 32px;
-    }
-
-    .shell-footer {
-      display: none;
     }
   }
 }

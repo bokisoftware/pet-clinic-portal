@@ -1,8 +1,5 @@
 .vet-booking-dialog {
   .content {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding-top: 8px;
+    min-height: 240px;
   }
 }

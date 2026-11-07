@@ -2,9 +2,7 @@ import './PatientsPage.css';
 import { QueryView } from '../../../../components/ui/QueryView';
 import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
-import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
@@ -14,12 +12,12 @@ import { DataTable } from '../../../../components/ui/DataTable';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { PetAvatar } from '../../../../components/pets/PetAvatar';
 import { StatusDot } from '../../../../components/ui/StatusDot';
-import { describeAge } from '../../../../lib/pets';
+import { describeAge, speciesLabel } from '../../../../lib/pets';
 import { PatientFormDialog } from '../../components/PatientFormDialog';
 import { useQuery } from '@tanstack/react-query';
 import { listPatientsOptions } from '../../../../api/generated/@tanstack/react-query.gen';
-import { SPECIES } from '../../../../lib/petForm';
-import { patientHref } from './PatientsPage.helpers';
+import { patientHref, patientSearchText } from './PatientsPage.helpers';
+import { SpeciesFilter } from './SpeciesFilter';
 import { useSheet } from '../../../../lib/useSheet';
 
 export function PatientsPage() {
@@ -42,7 +40,7 @@ export function PatientsPage() {
               {row.pet.name}
             </Link>
             <Typography variant="caption" className="breed">
-              {row.pet.breed ?? row.pet.species}
+              {row.pet.breed ?? speciesLabel(row.pet.species)}
             </Typography>
           </Stack>
         </Stack>
@@ -52,7 +50,7 @@ export function PatientsPage() {
       key: 'species',
       header: 'Species',
       sortValue: (row) => row.pet.species,
-      render: (row) => row.pet.species,
+      render: (row) => speciesLabel(row.pet.species),
     },
     {
       key: 'age',
@@ -79,12 +77,12 @@ export function PatientsPage() {
       header: 'Status',
       hideOnNarrow: true,
       sortValue: (row) => (row.pet.archivedAt ? 1 : 0),
-      render: (row) =>
-        row.pet.archivedAt ? (
-          <StatusDot label="archived" tone="neutral" />
-        ) : (
-          <StatusDot label="active" tone="success" />
-        ),
+      render: (row) => (
+        <StatusDot
+          label={row.pet.archivedAt ? 'archived' : 'active'}
+          tone={row.pet.archivedAt ? 'neutral' : 'success'}
+        />
+      ),
     },
   ];
 
@@ -131,33 +129,14 @@ export function PatientsPage() {
             columns={columns}
             getRowId={(row) => row.pet.id}
             rowHref={patientHref}
-            searchText={(row) =>
-              `${row.pet.name} ${row.pet.breed ?? ''} ${row.owner.displayName} ${row.owner.email} ${row.owner.phone} ${row.pet.microchip ?? ''}`
-            }
+            searchText={patientSearchText}
             searchPlaceholder="Search by pet, owner, phone or microchip"
             searchTestId="patient-search-input"
             defaultSort={{ key: 'name', direction: 'asc' }}
             emptyMessage="No patients match"
             testId="patients-table"
             rowTestId="patient-item"
-            toolbar={
-              <TextField
-                select
-                size="small"
-                hiddenLabel
-                className="species-filter"
-                value={species}
-                onChange={(event) => setSpecies(event.target.value)}
-                slotProps={{ select: { displayEmpty: true }, htmlInput: { 'aria-label': 'Species' } }}
-              >
-                <MenuItem value="">All species</MenuItem>
-                {SPECIES.map((option) => (
-                  <MenuItem key={option} value={option}>
-                    {option}
-                  </MenuItem>
-                ))}
-              </TextField>
-            }
+            toolbar={<SpeciesFilter value={species} onChange={setSpecies} />}
             phoneCard={(row) => (
               <Stack direction="row" className="patient-card">
                 <PetAvatar pet={row.pet} size="sm" />
@@ -166,7 +145,7 @@ export function PatientsPage() {
                     {row.pet.name}
                   </Typography>
                   <Typography variant="caption" className="breed">
-                    {row.pet.breed ?? row.pet.species} · {row.owner.displayName}
+                    {row.pet.breed ?? speciesLabel(row.pet.species)} · {row.owner.displayName}
                   </Typography>
                 </Stack>
               </Stack>

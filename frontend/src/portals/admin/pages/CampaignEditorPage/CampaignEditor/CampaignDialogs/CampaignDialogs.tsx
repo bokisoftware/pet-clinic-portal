@@ -1,3 +1,4 @@
+import './CampaignDialogs.css';
 import Snackbar from '@mui/material/Snackbar';
 import { ConfirmDialog } from '../../../../../../components/ui/ConfirmDialog';
 import { sendMessage } from '../CampaignEditor.helpers';
@@ -8,7 +9,7 @@ export function CampaignDialogs({ editor }: Props) {
   const { later, when } = sending.schedule;
   const count = editor.audience.preview.data?.count ?? null;
   return (
-    <>
+    <div className="campaign-dialogs">
       <ConfirmDialog
         open={draft.confirming}
         title="Replace what you wrote with an AI draft?"
@@ -49,6 +50,6 @@ export function CampaignDialogs({ editor }: Props) {
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
         data-testid="campaign-notice"
       />
-    </>
+    </div>
   );
 }

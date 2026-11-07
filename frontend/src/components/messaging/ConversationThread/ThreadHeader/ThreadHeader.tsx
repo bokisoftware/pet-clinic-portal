@@ -1,3 +1,4 @@
+import './ThreadHeader.css';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -12,7 +13,7 @@ import type { Props } from './ThreadHeader.types';
 export function ThreadHeader({ conversation, showTriage, subtitle, back, actions }: Props) {
   const triage = showTriage ? (conversation.triage ?? null) : null;
   return (
-    <Stack className="head">
+    <Stack className="thread-header">
       {back && (
         <Link component={RouterLink} to={back.to} className="back" data-testid="back-to-conversations">
           <ArrowBackIcon fontSize="inherit" />

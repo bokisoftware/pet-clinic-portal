@@ -31,6 +31,13 @@ describe('date formatting', () => {
     expect(todayIso()).toBe('2026-01-07');
     expect(nowLocalInput()).toBe('2026-01-07T09:05');
   });
+
+  it("gives today's date in the clinic's time zone", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-03-05T23:30:00Z'));
+    expect(todayIso('UTC')).toBe('2026-03-05');
+    expect(todayIso('Asia/Tokyo')).toBe('2026-03-06');
+  });
 });
 
 describe('money formatting', () => {

@@ -1,0 +1,20 @@
+.assistant-pet-picker {
+  align-self: flex-start;
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  .pet-option {
+    flex: none;
+    gap: 8px;
+    padding: 3px 12px 3px 3px;
+  }
+
+  .pet-option .pet-avatar.sm {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    font-size: 26px;
+  }
+}

@@ -1,3 +1,4 @@
+import './CampaignMain.css';
 import Alert from '@mui/material/Alert';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
@@ -12,7 +13,7 @@ export function CampaignMain({ editor, flat }: EditorPartProps) {
   const { form, saving, draft, admin, isNew } = editor;
   const { values, errors } = form;
   return (
-    <Stack className="main">
+    <Stack className="campaign-main">
       {saving.pageError && (
         <Alert severity="error" onClose={saving.clearPageError} data-testid="campaign-error">
           {saving.pageError}

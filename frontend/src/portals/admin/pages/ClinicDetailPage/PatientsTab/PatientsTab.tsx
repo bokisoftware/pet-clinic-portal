@@ -11,8 +11,9 @@ import { useQuery } from '@tanstack/react-query';
 import { listPatientsOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { PatientRow, Props } from './PatientsTab.types';
 import { petStatus } from '../../../../../lib/status';
-import { SPECIES_OPTIONS, STATUS_OPTIONS } from './PatientsTab.constants';
-import { speciesLabel } from './PatientsTab.helpers';
+import { SPECIES_OPTIONS } from '../../../../../lib/pets';
+import { STATUS_OPTIONS } from './PatientsTab.constants';
+import { speciesLabel } from '../../../../../lib/pets';
 
 export function PatientsTab({ clinicId }: Props) {
   const COLUMNS: Column<PatientRow>[] = [

@@ -1,3 +1,4 @@
+import './MessageSection.css';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import FormHelperText from '@mui/material/FormHelperText';
 import Stack from '@mui/material/Stack';
@@ -27,7 +28,7 @@ export function MessageSection({ form }: Props) {
   );
 
   return (
-    <>
+    <div className="message-section">
       {field('name', 'Name')}
       <Stack className="channels">
         <Stack direction="row" className="switches">
@@ -73,6 +74,6 @@ export function MessageSection({ form }: Props) {
         {field('ctaLabel', 'Button label')}
         {field('ctaUrl', 'Button link', '/portal/… or https://…')}
       </Stack>
-    </>
+    </div>
   );
 }

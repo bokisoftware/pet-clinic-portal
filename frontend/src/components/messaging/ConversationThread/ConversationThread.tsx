@@ -1,7 +1,7 @@
 import './ConversationThread.css';
 import Paper from '@mui/material/Paper';
-import { Composer } from './Composer';
-import { MessageList } from './MessageList';
+import { ThreadComposer } from './ThreadComposer';
+import { ThreadMessages } from './ThreadMessages';
 import { ThreadHeader } from './ThreadHeader';
 import type { Props } from './ConversationThread.types';
 
@@ -26,8 +26,8 @@ export function ConversationThread({
         back={back}
         actions={actions}
       />
-      <MessageList detail={detail} viewerIsClinic={viewerIsClinic} />
-      <Composer
+      <ThreadMessages detail={detail} viewerIsClinic={viewerIsClinic} />
+      <ThreadComposer
         conversation={conversation}
         suggestReplies={lastFromOther}
         canSendPhotos={canSendPhotos}

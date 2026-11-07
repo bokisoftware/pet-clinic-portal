@@ -1,0 +1,5 @@
+.pet-actions-menu {
+  .archive {
+    color: var(--mui-palette-error-main);
+  }
+}

@@ -31,7 +31,7 @@ export function AppointmentTimePicker({
     enabled: Boolean(vetUserId && date) && durationMinutes > 0,
   });
   const meta = useQuery({ ...getMetaOptions(), staleTime: Infinity });
-  const today = todayIso();
+  const today = todayIso(timeZone);
 
   return (
     <Stack className="appointment-time-picker">

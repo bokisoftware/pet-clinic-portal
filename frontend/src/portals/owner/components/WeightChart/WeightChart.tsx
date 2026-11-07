@@ -8,7 +8,8 @@ import { formatKg } from '../../lib/weights';
 import { formatDayMonth } from '../../lib/dates';
 import type { Props } from './WeightChart.types';
 import { HEIGHT, PAD } from './WeightChart.constants';
-import { formatShortDate, changeSince } from './WeightChart.helpers';
+import { formatShortDate, changeSince, weightPlot } from './WeightChart.helpers';
+import { nearestIndex, pointerX } from '../../../../lib/chartScale';
 
 export function WeightChart({ points }: Props) {
   const { ref, width } = useElementWidth<HTMLDivElement>();
@@ -16,41 +17,18 @@ export function WeightChart({ points }: Props) {
   const latest = points.at(-1);
   const previous = points.at(-2);
 
-  const kgs = points.map((point) => point.kg);
-  const rawMin = Math.min(...kgs);
-  const rawMax = Math.max(...kgs);
-  const spread = Math.max(rawMax - rawMin, 1);
-  const min = Math.floor((rawMin - spread * 0.15) * 2) / 2;
-  const max = Math.ceil((rawMax + spread * 0.15) * 2) / 2;
-  const times = points.map((point) => Date.parse(point.at));
-  const first = times[0] ?? 0;
-  const last = times.at(-1) ?? 1;
-  const innerWidth = Math.max(width - PAD.left - PAD.right, 1);
-  const innerHeight = HEIGHT - PAD.top - PAD.bottom;
-
-  const x = (time: number) =>
-    PAD.left + (last === first ? innerWidth / 2 : ((time - first) / (last - first)) * innerWidth);
-  const y = (kg: number) => PAD.top + (1 - (kg - min) / (max - min)) * innerHeight;
-  const coords = points.map((point, index) => ({ x: x(times[index] ?? 0), y: y(point.kg) }));
-  const line = coords
-    .map((coord, index) => `${index === 0 ? 'M' : 'L'}${coord.x.toFixed(1)},${coord.y.toFixed(1)}`)
-    .join(' ');
-  const area =
-    coords.length > 1
-      ? `${line} L${coords.at(-1)?.x ?? 0},${PAD.top + innerHeight} L${coords[0]?.x ?? 0},${PAD.top + innerHeight} Z`
-      : '';
+  const { ticks, y, coords, line, area, bottom } = weightPlot(points, width);
   const shown = hovered ?? points.length - 1;
   const shownPoint = points[shown];
   const shownCoord = coords[shown];
 
   function onPointerMove(event: PointerEvent<SVGSVGElement>) {
-    const box = event.currentTarget.getBoundingClientRect();
-    const pointerX = event.clientX - box.left;
-    let nearest = 0;
-    coords.forEach((coord, index) => {
-      if (Math.abs(coord.x - pointerX) < Math.abs((coords[nearest]?.x ?? 0) - pointerX)) nearest = index;
-    });
-    setHovered(nearest);
+    setHovered(
+      nearestIndex(
+        coords.map((coord) => coord.x),
+        pointerX(event),
+      ),
+    );
   }
 
   return (
@@ -73,7 +51,7 @@ export function WeightChart({ points }: Props) {
             onPointerMove={onPointerMove}
             onPointerLeave={() => setHovered(null)}
           >
-            {[min, (min + max) / 2, max].map((tick) => (
+            {ticks.map((tick) => (
               <g key={tick}>
                 <line className="grid" x1={PAD.left} x2={width - PAD.right} y1={y(tick)} y2={y(tick)} />
                 <text className="tick" x={PAD.left - 8} y={y(tick) + 4} textAnchor="end">
@@ -96,13 +74,7 @@ export function WeightChart({ points }: Props) {
             ))}
             {shownCoord && (
               <>
-                <line
-                  className="cursor"
-                  x1={shownCoord.x}
-                  x2={shownCoord.x}
-                  y1={PAD.top}
-                  y2={PAD.top + innerHeight}
-                />
+                <line className="cursor" x1={shownCoord.x} x2={shownCoord.x} y1={PAD.top} y2={bottom} />
                 <circle className="focus" cx={shownCoord.x} cy={shownCoord.y} r={5} />
               </>
             )}

@@ -1,30 +1,25 @@
 import './VisitNotesEditor.css';
-import { useCallback, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import Paper from '@mui/material/Paper';
-import Typography from '@mui/material/Typography';
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import Alert from '@mui/material/Alert';
-import IconButton from '@mui/material/IconButton';
-import DeleteIcon from '@mui/icons-material/Delete';
-import MicIcon from '@mui/icons-material/Mic';
-import StopIcon from '@mui/icons-material/Stop';
-import clsx from 'clsx';
 import { errorMessage, SAVE_FAILED } from '../../../../../api/problems';
 import { RefineNotePanel } from '../../../../../components/records/RefineNotePanel';
 import { useRefineNotes } from '../../../../../lib/useRefineNotes';
 import { DemoWarning } from '../../../../../components/ui/DemoWarning';
-import { appendSpeech, useDictation } from '../../../../../lib/useDictation';
-import type { Transcript } from '../../../../../lib/useDictation.types';
 import {
   createRecordMutation,
   structureVisitNotesMutation,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../../api/queryClient';
-import type { Medication, Draft, Props } from './VisitNotesEditor.types';
-import { occurredAt, toDraft, visitData } from './VisitNotesEditor.helpers';
+import type { Draft, Props } from './VisitNotesEditor.types';
+import { draftComplete, occurredAt, toDraft, visitData } from './VisitNotesEditor.helpers';
+import { useNoteDictation } from './VisitNotesEditor.hooks';
+import { VisitDraftForm } from './VisitDraftForm';
+import { DictationButton } from './DictationButton';
 import { EMPTY_DRAFT } from './VisitNotesEditor.constants';
 
 export function VisitNotesEditor({ appointment }: Props) {
@@ -35,19 +30,7 @@ export function VisitNotesEditor({ appointment }: Props) {
   const [notes, setNotes] = useState('');
   const [draft, setDraft] = useState<Draft | null>(null);
   const [refining, setRefining] = useState(false);
-  const dictationBase = useRef('');
-  const dictation = useDictation(
-    useCallback((transcript: Transcript) => setNotes(appendSpeech(dictationBase.current, transcript)), []),
-  );
-
-  function toggleDictation() {
-    if (dictation.listening) {
-      dictation.stop();
-      return;
-    }
-    dictationBase.current = notes;
-    dictation.start();
-  }
+  const dictation = useNoteDictation(notes, setNotes);
 
   function saveAsNote() {
     createRecord.mutate(
@@ -70,19 +53,6 @@ export function VisitNotesEditor({ appointment }: Props) {
     setDraft((current) => (current ? { ...current, ...patch } : current));
   }
 
-  function updateMedication(index: number, patch: Partial<Medication>) {
-    setDraft((current) =>
-      current
-        ? {
-            ...current,
-            medications: current.medications.map((medication, position) =>
-              position === index ? { ...medication, ...patch } : medication,
-            ),
-          }
-        : current,
-    );
-  }
-
   function save() {
     if (!draft) return;
     createRecord.mutate(
@@ -100,16 +70,6 @@ export function VisitNotesEditor({ appointment }: Props) {
   }
 
   const canDraft = notes.trim().length > 0 && !structure.isPending;
-  const canSave =
-    draft !== null &&
-    draft.diagnosis.trim().length > 0 &&
-    draft.medications.every(
-      (medication) =>
-        medication.name.trim() &&
-        medication.dosage.trim() &&
-        (!medication.durationDays || Number(medication.durationDays) >= 1),
-    ) &&
-    !createRecord.isPending;
 
   return (
     <Paper
@@ -144,17 +104,7 @@ export function VisitNotesEditor({ appointment }: Props) {
         </Alert>
       )}
       <div className="row">
-        {dictation.supported && (
-          <Button
-            className={clsx('dictate', { listening: dictation.listening })}
-            startIcon={dictation.listening ? <StopIcon /> : <MicIcon className="mic" />}
-            onClick={toggleDictation}
-            aria-pressed={dictation.listening}
-            data-testid="dictate-button"
-          >
-            {dictation.listening ? 'Listening' : 'Dictate'}
-          </Button>
-        )}
+        <DictationButton dictation={dictation} />
         <Button
           startIcon={<AutoAwesomeIcon />}
           disabled={!notes.trim() || refining}
@@ -189,79 +139,13 @@ export function VisitNotesEditor({ appointment }: Props) {
       </div>
 
       {draft && (
-        <div className="draft" data-testid="visit-draft">
-          <Typography variant="h6" component="h2">
-            Visit record
-          </Typography>
-          <TextField
-            label="Diagnosis"
-            value={draft.diagnosis}
-            onChange={(event) => update({ diagnosis: event.target.value })}
-            fullWidth
-            slotProps={{ htmlInput: { 'data-testid': 'draft-diagnosis-input' } }}
-          />
-          <div className="medications">
-            {draft.medications.map((medication, index) => (
-              <div className="medication" key={index} data-testid="draft-medication-row">
-                <TextField
-                  label="Medication"
-                  value={medication.name}
-                  onChange={(event) => updateMedication(index, { name: event.target.value })}
-                  slotProps={{ htmlInput: { 'data-testid': 'draft-medication-name-input' } }}
-                />
-                <TextField
-                  label="Dosage"
-                  value={medication.dosage}
-                  onChange={(event) => updateMedication(index, { dosage: event.target.value })}
-                  slotProps={{ htmlInput: { 'data-testid': 'draft-medication-dosage-input' } }}
-                />
-                <TextField
-                  label="Days"
-                  type="number"
-                  value={medication.durationDays}
-                  onChange={(event) => updateMedication(index, { durationDays: event.target.value })}
-                  slotProps={{ htmlInput: { 'data-testid': 'draft-medication-days-input', min: '1' } }}
-                />
-                <IconButton
-                  aria-label="Remove medication"
-                  onClick={() =>
-                    update({ medications: draft.medications.filter((_, position) => position !== index) })
-                  }
-                  data-testid="draft-remove-medication-button"
-                >
-                  <DeleteIcon />
-                </IconButton>
-              </div>
-            ))}
-            <Button
-              size="small"
-              onClick={() =>
-                update({ medications: [...draft.medications, { name: '', dosage: '', durationDays: '' }] })
-              }
-              data-testid="draft-add-medication-button"
-            >
-              Add medication
-            </Button>
-          </div>
-          <TextField
-            label="Follow-up"
-            type="date"
-            value={draft.followUpAt}
-            onChange={(event) => update({ followUpAt: event.target.value })}
-            slotProps={{
-              inputLabel: { shrink: true },
-              htmlInput: { 'data-testid': 'draft-follow-up-input' },
-            }}
-          />
-          <div className="row">
-            <Button variant="contained" disabled={!canSave} onClick={save} data-testid="save-visit-button">
-              Save visit record
-            </Button>
-            <Button onClick={() => setDraft(null)} data-testid="discard-draft-button">
-              Discard
-            </Button>
-          </div>
-        </div>
+        <VisitDraftForm
+          draft={draft}
+          onChange={update}
+          canSave={draftComplete(draft) && !createRecord.isPending}
+          onSave={save}
+          onDiscard={() => setDraft(null)}
+        />
       )}
 
       {structure.isError && (

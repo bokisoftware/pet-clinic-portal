@@ -1,0 +1,61 @@
+.insights-body {
+  display: contents;
+
+  .note {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .findings {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 4px 12px;
+  }
+
+  .finding-item {
+    align-items: stretch;
+    min-width: 0;
+  }
+
+  .finding {
+    height: 100%;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+
+  .marker {
+    padding-top: 6px;
+  }
+
+  .body {
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .text {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .follow-ups {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .follow-ups .MuiChip-root {
+    max-width: 100%;
+    height: auto;
+    min-height: 24px;
+  }
+
+  .follow-ups .MuiChip-label {
+    white-space: normal;
+    padding-block: 3px;
+  }
+
+  @media (width <= 719px) {
+    .findings {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

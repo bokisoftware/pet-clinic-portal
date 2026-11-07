@@ -49,7 +49,7 @@ describe('PatientsPage', () => {
     await screen.findByTestId('patients-table');
     expect(names()).toEqual(['Bunny', 'Mittens', 'Rex']);
     const mittens = screen.getAllByTestId('patient-item')[1]!;
-    expect(within(mittens).getByText('cat', { selector: '.breed' })).toBeInTheDocument();
+    expect(within(mittens).getByText('Cat', { selector: '.breed' })).toBeInTheDocument();
     expect(mittens).toHaveTextContent('Peter Phillips');
     expect(mittens).toHaveTextContent('archived');
   });
@@ -106,7 +106,7 @@ describe('PatientsPage', () => {
     });
     await screen.findByTestId('patients-table');
     await user.click(screen.getByRole('combobox'));
-    await user.click(await screen.findByRole('option', { name: 'rabbit' }));
+    await user.click(await screen.findByRole('option', { name: 'Rabbit' }));
     expect(router.state.location.search).toBe('?species=rabbit');
     await waitFor(() => expect(names()).toEqual(['Bunny']));
     await user.click(screen.getByRole('combobox'));

@@ -1,0 +1,23 @@
+.trend-tip {
+  position: absolute;
+  left: var(--tip-x);
+  top: var(--tip-y);
+  transform: translate(12px, -50%);
+  display: flex;
+  flex-direction: column;
+  padding: 6px 10px;
+  pointer-events: none;
+  white-space: nowrap;
+
+  &.left {
+    transform: translate(calc(-100% - 12px), -50%);
+  }
+
+  .tip-value {
+    font-weight: 600;
+  }
+
+  .muted {
+    color: var(--mui-palette-text-secondary);
+  }
+}

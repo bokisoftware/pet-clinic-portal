@@ -1,0 +1,1 @@
+export { ThreadComposer } from './ThreadComposer';

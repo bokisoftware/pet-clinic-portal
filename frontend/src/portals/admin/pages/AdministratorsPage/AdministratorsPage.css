@@ -17,12 +17,3 @@
     min-width: 0;
   }
 }
-
-.grant-admin-sheet {
-  .content {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding-top: 8px;
-  }
-}

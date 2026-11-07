@@ -1,3 +1,4 @@
+import './DashboardSkeleton.css';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Skeleton from '@mui/material/Skeleton';
@@ -7,7 +8,7 @@ import type { Props } from './DashboardSkeleton.types';
 export function DashboardSkeleton({ part }: Props) {
   if (part === 'charts')
     return (
-      <Box className="charts" aria-busy="true">
+      <Box className="dashboard-skeleton charts" aria-busy="true">
         {Array.from({ length: CHART_SKELETONS }, (_, index) => (
           <Paper key={index} variant="outlined" className="skeleton-chart">
             <Skeleton variant="text" width="40%" />
@@ -17,7 +18,7 @@ export function DashboardSkeleton({ part }: Props) {
       </Box>
     );
   return (
-    <Box className="tiles" data-testid="analytics-dashboard-loading" aria-busy="true">
+    <Box className="dashboard-skeleton tiles" data-testid="analytics-dashboard-loading" aria-busy="true">
       {Array.from({ length: TILE_SKELETONS }, (_, index) => (
         <Paper key={index} variant="outlined" className="skeleton-tile">
           <Skeleton variant="text" width="60%" />

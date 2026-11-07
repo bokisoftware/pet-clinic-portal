@@ -2,12 +2,11 @@ import './TodayPage.css';
 import { QueryView } from '../../../../components/ui/QueryView';
 import { useNow } from '../../../../lib/useNow';
 import Button from '@mui/material/Button';
-import Link from '@mui/material/Link';
 import List from '@mui/material/List';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink } from 'react-router';
-import { formatCents, DAY_MS, dateIsoIn } from '../../../../lib/format';
+import { DAY_MS, dateIsoIn } from '../../../../lib/format';
 import { useAuth } from '../../../../auth/useAuth';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
@@ -20,11 +19,10 @@ import {
   confirmAppointmentMutation,
   getClinicOptions,
   listAppointmentsOptions,
-  listInvoicesOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { appointmentRisksQuery } from '../../lib/queries';
-import { BILLING_PAGE_SIZE } from '../../lib/invoices';
-import { startOfDay } from './TodayPage.helpers';
+import { riskiest, startOfDay } from './TodayPage.helpers';
+import { DraftInvoices } from './DraftInvoices';
 import { vetPath } from '../../../../app/paths';
 
 export function TodayPage() {
@@ -47,9 +45,6 @@ export function TodayPage() {
     listAppointmentsOptions({ query: { status: 'requested', from: dayStart.toISOString(), to: weekAhead } }),
   );
   const pending = (requested.data ?? []).filter((appointment) => Date.parse(appointment.startsAt) > now);
-  const drafts = useQuery(
-    listInvoicesOptions({ query: { status: 'draft', page: 1, pageSize: BILLING_PAGE_SIZE } }),
-  );
   const confirm = useMutation(confirmAppointmentMutation());
   const today = dateIsoIn(new Date(now).toISOString(), timeZone);
   const todays = (mine.data ?? []).filter(
@@ -61,11 +56,7 @@ export function TodayPage() {
       (appointment.status === 'requested' || appointment.status === 'confirmed'),
   );
   const risks = useQuery(appointmentRisksQuery(upcoming.map((appointment) => appointment.id)));
-  const risky = upcoming
-    .map((appointment) => ({ appointment: appointment, risk: risks.data?.get(appointment.id) }))
-    .filter((entry) => entry.risk && entry.risk.level !== 'low')
-    .sort((first, second) => (second.risk?.probability ?? 0) - (first.risk?.probability ?? 0))
-    .slice(0, 6);
+  const risky = riskiest(upcoming, risks.data);
   const title = dateTimeFormat({
     weekday: 'long',
     day: 'numeric',
@@ -150,8 +141,8 @@ export function TodayPage() {
                     withDate
                     aside={
                       <StatusDot
-                        label={`${Math.round((risk?.probability ?? 0) * 100)}%`}
-                        tone={risk?.level === 'high' ? 'error' : 'warning'}
+                        label={`${Math.round(risk.probability * 100)}%`}
+                        tone={risk.level === 'high' ? 'error' : 'warning'}
                       />
                     }
                   />
@@ -160,24 +151,7 @@ export function TodayPage() {
             )}
           </SettingsSection>
           <SettingsSection id="drafts" title="Invoices to issue">
-            {drafts.data &&
-              (drafts.data.total === 0 ? (
-                <EmptyState message="All invoices issued" />
-              ) : (
-                <Stack className="drafts">
-                  {drafts.data.items.slice(0, 5).map((invoice) => (
-                    <Stack direction="row" key={invoice.id} className="draft">
-                      <Typography variant="body2">{invoice.petName}</Typography>
-                      <Typography variant="body2" className="amount">
-                        {formatCents(invoice.totalCents, invoice.currency)}
-                      </Typography>
-                    </Stack>
-                  ))}
-                  <Link component={RouterLink} to={vetPath.billing('draft')} data-testid="drafts-link">
-                    All {drafts.data.total} drafts
-                  </Link>
-                </Stack>
-              ))}
+            <DraftInvoices />
           </SettingsSection>
         </Stack>
       </Stack>

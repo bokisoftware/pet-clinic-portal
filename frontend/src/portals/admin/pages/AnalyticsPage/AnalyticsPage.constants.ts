@@ -1,4 +1,4 @@
-import type { AnalyticsPeriod, PetSpecies } from '../../../../api/generated';
+import type { AnalyticsPeriod } from '../../../../api/generated';
 import type { PeriodOption } from './AnalyticsPage.types';
 
 export const PERIODS: PeriodOption[] = [
@@ -18,12 +18,3 @@ export const WEEKDAYS = [
   { key: 6, label: 'Sat', title: 'Saturday' },
   { key: 7, label: 'Sun', title: 'Sunday' },
 ];
-
-export const SPECIES_LABEL: Record<PetSpecies, string> = {
-  dog: 'Dogs',
-  cat: 'Cats',
-  rabbit: 'Rabbits',
-  bird: 'Birds',
-  reptile: 'Reptiles',
-  other: 'Other',
-};

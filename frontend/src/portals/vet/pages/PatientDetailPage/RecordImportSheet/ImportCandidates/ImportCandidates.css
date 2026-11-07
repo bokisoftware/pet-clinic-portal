@@ -1,0 +1,21 @@
+.import-candidates {
+  display: contents;
+
+  .candidates {
+    margin: 0 -8px;
+  }
+
+  .candidate {
+    align-items: flex-start;
+    border-radius: 8px;
+    padding: 4px 8px;
+  }
+
+  .check {
+    min-width: 40px;
+  }
+
+  .muted {
+    color: var(--mui-palette-text-secondary);
+  }
+}

@@ -1,0 +1,38 @@
+.visit-draft-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--mui-palette-divider);
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .medications {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .medication {
+    display: flex;
+    align-self: stretch;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .medication .MuiTextField-root:first-child {
+    flex: 1 1 auto;
+  }
+
+  @media (width <= 719px) {
+    .medication {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+}

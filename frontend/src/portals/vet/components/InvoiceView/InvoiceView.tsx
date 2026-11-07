@@ -2,21 +2,8 @@ import './InvoiceView.css';
 import { useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
-import IconButton from '@mui/material/IconButton';
-import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
-import TableFooter from '@mui/material/TableFooter';
-import TableHead from '@mui/material/TableHead';
-import TableRow from '@mui/material/TableRow';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import AddIcon from '@mui/icons-material/Add';
-import CloseIcon from '@mui/icons-material/Close';
-import { formatCents, formatCalendarDate, formatDate } from '../../../../lib/format';
 import { errorMessage } from '../../../../api/problems';
 import { ConfirmDialog } from '../../../../components/ui/ConfirmDialog';
 import { StatusDot } from '../../../../components/ui/StatusDot';
@@ -29,7 +16,10 @@ import {
   removeInvoiceLineMutation,
   voidInvoiceMutation,
 } from '../../../../api/generated/@tanstack/react-query.gen';
-import type { DateFact, Props } from './InvoiceView.types';
+import type { NewLine, Props } from './InvoiceView.types';
+import { invoiceDates } from './InvoiceView.helpers';
+import { AddLineForm } from './AddLineForm';
+import { InvoiceLines } from './InvoiceLines';
 
 export function InvoiceView({ invoice, showNumber = true }: Props) {
   const isDraft = invoice.status === 'draft';
@@ -39,11 +29,8 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
   const removeLine = useMutation(removeInvoiceLineMutation());
   const issue = useMutation(issueInvoiceMutation());
   const voidInvoice = useMutation(voidInvoiceMutation());
-  const [code, setCode] = useState('');
-  const [quantity, setQuantity] = useState('1');
   const [voiding, setVoiding] = useState(false);
   const busy = addLine.isPending || removeLine.isPending || issue.isPending || voidInvoice.isPending;
-  const validQuantity = Number.isInteger(Number(quantity)) && Number(quantity) >= 1;
 
   const edits = [
     { mutation: addLine, fallback: 'The line could not be added.' },
@@ -53,11 +40,18 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
   const failed = edits.find((edit) => edit.mutation.isError);
   const resetEdits = () => edits.forEach((edit) => edit.mutation.reset());
 
-  const dates: DateFact[] = [{ label: 'Service date', value: formatCalendarDate(invoice.serviceDate) }];
-  if (invoice.issuedAt) dates.push({ label: 'Issued', value: formatDate(invoice.issuedAt) });
-  if (invoice.paidAt) dates.push({ label: 'Paid', value: formatDate(invoice.paidAt) });
-  if (invoice.voidedAt) dates.push({ label: 'Voided', value: formatDate(invoice.voidedAt) });
-  if (invoice.payment) dates.push({ label: 'Payment', value: invoice.payment.method });
+  function add(line: NewLine, onAdded: () => void) {
+    resetEdits();
+    addLine.mutate(
+      { path: { id: invoice.id }, body: { ...line, description: null, unitPriceCents: null } },
+      { onSuccess: onAdded },
+    );
+  }
+
+  function remove(lineId: string) {
+    resetEdits();
+    removeLine.mutate({ path: { id: invoice.id, lineId } });
+  }
 
   function closeVoid() {
     setVoiding(false);
@@ -74,12 +68,12 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
         )}
         <StatusDot
           tone={invoiceTone(invoice.status)}
-          label={invoiceLabel(invoice.status, 'staff')}
+          label={invoiceLabel(invoice.status, 'vet')}
           testId="invoice-status"
         />
       </Stack>
       <Stack direction="row" component="dl" className="dates">
-        {dates.map((fact) => (
+        {invoiceDates(invoice).map((fact) => (
           <Stack key={fact.label} className="date">
             <Typography component="dt" variant="caption" className="muted">
               {fact.label}
@@ -91,127 +85,9 @@ export function InvoiceView({ invoice, showNumber = true }: Props) {
         ))}
       </Stack>
 
-      <TableContainer className="lines table-scroll">
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell>Item</TableCell>
-              <TableCell align="right">Qty</TableCell>
-              <TableCell align="right" className="price-col">
-                Price
-              </TableCell>
-              <TableCell align="right">Amount</TableCell>
-              {isDraft && <TableCell className="remove-cell" />}
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {invoice.lines.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={isDraft ? 5 : 4} className="muted">
-                  No lines
-                </TableCell>
-              </TableRow>
-            )}
-            {invoice.lines.map((line) => (
-              <TableRow key={line.id} data-testid="invoice-line">
-                <TableCell className="description">{line.description}</TableCell>
-                <TableCell align="right">{line.quantity}</TableCell>
-                <TableCell align="right" className="price-col">
-                  {formatCents(line.unitPriceCents, invoice.currency)}
-                </TableCell>
-                <TableCell align="right">{formatCents(line.totalCents, invoice.currency)}</TableCell>
-                {isDraft && (
-                  <TableCell align="right" className="remove-cell">
-                    <IconButton
-                      size="small"
-                      aria-label={`Remove ${line.description}`}
-                      disabled={busy}
-                      onClick={() => {
-                        resetEdits();
-                        removeLine.mutate({ path: { id: invoice.id, lineId: line.id } });
-                      }}
-                      data-testid="remove-invoice-line-button"
-                    >
-                      <CloseIcon fontSize="small" />
-                    </IconButton>
-                  </TableCell>
-                )}
-              </TableRow>
-            ))}
-          </TableBody>
-          <TableFooter>
-            <TableRow className="total">
-              <TableCell colSpan={2}>Total</TableCell>
-              <TableCell className="price-col" />
-              <TableCell align="right" data-testid="invoice-total">
-                {formatCents(invoice.totalCents, invoice.currency)}
-              </TableCell>
-              {isDraft && <TableCell className="remove-cell" />}
-            </TableRow>
-          </TableFooter>
-        </Table>
-      </TableContainer>
+      <InvoiceLines invoice={invoice} busy={busy} onRemove={remove} />
 
-      {isDraft && (
-        <Stack
-          direction="row"
-          component="form"
-          className="add-line"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!code || !validQuantity) return;
-            resetEdits();
-            addLine.mutate(
-              {
-                path: { id: invoice.id },
-                body: { code, quantity: Number(quantity), description: null, unitPriceCents: null },
-              },
-              {
-                onSuccess: () => {
-                  setCode('');
-                  setQuantity('1');
-                },
-              },
-            );
-          }}
-        >
-          <TextField
-            select
-            label="Price list item"
-            value={code}
-            onChange={(event) => setCode(event.target.value)}
-            className="item"
-            size="small"
-            disabled={!prices.data}
-            slotProps={{ htmlInput: { 'data-testid': 'invoice-line-item-select' } }}
-          >
-            {(prices.data?.items ?? []).map((item) => (
-              <MenuItem key={item.code} value={item.code}>
-                {item.name} · {formatCents(item.unitPriceCents, prices.data?.currency ?? invoice.currency)}
-              </MenuItem>
-            ))}
-          </TextField>
-          <TextField
-            label="Qty"
-            type="number"
-            value={quantity}
-            onChange={(event) => setQuantity(event.target.value)}
-            className="quantity"
-            size="small"
-            error={!validQuantity}
-            slotProps={{ htmlInput: { min: 1, step: 1, 'data-testid': 'invoice-line-quantity-input' } }}
-          />
-          <Button
-            type="submit"
-            variant="outlined"
-            startIcon={<AddIcon />}
-            disabled={!code || !validQuantity || busy}
-            data-testid="add-invoice-line-button"
-          >
-            Add line
-          </Button>
-        </Stack>
-      )}
+      {isDraft && <AddLineForm prices={prices.data} currency={invoice.currency} busy={busy} onAdd={add} />}
 
       {failed && (
         <Alert severity="error" onClose={resetEdits} data-testid="invoice-error">

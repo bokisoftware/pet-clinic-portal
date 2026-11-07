@@ -1,0 +1,31 @@
+import './TrendSummary.css';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import { formatKg } from '../../../../../../lib/format';
+import { StatusDot } from '../../../../../../components/ui/StatusDot';
+import { VERDICT_LABEL } from '../WeightTrendChart.constants';
+import { formatSlope } from '../WeightTrendChart.helpers';
+import type { Props } from './TrendSummary.types';
+
+export function TrendSummary({ trend }: Props) {
+  const last = trend.history.at(-1);
+  return (
+    <Stack direction="row" className="trend-summary">
+      <Typography variant="h5" component="p" className="latest" data-testid="weight-latest">
+        {last ? formatKg(last.kg) : ''}
+      </Typography>
+      {trend.slopeKgPerMonth !== null && trend.verdict && (
+        <Typography variant="body2" className="muted" data-testid="weight-slope">
+          {VERDICT_LABEL[trend.verdict]} · {formatSlope(trend.slopeKgPerMonth)}
+        </Typography>
+      )}
+      {trend.anomaly && trend.expectedKg !== null && (
+        <StatusDot
+          tone="error"
+          label={`Off trend, expected ${formatKg(trend.expectedKg)}`}
+          testId="weight-anomaly"
+        />
+      )}
+    </Stack>
+  );
+}

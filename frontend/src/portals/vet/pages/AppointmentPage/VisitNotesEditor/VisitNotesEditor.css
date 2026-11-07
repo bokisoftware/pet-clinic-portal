@@ -15,57 +15,7 @@
     white-space: nowrap;
   }
 
-  .dictate.listening {
-    color: var(--mui-palette-error-main);
-  }
-
-  .dictate.listening .MuiButton-startIcon {
-    animation: visit-notes-pulse 1.2s ease-in-out infinite;
-  }
-
-  @keyframes visit-notes-pulse {
-    0%,
-    100% {
-      opacity: 1;
-    }
-
-    50% {
-      opacity: 0.35;
-    }
-  }
-
-  .draft {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding-top: 20px;
-    border-top: 1px solid var(--mui-palette-divider);
-  }
-
-  .medications {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    align-items: flex-start;
-  }
-
-  .medication {
-    display: flex;
-    align-self: stretch;
-    gap: 8px;
-    align-items: center;
-  }
-
-  .medication .MuiTextField-root:first-child {
-    flex: 1 1 auto;
-  }
-
   @media (width <= 719px) {
     padding: 16px;
-
-    .medication {
-      flex-direction: column;
-      align-items: stretch;
-    }
   }
 }

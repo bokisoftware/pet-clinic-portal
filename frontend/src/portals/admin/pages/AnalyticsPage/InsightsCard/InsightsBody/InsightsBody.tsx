@@ -1,3 +1,4 @@
+import './InsightsBody.css';
 import Chip from '@mui/material/Chip';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
@@ -11,7 +12,7 @@ import type { Props } from './InsightsBody.types';
 
 export function InsightsBody({ insights, regenerateFailed, highlight, onSelect, onAsk, askDisabled }: Props) {
   return (
-    <>
+    <div className="insights-body">
       {regenerateFailed && (
         <Typography variant="body2" className="note" data-testid="analytics-insights-regenerate-error">
           A new analysis could not be written; this is the earlier one.
@@ -67,6 +68,6 @@ export function InsightsBody({ insights, regenerateFailed, highlight, onSelect, 
           ))}
         </Stack>
       )}
-    </>
+    </div>
   );
 }

@@ -25,18 +25,6 @@
     white-space: nowrap;
   }
 
-  .drafts {
-    gap: 8px;
-  }
-
-  .draft {
-    justify-content: space-between;
-  }
-
-  .amount {
-    font-variant-numeric: tabular-nums;
-  }
-
   @media (width <= 1099px) {
     .columns {
       flex-direction: column;

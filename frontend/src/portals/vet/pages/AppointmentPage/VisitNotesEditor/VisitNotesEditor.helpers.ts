@@ -33,3 +33,15 @@ export function visitData(draft: Draft): VisitData {
 export function occurredAt(appointment: Appointment): string {
   return new Date(Math.min(Date.now(), Date.parse(appointment.startsAt))).toISOString();
 }
+
+export function draftComplete(draft: Draft): boolean {
+  return (
+    draft.diagnosis.trim().length > 0 &&
+    draft.medications.every(
+      (medication) =>
+        medication.name.trim() &&
+        medication.dosage.trim() &&
+        (!medication.durationDays || Number(medication.durationDays) >= 1),
+    )
+  );
+}

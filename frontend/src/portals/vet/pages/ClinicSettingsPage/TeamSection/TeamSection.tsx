@@ -10,7 +10,6 @@ import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
-import Typography from '@mui/material/Typography';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import PersonAddIcon from '@mui/icons-material/PersonAddAlt1Outlined';
 import { errorMessage } from '../../../../../api/problems';
@@ -27,6 +26,7 @@ import {
   updateStaffMemberMutation,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Member, Props, MenuTarget } from './TeamSection.types';
+import { MemberName } from './MemberName';
 import { useSheet } from '../../../../../lib/useSheet';
 
 export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
@@ -41,6 +41,18 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
     update.mutate({ path: { id: clinicId, userId: member.id }, body: { isManager: value } });
   }
 
+  function actionsFor(member: Member) {
+    if (!isManager || !member.isActive || member.id === currentUserId) return null;
+    return (
+      <IconButton
+        aria-label={`Actions for ${member.displayName}`}
+        onClick={(event) => setMenu({ anchor: event.currentTarget, member })}
+      >
+        <MoreVertIcon fontSize="small" />
+      </IconButton>
+    );
+  }
+
   const columns: Column<Member>[] = [
     {
       key: 'name',
@@ -48,17 +60,7 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
       sortValue: (member) => member.displayName,
       render: (member) => (
         <Stack className="who">
-          <Typography variant="body2" className="name">
-            {member.displayName}
-            {member.id === currentUserId && (
-              <Typography component="span" className="you">
-                You
-              </Typography>
-            )}
-          </Typography>
-          <Typography variant="caption" className="email">
-            {member.email}
-          </Typography>
+          <MemberName member={member} isYou={member.id === currentUserId} />
         </Stack>
       ),
     },
@@ -103,15 +105,7 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
       key: 'actions',
       header: '',
       align: 'right',
-      render: (member) =>
-        isManager && member.isActive && member.id !== currentUserId ? (
-          <IconButton
-            aria-label={`Actions for ${member.displayName}`}
-            onClick={(event) => setMenu({ anchor: event.currentTarget, member: member })}
-          >
-            <MoreVertIcon fontSize="small" />
-          </IconButton>
-        ) : null,
+      render: actionsFor,
     },
   ];
 
@@ -146,20 +140,10 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
             phoneCard={(member) => (
               <Stack direction="row" className="member-card">
                 <Stack className="who">
-                  <Typography variant="body2" className="name">
-                    {member.displayName}
-                    {member.id === currentUserId && (
-                      <Typography component="span" className="you">
-                        You
-                      </Typography>
-                    )}
-                  </Typography>
-                  <Typography variant="caption" className="email">
-                    {member.email}
-                  </Typography>
+                  <MemberName member={member} isYou={member.id === currentUserId} />
                   <StatusDot label={memberLabel(member)} tone={memberTone(member)} />
                 </Stack>
-                {columns.find((column) => column.key === 'actions')?.render(member)}
+                {actionsFor(member)}
               </Stack>
             )}
           />

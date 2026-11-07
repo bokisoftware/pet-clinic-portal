@@ -1,0 +1,13 @@
+.trend-summary {
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+
+  .latest {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .muted {
+    color: var(--mui-palette-text-secondary);
+  }
+}

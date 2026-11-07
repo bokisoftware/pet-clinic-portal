@@ -1,3 +1,4 @@
+import './ClinicalFields.css';
 import { RecordChoiceField } from '../RecordChoiceField';
 import { RecordTextField } from '../RecordTextField';
 import { VisitMedications } from '../VisitMedications';
@@ -6,7 +7,7 @@ import type { KindFieldsProps } from '../RecordFormDialog.types';
 
 export function ClinicalFields({ kind, control, species, refineAction }: KindFieldsProps) {
   return (
-    <>
+    <div className="clinical-fields">
       {kind === 'visit' && (
         <>
           <RecordTextField
@@ -122,6 +123,6 @@ export function ClinicalFields({ kind, control, species, refineAction }: KindFie
           />
         </>
       )}
-    </>
+    </div>
   );
 }

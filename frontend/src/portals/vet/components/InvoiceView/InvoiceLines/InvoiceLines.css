@@ -1,0 +1,36 @@
+.invoice-lines {
+  border: 1px solid var(--mui-palette-divider);
+  border-radius: 12px;
+
+  .muted {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .description {
+    min-width: 160px;
+  }
+
+  .remove-cell {
+    width: 48px;
+    padding-left: 0;
+    padding-right: 8px;
+  }
+
+  .total .MuiTableCell-root {
+    border-bottom: 0;
+    color: var(--mui-palette-text-primary);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  @media (width <= 719px) {
+    .price-col {
+      display: none;
+    }
+
+    .description.MuiTableCell-root {
+      min-width: 0;
+      white-space: normal;
+    }
+  }
+}

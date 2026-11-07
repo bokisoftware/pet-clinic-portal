@@ -1,3 +1,4 @@
+import './CampaignSide.css';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import { campaignErrorMessage } from '../../../../../../lib/campaigns';
@@ -14,7 +15,7 @@ export function CampaignSide({ editor, flat }: EditorPartProps) {
   const { preview, synced } = editor.audience;
   const { schedule } = sending;
   return (
-    <Stack className="side">
+    <Stack className="campaign-side">
       <EditorSection flat={flat} id="campaign-recipients" title="Recipients">
         <RecipientsCard
           preview={preview.data}

@@ -1,5 +1,5 @@
 import { DAY_MS } from './format';
-import type { Pet, PetSpecies } from '../api/generated';
+import { PetSpecies, type Pet } from '../api/generated';
 
 export function describeAge(birthDate: string | null, now: Date = new Date()): string | null {
   if (!birthDate) return null;
@@ -34,6 +34,15 @@ const SPECIES_LABEL: Record<PetSpecies, string> = {
   other: 'Other',
 };
 
+export const SPECIES_PLURAL: Record<PetSpecies, string> = {
+  dog: 'Dogs',
+  cat: 'Cats',
+  rabbit: 'Rabbits',
+  bird: 'Birds',
+  reptile: 'Reptiles',
+  other: 'Other pets',
+};
+
 function isSpecies(value: string): value is PetSpecies {
   return value in SPECIES_LABEL;
 }
@@ -41,3 +50,8 @@ function isSpecies(value: string): value is PetSpecies {
 export function speciesLabel(species: string): string {
   return isSpecies(species) ? SPECIES_LABEL[species] : species;
 }
+
+export const SPECIES_OPTIONS = Object.values(PetSpecies).map((value) => ({
+  value,
+  label: SPECIES_LABEL[value],
+}));

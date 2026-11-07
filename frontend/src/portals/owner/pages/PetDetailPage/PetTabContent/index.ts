@@ -1,0 +1,1 @@
+export { PetTabContent } from './PetTabContent';

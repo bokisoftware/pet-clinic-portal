@@ -1,20 +1,12 @@
 import '../../../../lib/zodMessages';
 import { PetSpecies } from '../../../../api/generated';
+import { SPECIES_PLURAL } from '../../../../lib/pets';
 import { zCreateCampaignRequest } from '../../../../api/generated/zod.gen';
 import type { TriState, FieldKey } from './CampaignEditorPage.types';
 
-const SPECIES_LABEL: Record<PetSpecies, string> = {
-  dog: 'Dogs',
-  cat: 'Cats',
-  rabbit: 'Rabbits',
-  bird: 'Birds',
-  reptile: 'Reptiles',
-  other: 'Other pets',
-};
-
 const { shape } = zCreateCampaignRequest;
 
-export const SPECIES = Object.values(PetSpecies).map((value) => ({ value, label: SPECIES_LABEL[value] }));
+export const SPECIES = Object.values(PetSpecies).map((value) => ({ value, label: SPECIES_PLURAL[value] }));
 
 export const NO_VISIT_MONTHS = ['3', '6', '12', '24'];
 

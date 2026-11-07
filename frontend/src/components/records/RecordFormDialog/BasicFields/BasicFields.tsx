@@ -1,3 +1,4 @@
+import './BasicFields.css';
 import { Controller } from 'react-hook-form';
 import { MedicationField } from '../MedicationField';
 import { RecordTextField } from '../RecordTextField';
@@ -5,7 +6,7 @@ import type { KindFieldsProps } from '../RecordFormDialog.types';
 
 export function BasicFields({ kind, control, species, refineAction }: KindFieldsProps) {
   return (
-    <>
+    <div className="basic-fields">
       {kind === 'weight' && (
         <RecordTextField
           control={control}
@@ -64,6 +65,6 @@ export function BasicFields({ kind, control, species, refineAction }: KindFields
           {refineAction('text')}
         </>
       )}
-    </>
+    </div>
   );
 }

@@ -1,0 +1,29 @@
+.add-line-form {
+  align-items: stretch;
+  gap: 8px;
+
+  .item {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .quantity {
+    flex: 0 0 88px;
+  }
+
+  .MuiButton-root {
+    flex: none;
+  }
+
+  @media (width <= 719px) {
+    flex-wrap: wrap;
+
+    .item {
+      flex-basis: 100%;
+    }
+
+    .quantity {
+      flex: 1 1 0;
+    }
+  }
+}

@@ -1,19 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PetRecord } from '../../../api/generated';
 import { formatCents, formatCalendarDate, hourIn } from '../../../lib/format';
-import { BOOKING_STEPS, durationFrom } from './booking';
+import { BOOKING_STEPS } from './booking';
 import { formatDayMonth, formatWeekdayDate } from './dates';
 import { speciesLabel } from '../../../lib/pets';
 import { RECORD_KIND_LABEL } from '../../../lib/records';
 import { formatKg, formatKgChange, weightSeries } from './weights';
 
 describe('owner booking helpers', () => {
-  it('accepts only the lengths the api offers and falls back to its default', () => {
-    const meta = { ownerRecordKinds: [], appointmentDurations: [15, 30, 60], defaultAppointmentDuration: 30 };
-    expect(durationFrom('15', meta)).toBe(15);
-    expect(durationFrom('60', meta)).toBe(60);
-    expect(durationFrom('45', meta)).toBe(30);
-    expect(durationFrom(null, meta)).toBe(30);
+  it('names the five wizard steps', () => {
     expect(BOOKING_STEPS).toEqual(['Pet', 'Vet', 'Time', 'Reason', 'Review']);
   });
 });

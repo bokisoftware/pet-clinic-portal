@@ -1,0 +1,8 @@
+.campaign-main {
+  gap: 16px;
+  min-width: 0;
+
+  .muted {
+    color: var(--mui-palette-text-secondary);
+  }
+}

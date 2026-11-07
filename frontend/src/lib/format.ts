@@ -44,17 +44,11 @@ export function clinicTimeNote(iso: string, clinicTimeZone: string | undefined):
 }
 
 export function dateIsoIn(iso: string, timeZone?: string): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    timeZone,
-  }).format(new Date(iso));
+  return isoDate(new Date(iso), timeZone);
 }
 
-export function todayIso(): string {
-  const today = new Date();
-  return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+export function todayIso(timeZone?: string): string {
+  return isoDate(new Date(), timeZone ?? displayZone(undefined));
 }
 
 export function nowLocalInput(): string {

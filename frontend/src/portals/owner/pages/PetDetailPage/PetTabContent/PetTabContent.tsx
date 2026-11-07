@@ -1,0 +1,40 @@
+import './PetTabContent.css';
+import { FileGallery } from '../../../../../components/files/FileGallery';
+import { QueryView } from '../../../../../components/ui/QueryView';
+import { PetAppointments } from '../PetAppointments';
+import { PetInvoices } from '../PetInvoices';
+import { PetOverview } from '../PetOverview';
+import { PetRecords } from '../PetRecords';
+import type { Props } from './PetTabContent.types';
+
+export function PetTabContent({ tab, pet, queries, timeZone, userId }: Props) {
+  const petId = pet.id;
+  return (
+    <div className="pet-tab-content">
+      {(tab === 'overview' || tab === 'records') && (
+        <QueryView query={queries.records} loading="Loading records" error="Records could not be loaded.">
+          {(records) =>
+            tab === 'overview' ? (
+              <PetOverview petId={petId} records={records} />
+            ) : (
+              <PetRecords petId={petId} records={records} />
+            )
+          }
+        </QueryView>
+      )}
+      {tab === 'appointments' && (
+        <QueryView
+          query={queries.appointments}
+          loading="Loading appointments"
+          error="Appointments could not be loaded."
+        >
+          {(appointments) => <PetAppointments pet={pet} appointments={appointments} timeZone={timeZone} />}
+        </QueryView>
+      )}
+      {tab === 'invoices' && <PetInvoices petId={petId} />}
+      {tab === 'files' && (
+        <FileGallery scope={{ petId }} canDelete={(file) => file.uploadedByUserId === userId} />
+      )}
+    </div>
+  );
+}

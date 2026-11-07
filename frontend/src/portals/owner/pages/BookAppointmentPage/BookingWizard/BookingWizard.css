@@ -1,0 +1,56 @@
+.booking-wizard {
+  gap: 16px;
+
+  .stepper {
+    padding: 4px 0 8px;
+  }
+
+  .step {
+    padding: 20px;
+  }
+
+  .error {
+    margin-top: 16px;
+  }
+
+  .footer {
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  @media (width <= 719px) {
+    flex: 1 1 auto;
+
+    .stepper .inactive .MuiStepLabel-labelContainer {
+      display: none;
+    }
+
+    .stepper .MuiStepButton-root {
+      margin: 0;
+      padding: 8px 4px;
+    }
+
+    .stepper .MuiStepConnector-root {
+      min-width: 8px;
+    }
+
+    .step {
+      padding: 16px;
+    }
+
+    .footer {
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
+      margin: auto calc(-1 * var(--page-pad)) -32px;
+      padding: 12px var(--page-pad) calc(12px + env(safe-area-inset-bottom));
+      background: var(--mui-palette-background-paper);
+      border-top: 1px solid var(--mui-palette-divider);
+    }
+
+    .footer .MuiButton-root {
+      flex: 1 1 0;
+      min-height: 44px;
+    }
+  }
+}

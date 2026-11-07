@@ -1,0 +1,22 @@
+.thread-composer {
+  gap: 8px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--mui-palette-divider);
+
+  .photo-input {
+    display: none;
+  }
+
+  .composer-actions {
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  @media (width <= 719px) {
+    padding-inline: 16px;
+
+    .composer-actions {
+      justify-content: space-between;
+    }
+  }
+}

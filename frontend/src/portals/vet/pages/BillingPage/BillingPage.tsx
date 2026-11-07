@@ -43,7 +43,7 @@ export function BillingPage() {
     {
       key: 'status',
       header: 'Status',
-      render: (invoice) => <StatusDot {...invoiceStatus(invoice.status, 'staff')} />,
+      render: (invoice) => <StatusDot {...invoiceStatus(invoice.status, 'vet')} />,
     },
     {
       key: 'total',
@@ -80,7 +80,7 @@ export function BillingPage() {
       <MenuItem value="">All invoices</MenuItem>
       {ALL_INVOICE_STATUSES.map((option) => (
         <MenuItem key={option} value={option}>
-          {invoiceLabel(option, 'staff')}
+          {invoiceLabel(option, 'vet')}
         </MenuItem>
       ))}
     </TextField>
@@ -156,7 +156,7 @@ export function BillingPage() {
                   <Typography variant="body2" className="muted">
                     {invoice.petName} · {formatDate(invoice.issuedAt ?? invoice.createdAt)}
                   </Typography>
-                  <StatusDot {...invoiceStatus(invoice.status, 'staff')} />
+                  <StatusDot {...invoiceStatus(invoice.status, 'vet')} />
                 </Stack>
               </Stack>
             )}

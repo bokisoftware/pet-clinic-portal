@@ -1,0 +1,1 @@
+export { PatientTabContent } from './PatientTabContent';

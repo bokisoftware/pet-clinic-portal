@@ -1,6 +1,5 @@
 import './AppointmentTable.css';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { formatTime } from '../../../../lib/format';
@@ -10,8 +9,8 @@ import type { Column } from '../../../../components/ui/DataTable/DataTable.types
 import { PetAvatar } from '../../../../components/pets/PetAvatar';
 import { StatusDot } from '../../../../components/ui/StatusDot';
 import { appointmentStatusLabel, appointmentStatusTone } from '../../../../lib/status';
-import { canOwnerCancel } from '../../lib/appointments';
 import { formatWeekdayDate } from '../../lib/dates';
+import { RowActions } from './RowActions';
 import type { Props } from './AppointmentTable.types';
 
 export function AppointmentTable({
@@ -41,37 +40,7 @@ export function AppointmentTable({
   }
 
   function actions(appointment: Appointment) {
-    const upcoming =
-      (appointment.status === 'requested' || appointment.status === 'confirmed') &&
-      Date.parse(appointment.startsAt) > now;
-    const prepare = onPrepare && upcoming;
-    const cancel = canOwnerCancel(appointment, now);
-    if (!prepare && !cancel) return null;
-    return (
-      <Stack direction="row" className="actions">
-        {prepare && (
-          <Button
-            size="small"
-            className="prepare"
-            onClick={() => onPrepare(appointment)}
-            data-testid="prepare-button"
-          >
-            How to prepare
-          </Button>
-        )}
-        {cancel && (
-          <Button
-            size="small"
-            color="error"
-            className="cancel"
-            onClick={() => onCancel(appointment)}
-            data-testid="cancel-appointment-button"
-          >
-            Cancel
-          </Button>
-        )}
-      </Stack>
-    );
+    return <RowActions appointment={appointment} now={now} onCancel={onCancel} onPrepare={onPrepare} />;
   }
 
   function petCell(appointment: Appointment) {

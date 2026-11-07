@@ -1,0 +1,1 @@
+export { TrendTip } from './TrendTip';

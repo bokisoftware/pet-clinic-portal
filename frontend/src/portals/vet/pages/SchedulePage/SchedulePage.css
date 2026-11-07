@@ -1,25 +1,4 @@
 .schedule-page {
-  .switches {
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .navigation {
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 4px 8px;
-    margin-bottom: 16px;
-  }
-
-  .range {
-    flex: 1 1 auto;
-    margin-left: 4px;
-  }
-
-  .date-field {
-    width: 170px;
-  }
-
   .refreshing {
     margin-bottom: 8px;
     border-radius: 2px;
@@ -28,17 +7,5 @@
   .calendar-area.stale {
     opacity: 0.45;
     pointer-events: none;
-  }
-
-  @media (width <= 719px) {
-    .range {
-      flex-basis: 100%;
-      order: 5;
-      margin-left: 0;
-    }
-
-    .date-field {
-      flex: 1 1 auto;
-    }
   }
 }

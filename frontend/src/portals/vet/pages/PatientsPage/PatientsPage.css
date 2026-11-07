@@ -17,8 +17,4 @@
   .contact {
     color: var(--mui-palette-text-secondary);
   }
-
-  .species-filter {
-    min-width: 150px;
-  }
 }

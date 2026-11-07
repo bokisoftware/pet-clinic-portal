@@ -60,3 +60,7 @@ export function submitLabelOf(extracted: boolean, reading: boolean): string {
   if (extracted) return 'Add selected';
   return reading ? 'Reading' : 'Read document';
 }
+
+export function skippedText(dropped: number): string {
+  return dropped === 1 ? '1 entry skipped' : `${dropped} entries skipped`;
+}

@@ -19,7 +19,7 @@ import { dateOf } from './PatientInvoices.helpers';
 
 export function PatientInvoices({ petId }: Props) {
   function statusOf(invoice: InvoiceSummaryResponse) {
-    return <StatusDot tone={invoiceTone(invoice.status)} label={invoiceLabel(invoice.status, 'staff')} />;
+    return <StatusDot tone={invoiceTone(invoice.status)} label={invoiceLabel(invoice.status, 'vet')} />;
   }
 
   const invoices = useQuery(listPetInvoicesOptions({ path: { petId } }));

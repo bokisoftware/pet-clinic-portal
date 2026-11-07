@@ -1,4 +1,5 @@
 import type { AssistantAnswer, AssistantMessage, AssistantThread } from '../../../../api/generated';
+import type { BookingSearch } from '../../../../app/paths.types';
 import type { ChatReply, ChatMessage } from './AssistantPage.types';
 
 export function toChatMessage(message: AssistantMessage): ChatMessage {
@@ -39,4 +40,13 @@ export function threadAfterAnswer(
     },
     messages,
   };
+}
+
+export function chatKey(conversationId: string | undefined, petId: string | undefined): string {
+  return conversationId ?? `new:${petId ?? ''}`;
+}
+
+export function bookingFor(petId: string, reply: ChatReply): BookingSearch {
+  const duration = reply.suggestedAppointment?.durationMinutes;
+  return duration ? { petId, duration } : { petId };
 }

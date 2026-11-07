@@ -24,16 +24,6 @@
     color: var(--mui-palette-text-secondary);
   }
 
-  .actions {
-    justify-content: flex-end;
-    gap: 4px;
-  }
-
-  .cancel,
-  .prepare {
-    white-space: nowrap;
-  }
-
   .appointment-table-card {
     gap: 2px;
   }

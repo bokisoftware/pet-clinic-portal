@@ -4,7 +4,7 @@ import Stack from '@mui/material/Stack';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-import { CHART_HEIGHT, MARGIN, labelEvery, niceMax, ticks } from '../../charts/chartScale';
+import { CHART_HEIGHT, MARGIN, labelEvery, niceMax, ticks } from '../../../../lib/chartScale';
 import { useElementWidth } from '../../../../lib/useElementWidth';
 import { ChartLegend } from '../ChartLegend';
 import type { Props } from './BarChart.types';

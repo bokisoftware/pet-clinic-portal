@@ -1,0 +1,27 @@
+.message-section {
+  display: contents;
+
+  .channels {
+    gap: 4px;
+  }
+
+  .switches {
+    flex-wrap: wrap;
+    gap: 8px 24px;
+  }
+
+  .cta {
+    gap: 12px;
+  }
+
+  .cta > .MuiTextField-root {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  @media (width <= 719px) {
+    .cta {
+      flex-direction: column;
+    }
+  }
+}

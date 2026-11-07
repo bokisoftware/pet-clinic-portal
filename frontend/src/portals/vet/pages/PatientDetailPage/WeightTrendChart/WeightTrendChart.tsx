@@ -2,107 +2,37 @@ import './WeightTrendChart.css';
 import { useElementWidth } from '../../../../../lib/useElementWidth';
 import { useState, type PointerEvent } from 'react';
 import Box from '@mui/material/Box';
-import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-import { DAY_MS, formatKg } from '../../../../../lib/format';
-import { StatusDot } from '../../../../../components/ui/StatusDot';
-import { cssVars } from '../../../../../lib/cssVars';
-import type { Props, PlotPoint, WeightPoint } from './WeightTrendChart.types';
-import { HEIGHT, PAD, DAYS_PER_MONTH, VERDICT_LABEL } from './WeightTrendChart.constants';
-import { formatSlope, formatDay, formatMonth, niceStep, tickAnchor } from './WeightTrendChart.helpers';
+import { nearestIndex, pointerX } from '../../../../../lib/chartScale';
+import type { Props } from './WeightTrendChart.types';
+import { HEIGHT, PAD } from './WeightTrendChart.constants';
+import { formatMonth, tickAnchor, trendPlot } from './WeightTrendChart.helpers';
+import { TrendLegend } from './TrendLegend';
+import { TrendSummary } from './TrendSummary';
+import { TrendTip } from './TrendTip';
 
 export function WeightTrendChart({ trend }: Props) {
   const { ref, width } = useElementWidth<HTMLDivElement>();
   const [hovered, setHovered] = useState<number | null>(null);
-
-  const history: PlotPoint[] = trend.history.map((point) => ({
-    time: Date.parse(point.measuredAt),
-    kg: point.kg,
-    projected: false,
-  }));
-  const projection: PlotPoint[] = trend.projection.map((point) => ({
-    time: Date.parse(point.measuredAt),
-    kg: point.kg,
-    projected: true,
-  }));
-  const anchor = projection[0];
-  const first = history[0];
-  const slopePerDay = trend.slopeKgPerMonth === null ? null : trend.slopeKgPerMonth / DAYS_PER_MONTH;
-  const trendLine =
-    anchor && first && slopePerDay !== null
-      ? [
-          { time: first.time, kg: anchor.kg + slopePerDay * ((first.time - anchor.time) / DAY_MS) },
-          { time: anchor.time, kg: anchor.kg },
-        ]
-      : [];
-  const hoverable = [...history, ...projection.slice(1)];
-
-  const kgs = [...hoverable, ...trendLine].map((point) => point.kg);
-  if (trend.expectedKg !== null) kgs.push(trend.expectedKg);
-  const rawMin = Math.min(...kgs);
-  const rawMax = Math.max(...kgs);
-  const step = niceStep(Math.max(rawMax - rawMin, 0.4));
-  const min = Math.floor((rawMin - step * 0.25) / step) * step;
-  const max = Math.ceil((rawMax + step * 0.25) / step) * step;
-  const ticks: number[] = [];
-  for (let tick = min; tick <= max + step / 2; tick += step) ticks.push(Number(tick.toFixed(3)));
-
-  const times = hoverable.map((point) => point.time);
-  const start = Math.min(...times);
-  const end = Math.max(...times);
-  const innerWidth = Math.max(width - PAD.left - PAD.right, 1);
-  const innerHeight = HEIGHT - PAD.top - PAD.bottom;
-  const x = (time: number) =>
-    PAD.left + (end === start ? innerWidth / 2 : ((time - start) / (end - start)) * innerWidth);
-  const y = (kg: number) => PAD.top + (1 - (kg - min) / (max - min)) * innerHeight;
-  const path = (points: WeightPoint[]) =>
-    points
-      .map(
-        (point, index) => `${index === 0 ? 'M' : 'L'}${x(point.time).toFixed(1)},${y(point.kg).toFixed(1)}`,
-      )
-      .join(' ');
-
-  const tickCount = width < 480 ? 3 : 5;
-  const timeTicks =
-    end === start
-      ? [start]
-      : Array.from({ length: tickCount }, (_, index) => start + ((end - start) * index) / (tickCount - 1));
-
+  const plot = trendPlot(trend, width);
+  const { history, projection, anchor, trendLine, hoverable, ticks, timeTicks, x, y, path, bottom } = plot;
   const last = history.at(-1);
   const shown = hovered === null ? null : hoverable[hovered];
+  const anomalyAt = trend.anomaly ? history.length - 1 : -1;
 
   function onPointerMove(event: PointerEvent<SVGSVGElement>) {
-    const box = event.currentTarget.getBoundingClientRect();
-    const pointerX = event.clientX - box.left;
-    let nearest = 0;
-    hoverable.forEach((point, index) => {
-      const best = hoverable[nearest];
-      if (best && Math.abs(x(point.time) - pointerX) < Math.abs(x(best.time) - pointerX)) nearest = index;
-    });
-    setHovered(nearest);
+    setHovered(
+      nearestIndex(
+        hoverable.map((point) => x(point.time)),
+        pointerX(event),
+      ),
+    );
   }
 
   return (
     <Stack className="weight-trend-chart" data-testid="weight-trend-chart">
-      <Stack direction="row" className="summary">
-        <Typography variant="h5" component="p" className="latest" data-testid="weight-latest">
-          {last ? formatKg(last.kg) : ''}
-        </Typography>
-        {trend.slopeKgPerMonth !== null && trend.verdict && (
-          <Typography variant="body2" className="muted" data-testid="weight-slope">
-            {VERDICT_LABEL[trend.verdict]} · {formatSlope(trend.slopeKgPerMonth)}
-          </Typography>
-        )}
-        {trend.anomaly && trend.expectedKg !== null && (
-          <StatusDot
-            tone="error"
-            label={`Off trend, expected ${formatKg(trend.expectedKg)}`}
-            testId="weight-anomaly"
-          />
-        )}
-      </Stack>
+      <TrendSummary trend={trend} />
       <Box ref={ref} className="plot">
         {width > 0 && last && (
           <svg
@@ -133,13 +63,7 @@ export function WeightTrendChart({ trend }: Props) {
               </text>
             ))}
             {anchor && (
-              <line
-                className="now"
-                x1={x(anchor.time)}
-                x2={x(anchor.time)}
-                y1={PAD.top}
-                y2={PAD.top + innerHeight}
-              />
+              <line className="now" x1={x(anchor.time)} x2={x(anchor.time)} y1={PAD.top} y2={bottom} />
             )}
             {trendLine.length > 0 && <path className="trend" d={path(trendLine)} />}
             {projection.length > 1 && <path className="projection" d={path(projection)} />}
@@ -147,10 +71,10 @@ export function WeightTrendChart({ trend }: Props) {
             {history.map((point, index) => (
               <circle
                 key={point.time}
-                className={clsx('point', trend.anomaly && index === history.length - 1 && 'anomaly')}
+                className={clsx('point', index === anomalyAt && 'anomaly')}
                 cx={x(point.time)}
                 cy={y(point.kg)}
-                r={trend.anomaly && index === history.length - 1 ? 5 : 3}
+                r={index === anomalyAt ? 5 : 3}
               />
             ))}
             {trend.anomaly && trend.expectedKg !== null && (
@@ -158,13 +82,7 @@ export function WeightTrendChart({ trend }: Props) {
             )}
             {shown && (
               <>
-                <line
-                  className="cursor"
-                  x1={x(shown.time)}
-                  x2={x(shown.time)}
-                  y1={PAD.top}
-                  y2={PAD.top + innerHeight}
-                />
+                <line className="cursor" x1={x(shown.time)} x2={x(shown.time)} y1={PAD.top} y2={bottom} />
                 <circle
                   className={clsx('focus', shown.projected && 'projected')}
                   cx={x(shown.time)}
@@ -175,41 +93,9 @@ export function WeightTrendChart({ trend }: Props) {
             )}
           </svg>
         )}
-        {shown && (
-          <Paper
-            elevation={3}
-            className={clsx('tip', x(shown.time) > width / 2 && 'left')}
-            ref={cssVars({ '--tip-x': `${x(shown.time)}px`, '--tip-y': `${y(shown.kg)}px` })}
-          >
-            <Typography variant="body2" className="tip-value">
-              {formatKg(shown.kg)}
-            </Typography>
-            <Typography variant="caption" className="muted">
-              {shown.projected ? `Projected · ${formatDay(shown.time)}` : formatDay(shown.time)}
-            </Typography>
-          </Paper>
-        )}
+        {shown && <TrendTip point={shown} plot={plot} width={width} />}
       </Box>
-      <Stack direction="row" className="legend" component="ul" aria-label="Legend">
-        <Box component="li" className="key measured-key">
-          Measured
-        </Box>
-        {trendLine.length > 0 && (
-          <Box component="li" className="key trend-key">
-            Trend
-          </Box>
-        )}
-        {projection.length > 1 && (
-          <Box component="li" className="key projection-key">
-            Next 90 days
-          </Box>
-        )}
-        {trend.anomaly && (
-          <Box component="li" className="key expected-key">
-            Expected
-          </Box>
-        )}
-      </Stack>
+      <TrendLegend trend={trend} plot={plot} />
     </Stack>
   );
 }

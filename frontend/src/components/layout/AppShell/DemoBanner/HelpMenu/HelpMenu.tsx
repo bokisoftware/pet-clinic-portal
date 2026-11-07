@@ -1,3 +1,4 @@
+import './HelpMenu.css';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Menu from '@mui/material/Menu';
@@ -20,6 +21,7 @@ export function HelpMenu({ anchor, portal, onClose, onScenarios, onEvents }: Pro
 
   return (
     <Menu
+      className="help-menu"
       anchorEl={anchor}
       open={anchor !== null}
       onClose={onClose}
