@@ -48,7 +48,12 @@ describe('BudgetedProvider', () => {
 
   it('searches the stored knowledge with the model that embedded it, whatever the budget', async () => {
     const limits = budget(false);
-    const wrapped = new BudgetedProvider(provider('real', true), provider('fallback', false), limits, () => undefined);
+    const wrapped = new BudgetedProvider(
+      provider('real', true),
+      provider('fallback', false),
+      limits,
+      () => undefined,
+    );
     expect(await wrapped.embed(['x'], 'query')).toEqual([[4]]);
     expect(await wrapped.rerank?.('q', ['a', 'b'])).toEqual([5, 5]);
     expect(limits.allow).not.toHaveBeenCalled();

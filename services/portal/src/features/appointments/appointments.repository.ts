@@ -12,8 +12,10 @@ import { owners } from '../../db/schema/owners.js';
 import { pets } from '../../db/schema/pets.js';
 import { users } from '../../db/schema/users.js';
 import { inClinic } from '../../db/scoped.js';
+import { OPEN_STATUSES } from '../../common/appointment-status.js';
 
-export const OPEN_STATUSES = ['requested', 'confirmed'] as const;
+export type OpenAppointments = { startingFrom: Date; vetUserId?: string; petId?: string };
+export type Cancellation = { byUserId: string; reason: string };
 
 export type AppointmentView = {
   appointment: Appointment;
@@ -67,26 +69,7 @@ export interface AppointmentsRepo {
     patch: Partial<NewAppointment>,
   ): Promise<Appointment | undefined>;
   findOpenForVetBetween(clinicId: string, vetUserId: string, from: Date, to: Date): Promise<Appointment[]>;
-  cancelOpenInClinic(
-    clinicId: string,
-    after: Date,
-    cancelledByUserId: string,
-    reason: string,
-  ): Promise<Appointment[]>;
-  cancelOpenForVet(
-    clinicId: string,
-    vetUserId: string,
-    after: Date,
-    cancelledByUserId: string,
-    reason: string,
-  ): Promise<Appointment[]>;
-  cancelFutureForPet(
-    clinicId: string,
-    petId: string,
-    after: Date,
-    cancelledByUserId: string,
-    reason: string,
-  ): Promise<Appointment[]>;
+  cancelOpen(clinicId: string, which: OpenAppointments, cancellation: Cancellation): Promise<Appointment[]>;
   findConfirmedStartingAllClinics(from: Date, to: Date): Promise<ConfirmedStarting[]>;
   countForAdmin(filters: AdminFilters): Promise<number>;
   noShowTotalsForAdmin(filters: AdminFilters): Promise<{ completed: number; noShow: number }>;
@@ -230,7 +213,7 @@ export class AppointmentsRepository implements AppointmentsRepo {
           appointments,
           clinicId,
           eq(appointments.vetUserId, vetUserId),
-          inArray(appointments.status, [...OPEN_STATUSES]),
+          inArray(appointments.status, OPEN_STATUSES),
           lt(appointments.startsAt, to),
           gt(appointments.endsAt, from),
         ),
@@ -238,65 +221,26 @@ export class AppointmentsRepository implements AppointmentsRepo {
       .orderBy(appointments.startsAt);
   }
 
-  async cancelOpenInClinic(
+  async cancelOpen(
     clinicId: string,
-    after: Date,
-    cancelledByUserId: string,
-    reason: string,
+    which: OpenAppointments,
+    cancellation: Cancellation,
   ): Promise<Appointment[]> {
     return this.db
       .update(appointments)
-      .set({ status: 'cancelled', cancelledByUserId, cancelReason: reason })
+      .set({
+        status: 'cancelled',
+        cancelledByUserId: cancellation.byUserId,
+        cancelReason: cancellation.reason,
+      })
       .where(
         inClinic(
           appointments,
           clinicId,
-          inArray(appointments.status, [...OPEN_STATUSES]),
-          gte(appointments.startsAt, after),
-        ),
-      )
-      .returning();
-  }
-
-  async cancelOpenForVet(
-    clinicId: string,
-    vetUserId: string,
-    after: Date,
-    cancelledByUserId: string,
-    reason: string,
-  ): Promise<Appointment[]> {
-    return this.db
-      .update(appointments)
-      .set({ status: 'cancelled', cancelledByUserId, cancelReason: reason })
-      .where(
-        inClinic(
-          appointments,
-          clinicId,
-          eq(appointments.vetUserId, vetUserId),
-          inArray(appointments.status, [...OPEN_STATUSES]),
-          gte(appointments.startsAt, after),
-        ),
-      )
-      .returning();
-  }
-
-  async cancelFutureForPet(
-    clinicId: string,
-    petId: string,
-    after: Date,
-    cancelledByUserId: string,
-    reason: string,
-  ): Promise<Appointment[]> {
-    return this.db
-      .update(appointments)
-      .set({ status: 'cancelled', cancelledByUserId, cancelReason: reason })
-      .where(
-        inClinic(
-          appointments,
-          clinicId,
-          eq(appointments.petId, petId),
-          inArray(appointments.status, [...OPEN_STATUSES]),
-          gte(appointments.startsAt, after),
+          which.vetUserId === undefined ? undefined : eq(appointments.vetUserId, which.vetUserId),
+          which.petId === undefined ? undefined : eq(appointments.petId, which.petId),
+          inArray(appointments.status, OPEN_STATUSES),
+          gte(appointments.startsAt, which.startingFrom),
         ),
       )
       .returning();

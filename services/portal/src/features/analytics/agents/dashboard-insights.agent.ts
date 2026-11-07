@@ -82,7 +82,11 @@ export class DashboardInsightsAgent {
       {
         prompt: new URL('./dashboard-insights.md', import.meta.url),
         vars: { scope: request.scope, period: request.periodLabel },
-        message: JSON.stringify({ scope: request.scope, period: request.periodLabel, figures: request.figures }),
+        message: JSON.stringify({
+          scope: request.scope,
+          period: request.periodLabel,
+          figures: request.figures,
+        }),
         maxTokens: INSIGHTS_MAX_TOKENS,
         timeoutMs: INSIGHTS_TIMEOUT_MS,
       },

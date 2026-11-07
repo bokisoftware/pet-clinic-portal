@@ -1,5 +1,5 @@
 import type { Config } from '../common/config.js';
-import { formatDay } from '../common/notify-text.js';
+import { vaccinationDueText } from '../common/notify-text.js';
 import { addDays, utcDateIso, type Clock } from '../common/time.js';
 import type { RecordsRepo } from '../features/records/records.repository.js';
 import type { NotificationsService } from '../features/notifications/notifications.service.js';
@@ -19,15 +19,14 @@ export async function runVaccinationReminders(deps: VaccinationRemindersDeps): P
   const to = utcDateIso(addDays(now, deps.config.vaccinationReminderDays));
   const due = await deps.records.findVaccinationsDueAllClinics(from, to);
   let created = 0;
-  for (const d of due) {
+  for (const vaccination of due) {
     const result = await deps.notifications.notify({
-      clinicId: d.clinicId,
-      recipientUserId: d.ownerUserId,
+      clinicId: vaccination.clinicId,
+      recipientUserId: vaccination.ownerUserId,
       kind: 'vaccination.due',
-      title: `${d.petName}: ${d.vaccine} due on ${formatDay(d.nextDueAt)}`,
-      body: `${d.petName}'s ${d.vaccine} vaccination is due soon. Book a visit to keep it up to date.`,
-      data: { petId: d.petId, recordId: d.recordId },
-      dedupeKey: `vaccination.due:${d.recordId}`,
+      ...vaccinationDueText(vaccination.petName, vaccination.vaccine, vaccination.nextDueAt),
+      data: { petId: vaccination.petId, recordId: vaccination.recordId },
+      dedupeKey: `vaccination.due:${vaccination.recordId}`,
     });
     if (result) created++;
   }

@@ -18,31 +18,35 @@ import type { Static } from '@sinclair/typebox';
 export type ArticleInput = Static<typeof CreateArticleBody>;
 export type ArticleWithChunks = { article: KnowledgeArticle; chunkCount: number };
 
+export type AdminDeps = {
+  clinics: ClinicsRepo;
+  appointments: AppointmentsRepo;
+  pets: PetsRepo;
+  knowledge: KnowledgeRepo;
+  provider: ModelProvider;
+  clock: Clock;
+  log?: WarnLogger;
+};
+
 export class AdminService {
+  private readonly log: WarnLogger;
   private readonly analytics: AnalyticsAgent;
   private readonly articleDraft: ArticleDraftAgent;
 
-  constructor(
-    private readonly clinics: ClinicsRepo,
-    private readonly appointments: AppointmentsRepo,
-    private readonly pets: PetsRepo,
-    private readonly knowledge: KnowledgeRepo,
-    private readonly provider: ModelProvider,
-    private readonly clock: Clock,
-    private readonly log: WarnLogger = silentLogger,
-  ) {
-    this.analytics = new AnalyticsAgent(provider, this.analyticsSource());
-    this.articleDraft = new ArticleDraftAgent(provider);
+  constructor(private readonly deps: AdminDeps) {
+    this.log = deps.log ?? silentLogger;
+    this.analytics = new AnalyticsAgent(deps.provider, this.analyticsSource());
+    this.articleDraft = new ArticleDraftAgent(deps.provider);
   }
 
   async listClinics(): Promise<ClinicListRow[]> {
-    return this.clinics.listAll();
+    return this.deps.clinics.listAll();
   }
 
   async ask(question: string, clinicId?: string): Promise<AnalyticsAnswer> {
     const trimmed = question.trim();
     if (!trimmed) throw new ValidationError('Question is empty', [{ path: 'question', message: 'Required' }]);
-    const today = utcDateIso(this.clock.now());
+    const today = utcDateIso(this.deps.clock.now());
     const clinic = clinicId ? await this.requireClinic(clinicId) : null;
     return this.analytics.run(
       clinic
@@ -52,8 +56,8 @@ export class AdminService {
   }
 
   private analyticsSource(): AnalyticsSource {
-    const appointments = this.appointments;
-    const pets = this.pets;
+    const appointments = this.deps.appointments;
+    const pets = this.deps.pets;
     return {
       countAppointments: (f) => appointments.countForAdmin(f),
       noShowRate: async (f: RangeFilter) => {
@@ -75,8 +79,8 @@ export class AdminService {
 
   async listArticles(): Promise<ArticleWithChunks[]> {
     const [articles, counts] = await Promise.all([
-      this.knowledge.listAll(),
-      this.knowledge.countChunksByArticle(),
+      this.deps.knowledge.listAll(),
+      this.deps.knowledge.countChunksByArticle(),
     ]);
     return articles.map((article) => ({ article, chunkCount: counts.get(article.id) ?? 0 }));
   }
@@ -85,19 +89,19 @@ export class AdminService {
     await this.assertClinic(input.clinicId);
     const body = input.body.trim();
     const chunks = await this.embedOrNothing(body);
-    const article = await this.knowledge.create({
+    const article = await this.deps.knowledge.create({
       clinicId: input.clinicId ?? null,
       title: input.title.trim(),
       body,
       species: input.species ?? null,
       published: input.published ?? false,
     });
-    const chunkCount = await this.knowledge.replaceChunks(article.id, chunks);
+    const chunkCount = await this.deps.knowledge.replaceChunks(article.id, chunks);
     return { article, chunkCount };
   }
 
   async updateArticle(id: string, patch: Partial<ArticleInput>): Promise<ArticleWithChunks> {
-    const existing = await this.knowledge.findById(id);
+    const existing = await this.deps.knowledge.findById(id);
     if (!existing) throw new NotFoundError('Article not found');
     const newBody = patch.body?.trim();
     const chunks =
@@ -109,11 +113,11 @@ export class AdminService {
     if (patch.species !== undefined) changes.species = patch.species;
     if (patch.published !== undefined) changes.published = patch.published;
     if (patch.clinicId !== undefined) changes.clinicId = patch.clinicId;
-    const article = await this.knowledge.update(id, changes);
+    const article = await this.deps.knowledge.update(id, changes);
     if (!article) throw new NotFoundError('Article not found');
     const chunkCount = chunks
-      ? await this.knowledge.replaceChunks(article.id, chunks)
-      : await this.knowledge.countChunks(id);
+      ? await this.deps.knowledge.replaceChunks(article.id, chunks)
+      : await this.deps.knowledge.countChunks(id);
     return { article, chunkCount };
   }
 
@@ -124,7 +128,7 @@ export class AdminService {
   }
 
   private async embedOrNothing(body: string): Promise<EmbeddedChunk[]> {
-    return embedArticle(this.provider, body).catch((error: unknown) => {
+    return embedArticle(this.deps.provider, body).catch((error: unknown) => {
       this.log.warn({ err: errorMessage(error) }, 'article saved without embeddings');
       return [];
     });
@@ -132,10 +136,10 @@ export class AdminService {
 
   async reindexKnowledge(): Promise<{ articles: number; chunks: number }> {
     let chunkTotal = 0;
-    const articles = await this.knowledge.listAll();
+    const articles = await this.deps.knowledge.listAll();
     for (const article of articles) {
-      const chunks = await embedArticle(this.provider, article.body);
-      chunkTotal += await this.knowledge.replaceChunks(article.id, chunks);
+      const chunks = await embedArticle(this.deps.provider, article.body);
+      chunkTotal += await this.deps.knowledge.replaceChunks(article.id, chunks);
     }
     return { articles: articles.length, chunks: chunkTotal };
   }
@@ -145,7 +149,7 @@ export class AdminService {
   }
 
   private async requireClinic(clinicId: string): Promise<Clinic> {
-    const clinic = await this.clinics.findById(clinicId);
+    const clinic = await this.deps.clinics.findById(clinicId);
     if (!clinic)
       throw new ValidationError('Unknown clinic', [{ path: 'clinicId', message: 'No clinic with this id' }]);
     return clinic;

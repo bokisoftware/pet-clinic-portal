@@ -39,14 +39,14 @@ describe('AuthService', () => {
     clinics = new FakeClinicsRepository();
     clinics.users = users;
     tokens = new TokenService(jwt);
-    service = new AuthService(
+    service = new AuthService({
       users,
       owners,
       clinics,
       tokens,
-      new FakeClock(),
-      new FakeRateLimitsRepository(),
-    );
+      clock: new FakeClock(),
+      rateLimits: new FakeRateLimitsRepository(),
+    });
     clinicA = (
       await clinics.create({ slug: 'a', name: 'A', address: '', timezone: 'UTC', openingHours: hours })
     ).id;
@@ -201,7 +201,7 @@ describe('AuthService', () => {
     it('keeps the lockout in the shared store across instances and lifts it after the window', async () => {
       const clock = new FakeClock();
       const store = new FakeRateLimitsRepository();
-      const first = new AuthService(users, owners, clinics, tokens, clock, store);
+      const first = new AuthService({ users, owners, clinics, tokens, clock, rateLimits: store });
       await first.register({
         clinicSlug: 'a',
         email: 'kai@example.com',
@@ -213,7 +213,7 @@ describe('AuthService', () => {
         svc.login({ clinicSlug: 'a', email: 'kai@example.com', password });
       for (let tries = 0; tries < MAX_FAILED_LOGINS; tries++)
         await expect(attempt(first, 'wrong')).rejects.toBeInstanceOf(UnauthorizedError);
-      const restarted = new AuthService(users, owners, clinics, tokens, clock, store);
+      const restarted = new AuthService({ users, owners, clinics, tokens, clock, rateLimits: store });
       await expect(attempt(restarted, 'Passw0rd!')).rejects.toBeInstanceOf(RateLimitError);
       clock.advance(FAILED_LOGIN_WINDOW_MS + 1);
       expect((await attempt(restarted, 'Passw0rd!')).user.email).toBe('kai@example.com');

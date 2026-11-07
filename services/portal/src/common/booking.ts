@@ -11,11 +11,21 @@ export const OWNER_CANCEL_WINDOW_MS = 2 * HOUR_MS;
 export const SLOT_STEP_MS = SLOT_STEP_MINUTES * MINUTE_MS;
 
 export function isAllowedDuration(minutes: number): minutes is DurationMinutes {
-  return ALLOWED_DURATIONS.some((d) => d === minutes);
+  return ALLOWED_DURATIONS.some((allowed) => allowed === minutes);
 }
 
-export function overlaps(aStart: Date, aEnd: Date, bStart: Date, bEnd: Date): boolean {
-  return aStart < bEnd && bStart < aEnd;
+export function allowedDurationsText(): string {
+  const choices = ALLOWED_DURATIONS.map(String);
+  return `${choices.slice(0, -1).join(', ')} or ${choices.at(-1) ?? ''} minutes`;
+}
+
+export function hoursText(ms: number): string {
+  const hours = ms / HOUR_MS;
+  return hours === 1 ? '1 hour' : `${hours} hours`;
+}
+
+export function overlaps(firstStart: Date, firstEnd: Date, secondStart: Date, secondEnd: Date): boolean {
+  return firstStart < secondEnd && secondStart < firstEnd;
 }
 
 export type ClinicHours = {

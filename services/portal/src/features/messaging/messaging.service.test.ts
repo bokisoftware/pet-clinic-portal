@@ -87,20 +87,20 @@ describe('MessagingService', () => {
         birthDate: '2019-01-01',
       })
     ).id;
-    service = new MessagingService(
+    service = new MessagingService({
       conversations,
       owners,
       pets,
       users,
       clinics,
       records,
-      fakeNotifications(clock).service,
+      notifications: fakeNotifications(clock).service,
       publisher,
       provider,
       clock,
-      null,
+      demoReplies: null,
       log,
-    );
+    });
   });
 
   it('triages an owner message after answering and tells the clinic to refresh', async () => {

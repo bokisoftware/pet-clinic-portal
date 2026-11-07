@@ -64,17 +64,19 @@ export const NOTIFY_WITHIN_MS = 7 * DAY_MS;
 
 type EventHandler = (data: unknown) => Promise<Notice | PlatformEventOutcome>;
 
+export type PlatformEventsDeps = {
+  notifications: NotificationsService;
+  consumed: ConsumedEventsRepo;
+  pets: PetsRepo;
+  owners: OwnersRepo;
+  appointments: AppointmentsRepo;
+  clinics: ClinicsRepo;
+  clock: Clock;
+  users: Pick<UsersRepo, 'findById'>;
+};
+
 export class PlatformEventsService {
-  constructor(
-    private readonly notifications: NotificationsService,
-    private readonly consumed: ConsumedEventsRepo,
-    private readonly pets: PetsRepo,
-    private readonly owners: OwnersRepo,
-    private readonly appointments: AppointmentsRepo,
-    private readonly clinics: ClinicsRepo,
-    private readonly clock: Clock,
-    private readonly users: Pick<UsersRepo, 'findById'>,
-  ) {}
+  constructor(private readonly deps: PlatformEventsDeps) {}
 
   private readonly handlers = new Map<string, EventHandler>([
     ['petportal.invoice.issued.v1', (data) => this.invoiceIssued(data)],
@@ -103,19 +105,22 @@ export class PlatformEventsService {
     const handler = this.handlers.get(event.type);
     if (!handler) return 'ignored';
     const at = Date.parse(event.time);
-    if (Number.isNaN(at) || this.clock.now().getTime() - at > NOTIFY_WITHIN_MS) return 'stale';
+    if (Number.isNaN(at) || this.deps.clock.now().getTime() - at > NOTIFY_WITHIN_MS) return 'stale';
 
     const notification = await handler(event.data);
     if (typeof notification === 'string') return notification;
-    const created = await this.notifications.deliver({ ...notification, dedupeKey: `event:${event.id}` });
-    await this.consumed.markConsumed(event.id, event.type);
+    const created = await this.deps.notifications.deliver({
+      ...notification,
+      dedupeKey: `event:${event.id}`,
+    });
+    await this.deps.consumed.markConsumed(event.id, event.type);
     return created ? 'handled' : 'duplicate';
   }
 
   private async ownedPet(clinicId: string, petId: string, ownerUserId: string): Promise<Pet | undefined> {
-    const pet = await this.pets.findById(clinicId, petId);
+    const pet = await this.deps.pets.findById(clinicId, petId);
     if (!pet) return undefined;
-    const owner = await this.owners.findById(clinicId, pet.ownerId);
+    const owner = await this.deps.owners.findById(clinicId, pet.ownerId);
     return owner?.userId === ownerUserId ? pet : undefined;
   }
 
@@ -150,9 +155,9 @@ export class PlatformEventsService {
 
   private async noShowRisk(data: unknown): Promise<Notice | PlatformEventOutcome> {
     if (!matches(NoShowRisk, data)) return 'invalid';
-    const appointment = await this.appointments.findById(data.clinicId, data.appointmentId);
+    const appointment = await this.deps.appointments.findById(data.clinicId, data.appointmentId);
     if (!appointment || appointment.vetUserId !== data.vetUserId) return 'ignored';
-    const clinic = await this.clinics.findById(data.clinicId);
+    const clinic = await this.deps.clinics.findById(data.clinicId);
     if (!clinic) return 'ignored';
     return {
       clinicId: data.clinicId,
@@ -166,7 +171,7 @@ export class PlatformEventsService {
 
   private async campaignMessage(data: unknown): Promise<Notice | PlatformEventOutcome> {
     if (!matches(CampaignMessage, data)) return 'invalid';
-    const user = await this.users.findById(data.userId);
+    const user = await this.deps.users.findById(data.userId);
     if (!user?.isActive) return 'ignored';
     return {
       clinicId: data.clinicId,

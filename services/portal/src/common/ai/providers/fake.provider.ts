@@ -1,4 +1,9 @@
-import { EMBEDDING_DIMENSIONS, type CompleteRequest, type Completion, type ModelProvider } from '../provider.js';
+import {
+  EMBEDDING_DIMENSIONS,
+  type CompleteRequest,
+  type Completion,
+  type ModelProvider,
+} from '../provider.js';
 import { agentOf, inputOf, type ScriptBook } from '../scripted.js';
 
 const DIMENSIONS = EMBEDDING_DIMENSIONS;

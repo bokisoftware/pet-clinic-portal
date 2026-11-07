@@ -481,28 +481,32 @@ export function topUp(findings: InsightFinding[], fallback: InsightFinding[]): I
   return [...findings, ...extra.slice(0, MIN_FINDINGS - findings.length)];
 }
 
+export type AnalyticsDeps = {
+  analytics: AnalyticsRepo;
+  clinics: ClinicsRepo;
+  invoices: InvoiceSource;
+  provider: ModelProvider;
+  clock: Clock;
+  log?: WarnLogger;
+};
+
 export class AnalyticsService {
+  private readonly log: WarnLogger;
   private readonly agent: DashboardInsightsAgent;
   private readonly cache = new Map<string, Promise<Insights>>();
 
-  constructor(
-    private readonly analytics: AnalyticsRepo,
-    private readonly clinics: ClinicsRepo,
-    private readonly invoices: InvoiceSource,
-    provider: ModelProvider,
-    private readonly clock: Clock,
-    private readonly log: WarnLogger = silentLogger,
-  ) {
-    this.agent = new DashboardInsightsAgent(provider);
+  constructor(private readonly deps: AnalyticsDeps) {
+    this.log = deps.log ?? silentLogger;
+    this.agent = new DashboardInsightsAgent(deps.provider);
   }
 
   async dashboard(clinicId: string | undefined, period: AnalyticsPeriod): Promise<Dashboard> {
     const clinic = clinicId ? await this.requireClinic(clinicId) : null;
-    const now = this.clock.now();
+    const now = this.deps.clock.now();
     const days = periodDays(utcDateIso(now), period);
     const at = (day: string) => new Date(`${day}T00:00:00Z`);
     const [rows, revenue] = await Promise.all([
-      this.analytics.dashboardForAdmin(
+      this.deps.analytics.dashboardForAdmin(
         {
           clinicId: clinic?.id ?? null,
           previousFrom: at(days.previousFrom),
@@ -535,7 +539,7 @@ export class AnalyticsService {
 
   async insights(clinicId: string | undefined, period: AnalyticsPeriod, refresh = false): Promise<Insights> {
     const clinic = clinicId ? await this.requireClinic(clinicId) : null;
-    const day = utcDateIso(this.clock.now());
+    const day = utcDateIso(this.deps.clock.now());
     const key = `${clinic?.id ?? 'all'}:${period}:${day}`;
     const cached = this.cache.get(key);
     if (cached && !refresh) return cached;
@@ -562,7 +566,7 @@ export class AnalyticsService {
     const dashboard = await this.dashboard(clinicId, period);
     const figures = figureFacts(dashboard);
     const rules = ruleFindings(dashboard, figures);
-    const base = { clinicId: dashboard.clinicId, period, generatedAt: this.clock.now() };
+    const base = { clinicId: dashboard.clinicId, period, generatedAt: this.deps.clock.now() };
     if (figures.length === 0)
       return {
         insights: { ...base, writtenBy: 'rules', findings: [], followUps: ruleFollowUps(period) },
@@ -606,10 +610,12 @@ export class AnalyticsService {
   ): Promise<{ current: RevenueFacts; previous: RevenueFacts } | null> {
     const ids = clinicId
       ? [clinicId]
-      : (await this.clinics.listAll()).filter((clinic) => !clinic.demoSandbox).map((clinic) => clinic.id);
+      : (await this.deps.clinics.listAll())
+          .filter((clinic) => !clinic.demoSandbox)
+          .map((clinic) => clinic.id);
     const [current, previous] = await Promise.all([
-      Promise.all(ids.map((id) => this.invoices.summary(id, days.from, days.to))).then(combineRevenue),
-      Promise.all(ids.map((id) => this.invoices.summary(id, days.previousFrom, days.previousTo))).then(
+      Promise.all(ids.map((id) => this.deps.invoices.summary(id, days.from, days.to))).then(combineRevenue),
+      Promise.all(ids.map((id) => this.deps.invoices.summary(id, days.previousFrom, days.previousTo))).then(
         combineRevenue,
       ),
     ]);
@@ -617,7 +623,7 @@ export class AnalyticsService {
   }
 
   private async requireClinic(clinicId: string) {
-    const clinic = await this.clinics.findById(clinicId);
+    const clinic = await this.deps.clinics.findById(clinicId);
     if (!clinic)
       throw new ValidationError('Unknown clinic', [{ path: 'clinicId', message: 'No clinic with this id' }]);
     return clinic;

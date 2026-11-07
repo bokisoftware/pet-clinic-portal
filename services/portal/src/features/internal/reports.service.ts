@@ -21,29 +21,31 @@ export type ReportData = {
   records: RecordRow[];
 };
 
+export type ReportsDeps = {
+  appointments: AppointmentsRepo;
+  clinics: ClinicsRepo;
+  pets: PetsRepo;
+  owners: OwnersRepo;
+  users: UsersRepo;
+  records: RecordsRepo;
+};
+
 export class ReportsService {
-  constructor(
-    private readonly appointments: AppointmentsRepo,
-    private readonly clinics: ClinicsRepo,
-    private readonly pets: PetsRepo,
-    private readonly owners: OwnersRepo,
-    private readonly users: UsersRepo,
-    private readonly records: RecordsRepo,
-  ) {}
+  constructor(private readonly deps: ReportsDeps) {}
 
   async appointmentReport(appointmentId: string): Promise<ReportData> {
-    const view = await this.appointments.findViewInAnyClinic(appointmentId);
+    const view = await this.deps.appointments.findViewInAnyClinic(appointmentId);
     if (!view) throw new NotFoundError('Appointment not found');
     const clinicId = view.appointment.clinicId;
     const [clinic, pet, owner, ownerUser] = await Promise.all([
-      this.clinics.findById(clinicId),
-      this.pets.findById(clinicId, view.appointment.petId),
-      this.owners.findById(clinicId, view.ownerId),
-      this.users.findById(view.ownerUserId),
+      this.deps.clinics.findById(clinicId),
+      this.deps.pets.findById(clinicId, view.appointment.petId),
+      this.deps.owners.findById(clinicId, view.ownerId),
+      this.deps.users.findById(view.ownerUserId),
     ]);
     if (!clinic || !pet || !owner || !ownerUser) throw new NotFoundError('Appointment not found');
     const day = zonedDateIso(view.appointment.startsAt, clinic.timezone);
-    const records = (await this.records.listByPet(clinicId, pet.id))
+    const records = (await this.deps.records.listByPet(clinicId, pet.id))
       .filter((record) => zonedDateIso(record.occurredAt, clinic.timezone) === day)
       .sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime());
     return { view, clinic, pet, owner, ownerUser, records };

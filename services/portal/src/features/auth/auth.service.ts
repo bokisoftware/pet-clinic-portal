@@ -85,32 +85,41 @@ export function rolesOf(user: Pick<User, 'role' | 'isAdmin'>): Role[] {
   return user.role === 'vet' && user.isAdmin ? ['vet', 'admin'] : [user.role];
 }
 
+export type AuthDeps = {
+  users: UsersRepo;
+  owners: OwnersRepo;
+  clinics: ClinicsRepo;
+  tokens: TokenService;
+  clock: Clock;
+  rateLimits: RateLimitsRepo;
+  options?: AuthOptions;
+};
+
 export class AuthService {
+  private readonly options: AuthOptions;
   private readonly failedLogins: SlidingWindowCounter;
   private readonly signupsByIp: SlidingWindowCounter;
 
-  constructor(
-    private readonly users: UsersRepo,
-    private readonly owners: OwnersRepo,
-    private readonly clinics: ClinicsRepo,
-    private readonly tokens: TokenService,
-    private readonly clock: Clock,
-    rateLimits: RateLimitsRepo,
-    private readonly options: AuthOptions = {},
-  ) {
-    this.failedLogins = new SlidingWindowCounter('failed-login', FAILED_LOGIN_WINDOW_MS, rateLimits, clock);
-    this.signupsByIp = new SlidingWindowCounter('signup-ip', SIGNUP_WINDOW_MS, rateLimits, clock);
+  constructor(private readonly deps: AuthDeps) {
+    this.options = deps.options ?? {};
+    this.failedLogins = new SlidingWindowCounter(
+      'failed-login',
+      FAILED_LOGIN_WINDOW_MS,
+      deps.rateLimits,
+      deps.clock,
+    );
+    this.signupsByIp = new SlidingWindowCounter('signup-ip', SIGNUP_WINDOW_MS, deps.rateLimits, deps.clock);
   }
 
   async register(input: RegisterInput): Promise<AuthResult> {
-    const clinic = await this.clinics.findBySlug(input.clinicSlug);
+    const clinic = await this.deps.clinics.findBySlug(input.clinicSlug);
     if (!clinic || !clinic.isActive) {
       throw new ValidationError('Unknown clinic', [
         { path: 'clinicSlug', message: 'No active clinic with this slug' },
       ]);
     }
     const email = normalizeEmail(input.email);
-    const existing = await this.users.findStaffOrOwnerByEmail(clinic.id, email);
+    const existing = await this.deps.users.findStaffOrOwnerByEmail(clinic.id, email);
     if (existing) {
       throw new ConflictError(
         existing.passwordHash === null
@@ -120,7 +129,7 @@ export class AuthService {
       );
     }
     const passwordHash = await hashPassword(input.password);
-    const { user } = await this.owners.createWithUser(
+    const { user } = await this.deps.owners.createWithUser(
       {
         clinicId: clinic.id,
         email,
@@ -147,18 +156,18 @@ export class AuthService {
     if (timezone === null)
       throw new ValidationError('Invalid sign-up', [{ path: 'timezone', message: 'Not an IANA time zone' }]);
     const email = normalizeEmail(input.email);
-    if ((await this.users.findVetByEmail(email)) || (await this.users.findAdminByEmail(email)))
+    if ((await this.deps.users.findVetByEmail(email)) || (await this.deps.users.findAdminByEmail(email)))
       throw new ConflictError('An account with this email already exists', [
         { path: 'email', message: 'Already in use' },
       ]);
     const name = input.clinicName.trim();
-    if (await this.clinics.findByName(name))
+    if (await this.deps.clinics.findByName(name))
       throw new ConflictError('A clinic with this name already exists', [
         { path: 'clinicName', message: 'Already taken' },
       ]);
     const slug = await this.freeSlug(slugFromName(name));
     const passwordHash = await hashPassword(input.password);
-    const { clinic, manager } = await this.clinics.createWithManager(
+    const { clinic, manager } = await this.deps.clinics.createWithManager(
       {
         slug,
         name,
@@ -181,13 +190,13 @@ export class AuthService {
   }
 
   async activate(input: ActivationInput): Promise<AuthResult> {
-    const user = await this.users.findByInviteTokenHash(hashInviteToken(input.token));
+    const user = await this.deps.users.findByInviteTokenHash(hashInviteToken(input.token));
     const expiresAt = user?.inviteExpiresAt?.getTime() ?? 0;
-    if (!user || !user.isActive || expiresAt <= this.clock.now().getTime())
+    if (!user || !user.isActive || expiresAt <= this.deps.clock.now().getTime())
       throw new ValidationError('This invite link is no longer valid; ask the clinic for a new one', [
         { path: 'token', message: 'Invalid or expired' },
       ]);
-    const updated = await this.users.updateById(user.id, {
+    const updated = await this.deps.users.updateById(user.id, {
       passwordHash: await hashPassword(input.password),
       inviteTokenHash: null,
       inviteExpiresAt: null,
@@ -213,10 +222,11 @@ export class AuthService {
     if (patch.displayName !== undefined) changes.displayName = patch.displayName.trim();
     if (patch.preferences !== undefined)
       changes.preferences = mergePreferences(user.preferences, patch.preferences);
-    const updated = Object.keys(changes).length === 0 ? user : await this.users.updateById(user.id, changes);
+    const updated =
+      Object.keys(changes).length === 0 ? user : await this.deps.users.updateById(user.id, changes);
     if (!updated) throw new NotFoundError('Account not found');
     if (patch.phone !== undefined && ownerClinicId !== null)
-      await this.owners.updatePhone(ownerClinicId, user.id, patch.phone.trim());
+      await this.deps.owners.updatePhone(ownerClinicId, user.id, patch.phone.trim());
     return this.me(updated.id, activeRole, demo);
   }
 
@@ -228,7 +238,7 @@ export class AuthService {
       throw new ValidationError('Invalid password', [
         { path: 'newPassword', message: 'Must differ from the current password' },
       ]);
-    const updated = await this.users.updateById(user.id, {
+    const updated = await this.deps.users.updateById(user.id, {
       passwordHash: await hashPassword(change.newPassword),
       tokenVersion: user.tokenVersion + 1,
     });
@@ -237,7 +247,7 @@ export class AuthService {
   }
 
   private async activeUser(userId: string): Promise<User> {
-    const user = await this.users.findById(userId);
+    const user = await this.deps.users.findById(userId);
     if (!user || !user.isActive) throw new UnauthorizedError('Account is not active');
     return user;
   }
@@ -245,7 +255,7 @@ export class AuthService {
   private async freeSlug(base: string): Promise<string> {
     for (let attempt = 1; attempt <= MAX_SLUG_ATTEMPTS; attempt++) {
       const candidate = attempt === 1 ? base : `${base}-${attempt}`;
-      if (!(await this.clinics.findBySlug(candidate))) return candidate;
+      if (!(await this.deps.clinics.findBySlug(candidate))) return candidate;
     }
     throw new ConflictError('Could not find a free portal address for this clinic name');
   }
@@ -255,13 +265,13 @@ export class AuthService {
     let user: User | undefined;
     let clinicSlug: string | null = null;
     if (input.clinicSlug !== undefined) {
-      const clinic = await this.clinics.findBySlug(input.clinicSlug);
+      const clinic = await this.deps.clinics.findBySlug(input.clinicSlug);
       if (clinic) {
-        user = await this.users.findOwnerByEmail(clinic.id, email);
+        user = await this.deps.users.findOwnerByEmail(clinic.id, email);
         clinicSlug = clinic.slug;
       }
     } else {
-      user = (await this.users.findAdminByEmail(email)) ?? (await this.users.findVetByEmail(email));
+      user = (await this.deps.users.findAdminByEmail(email)) ?? (await this.deps.users.findVetByEmail(email));
       if (user) clinicSlug = await this.slugFor(user);
     }
     const throttleKey = `${input.clinicSlug ?? ''}:${email}`;
@@ -281,8 +291,8 @@ export class AuthService {
   }
 
   async refresh(refreshToken: string | undefined): Promise<AuthResult> {
-    const claims = this.tokens.verifyRefresh(refreshToken);
-    const user = await this.users.findById(claims.sub);
+    const claims = this.deps.tokens.verifyRefresh(refreshToken);
+    const user = await this.deps.users.findById(claims.sub);
     if (!user || !user.isActive) throw new UnauthorizedError('Account is not active');
     if (user.tokenVersion !== claims.version) throw new UnauthorizedError('This session has ended');
     if (claims.demo !== undefined && !(await this.options.demoSessions?.isLive(claims.demo)))
@@ -314,13 +324,13 @@ export class AuthService {
 
   private async phoneFor(user: User): Promise<string | null> {
     if (user.role !== 'owner' || user.clinicId === null) return null;
-    const owner = await this.owners.findByUserId(user.clinicId, user.id);
+    const owner = await this.deps.owners.findByUserId(user.clinicId, user.id);
     return owner?.phone ?? null;
   }
 
   private async slugFor(user: User): Promise<string | null> {
     if (user.clinicId === null) return null;
-    const clinic = await this.clinics.findById(user.clinicId);
+    const clinic = await this.deps.clinics.findById(user.clinicId);
     return clinic?.slug ?? null;
   }
 
@@ -337,8 +347,8 @@ export class AuthService {
         : { sub: user.id, role, clinicId: user.clinicId, ver: user.tokenVersion };
     const claims: JwtUser = demo === undefined ? base : { ...base, demo };
     return {
-      accessToken: this.tokens.signAccess(claims),
-      refreshToken: this.tokens.signRefresh(
+      accessToken: this.deps.tokens.signAccess(claims),
+      refreshToken: this.deps.tokens.signRefresh(
         user.id,
         user.tokenVersion,
         role === user.role ? undefined : role,

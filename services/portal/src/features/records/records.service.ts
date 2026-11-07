@@ -29,24 +29,28 @@ export type CreateRecordInput = { kind: RecordKind; occurredAt: string; data: un
 export const OWNER_KINDS: ReadonlySet<RecordKind> = new Set(OWNER_RECORD_KINDS);
 export const EXPLAINABLE_KINDS: ReadonlySet<RecordKind> = new Set(EXPLAINABLE_RECORD_KINDS);
 
+export type RecordsDeps = {
+  records: RecordsRepo;
+  pets: PetsRepo;
+  owners: OwnersRepo;
+  explanations: RecordExplanationsRepo;
+  notifications: NotificationsService;
+  provider: ModelProvider;
+  clock: Clock;
+  log?: WarnLogger;
+};
+
 export class RecordsService {
+  private readonly log: WarnLogger;
   private readonly agent: RecordsAgent;
   private readonly explainer: RecordExplainAgent;
   private readonly model: string;
 
-  constructor(
-    private readonly records: RecordsRepo,
-    private readonly pets: PetsRepo,
-    private readonly owners: OwnersRepo,
-    private readonly explanations: RecordExplanationsRepo,
-    private readonly notifications: NotificationsService,
-    provider: ModelProvider,
-    private readonly clock: Clock,
-    private readonly log: WarnLogger = silentLogger,
-  ) {
-    this.agent = new RecordsAgent(provider);
-    this.explainer = new RecordExplainAgent(provider);
-    this.model = provider.name;
+  constructor(private readonly deps: RecordsDeps) {
+    this.log = deps.log ?? silentLogger;
+    this.agent = new RecordsAgent(deps.provider);
+    this.explainer = new RecordExplainAgent(deps.provider);
+    this.model = deps.provider.name;
   }
 
   async explain(
@@ -56,21 +60,21 @@ export class RecordsService {
     clinicIdForAdmin: string | undefined,
   ): Promise<string> {
     const pet = await this.readablePet(actor, petId, clinicIdForAdmin);
-    const record = await this.records.findById(pet.clinicId, recordId);
+    const record = await this.deps.records.findById(pet.clinicId, recordId);
     if (!record || record.petId !== pet.id) throw new NotFoundError('Record not found');
     if (!EXPLAINABLE_KINDS.has(record.kind)) {
       throw new ValidationError(`A ${record.kind} record has no explanation`, [
         { path: 'recordId', message: 'Only lab, imaging, visit, medication and allergy records' },
       ]);
     }
-    const cached = await this.explanations.findByRecord(record.id);
+    const cached = await this.deps.explanations.findByRecord(record.id);
     if (cached) return cached.text;
     const text = await this.explainer.explain(
       { kind: record.kind, occurredAt: record.occurredAt.toISOString(), data: record.data },
-      { name: pet.name, species: pet.species, ageYears: ageInYears(pet.birthDate, this.clock.now()) },
+      { name: pet.name, species: pet.species, ageYears: ageInYears(pet.birthDate, this.deps.clock.now()) },
     );
     if (currentContext()?.aiFallback) return text;
-    await this.explanations.save({ recordId: record.id, text, model: this.model });
+    await this.deps.explanations.save({ recordId: record.id, text, model: this.model });
     return text;
   }
 
@@ -83,7 +87,7 @@ export class RecordsService {
     const pet = await this.readablePet(actor, petId, undefined);
     const trimmed = rawNotes.trim();
     if (!trimmed) throw new ValidationError('Notes are empty', [{ path: 'rawNotes', message: 'Required' }]);
-    const today = utcDateIso(this.clock.now());
+    const today = utcDateIso(this.deps.clock.now());
     return this.agent.structure(trimmed, { name: pet.name, species: pet.species }, today);
   }
 
@@ -94,19 +98,19 @@ export class RecordsService {
     if (!trimmed) throw new ValidationError('Notes are empty', [{ path: 'notes', message: 'Required' }]);
     return this.agent.refine(
       trimmed,
-      { name: pet.name, species: pet.species, ageYears: ageInYears(pet.birthDate, this.clock.now()) },
+      { name: pet.name, species: pet.species, ageYears: ageInYears(pet.birthDate, this.deps.clock.now()) },
       format,
     );
   }
 
   async listForPet(actor: Actor, petId: string, clinicIdForAdmin: string | undefined): Promise<RecordRow[]> {
     const pet = await this.readablePet(actor, petId, clinicIdForAdmin);
-    return this.records.listByPet(pet.clinicId, pet.id);
+    return this.deps.records.listByPet(pet.clinicId, pet.id);
   }
 
   async getById(actor: Actor, recordId: string, clinicIdForAdmin: string | undefined): Promise<RecordRow> {
     const clinicId = clinicFor(actor, clinicIdForAdmin);
-    const record = await this.records.findById(clinicId, recordId);
+    const record = await this.deps.records.findById(clinicId, recordId);
     if (!record) throw new NotFoundError('Record not found');
     await this.readablePet(actor, record.petId, clinicIdForAdmin);
     return record;
@@ -122,7 +126,7 @@ export class RecordsService {
     if (Number.isNaN(occurredAt.getTime())) {
       throw new ValidationError('Invalid date', [{ path: 'occurredAt', message: 'Not a valid date-time' }]);
     }
-    if (occurredAt.getTime() > this.clock.now().getTime()) {
+    if (occurredAt.getTime() > this.deps.clock.now().getTime()) {
       throw new ValidationError('occurred_at cannot be in the future', [
         { path: 'occurredAt', message: 'Cannot be in the future' },
       ]);
@@ -134,7 +138,7 @@ export class RecordsService {
       `Invalid data for a ${input.kind} record`,
     );
     const summary = input.kind === 'visit' ? await this.summarizeVisit(data, pet) : null;
-    const created = await this.records.create({
+    const created = await this.deps.records.create({
       petId: pet.id,
       clinicId: pet.clinicId,
       authorUserId: actor.sub,
@@ -144,9 +148,9 @@ export class RecordsService {
       summary,
     });
     if (actor.role === 'vet') {
-      const owner = await this.owners.findById(pet.clinicId, pet.ownerId);
+      const owner = await this.deps.owners.findById(pet.clinicId, pet.ownerId);
       if (owner) {
-        await this.notifications.notify({
+        await this.deps.notifications.notify({
           clinicId: pet.clinicId,
           recipientUserId: owner.userId,
           kind: 'record.created',
@@ -171,10 +175,10 @@ export class RecordsService {
 
   private async readablePet(actor: Actor, petId: string, clinicIdForAdmin: string | undefined): Promise<Pet> {
     const clinicId = clinicFor(actor, clinicIdForAdmin);
-    const pet = await this.pets.findById(clinicId, petId);
+    const pet = await this.deps.pets.findById(clinicId, petId);
     if (!pet) throw new NotFoundError('Pet not found');
     if (actor.role === 'owner') {
-      const owner = await this.owners.findByUserId(clinicId, actor.sub);
+      const owner = await this.deps.owners.findByUserId(clinicId, actor.sub);
       if (!owner || pet.ownerId !== owner.id) throw new ForbiddenError('This pet belongs to another owner');
     }
     return pet;

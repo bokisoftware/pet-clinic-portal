@@ -38,24 +38,26 @@ export function ownerPortalPaths(clinicSlug: string): CampaignPath[] {
   ];
 }
 
+export type CampaignsDeps = {
+  clinics: ClinicsRepo;
+  users: UsersRepo;
+  audience: CampaignAudienceRepo;
+  provider: ModelProvider;
+  clock: Clock;
+};
+
 export class CampaignsService {
   private readonly agent: CampaignDraftAgent;
 
-  constructor(
-    private readonly clinics: ClinicsRepo,
-    private readonly users: UsersRepo,
-    private readonly audience: CampaignAudienceRepo,
-    provider: ModelProvider,
-    private readonly clock: Clock,
-  ) {
-    this.agent = new CampaignDraftAgent(provider);
+  constructor(private readonly deps: CampaignsDeps) {
+    this.agent = new CampaignDraftAgent(deps.provider);
   }
 
   async resolveAudience(clinicId: string, filter: AudienceFilter): Promise<Audience> {
-    const clinic = await this.clinics.findById(clinicId);
+    const clinic = await this.deps.clinics.findById(clinicId);
     if (!clinic) throw new NotFoundError('Clinic not found');
-    const now = this.clock.now();
-    const recipients = await this.audience.findRecipients({
+    const now = this.deps.clock.now();
+    const recipients = await this.deps.audience.findRecipients({
       clinicId,
       filter,
       now,
@@ -67,9 +69,9 @@ export class CampaignsService {
   }
 
   async contact(userId: string): Promise<Contact> {
-    const user = await this.users.findById(userId);
+    const user = await this.deps.users.findById(userId);
     if (!user) throw new NotFoundError('User not found');
-    const clinic = user.clinicId === null ? undefined : await this.clinics.findById(user.clinicId);
+    const clinic = user.clinicId === null ? undefined : await this.deps.clinics.findById(user.clinicId);
     return {
       userId: user.id,
       email: user.email,
@@ -84,7 +86,7 @@ export class CampaignsService {
 
   async draft(actor: Actor, clinicId: string, goal: string): Promise<CampaignDraft<PetSpecies>> {
     await this.requireCampaignManager(actor, clinicId);
-    const clinic = await this.clinics.findById(clinicId);
+    const clinic = await this.deps.clinics.findById(clinicId);
     if (!clinic) throw new NotFoundError('Clinic not found');
     return this.agent.run({
       clinicName: clinic.name,
@@ -97,7 +99,7 @@ export class CampaignsService {
   private async requireCampaignManager(actor: Actor, clinicId: string): Promise<void> {
     if (actor.role === 'admin') return;
     if (actor.role === 'vet' && actor.clinicId === clinicId) {
-      const user = await this.users.findById(actor.sub);
+      const user = await this.deps.users.findById(actor.sub);
       if (user?.isManager === true && user.isActive) return;
     }
     throw new ForbiddenError('Only an administrator or the clinic manager can run campaigns');

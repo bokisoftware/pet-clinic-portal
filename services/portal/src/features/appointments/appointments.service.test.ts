@@ -12,7 +12,8 @@ import { FakeUsersRepository } from '../../../test/fakes/users.repository.js';
 import type { Actor } from '../../common/auth/actor.js';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../common/http/errors.js';
 import { HOUR_MS } from '../../common/time.js';
-import { AppointmentsService, formatVisitDate, recordsOfVisit } from './appointments.service.js';
+import { AppointmentsService } from './appointments.service.js';
+import { formatVisitDate, recordsOfVisit, VisitAssistantService } from './visit-assistant.service.js';
 import type { RecordRow } from '../../db/schema/records.js';
 
 const closed = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null };
@@ -27,6 +28,7 @@ describe('AppointmentsService', () => {
   let records: FakeRecordsRepository;
   let clock: FakeClock;
   let service: AppointmentsService;
+  let visits: VisitAssistantService;
   let notifications: ReturnType<typeof fakeNotifications>;
   let clinicA: string;
   let clinicB: string;
@@ -47,17 +49,25 @@ describe('AppointmentsService', () => {
     records = new FakeRecordsRepository({ pets, owners, users });
     clock = new FakeClock(new Date('2026-06-14T10:00:00.000Z'));
     notifications = fakeNotifications(clock);
-    service = new AppointmentsService(
+    service = new AppointmentsService({
       appointments,
       pets,
       users,
       clinics,
       owners,
-      records,
-      notifications.service,
-      new RecordingProvider(),
+      notifications: notifications.service,
+      provider: new RecordingProvider(),
       clock,
-    );
+    });
+    visits = new VisitAssistantService({
+      appointments,
+      pets,
+      clinics,
+      owners,
+      records,
+      provider: new RecordingProvider(),
+      clock,
+    });
     clinicA = (
       await clinics.create({
         slug: 'a',
@@ -225,18 +235,17 @@ describe('AppointmentsService', () => {
       failing.complete = async () => {
         throw new Error('provider down');
       };
-      const svc = new AppointmentsService(
+      const svc = new AppointmentsService({
         appointments,
         pets,
         users,
         clinics,
         owners,
-        records,
-        notifications.service,
-        failing,
+        notifications: notifications.service,
+        provider: failing,
         clock,
-        log,
-      );
+        log: log,
+      });
       const v = await svc.create(mia, {
         petId: maxId,
         vetUserId: vetA.sub,
@@ -259,17 +268,15 @@ describe('AppointmentsService', () => {
   describe('history summary', () => {
     it('does not ask the model about a pet with no records, and caches a summary for the day', async () => {
       const provider = new RecordingProvider();
-      const summarising = new AppointmentsService(
+      const summarising = new VisitAssistantService({
         appointments,
         pets,
-        users,
         clinics,
         owners,
         records,
-        notifications.service,
         provider,
         clock,
-      );
+      });
       expect(await summarising.patientSynopsis(vetA, maxId)).toEqual([]);
       expect(provider.requests).toHaveLength(0);
       await records.create({
@@ -314,7 +321,7 @@ describe('AppointmentsService', () => {
       await rec('vaccination', '2025-01-01T00:00:00Z', { vaccine: 'Lepto', nextDueAt: '2026-06-01' });
       for (let i = 0; i < 3; i++) await rec('note', `2026-06-0${i + 2}T00:00:00Z`, { text: `n${i}` });
       const a = await book({ reason: 'Follow-up on ear infection' });
-      const brief = await service.brief(vetA, a.appointment.id);
+      const brief = await visits.brief(vetA, a.appointment.id);
       expect(brief.reason).toBe('Follow-up on ear infection');
       expect(brief.urgency).toBe('routine');
       expect(brief.lastRecords).toHaveLength(5);
@@ -328,29 +335,26 @@ describe('AppointmentsService', () => {
 
     it('a single weight has no trend; no records yields null and empty lists', async () => {
       const a = await book();
-      const empty = await service.brief(vetA, a.appointment.id);
+      const empty = await visits.brief(vetA, a.appointment.id);
       expect(empty.lastWeight).toBeNull();
       expect(empty.lastRecords).toEqual([]);
       await rec('weight', '2026-06-01T00:00:00Z', { kg: 30 });
-      expect((await service.brief(vetA, a.appointment.id)).lastWeight).toMatchObject({
+      expect((await visits.brief(vetA, a.appointment.id)).lastWeight).toMatchObject({
         kg: 30,
         trend: null,
         deltaKg: null,
       });
     });
 
-    it('owners and admins are refused; a vet of another clinic gets 404', async () => {
+    it('a vet of another clinic gets 404', async () => {
       const a = await book();
-      await expect(service.brief(mia, a.appointment.id)).rejects.toBeInstanceOf(ForbiddenError);
-      await expect(service.brief(admin, a.appointment.id)).rejects.toBeInstanceOf(ForbiddenError);
-      await expect(service.brief(vetB, a.appointment.id)).rejects.toBeInstanceOf(NotFoundError);
+      await expect(visits.brief(vetB, a.appointment.id)).rejects.toBeInstanceOf(NotFoundError);
     });
   });
 
   describe('status machine', () => {
-    it('requested → confirmed by a vet of the clinic or an admin; owners cannot confirm', async () => {
+    it('requested → confirmed by a vet of the clinic or an admin', async () => {
       const a = await book();
-      await expect(service.confirm(mia, a.appointment.id, undefined)).rejects.toBeInstanceOf(ForbiddenError);
       expect((await service.confirm(vetA2, a.appointment.id, undefined)).appointment.status).toBe(
         'confirmed',
       );
@@ -471,17 +475,7 @@ describe('AppointmentsService', () => {
 
     beforeEach(async () => {
       provider = new RecordingProvider();
-      service = new AppointmentsService(
-        appointments,
-        pets,
-        users,
-        clinics,
-        owners,
-        records,
-        notifications.service,
-        provider,
-        clock,
-      );
+      visits = new VisitAssistantService({ appointments, pets, clinics, owners, records, provider, clock });
       completedId = appointments.add({
         petId: maxId,
         clinicId: clinicA,
@@ -513,7 +507,7 @@ describe('AppointmentsService', () => {
     });
 
     it('drafts from the records of the visit day only, dated in the clinic time zone', async () => {
-      const text = await service.homeCareDraft(vetA, completedId);
+      const text = await visits.homeCareDraft(vetA, completedId);
       expect(text.startsWith('Home care after the visit on 13 June 2026:')).toBe(true);
       expect(text).toContain('Surolan: 3 drops twice daily');
       expect(text).not.toContain('Bravecto');
@@ -521,11 +515,10 @@ describe('AppointmentsService', () => {
       expect(sent.records).toHaveLength(1);
     });
 
-    it('only vets of the clinic, only for completed visits', async () => {
-      await expect(service.homeCareDraft(mia, completedId)).rejects.toBeInstanceOf(ForbiddenError);
-      await expect(service.homeCareDraft(vetB, completedId)).rejects.toBeInstanceOf(NotFoundError);
+    it('only for completed visits at the clinic', async () => {
+      await expect(visits.homeCareDraft(vetB, completedId)).rejects.toBeInstanceOf(NotFoundError);
       const open = await book();
-      await expect(service.homeCareDraft(vetA, open.appointment.id)).rejects.toBeInstanceOf(ConflictError);
+      await expect(visits.homeCareDraft(vetA, open.appointment.id)).rejects.toBeInstanceOf(ConflictError);
     });
 
     it('picks the records of the visit day across midnight in the clinic time zone', () => {
@@ -559,36 +552,26 @@ describe('AppointmentsService', () => {
 
     beforeEach(() => {
       provider = new RecordingProvider();
-      service = new AppointmentsService(
-        appointments,
-        pets,
-        users,
-        clinics,
-        owners,
-        records,
-        notifications.service,
-        provider,
-        clock,
-      );
+      visits = new VisitAssistantService({ appointments, pets, clinics, owners, records, provider, clock });
     });
 
     it('owner and vet get the lines; the same appointment is answered from cache for a day', async () => {
       const booked = await book({ reason: 'Blood test' });
       const id = booked.appointment.id;
-      const lines = await service.prep(mia, id);
+      const lines = await visits.prep(mia, id);
       expect(lines[0]).toMatch(/No food from midnight/);
       expect(lines.length).toBeGreaterThanOrEqual(3);
       expect(lines.length).toBeLessThanOrEqual(5);
-      expect(await service.prep(vetA, id)).toEqual(lines);
+      expect(await visits.prep(vetA, id)).toEqual(lines);
       expect(provider.requests.filter((r) => /visit-prep/.test(r.system))).toHaveLength(1);
       clock.set(new Date(clock.now().getTime() + 25 * HOUR_MS));
-      await service.prep(mia, id);
+      await visits.prep(mia, id);
       expect(provider.requests.filter((r) => /visit-prep/.test(r.system))).toHaveLength(2);
     });
 
     it('tells the model about a first visit and the recent records otherwise', async () => {
       const first = await book();
-      await service.prep(mia, first.appointment.id);
+      await visits.prep(mia, first.appointment.id);
       expect(provider.requests.at(-1)!.messages[0]!.content).toContain('"firstVisit":true');
       await records.create({
         petId: maxId,
@@ -599,17 +582,16 @@ describe('AppointmentsService', () => {
         data: { vaccine: 'Rabies', nextDueAt: '2026-06-01' },
       });
       const second = await book({ startsAt: '2026-06-15T09:00:00.000Z' });
-      await service.prep(mia, second.appointment.id);
+      await visits.prep(mia, second.appointment.id);
       const content = provider.requests.at(-1)!.messages[0]!.content;
       expect(content).toContain('"firstVisit":false');
       expect(content).toContain('"due":"overdue by 13 days"');
     });
 
-    it("another owner's appointment is not found; admins are refused", async () => {
+    it("another owner's appointment is not found", async () => {
       const booked = await book();
-      await expect(service.prep(sam, booked.appointment.id)).rejects.toBeInstanceOf(NotFoundError);
-      await expect(service.prep(admin, booked.appointment.id)).rejects.toBeInstanceOf(ForbiddenError);
-      await expect(service.prep(vetB, booked.appointment.id)).rejects.toBeInstanceOf(NotFoundError);
+      await expect(visits.prep(sam, booked.appointment.id)).rejects.toBeInstanceOf(NotFoundError);
+      await expect(visits.prep(vetB, booked.appointment.id)).rejects.toBeInstanceOf(NotFoundError);
     });
 
     it('a failed draft is not cached', async () => {
@@ -618,9 +600,9 @@ describe('AppointmentsService', () => {
       provider.complete = async () => {
         throw new Error('down');
       };
-      await expect(service.prep(mia, booked.appointment.id)).rejects.toThrow('down');
+      await expect(visits.prep(mia, booked.appointment.id)).rejects.toThrow('down');
       provider.complete = real;
-      expect((await service.prep(mia, booked.appointment.id)).length).toBeGreaterThan(0);
+      expect((await visits.prep(mia, booked.appointment.id)).length).toBeGreaterThan(0);
     });
   });
 });

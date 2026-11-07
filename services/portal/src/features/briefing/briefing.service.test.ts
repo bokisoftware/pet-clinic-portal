@@ -54,15 +54,15 @@ describe('BriefingService', () => {
     clinicInsights = insights,
     log = recordingLogger(),
   ) {
-    return new BriefingService(
+    return new BriefingService({
       clinics,
-      new FakeAppointmentsRepository(),
-      source,
-      clinicInsights,
+      appointments: new FakeAppointmentsRepository(),
+      invoices: source,
+      insights: clinicInsights,
       provider,
       clock,
       log,
-    );
+    });
   }
 
   it('turns billing, insights and api numbers into facts with tones', async () => {

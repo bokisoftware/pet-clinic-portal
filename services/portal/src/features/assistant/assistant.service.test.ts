@@ -45,7 +45,7 @@ describe('AssistantService', () => {
     provider = new RecordingProvider();
     clock = new FakeClock(new Date('2026-06-15T10:00:00.000Z'));
     conversations = new FakeAssistantConversationsRepository();
-    service = new AssistantService(
+    service = new AssistantService({
       pets,
       owners,
       conversations,
@@ -54,8 +54,8 @@ describe('AssistantService', () => {
       clinics,
       provider,
       clock,
-      3,
-    );
+      dailyLimit: 3,
+    });
     clinicA = (
       await clinics.create({
         slug: 'a',

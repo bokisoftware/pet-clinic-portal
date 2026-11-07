@@ -61,43 +61,45 @@ export type DeactivationResult = {
 };
 export type StaffDeactivationResult = { staff: StaffDetail; cancelledAppointments: Appointment[] };
 
+export type ClinicsDeps = {
+  clinics: ClinicsRepo;
+  users: UsersRepo;
+  appointments: AppointmentsRepo;
+  pets: PetsRepo;
+  owners: OwnersRepo;
+  notifications: NotificationsService;
+  clock: Clock;
+};
+
 export class ClinicsService {
-  constructor(
-    private readonly clinics: ClinicsRepo,
-    private readonly users: UsersRepo,
-    private readonly appointments: AppointmentsRepo,
-    private readonly pets: PetsRepo,
-    private readonly owners: OwnersRepo,
-    private readonly notifications: NotificationsService,
-    private readonly clock: Clock,
-  ) {}
+  constructor(private readonly deps: ClinicsDeps) {}
 
   async getBySlug(slug: string): Promise<Clinic> {
-    const clinic = await this.clinics.findBySlug(slug);
+    const clinic = await this.deps.clinics.findBySlug(slug);
     if (!clinic) throw new NotFoundError('Clinic not found');
     return clinic;
   }
 
   async getById(id: string): Promise<Clinic> {
-    const clinic = await this.clinics.findById(id);
+    const clinic = await this.deps.clinics.findById(id);
     if (!clinic) throw new NotFoundError('Clinic not found');
     return clinic;
   }
 
   async listStaff(slug: string): Promise<StaffMember[]> {
     const clinic = await this.getBySlug(slug);
-    const vets = await this.users.listActiveVets(clinic.id);
+    const vets = await this.deps.users.listActiveVets(clinic.id);
     return vets.map(toStaffMember);
   }
 
   async create(input: CreateClinicInput): Promise<Clinic> {
     validateClinicFields(input);
-    if (await this.clinics.findBySlug(input.slug)) {
+    if (await this.deps.clinics.findBySlug(input.slug)) {
       throw new ConflictError('A clinic with this slug already exists', [
         { path: 'slug', message: 'Already taken' },
       ]);
     }
-    return this.clinics.create({
+    return this.deps.clinics.create({
       ...input,
       timezone: canonicalTimeZone(input.timezone) ?? input.timezone,
       isActive: true,
@@ -107,7 +109,7 @@ export class ClinicsService {
   async isManagerOf(actor: Actor, clinicId: string): Promise<boolean> {
     if (actor.role === 'admin') return true;
     if (actor.role !== 'vet' || actor.clinicId !== clinicId) return false;
-    const user = await this.users.findById(actor.sub);
+    const user = await this.deps.users.findById(actor.sub);
     return user?.isManager === true && user.isActive;
   }
 
@@ -120,7 +122,7 @@ export class ClinicsService {
     if (actor.role === 'owner' || (actor.role === 'vet' && actor.clinicId !== clinicId))
       throw new ForbiddenError('Only staff of this clinic can see its team');
     await this.getById(clinicId);
-    return (await this.users.listClinicStaff(clinicId)).map(toStaffDetail);
+    return (await this.deps.users.listClinicStaff(clinicId)).map(toStaffDetail);
   }
 
   async update(id: string, patch: UpdateClinicInput, actor: Actor): Promise<Clinic> {
@@ -131,7 +133,7 @@ export class ClinicsService {
     await this.getById(id);
     validateClinicFields(patch);
     if (patch.slug !== undefined) {
-      const taken = await this.clinics.findBySlug(patch.slug);
+      const taken = await this.deps.clinics.findBySlug(patch.slug);
       if (taken && taken.id !== id) {
         throw new ConflictError('A clinic with this slug already exists', [
           { path: 'slug', message: 'Already taken' },
@@ -142,23 +144,22 @@ export class ClinicsService {
       patch.timezone === undefined
         ? patch
         : { ...patch, timezone: canonicalTimeZone(patch.timezone) ?? patch.timezone };
-    const updated = await this.clinics.update(id, canonical);
+    const updated = await this.deps.clinics.update(id, canonical);
     if (!updated) throw new NotFoundError('Clinic not found');
     return updated;
   }
 
   async deactivate(id: string, actor: Actor): Promise<DeactivationResult> {
     await this.getById(id);
-    const clinic = await this.clinics.update(id, { isActive: false });
+    const clinic = await this.deps.clinics.update(id, { isActive: false });
     if (!clinic) throw new NotFoundError('Clinic not found');
-    const deactivatedUserIds = await this.users.deactivateAllInClinic(id);
-    this.notifications.endSessions(deactivatedUserIds);
+    const deactivatedUserIds = await this.deps.users.deactivateAllInClinic(id);
+    this.deps.notifications.endSessions(deactivatedUserIds);
     const deactivatedUsers = deactivatedUserIds.length;
-    const cancelledAppointments = await this.appointments.cancelOpenInClinic(
+    const cancelledAppointments = await this.deps.appointments.cancelOpen(
       id,
-      this.clock.now(),
-      actor.sub,
-      'Clinic deactivated',
+      { startingFrom: this.deps.clock.now() },
+      { byUserId: actor.sub, reason: 'Clinic deactivated' },
     );
     await this.notifyCancelled(clinic, cancelledAppointments);
     return { clinic, deactivatedUsers, cancelledAppointments };
@@ -170,9 +171,9 @@ export class ClinicsService {
     if (!clinic.isActive) throw new ValidationError('Clinic is deactivated');
     const email = normalizeEmail(input.email);
     const passwordHash = await hashPassword(input.password);
-    const returningVet = await this.users.findVetByEmail(email);
+    const returningVet = await this.deps.users.findVetByEmail(email);
     if (returningVet && !returningVet.isActive && returningVet.clinicId === clinic.id) {
-      const reactivated = await this.users.update(clinic.id, returningVet.id, {
+      const reactivated = await this.deps.users.update(clinic.id, returningVet.id, {
         isActive: true,
         passwordHash,
         displayName: input.displayName.trim(),
@@ -184,14 +185,14 @@ export class ClinicsService {
     }
     if (
       returningVet ||
-      (await this.users.findStaffOrOwnerByEmail(clinic.id, email)) ||
-      (await this.users.findAdminByEmail(email))
+      (await this.deps.users.findStaffOrOwnerByEmail(clinic.id, email)) ||
+      (await this.deps.users.findAdminByEmail(email))
     ) {
       throw new ConflictError('An account with this email already exists', [
         { path: 'email', message: 'Already in use' },
       ]);
     }
-    const user = await this.users.create({
+    const user = await this.deps.users.create({
       clinicId: clinic.id,
       email,
       passwordHash,
@@ -217,13 +218,13 @@ export class ClinicsService {
     if (!manager && patch.isManager !== undefined)
       throw new ForbiddenError('Only a clinic manager can do this');
     await this.getById(clinicId);
-    const existing = await this.users.findVet(clinicId, userId);
+    const existing = await this.deps.users.findVet(clinicId, userId);
     if (!existing) throw new NotFoundError('Staff member not found');
     const changes: { displayName?: string; specialties?: string[]; isManager?: boolean } = {};
     if (patch.displayName !== undefined) changes.displayName = patch.displayName.trim();
     if (patch.specialties !== undefined) changes.specialties = patch.specialties;
     if (patch.isManager !== undefined) changes.isManager = patch.isManager;
-    const updated = await this.users.updateKeepingAManager(clinicId, userId, changes);
+    const updated = await this.deps.users.updateKeepingAManager(clinicId, userId, changes);
     if (updated === 'last-manager') throw lastManagerError();
     if (!updated) throw new NotFoundError('Staff member not found');
     return toStaffDetail(updated);
@@ -232,18 +233,16 @@ export class ClinicsService {
   async deactivateStaff(clinicId: string, userId: string, actor: Actor): Promise<StaffDeactivationResult> {
     await this.requireManager(actor, clinicId);
     const clinic = await this.getById(clinicId);
-    const existing = await this.users.findVet(clinicId, userId);
+    const existing = await this.deps.users.findVet(clinicId, userId);
     if (!existing) throw new NotFoundError('Staff member not found');
-    const updated = await this.users.updateKeepingAManager(clinicId, userId, { isActive: false });
+    const updated = await this.deps.users.updateKeepingAManager(clinicId, userId, { isActive: false });
     if (updated === 'last-manager') throw lastManagerError();
     if (!updated) throw new NotFoundError('Staff member not found');
-    this.notifications.endSessions([userId]);
-    const cancelledAppointments = await this.appointments.cancelOpenForVet(
+    this.deps.notifications.endSessions([userId]);
+    const cancelledAppointments = await this.deps.appointments.cancelOpen(
       clinicId,
-      userId,
-      this.clock.now(),
-      actor.sub,
-      'Vet no longer available',
+      { vetUserId: userId, startingFrom: this.deps.clock.now() },
+      { byUserId: actor.sub, reason: 'Vet no longer available' },
     );
     await this.notifyCancelled(clinic, cancelledAppointments);
     return { staff: toStaffDetail(updated), cancelledAppointments };
@@ -251,10 +250,10 @@ export class ClinicsService {
 
   private async notifyCancelled(clinic: Clinic, cancelled: Appointment[]): Promise<void> {
     for (const a of cancelled) {
-      const pet = await this.pets.findById(clinic.id, a.petId);
-      const owner = pet ? await this.owners.findById(clinic.id, pet.ownerId) : undefined;
+      const pet = await this.deps.pets.findById(clinic.id, a.petId);
+      const owner = pet ? await this.deps.owners.findById(clinic.id, pet.ownerId) : undefined;
       if (!pet || !owner) continue;
-      await this.notifications.notify({
+      await this.deps.notifications.notify({
         clinicId: clinic.id,
         recipientUserId: owner.userId,
         kind: 'appointment.cancelled',
@@ -273,7 +272,7 @@ export class ClinicsService {
     viewerClinicId?: string,
   ): Promise<Availability> {
     const clinic = await this.getBySlug(slug);
-    const vet = await this.users.findVet(clinic.id, vetUserId);
+    const vet = await this.deps.users.findVet(clinic.id, vetUserId);
     if (!vet || !vet.isActive) throw new NotFoundError('Vet not found at this clinic');
     if (!isAllowedDuration(durationMinutes)) {
       throw new ValidationError('Duration must be 15, 30 or 60 minutes', [
@@ -294,13 +293,13 @@ export class ClinicsService {
   ): Promise<Slot[]> {
     const window = openingWindow(clinic, date);
     if (!window) return [];
-    const booked = await this.appointments.findOpenForVetBetween(
+    const booked = await this.deps.appointments.findOpenForVetBetween(
       clinic.id,
       vetUserId,
       window.open,
       window.close,
     );
-    const earliest = new Date(this.clock.now().getTime() + leadMs);
+    const earliest = new Date(this.deps.clock.now().getTime() + leadMs);
     const durationMs = durationMinutes * MINUTE_MS;
     const slots: Slot[] = [];
     for (let t = window.open.getTime(); t + durationMs <= window.close.getTime(); t += SLOT_STEP_MS) {

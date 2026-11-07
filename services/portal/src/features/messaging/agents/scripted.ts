@@ -27,7 +27,11 @@ const VET_SUGGESTIONS = [
   'Please book a visit through the portal so we can examine this.',
 ];
 
-const OWNER_SUGGESTIONS = ['Thank you, that helps.', 'Should I book a visit?', 'I can send a photo if that helps.'];
+const OWNER_SUGGESTIONS = [
+  'Thank you, that helps.',
+  'Should I book a visit?',
+  'I can send a photo if that helps.',
+];
 
 export const MESSAGING_SCRIPTS: ScriptBook = {
   'inbox-triage': (input) => {

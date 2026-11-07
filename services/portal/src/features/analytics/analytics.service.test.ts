@@ -230,7 +230,7 @@ describe('AnalyticsService', () => {
     provider = new RecordingProvider(),
     log = recordingLogger(),
   ) {
-    return new AnalyticsService(repo, clinics, invoices, provider, clock, log);
+    return new AnalyticsService({ analytics: repo, clinics, invoices, provider, clock, log });
   }
 
   it('computes the KPIs against the period before from one repository call', async () => {

@@ -39,15 +39,15 @@ describe('RecordsService', () => {
     explanations = new FakeRecordExplanationsRepository();
     clock = new FakeClock(new Date('2026-06-15T10:00:00.000Z'));
     notifications = fakeNotifications(clock);
-    service = new RecordsService(
+    service = new RecordsService({
       records,
       pets,
       owners,
       explanations,
-      notifications.service,
-      new RecordingProvider(),
+      notifications: notifications.service,
+      provider: new RecordingProvider(),
       clock,
-    );
+    });
     const m = await owners.createWithUser(
       { clinicId: A, email: 'mia@x', passwordHash: 'h', role: 'owner', displayName: 'Mia' },
       { phone: '1' },
@@ -209,16 +209,16 @@ describe('RecordsService', () => {
         throw new Error('down');
       };
       const log = recordingLogger();
-      const svc = new RecordsService(
+      const svc = new RecordsService({
         records,
         pets,
         owners,
         explanations,
-        notifications.service,
-        failing,
+        notifications: notifications.service,
+        provider: failing,
         clock,
         log,
-      );
+      });
       const visit = await svc.create(vetA, maxId, {
         kind: 'visit',
         occurredAt: '2026-06-15T09:00:00.000Z',
@@ -290,15 +290,15 @@ describe('RecordsService', () => {
 
     it('explains a lab record for the owner and a vet of the clinic, and caches the text per record', async () => {
       const provider = new RecordingProvider();
-      const svc = new RecordsService(
+      const svc = new RecordsService({
         records,
         pets,
         owners,
         explanations,
-        notifications.service,
+        notifications: notifications.service,
         provider,
         clock,
-      );
+      });
       const r = await svc.create(vetA, maxId, lab);
       const first = await svc.explain(mia, maxId, r.id, undefined);
       expect(first).toContain('ALT');
@@ -337,15 +337,15 @@ describe('RecordsService', () => {
       failing.complete = async () => {
         throw new Error('down');
       };
-      const svc = new RecordsService(
+      const svc = new RecordsService({
         records,
         pets,
         owners,
         explanations,
-        notifications.service,
-        failing,
+        notifications: notifications.service,
+        provider: failing,
         clock,
-      );
+      });
       const r = await svc.create(vetA, maxId, lab);
       await expect(svc.explain(mia, maxId, r.id, undefined)).rejects.toThrow('down');
       expect(explanations.rows).toHaveLength(0);

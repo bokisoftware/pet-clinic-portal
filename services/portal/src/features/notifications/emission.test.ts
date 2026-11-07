@@ -45,35 +45,34 @@ describe('notification emission', () => {
     records = new FakeRecordsRepository();
     clock = new FakeClock(new Date('2026-06-14T10:00:00.000Z'));
     notifications = fakeNotifications(clock);
-    appointmentsService = new AppointmentsService(
+    appointmentsService = new AppointmentsService({
       appointments,
       pets,
       users,
       clinics,
       owners,
-      records,
-      notifications.service,
-      new RecordingProvider(),
+      notifications: notifications.service,
+      provider: new RecordingProvider(),
       clock,
-    );
-    recordsService = new RecordsService(
+    });
+    recordsService = new RecordsService({
       records,
       pets,
       owners,
-      new FakeRecordExplanationsRepository(),
-      notifications.service,
-      new RecordingProvider(),
+      explanations: new FakeRecordExplanationsRepository(),
+      notifications: notifications.service,
+      provider: new RecordingProvider(),
       clock,
-    );
-    clinicsService = new ClinicsService(
+    });
+    clinicsService = new ClinicsService({
       clinics,
       users,
       appointments,
       pets,
       owners,
-      notifications.service,
+      notifications: notifications.service,
       clock,
-    );
+    });
     clinicId = (
       await clinics.create({
         slug: 'a',

@@ -39,14 +39,14 @@ describe('ClientsService', () => {
     clinics.users = users;
     clock = new FakeClock(new Date('2026-06-15T10:00:00.000Z'));
     service = new ClientsService(owners, users, clinics, clock);
-    auth = new AuthService(
+    auth = new AuthService({
       users,
       owners,
       clinics,
-      new TokenService(jwt),
+      tokens: new TokenService(jwt),
       clock,
-      new FakeRateLimitsRepository(),
-    );
+      rateLimits: new FakeRateLimitsRepository(),
+    });
     clinicA = (
       await clinics.create({
         slug: 'north',

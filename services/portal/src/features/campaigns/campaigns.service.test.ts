@@ -35,7 +35,13 @@ describe('CampaignsService', () => {
     users = new FakeUsersRepository();
     clinics = new FakeClinicsRepository();
     audience = new RecordingAudience();
-    service = new CampaignsService(clinics, users, audience, new RecordingProvider(), new FakeClock(NOW));
+    service = new CampaignsService({
+      clinics,
+      users,
+      audience,
+      provider: new RecordingProvider(),
+      clock: new FakeClock(NOW),
+    });
     clinicId = (
       await clinics.create({
         slug: 'north',

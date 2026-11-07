@@ -56,17 +56,24 @@ export function nextReset(now: Date): Date {
   return reset > now ? reset : new Date(reset.getTime() + DAY_MS);
 }
 
+export type DemoDeps = {
+  repo: DemoRepo;
+  config: DemoConfig;
+  human: HumanCheck;
+  clock: Clock;
+  invoices?: InvoiceSource;
+  outbox?: ClinicOutboxRepo;
+};
+
 export class DemoService {
+  private readonly invoices: InvoiceSource;
+  private readonly outbox: ClinicOutboxRepo;
   private readonly liveChecks = new Map<string, { live: boolean; at: number }>();
 
-  constructor(
-    private readonly repo: DemoRepo,
-    private readonly config: DemoConfig,
-    private readonly human: HumanCheck,
-    private readonly clock: Clock,
-    private readonly invoices: InvoiceSource = NO_INVOICES,
-    private readonly outbox: ClinicOutboxRepo = NO_OUTBOX,
-  ) {}
+  constructor(private readonly deps: DemoDeps) {
+    this.invoices = deps.invoices ?? NO_INVOICES;
+    this.outbox = deps.outbox ?? NO_OUTBOX;
+  }
 
   async events(sessionId: string): Promise<SandboxEvent[]> {
     const view = await this.live(sessionId);
@@ -77,7 +84,7 @@ export class DemoService {
   async scenarios(sessionId: string): Promise<ScenarioProgress> {
     const view = await this.live(sessionId);
     const since = view.session.createdAt;
-    const activity = await this.repo.activity(view.sandbox.clinicId, view.sandbox.ownerUserId, since);
+    const activity = await this.deps.repo.activity(view.sandbox.clinicId, view.sandbox.ownerUserId, since);
     const invoices = activity.bookedPetId ? await this.invoices.recentForPet(activity.bookedPetId) : [];
     const after = (at: string | null) => at !== null && Date.parse(at) >= since.getTime();
     return {
@@ -94,24 +101,24 @@ export class DemoService {
 
   publicConfig(): DemoPublicConfig {
     return {
-      enabled: this.config.enabled,
-      turnstileSiteKey: this.config.turnstileSiteKey || null,
+      enabled: this.deps.config.enabled,
+      turnstileSiteKey: this.deps.config.turnstileSiteKey || null,
       resetHourUtc: RESET_HOUR_UTC,
-      leaseMinutes: Math.round(this.config.leaseMs / MINUTE_MS),
+      leaseMinutes: Math.round(this.deps.config.leaseMs / MINUTE_MS),
     };
   }
 
   async start(ip: string, ipGroup: string, humanToken: string | undefined): Promise<DemoStart> {
-    if (!this.config.enabled) throw new ForbiddenError('The demo mode is off on this server');
-    if (!(await this.human.verify(humanToken, ip)))
+    if (!this.deps.config.enabled) throw new ForbiddenError('The demo mode is off on this server');
+    if (!(await this.deps.human.verify(humanToken, ip)))
       throw new ForbiddenError('The human check did not pass. Reload the page and try again.');
-    const now = this.clock.now();
+    const now = this.deps.clock.now();
     if (
-      (await this.repo.sessionsSince(ipGroup, new Date(now.getTime() - HOUR_MS))) >=
-      this.config.sessionsPerIpHour
+      (await this.deps.repo.sessionsSince(ipGroup, new Date(now.getTime() - HOUR_MS))) >=
+      this.deps.config.sessionsPerIpHour
     )
       throw new RateLimitError('Too many demo sessions from your network this hour. Try again later.');
-    const leased = await this.repo.lease(ipGroup, now, this.config.leaseMs);
+    const leased = await this.deps.repo.lease(ipGroup, now, this.deps.config.leaseMs);
     if (!leased)
       throw new BusyError('The demo is busy: every sandbox clinic is in use. Try again in a few minutes.');
     this.liveChecks.set(leased.session.id, { live: true, at: now.getTime() });
@@ -119,15 +126,15 @@ export class DemoService {
   }
 
   async end(sessionId: string): Promise<void> {
-    await this.repo.release(sessionId, this.clock.now());
+    await this.deps.repo.release(sessionId, this.deps.clock.now());
     this.liveChecks.delete(sessionId);
   }
 
   async isLive(sessionId: string): Promise<boolean> {
-    const now = this.clock.now();
+    const now = this.deps.clock.now();
     const cached = this.liveChecks.get(sessionId);
     if (cached && now.getTime() - cached.at < LIVE_CHECK_MS) return cached.live;
-    const live = await this.repo.touch(sessionId, now, this.config.leaseMs);
+    const live = await this.deps.repo.touch(sessionId, now, this.deps.config.leaseMs);
     if (this.liveChecks.size > MAX_CACHED_SESSIONS) this.liveChecks.clear();
     this.liveChecks.set(sessionId, { live, at: now.getTime() });
     return live;
@@ -144,7 +151,7 @@ export class DemoService {
       clinicName: view.clinicName,
       clinicSlug: view.clinicSlug,
       expiresAt: view.session.expiresAt,
-      resetsAt: nextReset(this.clock.now()),
+      resetsAt: nextReset(this.deps.clock.now()),
       tutorial: view.session.tutorial,
     };
   }
@@ -158,13 +165,13 @@ export class DemoService {
     const progress: TutorialProgress = { ...view.session.tutorial };
     if (state === null) delete progress[portal];
     else progress[portal] = state;
-    await this.repo.setTutorial(sessionId, progress);
+    await this.deps.repo.setTutorial(sessionId, progress);
     return progress;
   }
 
   private async live(sessionId: string): Promise<DemoSessionView> {
-    const view = await this.repo.find(sessionId);
-    if (!view || view.sandbox.sessionId !== sessionId || view.session.expiresAt <= this.clock.now())
+    const view = await this.deps.repo.find(sessionId);
+    if (!view || view.sandbox.sessionId !== sessionId || view.session.expiresAt <= this.deps.clock.now())
       throw new DemoSessionEndedError();
     return view;
   }

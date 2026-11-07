@@ -60,27 +60,31 @@ function change(current: number, previous: number): number | null {
   return previous === 0 ? null : (current - previous) / previous;
 }
 
+export type BriefingDeps = {
+  clinics: ClinicsRepo;
+  appointments: AppointmentsRepo;
+  invoices: InvoiceSource;
+  insights: ClinicInsightsSource;
+  provider: ModelProvider;
+  clock: Clock;
+  log?: WarnLogger;
+};
+
 export class BriefingService {
+  private readonly log: WarnLogger;
   private readonly agent: BriefingAgent;
   private readonly cache = new Map<string, Promise<Briefing>>();
 
-  constructor(
-    private readonly clinics: ClinicsRepo,
-    private readonly appointments: AppointmentsRepo,
-    private readonly invoices: InvoiceSource,
-    private readonly insights: ClinicInsightsSource,
-    provider: ModelProvider,
-    private readonly clock: Clock,
-    private readonly log: WarnLogger = silentLogger,
-  ) {
-    this.agent = new BriefingAgent(provider);
+  constructor(private readonly deps: BriefingDeps) {
+    this.log = deps.log ?? silentLogger;
+    this.agent = new BriefingAgent(deps.provider);
   }
 
   async forClinic(actor: Actor, clinicId: string, refresh = false): Promise<Briefing> {
     if (actor.role !== 'admin') throw new ForbiddenError('Administrators only');
-    const clinic = await this.clinics.findById(clinicId);
+    const clinic = await this.deps.clinics.findById(clinicId);
     if (!clinic) throw new NotFoundError('Clinic not found');
-    const key = `${clinic.id}:${utcDateIso(this.clock.now())}`;
+    const key = `${clinic.id}:${utcDateIso(this.deps.clock.now())}`;
     const cached = this.cache.get(key);
     if (cached && !refresh) return cached;
     const pending = this.build(clinic.id, clinic.name).then(
@@ -102,7 +106,7 @@ export class BriefingService {
   }
 
   private async gather(clinicId: string): Promise<{ facts: BriefingFact[]; complete: boolean }> {
-    const now = this.clock.now();
+    const now = this.deps.clock.now();
     const today = utcDateIso(now);
     const periodStart = addDaysIso(today, -PERIOD_DAYS + 1);
     const previousEnd = addDaysIso(periodStart, -1);
@@ -110,12 +114,12 @@ export class BriefingService {
     const noShowFrom = new Date(now.getTime() - NO_SHOW_DAYS * DAY_MS);
     const noShowPreviousFrom = new Date(noShowFrom.getTime() - NO_SHOW_DAYS * DAY_MS);
     const [current, previous, retention, findings, noShows, noShowsBefore] = await Promise.all([
-      this.invoices.summary(clinicId, periodStart, today),
-      this.invoices.summary(clinicId, previousStart, previousEnd),
-      this.insights.retention(clinicId),
-      this.insights.weeklyFindings(clinicId),
-      this.appointments.noShowTotalsForAdmin({ clinicId, from: noShowFrom, to: now }),
-      this.appointments.noShowTotalsForAdmin({ clinicId, from: noShowPreviousFrom, to: noShowFrom }),
+      this.deps.invoices.summary(clinicId, periodStart, today),
+      this.deps.invoices.summary(clinicId, previousStart, previousEnd),
+      this.deps.insights.retention(clinicId),
+      this.deps.insights.weeklyFindings(clinicId),
+      this.deps.appointments.noShowTotalsForAdmin({ clinicId, from: noShowFrom, to: now }),
+      this.deps.appointments.noShowTotalsForAdmin({ clinicId, from: noShowPreviousFrom, to: noShowFrom }),
     ]);
     const facts = [
       ...revenueFacts(current, previous),
@@ -131,7 +135,7 @@ export class BriefingService {
     clinicName: string,
   ): Promise<{ briefing: Briefing; complete: boolean }> {
     const { facts, complete } = await this.gather(clinicId);
-    const base = { clinicId, clinicName, generatedAt: this.clock.now(), facts };
+    const base = { clinicId, clinicName, generatedAt: this.deps.clock.now(), facts };
     if (facts.length === 0)
       return {
         briefing: { ...base, headline: 'Not enough data for a briefing yet.', items: [], writtenBy: 'rules' },

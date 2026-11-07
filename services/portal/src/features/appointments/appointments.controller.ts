@@ -15,24 +15,25 @@ import {
 } from './appointments.schema.js';
 import { errorResponses, IdParams, secured } from '../../common/schema.js';
 import { withExplainable } from '../records/records.schema.js';
-import type { AppointmentDetail, AppointmentsService, Brief } from './appointments.service.js';
+import type { AppointmentDetail, AppointmentsService } from './appointments.service.js';
+import type { Brief, VisitAssistantService } from './visit-assistant.service.js';
 
 function toResponse(view: AppointmentDetail): Static<typeof AppointmentResponse> {
-  const a = view.appointment;
+  const { appointment } = view;
   return {
-    id: a.id,
-    petId: a.petId,
-    clinicId: a.clinicId,
-    vetUserId: a.vetUserId,
-    startsAt: a.startsAt,
-    endsAt: a.endsAt,
-    status: a.status,
-    reason: a.reason,
-    urgency: a.urgency,
-    triageNote: a.triageNote,
-    cancelledByUserId: a.cancelledByUserId,
-    cancelReason: a.cancelReason,
-    createdAt: a.createdAt,
+    id: appointment.id,
+    petId: appointment.petId,
+    clinicId: appointment.clinicId,
+    vetUserId: appointment.vetUserId,
+    startsAt: appointment.startsAt,
+    endsAt: appointment.endsAt,
+    status: appointment.status,
+    reason: appointment.reason,
+    urgency: appointment.urgency,
+    triageNote: appointment.triageNote,
+    cancelledByUserId: appointment.cancelledByUserId,
+    cancelReason: appointment.cancelReason,
+    createdAt: appointment.createdAt,
     petName: view.petName,
     petSpecies: view.petSpecies,
     ownerId: view.ownerId,
@@ -41,11 +42,18 @@ function toResponse(view: AppointmentDetail): Static<typeof AppointmentResponse>
   };
 }
 
-function toBrief(b: Brief): Static<typeof BriefResponse> {
-  return { ...b, appointment: toResponse(b.appointment), lastRecords: b.lastRecords.map(withExplainable) };
+function toBrief(brief: Brief): Static<typeof BriefResponse> {
+  return {
+    ...brief,
+    appointment: toResponse(brief.appointment),
+    lastRecords: brief.lastRecords.map(withExplainable),
+  };
 }
 
-export function appointmentsController(service: AppointmentsService): FastifyPluginAsyncTypebox {
+export function appointmentsController(
+  service: AppointmentsService,
+  visits: VisitAssistantService,
+): FastifyPluginAsyncTypebox {
   return async (app) => {
     app.get(
       '/:id/brief',
@@ -61,7 +69,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
           response: { 200: BriefResponse, ...errorResponses(401, 403, 404) },
         },
       },
-      async (request) => toBrief(await service.brief(request.user, request.params.id)),
+      async (request) => toBrief(await visits.brief(request.user, request.params.id)),
     );
 
     app.get(
@@ -78,7 +86,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
           response: { 200: SynopsisResponse, ...errorResponses(401, 403, 404, 502) },
         },
       },
-      async (request) => ({ lines: await service.synopsis(request.user, request.params.id) }),
+      async (request) => ({ lines: await visits.synopsis(request.user, request.params.id) }),
     );
 
     app.get(
@@ -95,7 +103,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
           response: { 200: HomeCareDraftResponse, ...errorResponses(401, 403, 404, 409, 502) },
         },
       },
-      async (request) => ({ text: await service.homeCareDraft(request.user, request.params.id) }),
+      async (request) => ({ text: await visits.homeCareDraft(request.user, request.params.id) }),
     );
 
     app.get(
@@ -112,7 +120,7 @@ export function appointmentsController(service: AppointmentsService): FastifyPlu
           response: { 200: PrepResponse, ...errorResponses(401, 403, 404, 502) },
         },
       },
-      async (request) => ({ lines: await service.prep(request.user, request.params.id) }),
+      async (request) => ({ lines: await visits.prep(request.user, request.params.id) }),
     );
 
     app.get(

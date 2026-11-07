@@ -28,14 +28,14 @@ describe('AdminService knowledge', () => {
     knowledge = new FakeKnowledgeRepository();
     const users = new FakeUsersRepository();
     const owners = new FakeOwnersRepository(users);
-    service = new AdminService(
+    service = new AdminService({
       clinics,
-      new FakeAppointmentsRepository(),
-      new FakePetsRepository(owners, users),
+      appointments: new FakeAppointmentsRepository(),
+      pets: new FakePetsRepository(owners, users),
       knowledge,
-      new RecordingProvider(),
-      new FakeClock(new Date('2026-10-30T10:00:00.000Z')),
-    );
+      provider: new RecordingProvider(),
+      clock: new FakeClock(new Date('2026-10-30T10:00:00.000Z')),
+    });
     clinicId = (
       await clinics.create({ slug: 'a', name: 'A', address: '', timezone: 'UTC', openingHours: closed })
     ).id;
@@ -58,15 +58,18 @@ describe('AdminService knowledge', () => {
     const down = new RecordingProvider();
     down.embed = async () => Promise.reject(new Error('embedding server down'));
     const log = recordingLogger();
-    const offline = new AdminService(
+    const offline = new AdminService({
       clinics,
-      new FakeAppointmentsRepository(),
-      new FakePetsRepository(new FakeOwnersRepository(new FakeUsersRepository()), new FakeUsersRepository()),
+      appointments: new FakeAppointmentsRepository(),
+      pets: new FakePetsRepository(
+        new FakeOwnersRepository(new FakeUsersRepository()),
+        new FakeUsersRepository(),
+      ),
       knowledge,
-      down,
-      new FakeClock(new Date('2026-10-30T10:00:00.000Z')),
+      provider: down,
+      clock: new FakeClock(new Date('2026-10-30T10:00:00.000Z')),
       log,
-    );
+    });
     const r = await offline.createArticle({ title: 'Ears', body: longBody, published: true });
     expect(r.chunkCount).toBe(0);
     expect(log.warnings).toEqual([

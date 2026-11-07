@@ -1,5 +1,12 @@
 import { isRecord, parseJson } from '../../../common/ai/json.js';
-import { jsonReply, lastUserMessage, listOf, recordsOf, textOf, type ScriptBook } from '../../../common/ai/scripted.js';
+import {
+  jsonReply,
+  lastUserMessage,
+  listOf,
+  recordsOf,
+  textOf,
+  type ScriptBook,
+} from '../../../common/ai/scripted.js';
 
 const ANIMALS_IN_A_CARRIER = new Set(['cat', 'rabbit', 'other']);
 
@@ -32,7 +39,8 @@ export const APPOINTMENT_SCRIPTS: ScriptBook = {
         medicines.push(homeCareMedicine(data['medicine'], data['dose']));
       if (record['kind'] !== 'visit') continue;
       if (typeof data['diagnosis'] === 'string') found = `The vet found ${data['diagnosis'].toLowerCase()}.`;
-      if (typeof data['follow-up'] === 'string') comeBack = `Please come back on ${data['follow-up']} for a check.`;
+      if (typeof data['follow-up'] === 'string')
+        comeBack = `Please come back on ${data['follow-up']} for a check.`;
       for (const prescribed of recordsOf(data['medicines']))
         if (typeof prescribed['medicine'] === 'string')
           medicines.push(homeCareMedicine(prescribed['medicine'], prescribed['dose']));

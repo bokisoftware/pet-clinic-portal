@@ -40,7 +40,7 @@ describe('DemoService', () => {
     repo.addSandbox('clinic-b', 'vet-b', 'owner-b');
     clock = new FakeClock(new Date('2026-11-01T10:00:00.000Z'));
     human = new ScriptedHumanCheck();
-    service = new DemoService(repo, config, human, clock);
+    service = new DemoService({ repo, config, human, clock });
   });
 
   it('leases a free sandbox and signs the visitor in as its vet', async () => {
@@ -68,7 +68,7 @@ describe('DemoService', () => {
   it('refuses a failed human check and a server without demo mode', async () => {
     human.pass = false;
     await expect(service.start('ip', 'g', undefined)).rejects.toBeInstanceOf(ForbiddenError);
-    const off = new DemoService(repo, { ...config, enabled: false }, human, clock);
+    const off = new DemoService({ repo, config: { ...config, enabled: false }, human, clock });
     await expect(off.start('ip', 'g', 't')).rejects.toBeInstanceOf(ForbiddenError);
   });
 
@@ -137,7 +137,7 @@ describe('DemoService', () => {
           : [],
       summary: async () => null,
     };
-    const withBilling = new DemoService(repo, config, human, clock, invoices);
+    const withBilling = new DemoService({ repo, config, human, clock, invoices });
     const { sessionId } = await withBilling.start('ip', 'g', 't');
     expect(await withBilling.scenarios(sessionId)).toMatchObject({
       'visit.booked': false,
@@ -182,7 +182,7 @@ describe('DemoService', () => {
         ];
       },
     };
-    const withEvents = new DemoService(repo, config, human, clock, undefined, outbox);
+    const withEvents = new DemoService({ repo, config, human, clock, outbox });
     const started = await withEvents.start('ip', 'g', 't');
     const events = await withEvents.events(started.sessionId);
     expect(asked).toEqual([{ clinicId: 'clinic-a', limit: SANDBOX_EVENTS_LIMIT }]);

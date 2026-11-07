@@ -1,7 +1,10 @@
+import { OPEN_STATUSES } from '../../src/common/appointment-status.js';
 import { overlaps } from '../../src/common/booking.js';
 import type {
   AdminFilters,
   AppointmentFilters,
+  Cancellation,
+  OpenAppointments,
   AppointmentsRepo,
   AppointmentView,
   ConfirmedStarting,
@@ -15,7 +18,7 @@ import type { FakeOwnersRepository } from './owners.repository.js';
 import type { FakePetsRepository } from './pets.repository.js';
 import type { FakeUsersRepository } from './users.repository.js';
 
-const OPEN = new Set(['requested', 'confirmed']);
+const OPEN = new Set<string>(OPEN_STATUSES);
 
 export function materializeAppointment(row: NewAppointment): Appointment {
   const base = baseRow();
@@ -123,38 +126,18 @@ export class FakeAppointmentsRepository implements AppointmentsRepo {
       )
       .sort(byStart);
   }
-  async cancelOpenInClinic(
+  async cancelOpen(
     clinicId: string,
-    after: Date,
-    cancelledByUserId: string,
-    reason: string,
-  ): Promise<Appointment[]> {
-    return this.cancelWhere((a) => a.clinicId === clinicId && a.startsAt >= after, cancelledByUserId, reason);
-  }
-  async cancelOpenForVet(
-    clinicId: string,
-    vetUserId: string,
-    after: Date,
-    cancelledByUserId: string,
-    reason: string,
+    which: OpenAppointments,
+    cancellation: Cancellation,
   ): Promise<Appointment[]> {
     return this.cancelWhere(
-      (a) => a.clinicId === clinicId && a.vetUserId === vetUserId && a.startsAt >= after,
-      cancelledByUserId,
-      reason,
-    );
-  }
-  async cancelFutureForPet(
-    clinicId: string,
-    petId: string,
-    after: Date,
-    cancelledByUserId: string,
-    reason: string,
-  ): Promise<Appointment[]> {
-    return this.cancelWhere(
-      (a) => a.clinicId === clinicId && a.petId === petId && a.startsAt >= after,
-      cancelledByUserId,
-      reason,
+      (appointment) =>
+        appointment.clinicId === clinicId &&
+        appointment.startsAt >= which.startingFrom &&
+        (which.vetUserId === undefined || appointment.vetUserId === which.vetUserId) &&
+        (which.petId === undefined || appointment.petId === which.petId),
+      cancellation,
     );
   }
 
@@ -225,14 +208,18 @@ export class FakeAppointmentsRepository implements AppointmentsRepo {
   }
 
   private cancelWhere(
-    pred: (a: Appointment) => boolean,
-    cancelledByUserId: string,
-    reason: string,
+    matches: (appointment: Appointment) => boolean,
+    cancellation: Cancellation,
   ): Appointment[] {
     const cancelled: Appointment[] = [];
-    this.rows = this.rows.map((a) => {
-      if (!pred(a) || !OPEN.has(a.status)) return a;
-      const next: Appointment = { ...a, status: 'cancelled', cancelledByUserId, cancelReason: reason };
+    this.rows = this.rows.map((appointment) => {
+      if (!matches(appointment) || !OPEN.has(appointment.status)) return appointment;
+      const next: Appointment = {
+        ...appointment,
+        status: 'cancelled',
+        cancelledByUserId: cancellation.byUserId,
+        cancelReason: cancellation.reason,
+      };
       cancelled.push(next);
       return next;
     });

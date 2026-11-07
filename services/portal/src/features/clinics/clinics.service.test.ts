@@ -44,7 +44,15 @@ describe('ClinicsService', () => {
     owners = new FakeOwnersRepository(users);
     pets = new FakePetsRepository(owners, users);
     notifications = fakeNotifications(clock);
-    service = new ClinicsService(clinics, users, appointments, pets, owners, notifications.service, clock);
+    service = new ClinicsService({
+      clinics,
+      users,
+      appointments,
+      pets,
+      owners,
+      notifications: notifications.service,
+      clock,
+    });
     clinicA = (
       await clinics.create({
         slug: 'a',

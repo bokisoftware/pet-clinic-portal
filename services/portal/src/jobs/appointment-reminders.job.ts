@@ -1,5 +1,6 @@
 import type { Config } from '../common/config.js';
-import { addHours, zonedDateIso, zonedTimeHm, type Clock } from '../common/time.js';
+import { reminderText } from '../common/notify-text.js';
+import { addHours, type Clock } from '../common/time.js';
 import type { AppointmentsRepo } from '../features/appointments/appointments.repository.js';
 import type { NotificationsService } from '../features/notifications/notifications.service.js';
 import type { JobResult } from './vaccination-reminders.job.js';
@@ -11,15 +12,6 @@ export type AppointmentRemindersDeps = {
   config: Pick<Config, 'appointmentReminderHours'>;
 };
 
-export function relativeDay(startsAt: Date, now: Date, timeZone: string): string {
-  const day = zonedDateIso(startsAt, timeZone);
-  const today = zonedDateIso(now, timeZone);
-  const tomorrow = zonedDateIso(addHours(now, 24), timeZone);
-  if (day === today) return 'today';
-  if (day === tomorrow) return 'tomorrow';
-  return `on ${day}`;
-}
-
 export async function runAppointmentReminders(deps: AppointmentRemindersDeps): Promise<JobResult> {
   const now = deps.clock.now();
   const upcoming = await deps.appointments.findConfirmedStartingAllClinics(
@@ -27,15 +19,14 @@ export async function runAppointmentReminders(deps: AppointmentRemindersDeps): P
     addHours(now, deps.config.appointmentReminderHours),
   );
   let created = 0;
-  for (const a of upcoming) {
+  for (const appointment of upcoming) {
     const result = await deps.notifications.notify({
-      clinicId: a.clinicId,
-      recipientUserId: a.ownerUserId,
+      clinicId: appointment.clinicId,
+      recipientUserId: appointment.ownerUserId,
       kind: 'appointment.reminder',
-      title: `Reminder: ${a.petName} ${relativeDay(a.startsAt, now, a.timezone)} at ${zonedTimeHm(a.startsAt, a.timezone)}`,
-      body: `Your appointment for ${a.petName} is coming up. See you soon.`,
-      data: { petId: a.petId, appointmentId: a.appointmentId },
-      dedupeKey: `appointment.reminder:${a.appointmentId}`,
+      ...reminderText(appointment.petName, appointment.startsAt, now, appointment.timezone),
+      data: { petId: appointment.petId, appointmentId: appointment.appointmentId },
+      dedupeKey: `appointment.reminder:${appointment.appointmentId}`,
     });
     if (result) created++;
   }

@@ -14,6 +14,7 @@ import { reencodeImage, requireImage } from '../../common/http/image.js';
 import { silentLogger, type WarnLogger } from '../../common/observability/logger.js';
 import type { NotificationPublisher } from '../../common/realtime/publisher.js';
 import { currentContext } from '../../common/http/request-context.js';
+import { messagePreview, messageReceivedText } from '../../common/notify-text.js';
 import { ageInYears, utcDateIso, type Clock } from '../../common/time.js';
 import type { ClinicsRepo } from '../clinics/clinics.repository.js';
 import type {
@@ -49,7 +50,6 @@ export type StartConversationInput = Static<typeof StartConversationBody>;
 export type ConversationPatch = Static<typeof UpdateConversationBody>;
 export type InboxFilters = { status?: ConversationStatus; mine?: boolean; unread?: boolean };
 
-const PREVIEW_CHARS = 140;
 const DRAFT_RECORDS = 15;
 const TRIAGE_RECORDS = 5;
 const TRIAGE_MESSAGES = 6;
@@ -62,28 +62,34 @@ type ThreadContext = {
 
 type Scope = { clinicId: string; owner: Owner | null };
 
+export type MessagingDeps = {
+  conversations: ConversationsRepo;
+  owners: OwnersRepo;
+  pets: PetsRepo;
+  users: UsersRepo;
+  clinics: ClinicsRepo;
+  records: RecordsRepo;
+  notifications: NotificationsService;
+  publisher: NotificationPublisher;
+  provider: ModelProvider;
+  clock: Clock;
+  demoReplies?: DemoReplies | null;
+  log?: WarnLogger;
+};
+
 export class MessagingService {
+  private readonly demoReplies: DemoReplies | null;
+  private readonly log: WarnLogger;
   private readonly agent: ReplyAgent;
   private readonly triageAgent: InboxTriageAgent;
   private readonly quickRepliesAgent: QuickRepliesAgent;
 
-  constructor(
-    private readonly conversations: ConversationsRepo,
-    private readonly owners: OwnersRepo,
-    private readonly pets: PetsRepo,
-    private readonly users: UsersRepo,
-    private readonly clinics: ClinicsRepo,
-    private readonly records: RecordsRepo,
-    private readonly notifications: NotificationsService,
-    private readonly publisher: NotificationPublisher,
-    provider: ModelProvider,
-    private readonly clock: Clock,
-    private readonly demoReplies: DemoReplies | null = null,
-    private readonly log: WarnLogger = silentLogger,
-  ) {
-    this.agent = new ReplyAgent(provider);
-    this.triageAgent = new InboxTriageAgent(provider);
-    this.quickRepliesAgent = new QuickRepliesAgent(provider);
+  constructor(private readonly deps: MessagingDeps) {
+    this.demoReplies = deps.demoReplies ?? null;
+    this.log = deps.log ?? silentLogger;
+    this.agent = new ReplyAgent(deps.provider);
+    this.triageAgent = new InboxTriageAgent(deps.provider);
+    this.quickRepliesAgent = new QuickRepliesAgent(deps.provider);
   }
 
   async list(actor: Actor, filters: InboxFilters): Promise<ConversationView[]> {
@@ -93,20 +99,20 @@ export class MessagingService {
     if (filters.unread) repoFilters.unreadOnly = true;
     if (scope.owner) repoFilters.ownerId = scope.owner.id;
     else if (filters.mine) repoFilters.assignedVetUserId = actor.sub;
-    return this.conversations.list(scope.clinicId, actor.sub, repoFilters);
+    return this.deps.conversations.list(scope.clinicId, actor.sub, repoFilters);
   }
 
   async unreadCount(actor: Actor): Promise<number> {
     const scope = await this.scope(actor);
-    return this.conversations.unreadCount(scope.clinicId, actor.sub, scope.owner?.id);
+    return this.deps.conversations.unreadCount(scope.clinicId, actor.sub, scope.owner?.id);
   }
 
   async get(actor: Actor, id: string): Promise<ConversationDetail> {
     const scope = await this.scope(actor);
     const conversation = await this.require(scope, actor.sub, id);
     const [messages, otherReadAt] = await Promise.all([
-      this.conversations.messages(scope.clinicId, id),
-      this.conversations.otherSideReadAt(id, conversation.ownerUserId, actor.role === 'owner'),
+      this.deps.conversations.messages(scope.clinicId, id),
+      this.deps.conversations.otherSideReadAt(id, conversation.ownerUserId, actor.role === 'owner'),
     ]);
     return { conversation, messages, otherReadAt };
   }
@@ -120,17 +126,17 @@ export class MessagingService {
     if (!body) details.push({ path: 'body', message: 'Required' });
     if (details.length > 0) throw new ValidationError('Invalid message', details);
     const ownerId = scope.owner ? scope.owner.id : input.ownerId;
-    if (!ownerId || !(await this.owners.findById(scope.clinicId, ownerId)))
+    if (!ownerId || !(await this.deps.owners.findById(scope.clinicId, ownerId)))
       throw new ValidationError('Unknown client', [
         { path: 'ownerId', message: 'Not a client of this clinic' },
       ]);
     if (input.petId) {
-      const pet = await this.pets.findById(scope.clinicId, input.petId);
+      const pet = await this.deps.pets.findById(scope.clinicId, input.petId);
       if (!pet || pet.ownerId !== ownerId)
         throw new ValidationError('Unknown pet', [{ path: 'petId', message: 'Not a pet of this client' }]);
     }
-    const now = this.clock.now();
-    const created = await this.conversations.start(
+    const now = this.deps.clock.now();
+    const created = await this.deps.conversations.start(
       {
         clinicId: scope.clinicId,
         ownerId,
@@ -141,7 +147,7 @@ export class MessagingService {
       },
       { clinicId: scope.clinicId, authorUserId: actor.sub, body, createdAt: now },
     );
-    await this.conversations.markRead(created.id, actor.sub, now);
+    await this.deps.conversations.markRead(created.id, actor.sub, now);
     const detail = await this.get(actor, created.id);
     await this.announce(scope.clinicId, detail.conversation, actor, body);
     this.scheduleTriage(actor, detail.conversation);
@@ -153,19 +159,19 @@ export class MessagingService {
     const conversation = await this.require(scope, actor.sub, id);
     const text = body.trim();
     if (!text) throw new ValidationError('Invalid message', [{ path: 'body', message: 'Required' }]);
-    const now = this.clock.now();
-    await this.conversations.addMessage({
+    const now = this.deps.clock.now();
+    await this.deps.conversations.addMessage({
       conversationId: id,
       clinicId: scope.clinicId,
       authorUserId: actor.sub,
       body: text,
       createdAt: now,
     });
-    await this.conversations.markRead(id, actor.sub, now);
+    await this.deps.conversations.markRead(id, actor.sub, now);
     await this.announce(scope.clinicId, conversation, actor, text);
     this.scheduleTriage(actor, conversation);
     this.scheduleDemoReply(actor, conversation);
-    return this.conversations.messages(scope.clinicId, id);
+    return this.deps.conversations.messages(scope.clinicId, id);
   }
 
   async sendImage(actor: Actor, id: string, upload: ImageUpload): Promise<MessageView[]> {
@@ -180,8 +186,8 @@ export class MessagingService {
         { path: 'file', message: 'The image could not be read' },
       ]);
     }
-    const now = this.clock.now();
-    await this.conversations.addMessage(
+    const now = this.deps.clock.now();
+    await this.deps.conversations.addMessage(
       { conversationId: id, clinicId: scope.clinicId, authorUserId: actor.sub, body: '', createdAt: now },
       {
         contentType: image.contentType,
@@ -191,15 +197,15 @@ export class MessagingService {
         data: image.data,
       },
     );
-    await this.conversations.markRead(id, actor.sub, now);
+    await this.deps.conversations.markRead(id, actor.sub, now);
     await this.announce(scope.clinicId, conversation, actor, 'Sent a photo');
-    return this.conversations.messages(scope.clinicId, id);
+    return this.deps.conversations.messages(scope.clinicId, id);
   }
 
   async attachment(actor: Actor, id: string, attachmentId: string): Promise<AttachmentFile> {
     const scope = await this.scope(actor);
     await this.require(scope, actor.sub, id);
-    const file = await this.conversations.attachment(scope.clinicId, id, attachmentId);
+    const file = await this.deps.conversations.attachment(scope.clinicId, id, attachmentId);
     if (!file) throw new NotFoundError('Attachment not found');
     return { contentType: file.contentType, byteSize: file.byteSize, data: file.data };
   }
@@ -213,12 +219,12 @@ export class MessagingService {
 
   private async triage(conversation: ConversationView): Promise<void> {
     const { clinicId, id } = conversation.conversation;
-    const messages = await this.conversations.messages(clinicId, id);
+    const messages = await this.deps.conversations.messages(clinicId, id);
     const context = await this.threadContext(conversation, messages.slice(-TRIAGE_MESSAGES), TRIAGE_RECORDS);
     const triage = await this.triageAgent.run(context);
-    await this.conversations.update(clinicId, id, { triage });
-    for (const vet of await this.users.listActiveVets(clinicId))
-      this.publisher.publish(vet.id, 'message:new', { conversationId: id });
+    await this.deps.conversations.update(clinicId, id, { triage });
+    for (const vet of await this.deps.users.listActiveVets(clinicId))
+      this.deps.publisher.publish(vet.id, 'message:new', { conversationId: id });
   }
 
   async quickReplies(actor: Actor, id: string): Promise<string[]> {
@@ -240,7 +246,7 @@ export class MessagingService {
   private async demoReply(conversation: ConversationView): Promise<void> {
     const clinicId = conversation.conversation.clinicId;
     const vetId =
-      conversation.conversation.assignedVetUserId ?? (await this.users.listActiveVets(clinicId))[0]?.id;
+      conversation.conversation.assignedVetUserId ?? (await this.deps.users.listActiveVets(clinicId))[0]?.id;
     if (!vetId) return;
     const vet: Actor = { sub: vetId, role: 'vet', clinicId };
     let text = '';
@@ -256,9 +262,9 @@ export class MessagingService {
   async markRead(actor: Actor, id: string): Promise<void> {
     const scope = await this.scope(actor);
     const conversation = await this.require(scope, actor.sub, id);
-    await this.conversations.markRead(id, actor.sub, this.clock.now());
+    await this.deps.conversations.markRead(id, actor.sub, this.deps.clock.now());
     for (const userId of await this.audience(scope.clinicId, conversation))
-      this.publisher.publish(userId, 'message:new', { conversationId: id });
+      this.deps.publisher.publish(userId, 'message:new', { conversationId: id });
   }
 
   async update(actor: Actor, id: string, patch: ConversationPatch): Promise<ConversationView> {
@@ -266,7 +272,7 @@ export class MessagingService {
     const scope = await this.scope(actor);
     await this.require(scope, actor.sub, id);
     if (patch.assignedVetUserId) {
-      const vet = await this.users.findVet(scope.clinicId, patch.assignedVetUserId);
+      const vet = await this.deps.users.findVet(scope.clinicId, patch.assignedVetUserId);
       if (!vet || !vet.isActive)
         throw new ValidationError('Unknown vet', [
           { path: 'assignedVetUserId', message: 'Not an active vet here' },
@@ -275,7 +281,7 @@ export class MessagingService {
     const changes: { status?: ConversationStatus; assignedVetUserId?: string | null } = {};
     if (patch.status) changes.status = patch.status;
     if (patch.assignedVetUserId !== undefined) changes.assignedVetUserId = patch.assignedVetUserId;
-    await this.conversations.update(scope.clinicId, id, changes);
+    await this.deps.conversations.update(scope.clinicId, id, changes);
     return this.require(scope, actor.sub, id);
   }
 
@@ -283,8 +289,8 @@ export class MessagingService {
     if (actor.role !== 'vet') throw new ForbiddenError('Only clinic staff draft replies');
     const { conversation, messages } = await this.get(actor, id);
     const [clinic, vet] = await Promise.all([
-      this.clinics.findById(conversation.conversation.clinicId),
-      this.users.findById(actor.sub),
+      this.deps.clinics.findById(conversation.conversation.clinicId),
+      this.deps.users.findById(actor.sub),
     ]);
     return this.agent.draft({
       clinicName: clinic?.name ?? 'the clinic',
@@ -299,11 +305,11 @@ export class MessagingService {
     recordLimit: number,
   ): Promise<ThreadContext> {
     const { clinicId, petId } = conversation.conversation;
-    const pet = petId ? await this.pets.findById(clinicId, petId) : undefined;
-    const records = pet ? await this.records.listByPet(pet.clinicId, pet.id, recordLimit) : [];
+    const pet = petId ? await this.deps.pets.findById(clinicId, petId) : undefined;
+    const records = pet ? await this.deps.records.listByPet(pet.clinicId, pet.id, recordLimit) : [];
     return {
       pet: pet
-        ? { name: pet.name, species: pet.species, ageYears: ageInYears(pet.birthDate, this.clock.now()) }
+        ? { name: pet.name, species: pet.species, ageYears: ageInYears(pet.birthDate, this.deps.clock.now()) }
         : null,
       records: records.map((record) => ({
         kind: record.kind,
@@ -321,7 +327,7 @@ export class MessagingService {
 
   private async scope(actor: Actor): Promise<Scope> {
     if (actor.role === 'owner') {
-      const owner = await requireOwner(this.owners, actor);
+      const owner = await requireOwner(this.deps.owners, actor);
       return { clinicId: owner.clinicId, owner };
     }
     if (actor.role !== 'vet') throw new ForbiddenError('Messages are between owners and their clinic');
@@ -329,7 +335,7 @@ export class MessagingService {
   }
 
   private async require(scope: Scope, viewerUserId: string, id: string): Promise<ConversationView> {
-    const conversation = await this.conversations.find(scope.clinicId, id, viewerUserId);
+    const conversation = await this.deps.conversations.find(scope.clinicId, id, viewerUserId);
     if (!conversation) throw new NotFoundError('Conversation not found');
     if (scope.owner && conversation.conversation.ownerId !== scope.owner.id)
       throw new NotFoundError('Conversation not found');
@@ -337,27 +343,28 @@ export class MessagingService {
   }
 
   private async audience(clinicId: string, conversation: ConversationView): Promise<Set<string>> {
-    const vets = await this.users.listActiveVets(clinicId);
+    const vets = await this.deps.users.listActiveVets(clinicId);
     return new Set([conversation.ownerUserId, ...vets.map((vet) => vet.id)]);
   }
 
   private async announce(clinicId: string, conversation: ConversationView, author: Actor, body: string) {
     for (const userId of await this.audience(clinicId, conversation))
-      this.publisher.publish(userId, 'message:new', { conversationId: conversation.conversation.id });
-    const preview = body.length > PREVIEW_CHARS ? `${body.slice(0, PREVIEW_CHARS - 1)}…` : body;
+      this.deps.publisher.publish(userId, 'message:new', { conversationId: conversation.conversation.id });
     const recipient =
       author.role === 'owner' ? conversation.conversation.assignedVetUserId : conversation.ownerUserId;
     if (!recipient || recipient === author.sub) return;
-    const clinic = author.role === 'vet' ? await this.clinics.findById(clinicId) : undefined;
-    await this.notifications.notify({
+    const clinic = author.role === 'vet' ? await this.deps.clinics.findById(clinicId) : undefined;
+    await this.deps.notifications.notify({
       clinicId,
       recipientUserId: recipient,
       kind: 'message.received',
-      title:
-        author.role === 'owner'
-          ? `${conversation.ownerDisplayName}: ${conversation.conversation.subject}`
-          : `New message from ${clinic?.name ?? 'your clinic'}`,
-      body: preview,
+      ...messageReceivedText({
+        fromOwner: author.role === 'owner',
+        ownerName: conversation.ownerDisplayName,
+        subject: conversation.conversation.subject,
+        clinicName: clinic?.name,
+        preview: messagePreview(body),
+      }),
       data: {
         conversationId: conversation.conversation.id,
         ...(conversation.conversation.petId ? { petId: conversation.conversation.petId } : {}),

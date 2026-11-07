@@ -15,7 +15,7 @@ import {
   PhotoResponse,
   PhotoUploadBody,
 } from './pets.schema.js';
-import type { AppointmentsService } from '../appointments/appointments.service.js';
+import type { VisitAssistantService } from '../appointments/visit-assistant.service.js';
 import type { PetPhotosService } from './pet-photos.service.js';
 import type { PatientView, PetsService } from './pets.service.js';
 
@@ -35,7 +35,7 @@ function toPatient(row: PatientView): Static<typeof PatientResponse> {
 export function patientsController(
   service: PetsService,
   photos: PetPhotosService,
-  appointments: AppointmentsService,
+  visits: VisitAssistantService,
 ): FastifyPluginAsyncTypebox {
   return async (app) => {
     app.get(
@@ -51,7 +51,7 @@ export function patientsController(
           response: { 200: SynopsisResponse, ...errorResponses(401, 403, 404, 502) },
         },
       },
-      async (request) => ({ lines: await appointments.patientSynopsis(request.user, request.params.id) }),
+      async (request) => ({ lines: await visits.patientSynopsis(request.user, request.params.id) }),
     );
 
     app.get(

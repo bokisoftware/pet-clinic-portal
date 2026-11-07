@@ -113,12 +113,10 @@ export class PetsService {
       ? pet
       : await this.pets.update(owner.clinicId, pet.id, { archivedAt: now });
     if (!archived) throw new NotFoundError('Pet not found');
-    const cancelledAppointments = await this.appointments.cancelFutureForPet(
+    const cancelledAppointments = await this.appointments.cancelOpen(
       owner.clinicId,
-      pet.id,
-      now,
-      actor.sub,
-      'Pet archived by owner',
+      { petId: pet.id, startingFrom: now },
+      { byUserId: actor.sub, reason: 'Pet archived by owner' },
     );
     return { pet: archived, cancelledAppointments };
   }

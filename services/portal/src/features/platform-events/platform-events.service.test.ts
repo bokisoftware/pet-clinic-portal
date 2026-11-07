@@ -57,8 +57,8 @@ describe('PlatformEventsService', () => {
     const pets = new FakePetsRepository(owners, users);
     const clinics = new FakeClinicsRepository();
     const appointments = new FakeAppointmentsRepository();
-    service = new PlatformEventsService(
-      notifications.service,
+    service = new PlatformEventsService({
+      notifications: notifications.service,
       consumed,
       pets,
       owners,
@@ -66,7 +66,7 @@ describe('PlatformEventsService', () => {
       clinics,
       clock,
       users,
-    );
+    });
     clinicId = (
       await clinics.create({
         slug: 'n',

@@ -6,7 +6,8 @@ import { fakeNotifications } from '../../test/fakes/notifications.js';
 import { FakeOwnersRepository } from '../../test/fakes/owners.repository.js';
 import { FakePetsRepository } from '../../test/fakes/pets.repository.js';
 import { FakeUsersRepository } from '../../test/fakes/users.repository.js';
-import { relativeDay, runAppointmentReminders } from './appointment-reminders.job.js';
+import { relativeDay } from '../common/notify-text.js';
+import { runAppointmentReminders } from './appointment-reminders.job.js';
 
 const closed = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null };
 

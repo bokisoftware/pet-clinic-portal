@@ -34,35 +34,41 @@ export const TITLE_LENGTH = 80;
 const RETRIEVED_PASSAGES = 5;
 const SUGGESTED_VISIT_MINUTES = 30;
 
+export type AssistantDeps = {
+  pets: PetsRepo;
+  owners: OwnersRepo;
+  conversations: AssistantConversationsRepo;
+  records: RecordsRepo;
+  knowledge: KnowledgeRepo;
+  clinics: ClinicsRepo;
+  provider: ModelProvider;
+  clock: Clock;
+  dailyLimit: number;
+  invoices?: InvoiceSource;
+  log?: WarnLogger;
+};
+
 export class AssistantService {
+  private readonly invoices: InvoiceSource;
+  private readonly log: WarnLogger;
   private readonly agent: AssistantAgent;
   private readonly usage = new Map<string, number>();
 
-  constructor(
-    private readonly pets: PetsRepo,
-    private readonly owners: OwnersRepo,
-    private readonly conversations: AssistantConversationsRepo,
-    private readonly records: RecordsRepo,
-    private readonly knowledge: KnowledgeRepo,
-    private readonly clinics: ClinicsRepo,
-    private readonly provider: ModelProvider,
-    private readonly clock: Clock,
-    private readonly dailyLimit: number,
-    private readonly invoices: InvoiceSource = NO_INVOICES,
-    private readonly log: WarnLogger = silentLogger,
-  ) {
-    this.agent = new AssistantAgent(provider);
+  constructor(private readonly deps: AssistantDeps) {
+    this.invoices = deps.invoices ?? NO_INVOICES;
+    this.log = deps.log ?? silentLogger;
+    this.agent = new AssistantAgent(deps.provider);
   }
 
   async ask(actor: Actor, petId: string, question: string, conversationId?: string): Promise<AssistantReply> {
-    const owner = await requireOwner(this.owners, actor);
-    const pet = await this.pets.findById(owner.clinicId, petId);
+    const owner = await requireOwner(this.deps.owners, actor);
+    const pet = await this.deps.pets.findById(owner.clinicId, petId);
     if (!pet) throw new NotFoundError('Pet not found');
     if (pet.ownerId !== owner.id) throw new ForbiddenError('This pet belongs to another owner');
     const existing = conversationId ? await this.ownConversation(owner, conversationId) : undefined;
     if (existing && existing.petId !== pet.id) throw new NotFoundError('Conversation not found');
-    const history = existing ? turnsOf(await this.conversations.messages(existing.id)) : [];
-    const askedAt = existing ? after(existing.updatedAt, this.clock.now()) : this.clock.now();
+    const history = existing ? turnsOf(await this.deps.conversations.messages(existing.id)) : [];
+    const askedAt = existing ? after(existing.updatedAt, this.deps.clock.now()) : this.deps.clock.now();
     const quotaKey = this.reserveQuota(owner.id);
     let answer: AssistantAnswer;
     try {
@@ -71,7 +77,7 @@ export class AssistantService {
       this.usage.set(quotaKey, Math.max(0, (this.usage.get(quotaKey) ?? 1) - 1));
       throw error;
     }
-    const saved = await this.conversations.addTurn(
+    const saved = await this.deps.conversations.addTurn(
       existing
         ? existing.id
         : { clinicId: owner.clinicId, ownerId: owner.id, petId: pet.id, title: titleOf(question) },
@@ -81,7 +87,7 @@ export class AssistantService {
           content: answer.answer,
           citations: answer.citations,
           suggestedAppointment: answer.suggestedAppointment ?? null,
-          createdAt: after(askedAt, this.clock.now()),
+          createdAt: after(askedAt, this.deps.clock.now()),
         },
       },
     );
@@ -93,24 +99,24 @@ export class AssistantService {
   }
 
   async list(actor: Actor, petId?: string): Promise<AssistantConversationSummary[]> {
-    const owner = await requireOwner(this.owners, actor);
-    return this.conversations.list(owner.clinicId, owner.id, petId);
+    const owner = await requireOwner(this.deps.owners, actor);
+    return this.deps.conversations.list(owner.clinicId, owner.id, petId);
   }
 
   async conversation(actor: Actor, id: string): Promise<AssistantThread> {
-    const owner = await requireOwner(this.owners, actor);
+    const owner = await requireOwner(this.deps.owners, actor);
     const conversation = await this.ownConversation(owner, id);
-    return { conversation, messages: await this.conversations.messages(conversation.id) };
+    return { conversation, messages: await this.deps.conversations.messages(conversation.id) };
   }
 
   async remove(actor: Actor, id: string): Promise<void> {
-    const owner = await requireOwner(this.owners, actor);
-    if (!(await this.conversations.delete(owner.clinicId, owner.id, id)))
+    const owner = await requireOwner(this.deps.owners, actor);
+    if (!(await this.deps.conversations.delete(owner.clinicId, owner.id, id)))
       throw new NotFoundError('Conversation not found');
   }
 
   private async ownConversation(owner: Owner, id: string): Promise<AssistantConversation> {
-    const conversation = await this.conversations.find(owner.clinicId, owner.id, id);
+    const conversation = await this.deps.conversations.find(owner.clinicId, owner.id, id);
     if (!conversation) throw new NotFoundError('Conversation not found');
     return conversation;
   }
@@ -121,13 +127,13 @@ export class AssistantService {
     question: string,
     history: ConversationTurn[],
   ): Promise<AssistantAnswer> {
-    const clinic = await this.clinics.findById(clinicId);
+    const clinic = await this.deps.clinics.findById(clinicId);
     const timeZone = clinic?.timezone ?? 'UTC';
     const sources: RetrievalSources = {
       searchKnowledge: (_scope, embedding, limit) =>
-        this.knowledge.searchChunks(pet.clinicId, pet.species, embedding, limit),
+        this.deps.knowledge.searchChunks(pet.clinicId, pet.species, embedding, limit),
       recentRecords: async (_scope, limit) => {
-        const rows = await this.records.listByPet(pet.clinicId, pet.id, limit);
+        const rows = await this.deps.records.listByPet(pet.clinicId, pet.id, limit);
         return rows.map((row) => ({
           id: row.id,
           kind: row.kind,
@@ -138,7 +144,7 @@ export class AssistantService {
       },
     };
     const context = await retrieve(
-      this.provider,
+      this.deps.provider,
       sources,
       {
         ownerId: pet.ownerId,
@@ -156,7 +162,7 @@ export class AssistantService {
       petName: pet.name,
       species: pet.species,
       clinicName: clinic?.name ?? 'your clinic',
-      today: zonedDateIso(this.clock.now(), timeZone),
+      today: zonedDateIso(this.deps.clock.now(), timeZone),
       chunks: context.chunks,
       records: context.records,
       invoices,
@@ -187,12 +193,12 @@ export class AssistantService {
   }
 
   private reserveQuota(ownerId: string): string {
-    const today = utcDateIso(this.clock.now());
+    const today = utcDateIso(this.deps.clock.now());
     for (const key of this.usage.keys()) if (!key.endsWith(today)) this.usage.delete(key);
     const key = `${ownerId}:${today}`;
     const used = this.usage.get(key) ?? 0;
-    if (used >= this.dailyLimit)
-      throw new RateLimitError(`You have reached today's limit of ${this.dailyLimit} questions`);
+    if (used >= this.deps.dailyLimit)
+      throw new RateLimitError(`You have reached today's limit of ${this.deps.dailyLimit} questions`);
     this.usage.set(key, used + 1);
     return key;
   }

@@ -21,7 +21,11 @@ export class ReplyAgent {
       {
         prompt: new URL('./reply-draft.md', import.meta.url),
         vars: { vetName: context.vetName, clinicName: context.clinicName },
-        message: JSON.stringify({ pet: context.pet, records: context.records, conversation: context.messages }),
+        message: JSON.stringify({
+          pet: context.pet,
+          records: context.records,
+          conversation: context.messages,
+        }),
         maxTokens: REPLY_MAX_TOKENS,
         timeoutMs: REPLY_TIMEOUT_MS,
       },

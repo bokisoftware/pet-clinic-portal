@@ -94,6 +94,7 @@ import { AnalyticsService } from './features/analytics/analytics.service.js';
 import { AdministratorsService } from './features/administrators/administrators.service.js';
 import { AiBudgetService } from './features/demo/ai-budget.service.js';
 import { AppointmentsService } from './features/appointments/appointments.service.js';
+import { VisitAssistantService } from './features/appointments/visit-assistant.service.js';
 import { AssistantService } from './features/assistant/assistant.service.js';
 import { AuthService } from './features/auth/auth.service.js';
 import { BriefingService } from './features/briefing/briefing.service.js';
@@ -103,7 +104,7 @@ import { ClinicsService } from './features/clinics/clinics.service.js';
 import { DemoAccountsService } from './features/demo/demo-accounts.service.js';
 import { DemoService } from './features/demo/demo.service.js';
 import { MedicationsService } from './features/medications/medications.service.js';
-import { MessagingService } from './features/messaging/messaging.service.js';
+import { MessagingService, type DemoReplies } from './features/messaging/messaging.service.js';
 import { NotificationsService } from './features/notifications/notifications.service.js';
 import { PetPhotosService } from './features/pets/pet-photos.service.js';
 import { PetsService } from './features/pets/pets.service.js';
@@ -148,6 +149,7 @@ export type Services = {
   petPhotos: PetPhotosService;
   records: RecordsService;
   appointments: AppointmentsService;
+  visits: VisitAssistantService;
   notifications: NotificationsService;
   admin: AdminService;
   analytics: AnalyticsService;
@@ -246,142 +248,64 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
       () => tokens.signService(),
       createLogger(config, 'insights-client'),
     );
-  const demo = new DemoService(
-    demoRepo,
-    config.demo,
-    config.demo.turnstileSecret
-      ? new TurnstileCheck(config.demo.turnstileSecret, createLogger(config, 'turnstile'))
+  const log = (name: string) => createLogger(config, name);
+  const shared = { ...repos, notifications, provider, clock, invoices };
+  const demo = new DemoService({
+    repo: demoRepo,
+    config: config.demo,
+    human: config.demo.turnstileSecret
+      ? new TurnstileCheck(config.demo.turnstileSecret, log('turnstile'))
       : new NoHumanCheck(),
     clock,
     invoices,
-    repos.outbox,
-  );
+    outbox: repos.outbox,
+  });
   const services: Services = {
     demo,
     demoAccounts: new DemoAccountsService(config.demoAccounts),
     aiBudget,
-    auth: new AuthService(repos.users, repos.owners, repos.clinics, tokens, clock, repos.rateLimits, {
-      demoSessions: demo,
-    }),
-    clinics: new ClinicsService(
-      repos.clinics,
-      repos.users,
-      repos.appointments,
-      repos.pets,
-      repos.owners,
-      notifications,
-      clock,
-    ),
+    auth: new AuthService({ ...shared, tokens, options: { demoSessions: demo } }),
+    clinics: new ClinicsService(shared),
     clients: new ClientsService(repos.owners, repos.users, repos.clinics, clock),
     medications: new MedicationsService(repos.medications),
-    reports: new ReportsService(
-      repos.appointments,
-      repos.clinics,
-      repos.pets,
-      repos.owners,
-      repos.users,
-      repos.records,
-    ),
-    messaging: new MessagingService(
-      repos.conversations,
-      repos.owners,
-      repos.pets,
-      repos.users,
-      repos.clinics,
-      repos.records,
-      notifications,
+    reports: new ReportsService(shared),
+    messaging: new MessagingService({
+      ...shared,
       publisher,
-      provider,
-      clock,
-      config.demo.enabled
-        ? {
-            delayMs: config.demo.replyDelayMs,
-            schedule: (run, delayMs) => {
-              setTimeout(run, delayMs).unref();
-            },
-          }
-        : null,
-      createLogger(config, 'messaging'),
-    ),
+      demoReplies: demoRepliesOf(config),
+      log: log('messaging'),
+    }),
     pets: new PetsService(repos.pets, repos.owners, repos.appointments, clock),
     petPhotos: new PetPhotosService(repos.pets, repos.owners, repos.petPhotos, clock),
-    records: new RecordsService(
-      repos.records,
-      repos.pets,
-      repos.owners,
-      repos.recordExplanations,
-      notifications,
-      provider,
-      clock,
-      createLogger(config, 'records'),
-    ),
-    appointments: new AppointmentsService(
-      repos.appointments,
-      repos.pets,
-      repos.users,
-      repos.clinics,
-      repos.owners,
-      repos.records,
-      notifications,
-      provider,
-      clock,
-      createLogger(config, 'appointments'),
-    ),
+    records: new RecordsService({ ...shared, explanations: repos.recordExplanations, log: log('records') }),
+    appointments: new AppointmentsService({ ...shared, log: log('appointments') }),
+    visits: new VisitAssistantService(shared),
     notifications,
     administrators: new AdministratorsService(repos.users),
-    admin: new AdminService(
-      repos.clinics,
-      repos.appointments,
-      repos.pets,
-      repos.knowledge,
-      provider,
-      clock,
-      createLogger(config, 'admin'),
-    ),
-    assistant: new AssistantService(
-      repos.pets,
-      repos.owners,
-      repos.assistantConversations,
-      repos.records,
-      repos.knowledge,
-      repos.clinics,
-      provider,
-      clock,
-      config.assistantDailyLimit,
-      invoices,
-      createLogger(config, 'assistant'),
-    ),
-    analytics: new AnalyticsService(
-      repos.analytics,
-      repos.clinics,
-      invoices,
-      provider,
-      clock,
-      createLogger(config, 'analytics'),
-    ),
-    briefing: new BriefingService(
-      repos.clinics,
-      repos.appointments,
-      invoices,
-      clinicInsights,
-      provider,
-      clock,
-      createLogger(config, 'briefing'),
-    ),
-    platformEvents: new PlatformEventsService(
-      notifications,
-      repos.outbox,
-      repos.pets,
-      repos.owners,
-      repos.appointments,
-      repos.clinics,
-      clock,
-      repos.users,
-    ),
-    campaigns: new CampaignsService(repos.clinics, repos.users, repos.campaignAudience, provider, clock),
+    admin: new AdminService({ ...shared, log: log('admin') }),
+    assistant: new AssistantService({
+      ...shared,
+      conversations: repos.assistantConversations,
+      dailyLimit: config.assistantDailyLimit,
+      log: log('assistant'),
+    }),
+    analytics: new AnalyticsService({ ...shared, log: log('analytics') }),
+    briefing: new BriefingService({ ...shared, insights: clinicInsights, log: log('briefing') }),
+    platformEvents: new PlatformEventsService({ ...shared, consumed: repos.outbox }),
+    campaigns: new CampaignsService({ ...shared, audience: repos.campaignAudience }),
   };
 
   return { db, closeDb: close, clock, publisher, provider, tokens, repos, services };
+}
+
+function demoRepliesOf(config: Config): DemoReplies | null {
+  if (!config.demo.enabled) return null;
+  return {
+    delayMs: config.demo.replyDelayMs,
+    schedule: (run, delayMs) => {
+      setTimeout(run, delayMs).unref();
+    },
+  };
 }
 
 export function schedulerDeps(deps: Deps): SchedulerDeps {
@@ -522,14 +446,13 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     prefix: '/api/v1/internal',
   });
   await app.register(petsController(deps.services.pets, deps.services.petPhotos), { prefix: '/api/v1/pets' });
-  await app.register(
-    patientsController(deps.services.pets, deps.services.petPhotos, deps.services.appointments),
-    {
-      prefix: '/api/v1/patients',
-    },
-  );
+  await app.register(patientsController(deps.services.pets, deps.services.petPhotos, deps.services.visits), {
+    prefix: '/api/v1/patients',
+  });
   await app.register(recordsController(deps.services.records), { prefix: '/api/v1' });
-  await app.register(appointmentsController(deps.services.appointments), { prefix: '/api/v1/appointments' });
+  await app.register(appointmentsController(deps.services.appointments, deps.services.visits), {
+    prefix: '/api/v1/appointments',
+  });
   await app.register(notificationsController(deps.services.notifications), {
     prefix: '/api/v1/notifications',
   });
