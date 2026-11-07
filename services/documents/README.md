@@ -39,7 +39,7 @@ container of the running stack and retries until the api answers; it prints the 
 missing counts.
 
 **Configuration:** `DATABASE_URL` (default `postgresql+psycopg://pet_portal:pet_portal@db:5432/documents`),
-`JWT_SECRET` (required), `KAFKA_BOOTSTRAP_SERVERS` (`kafka:9092`), `KAFKA_ENABLED` (`true`),
+`JWT_SECRET` (required), `KAFKA_BROKERS` (`kafka:9092`), `KAFKA_ENABLED` (`true`),
 `KAFKA_GROUP_ID` (`documents`), `API_BASE_URL` (`http://api:3000`), `BILLING_BASE_URL`
 (`http://billing:8080`), `UPSTREAM_TIMEOUT_SECONDS` (`15`), `DATABASE_CONNECT_TIMEOUT_SECONDS`
 (`10`), `LOG_LEVEL` (`INFO`).

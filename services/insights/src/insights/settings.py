@@ -6,7 +6,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="", extra="ignore", case_sensitive=False)
 
     database_url: str = "postgresql+psycopg://pet_portal:pet_portal@db:5432/insights"
-    kafka_bootstrap_servers: str = "kafka:9092"
+    kafka_brokers: str = "kafka:9092"
     kafka_enabled: bool = True
     kafka_group_id: str = "insights"
     jwt_secret: SecretStr

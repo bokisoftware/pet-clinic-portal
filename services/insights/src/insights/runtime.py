@@ -51,9 +51,7 @@ class Runtime:
         self.engine: AsyncEngine = self.database.engine
         self.database_ready = self.database.ready
         self.registry = ModelRegistry()
-        self.publisher: EventPublisher = chosen.publisher or KafkaEventPublisher(
-            settings.kafka_bootstrap_servers
-        )
+        self.publisher: EventPublisher = chosen.publisher or KafkaEventPublisher(settings.kafka_brokers)
         self.llm: JsonChatClient = chosen.llm or OpenAiCompatibleClient(
             LlmSettings(
                 base_url=settings.ai_base_url,
@@ -83,9 +81,7 @@ class Runtime:
         self.consumer = KafkaProjectionConsumer(
             self.processor,
             chosen.consumer_factory
-            or default_consumer_factory(
-                CONSUMED_TOPICS, settings.kafka_bootstrap_servers, settings.kafka_group_id
-            ),
+            or default_consumer_factory(CONSUMED_TOPICS, settings.kafka_brokers, settings.kafka_group_id),
             self.consumer_status,
         )
         self.tasks = BackgroundTasks()

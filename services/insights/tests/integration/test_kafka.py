@@ -105,7 +105,7 @@ async def test_events_flow_from_kafka_into_the_projection_and_out_as_insights(
         ],
         last_traceparent=INCOMING_TRACEPARENT,
     )
-    app = create_app(settings_for(database_url, kafka_enabled=True, kafka_bootstrap_servers=kafka_bootstrap))
+    app = create_app(settings_for(database_url, kafka_enabled=True, kafka_brokers=kafka_bootstrap))
     async with app.router.lifespan_context(app):
         runtime = app.state.runtime
         insight, insight_traceparent = await first_insight(kafka_bootstrap, timeout=90)

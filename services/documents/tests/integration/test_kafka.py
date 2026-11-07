@@ -62,7 +62,7 @@ async def test_pet_and_appointment_events_flow_from_kafka_into_the_projection(
         settings_for(
             database_url,
             kafka_enabled=True,
-            kafka_bootstrap_servers=kafka_bootstrap,
+            kafka_brokers=kafka_bootstrap,
             kafka_group_id="docs-test",
         )
     )

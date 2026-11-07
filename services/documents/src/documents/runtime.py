@@ -56,9 +56,7 @@ class Runtime:
         self.consumer = KafkaProjectionConsumer(
             self.processor,
             chosen.consumer_factory
-            or default_consumer_factory(
-                CONSUMED_TOPICS, settings.kafka_bootstrap_servers, settings.kafka_group_id
-            ),
+            or default_consumer_factory(CONSUMED_TOPICS, settings.kafka_brokers, settings.kafka_group_id),
             self.consumer_status,
         )
         self.tasks = BackgroundTasks()

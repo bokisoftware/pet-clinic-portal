@@ -56,7 +56,7 @@ untrained). Until trained, the probability is the clinic's no-show rate shrunk t
 | Variable | Default |
 |---|---|
 | `DATABASE_URL` | `postgresql+psycopg://pet_portal:pet_portal@db:5432/insights` (created if missing, migrated with Alembic at start) |
-| `KAFKA_BOOTSTRAP_SERVERS` | `kafka:9092` |
+| `KAFKA_BROKERS` | `kafka:9092` |
 | `KAFKA_ENABLED` | `true` |
 | `KAFKA_GROUP_ID` | `insights` |
 | `JWT_SECRET` | required |

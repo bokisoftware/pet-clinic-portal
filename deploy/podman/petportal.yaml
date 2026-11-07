@@ -250,7 +250,7 @@ spec:
       env:
         - name: OTEL_SERVICE_NAME
           value: insights
-        - name: KAFKA_BOOTSTRAP_SERVERS
+        - name: KAFKA_BROKERS
           value: 127.0.0.1:9092
         - name: AI_BASE_URL
           value: http://127.0.0.1:8180/v1
@@ -278,7 +278,7 @@ spec:
           value: documents
         - name: PORT
           value: "8001"
-        - name: KAFKA_BOOTSTRAP_SERVERS
+        - name: KAFKA_BROKERS
           value: 127.0.0.1:9092
         - name: API_BASE_URL
           value: http://127.0.0.1:3000
