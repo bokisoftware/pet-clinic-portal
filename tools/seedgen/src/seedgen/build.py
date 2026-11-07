@@ -1,7 +1,8 @@
 from typing import Any
 
 from seedgen.extras import Extras
-from seedgen.generate import CLINIC_PLANS, Generator
+from seedgen.generate import Generator
+from seedgen.rules import CLINIC_PLANS
 from seedgen.sandboxes import generate_sandboxes
 
 DEFAULT_SEED = 20261102

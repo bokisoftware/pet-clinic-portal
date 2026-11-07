@@ -6,7 +6,7 @@ from typing import Any
 
 from seedgen.build import generate
 from seedgen.catalog import LabTest
-from seedgen.generate import (
+from seedgen.rules import (
     ANCHOR,
     ANOMALY_FACTOR,
     CLINIC_PLANS,

@@ -1,7 +1,7 @@
 from collections import Counter
 from typing import Any
 
-from seedgen.generate import CLINIC_PLANS
+from seedgen.rules import CLINIC_PLANS
 from seedgen.sandboxes import SANDBOX_COUNT
 
 FILE_RECORD_KINDS = {"lab": "lab", "imaging": "imaging", "vaccination": "vaccination"}

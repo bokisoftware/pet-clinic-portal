@@ -2,7 +2,7 @@ from collections import Counter
 from datetime import date, timedelta
 from typing import Any
 
-from seedgen.generate import ANCHOR
+from seedgen.rules import ANCHOR
 from seedgen.sandboxes import BISCUIT_ANOMALY_KG, SANDBOX_COUNT
 
 

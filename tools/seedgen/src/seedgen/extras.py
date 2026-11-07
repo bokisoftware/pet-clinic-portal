@@ -12,7 +12,8 @@ from seedgen.content import (
     Chat,
     Thread,
 )
-from seedgen.generate import ClinicPlan, Generator, OwnerState, PetState
+from seedgen.generate import Generator
+from seedgen.rules import ClinicPlan, OwnerState, PetState
 
 TITLE_LENGTH = 80
 FIXED_OWNER_CHATS = ("max", "pepper", "luna", "rocky", "kiwi", "biscuit")

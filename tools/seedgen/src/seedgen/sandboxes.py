@@ -7,14 +7,17 @@ from seedgen.catalog import BREEDS, FIRST_NAMES, LAST_NAMES, SPECIES_WEIGHTS
 from seedgen.content import CHATS, SANDBOX_CAMPAIGN, SANDBOX_CHAT, THREADS
 from seedgen.extras import Extras, Participants
 from seedgen.fixed import SANDBOX_BISCUIT, SANDBOX_MISO
-from seedgen.generate import (
+from seedgen.generate import Generator
+from seedgen.people import DEMO_OWNER, MANAGER, SECOND_VET, UNRELIABLE_OWNER, Person
+from seedgen.rules import (
     ANCHOR,
     EMAIL_DOMAIN,
     ClinicPlan,
-    Generator,
     Hours,
     Ids,
+    OwnerLink,
     OwnerState,
+    PetSpec,
     PetState,
     Vet,
     clinic_row,
@@ -23,7 +26,6 @@ from seedgen.generate import (
     pick_weighted,
     to_minutes,
 )
-from seedgen.people import DEMO_OWNER, MANAGER, SECOND_VET, UNRELIABLE_OWNER, Person
 
 SANDBOX_COUNT = 10
 SANDBOX_HISTORY_DAYS = 365
@@ -119,30 +121,10 @@ class SandboxBuilder:
         return user_id, owner_id
 
     def add_pet(
-        self,
-        owner: tuple[str, str],
-        vets: list[Vet],
-        *,
-        name: str,
-        species: str,
-        breed: str,
-        sex: str,
-        base_kg: float,
-        reliability: float = 0.95,
+        self, owner: tuple[str, str], vets: list[Vet], spec: PetSpec, reliability: float = 0.95
     ) -> PetState:
-        pet = self.gen.add_pet(
-            owner_id=owner[1],
-            owner_user_id=owner[0],
-            clinic_key=self.plan.key,
-            name=name,
-            species=species,
-            breed=breed,
-            sex=sex,
-            base_kg=base_kg,
-            reliability=reliability,
-            vets=vets,
-            history_to=ANCHOR - timedelta(days=1),
-        )
+        link = OwnerLink(owner[1], owner[0], self.plan.key, reliability, ANCHOR - timedelta(days=1))
+        pet = self.gen.add_pet(link, spec, vets)
         pet.history_from = ANCHOR - timedelta(days=SANDBOX_HISTORY_DAYS)
         return pet
 
@@ -184,21 +166,11 @@ class SandboxBuilder:
         vets = [manager, second]
         by_role = {"manager": manager, "second": second}
         demo_owner = self.add_owner(DEMO_OWNER)
-        biscuit = self.add_pet(
-            demo_owner, vets, name="Biscuit", species="dog", breed="Beagle", sex="male", base_kg=12.4
-        )
-        miso = self.add_pet(
-            demo_owner,
-            vets,
-            name="Miso",
-            species="cat",
-            breed="Domestic Shorthair",
-            sex="female",
-            base_kg=4.2,
-        )
+        biscuit = self.add_pet(demo_owner, vets, PetSpec("Biscuit", "dog", "Beagle", "male", 12.4))
+        miso = self.add_pet(demo_owner, vets, PetSpec("Miso", "cat", "Domestic Shorthair", "female", 4.2))
         for pet, script in ((biscuit, SANDBOX_BISCUIT), (miso, SANDBOX_MISO)):
             for scripted in script:
-                self.gen.book_scripted(pet, by_role[scripted.vet], scripted)
+                self.gen.bookings.book_scripted(pet, by_role[scripted.vet], scripted)
         self.visit(
             miso,
             manager,
@@ -210,18 +182,11 @@ class SandboxBuilder:
         )
         unreliable = self.add_owner(UNRELIABLE_OWNER)
         pepper = self.add_pet(
-            unreliable,
-            vets,
-            name="Pepper",
-            species="dog",
-            breed="Border Collie",
-            sex="female",
-            base_kg=18.5,
-            reliability=0.4,
+            unreliable, vets, PetSpec("Pepper", "dog", "Border Collie", "female", 18.5), 0.4
         )
         self.likely_no_show(pepper, manager)
         self.random_owners(vets, SANDBOX_PETS - 3)
-        self.gen.add_recent_activity(self.plan, SANDBOX_EVERY_VET_DAYS, SANDBOX_FUTURE_DAYS)
+        self.gen.histories.add_recent_activity(self.plan, SANDBOX_EVERY_VET_DAYS, SANDBOX_FUTURE_DAYS)
         self.extras.add_threads(self.plan, SANDBOX_THREADS)
         demo = OwnerState(demo_owner[0], demo_owner[1], DEMO_OWNER.first, self.plan.key, lapsed=False)
         thread = next(t for t in THREADS if t.subject == SANDBOX_BISCUIT_THREAD)
@@ -246,7 +211,7 @@ class SandboxBuilder:
             self.visit(pet, vet, day, "08:00", status=status, reason="Check-up", lead=35)
             if status == "completed":
                 weight = {"kg": round(18.4 + index * 0.1, 1)}
-                self.gen.record(pet, vet, day, to_minutes("08:10"), "weight", weight)
+                self.gen.charts.record(pet, vet, day, to_minutes("08:10"), "weight", weight)
         self.visit(
             pet,
             vet,
@@ -271,17 +236,16 @@ class SandboxBuilder:
             for _ in range(count):
                 species = pick_weighted(rng, SPECIES_WEIGHTS)
                 breed, low, high = rng.choice(BREEDS[species])
-                pet = self.add_pet(
-                    owner,
-                    vets,
+                spec = PetSpec(
                     name=self.gen.pet_name(self.plan.key),
                     species=species,
                     breed=breed,
                     sex=rng.choice(("male", "female")),
                     base_kg=rng.uniform(low, high),
                 )
+                pet = self.add_pet(owner, vets, spec)
                 state.pets.append(pet)
-                self.gen.add_history(pet, vets)
+                self.gen.histories.add_history(pet, vets)
 
 
 def generate_sandboxes(
