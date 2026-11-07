@@ -64,6 +64,8 @@ dotnet_style_namespace_match_folder = true:warning
 dotnet_diagnostic.IDE0130.severity = warning
 dotnet_diagnostic.CA2007.severity = none
 dotnet_diagnostic.CA1515.severity = none
+dotnet_diagnostic.CA1502.severity = warning
+dotnet_diagnostic.CA1506.severity = warning
 
 [**/Migrations/*.cs]
 generated_code = true
@@ -74,3 +76,4 @@ dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CA2234.severity = none
 dotnet_diagnostic.CA1062.severity = none
 dotnet_diagnostic.CA1861.severity = none
+dotnet_diagnostic.CA1506.severity = none
