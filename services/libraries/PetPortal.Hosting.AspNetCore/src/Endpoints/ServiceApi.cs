@@ -1,0 +1,37 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Diagnostics;
+using PetPortal.Hosting.AspNetCore.Auth;
+using PetPortal.Hosting.AspNetCore.Json;
+using PetPortal.Hosting.AspNetCore.OpenApi;
+using PetPortal.Hosting.AspNetCore.Problems;
+
+namespace PetPortal.Hosting.AspNetCore.Endpoints;
+
+public static class ServiceApi
+{
+    public static AuthorizationBuilder AddServiceApi<TExceptionHandler>(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        string title)
+        where TExceptionHandler : class, IExceptionHandler
+    {
+        services.AddServiceJson();
+        services.AddServiceProblemDetails();
+        services.AddExceptionHandler<TExceptionHandler>();
+        services.AddServiceOpenApi(title);
+        return services.AddServiceAuthentication(configuration);
+    }
+
+    public static RouteGroupBuilder MapServiceApi(this WebApplication app, string prefix, params int[] problemStatuses)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+        app.UseExceptionHandler();
+        app.UseStatusCodePages();
+        app.UseAuthentication();
+        app.UseAuthorization();
+
+        app.MapOpenApi(prefix + "/openapi.json").AllowAnonymous();
+        app.MapHealthEndpoints(prefix);
+        return app.MapGroup(prefix).ProducesProblems(problemStatuses);
+    }
+}

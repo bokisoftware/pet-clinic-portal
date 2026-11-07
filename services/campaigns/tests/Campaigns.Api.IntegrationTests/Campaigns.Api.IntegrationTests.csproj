@@ -7,5 +7,9 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Campaigns.Api/Campaigns.Api.csproj" />
+    <ProjectReference Include="../../../libraries/PetPortal.Testing.Integration/src/PetPortal.Testing.Integration.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="PetPortal.Testing.Integration" />
   </ItemGroup>
 </Project>

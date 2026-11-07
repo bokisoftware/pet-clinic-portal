@@ -1,4 +1,5 @@
 using Campaigns.Application.IntegrationEvents;
+using Campaigns.Contracts.Campaigns.Events;
 using Confluent.Kafka;
 using Confluent.Kafka.Admin;
 using DotNet.Testcontainers.Builders;
@@ -39,9 +40,9 @@ public sealed class CampaignsServiceFixture : IAsyncLifetime, IDisposable
 
     public string MailpitUrl => $"http://{_mailpit.Hostname}:{_mailpit.GetMappedPublicPort(MailpitHttpPort)}/";
 
-    public EventProducer Events { get; private set; } = null!;
+    public CloudEventProducer Events { get; private set; } = null!;
 
-    public CampaignsTopicListener CampaignsTopic { get; private set; } = null!;
+    public TopicListener CampaignsTopic { get; private set; } = null!;
 
     public HttpClient MailpitHttp { get; private set; } = null!;
 
@@ -70,8 +71,8 @@ public sealed class CampaignsServiceFixture : IAsyncLifetime, IDisposable
                 ["Mail:SmtpSecurity"] = "None",
             },
             Directory);
-        Events = new EventProducer(KafkaBootstrapServers);
-        CampaignsTopic = new CampaignsTopicListener(KafkaBootstrapServers);
+        Events = new CloudEventProducer(KafkaBootstrapServers);
+        CampaignsTopic = new TopicListener(KafkaBootstrapServers, CampaignEvents.Topic);
         MailpitHttp = new HttpClient { BaseAddress = new Uri(MailpitUrl) };
         Inbox = new MailpitInbox(MailpitHttp);
         _ = _factory.Server;

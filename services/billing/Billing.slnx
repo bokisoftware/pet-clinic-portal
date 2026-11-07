@@ -15,4 +15,5 @@
     <Project Path="tests/Billing.Infrastructure.Tests/Billing.Infrastructure.Tests.csproj" />
   </Folder>
   <Project Path="../libraries/PetPortal.Testing.Architecture/src/PetPortal.Testing.Architecture.csproj" />
+  <Project Path="../libraries/PetPortal.Testing.Integration/src/PetPortal.Testing.Integration.csproj" />
 </Solution>

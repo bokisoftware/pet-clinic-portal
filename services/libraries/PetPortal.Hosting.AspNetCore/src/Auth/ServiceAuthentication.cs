@@ -1,19 +1,18 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using PetPortal.Hosting.Auth;
 
-namespace Billing.Api.Auth;
+namespace PetPortal.Hosting.AspNetCore.Auth;
 
-public static class BillingAuthentication
+public static class ServiceAuthentication
 {
-    public const string JwtSecretKey = JwtSigningKey.SecretSetting;
-
-    public static IServiceCollection AddBillingAuthentication(this IServiceCollection services, IConfiguration configuration)
+    public static AuthorizationBuilder AddServiceAuthentication(this IServiceCollection services, IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(configuration);
-        var secret = configuration[JwtSecretKey];
+        var secret = configuration[JwtSigningKey.SecretSetting];
         if (string.IsNullOrEmpty(secret))
         {
-            throw new InvalidOperationException($"Set {JwtSecretKey} to the secret the api signs its tokens with.");
+            throw new InvalidOperationException($"Set {JwtSigningKey.SecretSetting} to the secret the api signs its tokens with.");
         }
 
         services
@@ -23,7 +22,6 @@ public static class BillingAuthentication
                 options.MapInboundClaims = false;
                 options.TokenValidationParameters = JwtSigningKey.ValidationParameters(secret);
             });
-        services.AddAuthorizationBuilder().AddBillingPolicies();
-        return services;
+        return services.AddAuthorizationBuilder();
     }
 }

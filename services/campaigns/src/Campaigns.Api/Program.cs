@@ -5,23 +5,16 @@ using Campaigns.Infrastructure;
 using Campaigns.Infrastructure.Persistence;
 using Campaigns.Infrastructure.Telemetry;
 using PetPortal.Hosting.AspNetCore.Health;
+using PetPortal.Hosting.AspNetCore.Hosting;
 using PetPortal.Hosting.AspNetCore.OpenApi;
 using PetPortal.Hosting.AspNetCore.Telemetry;
 
 if (HealthProbe.IsRequested(args))
 {
-    return await HealthProbe.RunAsync(HealthProbe.TargetFor(Environment.GetEnvironmentVariable("ASPNETCORE_HTTP_PORTS")));
+    return await ServiceHost.ProbeAsync();
 }
 
-var builder = WebApplication.CreateBuilder(DemoSeedCommand.HostArguments(args)).WithPlaceholderSettings(CampaignsDbContext.ConnectionStringName);
-
-builder.Logging.ClearProviders();
-builder.Logging.AddJsonConsole(options =>
-{
-    options.IncludeScopes = true;
-    options.UseUtcTimestamp = true;
-    options.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ";
-});
+var builder = ServiceHost.CreateBuilder(DemoSeedCommand.HostArguments(args), CampaignsDbContext.ConnectionStringName);
 
 builder.AddServiceTelemetry(CampaignsDiagnostics.Instance);
 builder.Services

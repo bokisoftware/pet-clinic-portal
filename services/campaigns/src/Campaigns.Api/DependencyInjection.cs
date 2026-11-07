@@ -2,9 +2,6 @@ using Campaigns.Api.Auth;
 using Campaigns.Api.Endpoints;
 using Campaigns.Api.Errors;
 using PetPortal.Hosting.AspNetCore.Endpoints;
-using PetPortal.Hosting.AspNetCore.Json;
-using PetPortal.Hosting.AspNetCore.OpenApi;
-using PetPortal.Hosting.AspNetCore.Problems;
 
 namespace Campaigns.Api;
 
@@ -12,26 +9,14 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddCampaignsApi(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddServiceJson();
-        services.AddServiceProblemDetails();
-        services.AddExceptionHandler<CampaignsExceptionHandler>();
-        services.AddCampaignsAuthentication(configuration);
-        services.AddServiceOpenApi("Pet Portal campaigns");
+        services.AddServiceApi<CampaignsExceptionHandler>(configuration, "Pet Portal campaigns").AddCampaignsPolicies();
         return services;
     }
 
     public static WebApplication UseCampaignsApi(this WebApplication app)
     {
-        ArgumentNullException.ThrowIfNull(app);
-        app.UseExceptionHandler();
-        app.UseStatusCodePages();
-        app.UseAuthentication();
-        app.UseAuthorization();
-
-        app.MapOpenApi(ApiRoutes.Prefix + "/openapi.json").AllowAnonymous();
-        app.MapHealthEndpoints(ApiRoutes.Prefix);
-        app.MapGroup(ApiRoutes.Prefix)
-            .ProducesProblems(
+        app.MapServiceApi(
+                ApiRoutes.Prefix,
                 StatusCodes.Status401Unauthorized,
                 StatusCodes.Status403Forbidden,
                 StatusCodes.Status404NotFound,

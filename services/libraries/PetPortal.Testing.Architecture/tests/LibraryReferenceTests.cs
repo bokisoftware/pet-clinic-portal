@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Xml.Linq;
 using PetPortal.Hosting.AspNetCore.Health;
 using PetPortal.Messaging.Kafka;
+using PetPortal.Testing.Integration;
 
 namespace PetPortal.Testing.Architecture.Tests;
 
@@ -12,6 +13,7 @@ public sealed class LibraryReferenceTests
     private const string Hosting = "PetPortal.Hosting";
     private const string HostingAspNetCore = "PetPortal.Hosting.AspNetCore";
     private const string TestingArchitecture = "PetPortal.Testing.Architecture";
+    private const string TestingIntegration = "PetPortal.Testing.Integration";
 
     private static readonly string Root = SourceTree.RootOf("Libraries.slnx");
 
@@ -22,6 +24,7 @@ public sealed class LibraryReferenceTests
         [MessagingKafka] = [Hosting, MessagingAbstractions],
         [HostingAspNetCore] = [Hosting],
         [TestingArchitecture] = [],
+        [TestingIntegration] = [MessagingAbstractions],
     };
 
     public static TheoryData<string> Libraries => new(AllowedReferences.Keys);
@@ -94,6 +97,7 @@ public sealed class LibraryReferenceTests
         _ = typeof(HealthProbe);
         _ = typeof(DependencyInjection);
         _ = typeof(CodeRuleTests);
+        _ = typeof(Eventually);
         return Assembly.Load(name);
     }
 }

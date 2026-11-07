@@ -3,5 +3,6 @@
     <ProjectReference Include="../src/PetPortal.Testing.Architecture.csproj" />
     <ProjectReference Include="../../PetPortal.Hosting.AspNetCore/src/PetPortal.Hosting.AspNetCore.csproj" />
     <ProjectReference Include="../../PetPortal.Messaging.Kafka/src/PetPortal.Messaging.Kafka.csproj" />
+    <ProjectReference Include="../../PetPortal.Testing.Integration/src/PetPortal.Testing.Integration.csproj" />
   </ItemGroup>
 </Project>

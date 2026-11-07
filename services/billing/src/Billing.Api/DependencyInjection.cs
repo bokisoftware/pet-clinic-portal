@@ -2,9 +2,6 @@ using Billing.Api.Auth;
 using Billing.Api.Endpoints;
 using Billing.Api.Errors;
 using PetPortal.Hosting.AspNetCore.Endpoints;
-using PetPortal.Hosting.AspNetCore.Json;
-using PetPortal.Hosting.AspNetCore.OpenApi;
-using PetPortal.Hosting.AspNetCore.Problems;
 
 namespace Billing.Api;
 
@@ -12,26 +9,14 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddBillingApi(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddServiceJson();
-        services.AddServiceProblemDetails();
-        services.AddExceptionHandler<BillingExceptionHandler>();
-        services.AddBillingAuthentication(configuration);
-        services.AddServiceOpenApi("Pet Portal billing");
+        services.AddServiceApi<BillingExceptionHandler>(configuration, "Pet Portal billing").AddBillingPolicies();
         return services;
     }
 
     public static WebApplication UseBillingApi(this WebApplication app)
     {
-        ArgumentNullException.ThrowIfNull(app);
-        app.UseExceptionHandler();
-        app.UseStatusCodePages();
-        app.UseAuthentication();
-        app.UseAuthorization();
-
-        app.MapOpenApi(ApiRoutes.Prefix + "/openapi.json").AllowAnonymous();
-        app.MapHealthEndpoints(ApiRoutes.Prefix);
-        app.MapGroup(ApiRoutes.Prefix)
-            .ProducesProblems(
+        app.MapServiceApi(
+                ApiRoutes.Prefix,
                 StatusCodes.Status401Unauthorized,
                 StatusCodes.Status403Forbidden,
                 StatusCodes.Status404NotFound,

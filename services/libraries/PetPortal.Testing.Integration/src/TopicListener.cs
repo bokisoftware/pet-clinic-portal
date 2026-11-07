@@ -1,40 +1,36 @@
 using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
-using Billing.Contracts.Invoices.Events;
 using Confluent.Kafka;
 
-namespace Billing.Api.IntegrationTests.Support;
+namespace PetPortal.Testing.Integration;
 
-public sealed class BillingTopicListener : IDisposable
+public sealed class TopicListener : IDisposable
 {
-    private readonly ConcurrentQueue<(JsonElement CloudEvent, string? Traceparent)> _received = new();
+    private readonly ConcurrentQueue<ReceivedEvent> _received = new();
     private readonly CancellationTokenSource _stop = new();
     private readonly Task _loop;
 
-    public BillingTopicListener(string bootstrapServers)
+    public TopicListener(string bootstrapServers, string topic)
     {
         var config = new ConsumerConfig
         {
             BootstrapServers = bootstrapServers,
-            GroupId = $"billing-tests-{Guid.NewGuid():N}",
+            GroupId = $"tests-{topic}-{Guid.NewGuid():N}",
             AutoOffsetReset = AutoOffsetReset.Earliest,
             TopicMetadataRefreshIntervalMs = 1000,
         };
-        _loop = Task.Run(() => Listen(config, _stop.Token));
+        _loop = Task.Run(() => Listen(config, topic, _stop.Token));
     }
 
-    public async Task<JsonElement> WaitForAsync(Guid invoiceId, string eventType) =>
-        (await WaitForMessageAsync(invoiceId, eventType)).CloudEvent;
+    public IReadOnlyList<ReceivedEvent> Received(Func<ReceivedEvent, bool> matches) => _received.Where(matches).ToList();
 
-    public async Task<(JsonElement CloudEvent, string? Traceparent)> WaitForMessageAsync(Guid invoiceId, string eventType)
+    public async Task<ReceivedEvent> WaitForAsync(Func<ReceivedEvent, bool> matches)
     {
-        (JsonElement CloudEvent, string? Traceparent) found = default;
+        ReceivedEvent found = default;
         await Eventually.TrueAsync(() =>
         {
-            found = _received.FirstOrDefault(message =>
-                message.CloudEvent.GetProperty("subject").GetString() == invoiceId.ToString()
-                && message.CloudEvent.GetProperty("type").GetString() == eventType);
+            found = _received.FirstOrDefault(matches);
             return Task.FromResult(found.CloudEvent.ValueKind != JsonValueKind.Undefined);
         });
         return found;
@@ -54,18 +50,20 @@ public sealed class BillingTopicListener : IDisposable
         _stop.Dispose();
     }
 
-    private void Listen(ConsumerConfig config, CancellationToken stop)
+    private void Listen(ConsumerConfig config, string topic, CancellationToken stop)
     {
         using var consumer = new ConsumerBuilder<string, string>(config).Build();
-        consumer.Subscribe(InvoiceEvents.Topic);
+        consumer.Subscribe(topic);
         while (!stop.IsCancellationRequested)
         {
             try
             {
                 var result = consumer.Consume(stop);
                 using var document = JsonDocument.Parse(result.Message.Value);
-                var traceparent = result.Message.Headers.TryGetLastBytes("traceparent", out var bytes) ? Encoding.UTF8.GetString(bytes) : null;
-                _received.Enqueue((document.RootElement.Clone(), traceparent));
+                var traceparent = result.Message.Headers.TryGetLastBytes(ReceivedEvent.TraceparentHeader, out var bytes)
+                    ? Encoding.UTF8.GetString(bytes)
+                    : null;
+                _received.Enqueue(new ReceivedEvent(document.RootElement.Clone(), traceparent));
             }
             catch (ConsumeException)
             {

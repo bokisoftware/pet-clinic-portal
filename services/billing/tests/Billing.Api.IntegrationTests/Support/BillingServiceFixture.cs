@@ -1,4 +1,5 @@
 using Billing.Application.IntegrationEvents;
+using Billing.Contracts.Invoices.Events;
 using Confluent.Kafka;
 using Confluent.Kafka.Admin;
 using Npgsql;
@@ -24,12 +25,12 @@ public sealed class BillingServiceFixture : IAsyncLifetime, IDisposable
 
     public string KafkaBootstrapServers => _kafka.GetBootstrapAddress();
 
-    public EventProducer Events { get; private set; } = null!;
+    public CloudEventProducer Events { get; private set; } = null!;
 
     public string ConnectionStringFor(string database) =>
         new NpgsqlConnectionStringBuilder(_postgres.GetConnectionString()) { Database = database }.ConnectionString;
 
-    public BillingTopicListener BillingTopic { get; private set; } = null!;
+    public TopicListener BillingTopic { get; private set; } = null!;
 
     public async Task InitializeAsync()
     {
@@ -47,8 +48,8 @@ public sealed class BillingServiceFixture : IAsyncLifetime, IDisposable
             ["Billing:AutoIssueGraceMinutes"] = "0",
             ["Billing:SchedulerIntervalSeconds"] = "1",
         });
-        Events = new EventProducer(KafkaBootstrapServers);
-        BillingTopic = new BillingTopicListener(KafkaBootstrapServers);
+        Events = new CloudEventProducer(KafkaBootstrapServers);
+        BillingTopic = new TopicListener(KafkaBootstrapServers, InvoiceEvents.Topic);
         _ = _factory.Server;
     }
 
