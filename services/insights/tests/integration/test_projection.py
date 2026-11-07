@@ -6,14 +6,15 @@ from uuid import uuid4
 import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from insights.db.repository import appointment_by_id, pet_weights
-from insights.db.tables import appointments, processed_events
+from insights.db.repository import appointment_by_id, clinic_profile, pet_weights
+from insights.db.tables import appointments, clinics, processed_events
 from insights.projection.apply import (
     AppointmentProjected,
     ProjectionOutcome,
     WeightProjected,
     apply_event,
 )
+from insights.projection.records import ClinicProfile
 from petportal_service.envelope import CloudEvent
 from petportal_service.projection import Duplicate, Skipped
 from tests.factories import NOW, appointment, appointment_event, record_event, weight_event
@@ -136,3 +137,23 @@ async def test_unknown_types_and_invalid_data_are_skipped_without_marking(engine
     assert await apply(engine, bad_weight) == Skipped(reason="invalid data")
     assert await count(engine, processed_events) == 0
     assert await count(engine, appointments) == 0
+
+
+async def test_the_clinic_profile_follows_the_newest_event_and_keeps_a_known_name(
+    engine: AsyncEngine,
+) -> None:
+    record = replace(appointment(), clinic_name="North Paws", clinic_timezone="Europe/Berlin")
+    renamed = replace(
+        record, appointment_id=uuid4(), clinic_name="North Paws Vets", clinic_timezone="Europe/Vienna"
+    )
+    await apply(engine, appointment_event(renamed, time=NOW - timedelta(hours=1)))
+    await apply(engine, appointment_event(record, time=NOW - timedelta(days=3)))
+    nameless = appointment_event(replace(record, appointment_id=uuid4()), time=NOW)
+    del nameless["data"]["clinicName"]
+    await apply(engine, nameless)
+    async with engine.connect() as connection:
+        profile = await clinic_profile(connection, record.clinic_id)
+    assert profile == ClinicProfile(
+        clinic_id=record.clinic_id, name="North Paws Vets", timezone="Europe/Berlin"
+    )
+    assert await count(engine, clinics) == 1

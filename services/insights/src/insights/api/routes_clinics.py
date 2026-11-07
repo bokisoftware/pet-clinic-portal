@@ -1,6 +1,7 @@
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import timedelta
 from typing import Annotated, Final
 from uuid import UUID
 
@@ -10,7 +11,7 @@ from insights.analytics.demand_forecast import INTERVAL_COVERAGE, METHOD, WEEKDA
 from insights.analytics.local_time import local_date
 from insights.analytics.no_show_stats import RateBucket, no_show_stats
 from insights.analytics.retention import retention
-from insights.analytics.weekly_anomalies import weekly_report
+from insights.analytics.weekly_anomalies import WEEKS_SHOWN, weekly_report
 from insights.api.access import ensure_clinic_access
 from insights.api.dependencies import ConnectionDep, RuntimeDep
 from insights.api.schemas import (
@@ -26,8 +27,7 @@ from insights.api.schemas import (
     WeeklyAnomaliesResponse,
     WeeklyFindingOut,
 )
-from insights.db.repository import clinic_appointments
-from insights.projection.records import AppointmentRecord
+from insights.db.repository import clinic_appointments, clinic_profile
 from petportal_service.auth import Principal, require_roles
 from petportal_service.errors import error_responses
 
@@ -35,11 +35,11 @@ router = APIRouter(prefix="/clinics", tags=["clinics"])
 
 CLINIC_ERRORS: Final = error_responses(400, 401, 403, 503)
 NO_TIMEZONE_YET: Final = "UTC"
+WEEKLY_LOOKBACK: Final = timedelta(weeks=WEEKS_SHOWN + 2)
 
 
-@dataclass(frozen=True)
-class ClinicHistory:
-    rows: list[AppointmentRecord]
+@dataclass(frozen=True, slots=True)
+class ClinicFacts:
     name: str | None
     timezone: str | None
 
@@ -48,12 +48,11 @@ class ClinicHistory:
         return self.timezone or NO_TIMEZONE_YET
 
 
-async def load_clinic(connection: ConnectionDep, clinic_id: UUID) -> ClinicHistory:
-    rows = await clinic_appointments(connection, clinic_id)
-    if not rows:
-        return ClinicHistory(rows=[], name=None, timezone=None)
-    latest = max(rows, key=lambda row: row.starts_at)
-    return ClinicHistory(rows=rows, name=latest.clinic_name, timezone=latest.clinic_timezone)
+async def clinic_facts(connection: ConnectionDep, clinic_id: UUID) -> ClinicFacts:
+    profile = await clinic_profile(connection, clinic_id)
+    if profile is None:
+        return ClinicFacts(name=None, timezone=None)
+    return ClinicFacts(name=profile.name, timezone=profile.timezone)
 
 
 def bucket_out(bucket: RateBucket) -> RateBucketOut:
@@ -79,10 +78,11 @@ async def get_clinic_forecast(
     connection: ConnectionDep,
 ) -> ForecastResponse:
     ensure_clinic_access(principal, clinic_id)
-    clinic = await load_clinic(connection, clinic_id)
+    clinic = await clinic_facts(connection, clinic_id)
     timezone = clinic.zone
     today = local_date(runtime.clock(), timezone)
-    demand = [row for row in clinic.rows if row.status != "cancelled"]
+    rows = await clinic_appointments(connection, clinic_id)
+    demand = [row for row in rows if row.status != "cancelled"]
     days = Counter(local_date(row.starts_at, timezone) for row in demand)
     history = {day: count for day, count in days.items() if day < today}
     booked = {day: count for day, count in days.items() if day > today}
@@ -126,8 +126,9 @@ async def get_clinic_no_show_stats(
     connection: ConnectionDep,
 ) -> NoShowStatsResponse:
     ensure_clinic_access(principal, clinic_id)
-    clinic = await load_clinic(connection, clinic_id)
-    stats = no_show_stats(clinic.rows, clinic.zone, local_date(runtime.clock(), clinic.zone))
+    clinic = await clinic_facts(connection, clinic_id)
+    rows = await clinic_appointments(connection, clinic_id)
+    stats = no_show_stats(rows, clinic.zone, local_date(runtime.clock(), clinic.zone))
     return NoShowStatsResponse(
         clinic_id=clinic_id,
         clinic_name=clinic.name,
@@ -152,8 +153,7 @@ async def get_clinic_retention(
     connection: ConnectionDep,
 ) -> RetentionResponse:
     ensure_clinic_access(principal, clinic_id)
-    clinic = await load_clinic(connection, clinic_id)
-    result = retention(clinic.rows, runtime.clock())
+    result = retention(await clinic_appointments(connection, clinic_id), runtime.clock())
     return RetentionResponse(
         clinic_id=clinic_id,
         active_clients=result.active_clients,
@@ -184,8 +184,10 @@ async def get_clinic_weekly_anomalies(
     connection: ConnectionDep,
 ) -> WeeklyAnomaliesResponse:
     ensure_clinic_access(principal, clinic_id)
-    clinic = await load_clinic(connection, clinic_id)
-    report = weekly_report(clinic.rows, clinic.zone, local_date(runtime.clock(), clinic.zone))
+    clinic = await clinic_facts(connection, clinic_id)
+    now = runtime.clock()
+    rows = await clinic_appointments(connection, clinic_id, since=now - WEEKLY_LOOKBACK)
+    report = weekly_report(rows, clinic.zone, local_date(now, clinic.zone))
     return WeeklyAnomaliesResponse(
         clinic_id=clinic_id,
         timezone=clinic.timezone,

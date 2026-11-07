@@ -83,3 +83,14 @@ class WeightRecord:
             kg=row["kg"],
             measured_at=row["measured_at"],
         )
+
+
+@dataclass(frozen=True, slots=True)
+class ClinicProfile:
+    clinic_id: UUID
+    name: str | None
+    timezone: str
+
+    @classmethod
+    def from_row(cls, row: RowMapping) -> "ClinicProfile":
+        return cls(clinic_id=row["clinic_id"], name=row["name"], timezone=row["timezone"])

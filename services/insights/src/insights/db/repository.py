@@ -7,8 +7,8 @@ import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from insights.analytics.no_show_model import ModelMetadata
-from insights.db.tables import appointments, model_runs, weights
-from insights.projection.records import UPCOMING_STATUSES, AppointmentRecord, WeightRecord
+from insights.db.tables import appointments, clinics, model_runs, weights
+from insights.projection.records import UPCOMING_STATUSES, AppointmentRecord, ClinicProfile, WeightRecord
 
 
 async def appointments_by_ids(connection: AsyncConnection, ids: Sequence[UUID]) -> list[AppointmentRecord]:
@@ -39,8 +39,19 @@ async def all_appointments(connection: AsyncConnection) -> list[AppointmentRecor
     return [AppointmentRecord.from_row(row) for row in result.mappings()]
 
 
-async def clinic_appointments(connection: AsyncConnection, clinic_id: UUID) -> list[AppointmentRecord]:
-    result = await connection.execute(sa.select(appointments).where(appointments.c.clinic_id == clinic_id))
+async def clinic_profile(connection: AsyncConnection, clinic_id: UUID) -> ClinicProfile | None:
+    result = await connection.execute(sa.select(clinics).where(clinics.c.clinic_id == clinic_id))
+    row = result.mappings().first()
+    return ClinicProfile.from_row(row) if row is not None else None
+
+
+async def clinic_appointments(
+    connection: AsyncConnection, clinic_id: UUID, since: datetime | None = None
+) -> list[AppointmentRecord]:
+    query = sa.select(appointments).where(appointments.c.clinic_id == clinic_id)
+    if since is not None:
+        query = query.where(sa.or_(appointments.c.starts_at >= since, appointments.c.status_time >= since))
+    result = await connection.execute(query)
     return [AppointmentRecord.from_row(row) for row in result.mappings()]
 
 

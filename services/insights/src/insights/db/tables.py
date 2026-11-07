@@ -32,6 +32,15 @@ appointments = sa.Table(
     sa.Index("appointments_starts_idx", "starts_at"),
 )
 
+clinics = sa.Table(
+    "clinics",
+    metadata,
+    sa.Column("clinic_id", UUID(as_uuid=True), primary_key=True),
+    sa.Column("name", sa.Text(), nullable=True),
+    sa.Column("timezone", sa.Text(), nullable=False),
+    sa.Column("event_time", sa.DateTime(timezone=True), nullable=False),
+)
+
 weights = sa.Table(
     "weights",
     metadata,

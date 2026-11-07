@@ -9,7 +9,7 @@ from pydantic import ValidationError
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from insights.db.tables import appointments, processed_events, weights
+from insights.db.tables import appointments, clinics, processed_events, weights
 from insights.events.payloads import AppointmentData, RecordCreatedData
 from insights.events.types import APPOINTMENT_TYPES, RECORD_CREATED_TYPE, AppointmentStatus
 from petportal_service.contracts.records import WeightData
@@ -44,6 +44,23 @@ type ProjectionOutcome = AppointmentProjected | WeightProjected | Skipped | Dupl
 
 def is_known_type(event_type: str) -> bool:
     return event_type in APPOINTMENT_TYPES or event_type == RECORD_CREATED_TYPE
+
+
+async def project_clinic(connection: AsyncConnection, event: CloudEvent, data: AppointmentData) -> None:
+    statement = insert(clinics).values(
+        clinic_id=data.clinic_id, name=data.clinic_name, timezone=data.clinic_timezone, event_time=event.time
+    )
+    await connection.execute(
+        statement.on_conflict_do_update(
+            index_elements=[clinics.c.clinic_id],
+            set_={
+                "name": sa.func.coalesce(statement.excluded.name, clinics.c.name),
+                "timezone": statement.excluded.timezone,
+                "event_time": statement.excluded.event_time,
+            },
+            where=clinics.c.event_time <= statement.excluded.event_time,
+        )
+    )
 
 
 async def project_appointment(
@@ -127,5 +144,6 @@ async def apply_event(connection: AsyncConnection, event: CloudEvent, now: datet
     if isinstance(payload, RecordCreatedData):
         await project_weight(connection, event, payload)
         return WeightProjected(record_id=payload.record_id, pet_id=payload.pet_id)
+    await project_clinic(connection, event, payload)
     applied = await project_appointment(connection, event, payload, now)
     return AppointmentProjected(appointment_id=payload.appointment_id, applied=applied)
