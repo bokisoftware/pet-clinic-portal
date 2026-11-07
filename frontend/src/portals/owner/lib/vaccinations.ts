@@ -25,7 +25,7 @@ export function vaccinationsOf(records: PetRecord[], today: string): Vaccination
       state: vaccinationStateOf(record.data.nextDueAt, today),
     });
   }
-  return [...latest.values()].sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt));
+  return [...latest.values()].sort((first, second) => first.nextDueAt.localeCompare(second.nextDueAt));
 }
 
 export function needsAttention(vaccination: VaccinationDue): boolean {

@@ -24,10 +24,14 @@ export function BarChart({
   const { ref, width } = useElementWidth<HTMLDivElement>();
   const plotWidth = Math.max(0, width - MARGIN.left - MARGIN.right);
   const plotHeight = CHART_HEIGHT - MARGIN.top - MARGIN.bottom;
-  const totals = categories.map((_, index) => series.reduce((sum, s) => sum + (s.values[index] ?? 0), 0));
-  const integer = series.every((s) => s.values.every((v) => v === null || Number.isInteger(v)));
+  const totals = categories.map((_, index) =>
+    series.reduce((sum, line) => sum + (line.values[index] ?? 0), 0),
+  );
+  const integer = series.every((line) =>
+    line.values.every((value) => value === null || Number.isInteger(value)),
+  );
   const max = niceMax(
-    Math.max(0, ...(stacked ? totals : series.flatMap((s) => s.values.map((v) => v ?? 0)))),
+    Math.max(0, ...(stacked ? totals : series.flatMap((line) => line.values.map((value) => value ?? 0)))),
     integer,
   );
   const band = categories.length ? plotWidth / categories.length : 0;
@@ -40,7 +44,10 @@ export function BarChart({
     <Stack className="bar-chart" data-testid={testId}>
       {series.length > 1 && (
         <ChartLegend
-          items={series.map((s) => ({ label: s.label, swatch: s.tone === 'primary' ? '' : s.tone }))}
+          items={series.map((line) => ({
+            label: line.label,
+            swatch: line.tone === 'primary' ? '' : line.tone,
+          }))}
         />
       )}
       <Box ref={ref} className="plot">
@@ -56,27 +63,27 @@ export function BarChart({
             ))}
             {categories.map((category, index) => {
               const x0 = MARGIN.left + index * band + (band - groupWidth) / 2;
-              const top = stacked ? series.findLastIndex((s) => (s.values[index] ?? 0) > 0) : -1;
+              const top = stacked ? series.findLastIndex((line) => (line.values[index] ?? 0) > 0) : -1;
               let base = 0;
               return (
                 <g key={category}>
                   {stacked &&
-                    series.map((s, seriesIndex) => {
-                      const value = s.values[index] ?? 0;
+                    series.map((line, seriesIndex) => {
+                      const value = line.values[index] ?? 0;
                       if (value <= 0) return null;
                       const bottom = y(base) - (base > 0 ? STACK_GAP : 0);
                       base += value;
                       const height = Math.max(1, bottom - y(base));
                       return seriesIndex === top ? (
                         <path
-                          key={s.key}
-                          className={clsx('bar', s.tone)}
-                          d={topRounded(x0, bottom - height, groupWidth, height, 4)}
+                          key={line.key}
+                          className={clsx('bar', line.tone)}
+                          d={topRounded({ x: x0, y: bottom - height, width: groupWidth, height }, 4)}
                         />
                       ) : (
                         <rect
-                          key={s.key}
-                          className={clsx('bar', s.tone)}
+                          key={line.key}
+                          className={clsx('bar', line.tone)}
                           x={x0}
                           y={bottom - height}
                           width={groupWidth}
@@ -85,13 +92,13 @@ export function BarChart({
                       );
                     })}
                   {!stacked &&
-                    series.map((s, seriesIndex) => {
-                      const value = s.values[index];
+                    series.map((line, seriesIndex) => {
+                      const value = line.values[index];
                       if (value === null || value === undefined || value <= 0) return null;
                       return (
                         <rect
-                          key={s.key}
-                          className={clsx('bar', s.tone)}
+                          key={line.key}
+                          className={clsx('bar', line.tone)}
                           x={x0 + seriesIndex * (barWidth + 2)}
                           y={y(value)}
                           width={barWidth}
@@ -115,12 +122,12 @@ export function BarChart({
                     title={
                       <Stack>
                         <Typography variant="caption">{tooltipTitles?.[index] ?? category}</Typography>
-                        {series.map((s) => (
-                          <Typography key={s.key} variant="caption">
-                            {series.length > 1 ? `${s.label}: ` : ''}
-                            {s.values[index] === null || s.values[index] === undefined
+                        {series.map((line) => (
+                          <Typography key={line.key} variant="caption">
+                            {series.length > 1 ? `${line.label}: ` : ''}
+                            {line.values[index] === null || line.values[index] === undefined
                               ? 'no data'
-                              : formatValue(s.values[index] ?? 0)}
+                              : formatValue(line.values[index] ?? 0)}
                           </Typography>
                         ))}
                       </Stack>

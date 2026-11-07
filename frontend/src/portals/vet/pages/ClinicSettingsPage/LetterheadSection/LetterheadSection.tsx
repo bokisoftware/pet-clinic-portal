@@ -83,20 +83,20 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
       {uploadLogo.isError && (
         <Alert severity="error">{errorMessage(uploadLogo.error, 'The logo could not be uploaded.')}</Alert>
       )}
-      {FIELDS.map((f) => (
+      {FIELDS.map((spec) => (
         <Controller
-          key={f.name}
-          name={f.name}
+          key={spec.name}
+          name={spec.name}
           control={form.control}
           render={({ field, fieldState }) => (
             <TextField
               {...field}
-              label={f.label}
+              label={spec.label}
               fullWidth
               disabled={!canEdit}
               error={fieldState.invalid}
               helperText={fieldState.error?.message}
-              slotProps={{ htmlInput: { 'data-testid': `letterhead-${f.name}-input` } }}
+              slotProps={{ htmlInput: { 'data-testid': `letterhead-${spec.name}-input` } }}
             />
           )}
         />

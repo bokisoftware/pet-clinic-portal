@@ -71,7 +71,7 @@ export function valuesOf(campaign: CampaignResponse): CampaignFormValues {
 
 export function audienceValues(audience: AudienceFilter): AudienceValues {
   return {
-    species: SPECIES.map((s) => s.value).filter((value) => audience.species?.includes(value)),
+    species: SPECIES.map((option) => option.value).filter((value) => audience.species?.includes(value)),
     vaccinationDue: triOf(audience.vaccinationDue),
     noVisitForMonths:
       audience.noVisitForMonths === null || audience.noVisitForMonths === undefined
@@ -83,7 +83,7 @@ export function audienceValues(audience: AudienceFilter): AudienceValues {
 
 export function audienceOf(values: CampaignFormValues): AudienceFilter {
   const audience: AudienceFilter = {};
-  const species = SPECIES.map((s) => s.value).filter((value) => values.species.includes(value));
+  const species = SPECIES.map((option) => option.value).filter((value) => values.species.includes(value));
   if (species.length > 0) audience.species = species;
   const vaccinationDue = boolOf(values.vaccinationDue);
   if (vaccinationDue !== undefined) audience.vaccinationDue = vaccinationDue;
@@ -151,9 +151,11 @@ const CONTENT_KEYS: (keyof CampaignFormValues)[] = [
 
 export function contentChanged(values: CampaignFormValues, saved: CampaignFormValues): boolean {
   return CONTENT_KEYS.some((key) => {
-    const a = values[key];
-    const b = saved[key];
-    return typeof a === 'string' && typeof b === 'string' ? a.trim() !== b.trim() : a !== b;
+    const current = values[key];
+    const stored = saved[key];
+    return typeof current === 'string' && typeof stored === 'string'
+      ? current.trim() !== stored.trim()
+      : current !== stored;
   });
 }
 

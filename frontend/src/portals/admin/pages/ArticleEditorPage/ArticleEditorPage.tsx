@@ -18,7 +18,7 @@ export function ArticleEditorPage() {
   const articleId = isNew ? undefined : toUuid(param);
   const articles = useQuery(listKnowledgeArticlesOptions());
   const clinics = useQuery(listAllClinicsOptions());
-  const article = articles.data?.find((a) => a.id === articleId);
+  const article = articles.data?.find((candidate) => candidate.id === articleId);
   const missing = !isNew && !article && articles.isSuccess && !articles.isFetching;
 
   if (articles.isSuccess && !clinics.isPending && (isNew || article))

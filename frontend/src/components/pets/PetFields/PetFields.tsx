@@ -36,9 +36,9 @@ export function PetFields({ control }: Props) {
               fullWidth
               slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'pet-species-select' } }}
             >
-              {SPECIES.map((s) => (
-                <option key={s} value={s}>
-                  {capitalize(s)}
+              {SPECIES.map((choice) => (
+                <option key={choice} value={choice}>
+                  {capitalize(choice)}
                 </option>
               ))}
             </TextField>
@@ -55,9 +55,9 @@ export function PetFields({ control }: Props) {
               fullWidth
               slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'pet-sex-select' } }}
             >
-              {SEXES.map((s) => (
-                <option key={s} value={s}>
-                  {capitalize(s)}
+              {SEXES.map((choice) => (
+                <option key={choice} value={choice}>
+                  {capitalize(choice)}
                 </option>
               ))}
             </TextField>
@@ -120,7 +120,7 @@ export function PetFields({ control }: Props) {
             control={
               <Checkbox
                 checked={field.value}
-                onChange={(e) => field.onChange(e.target.checked)}
+                onChange={(event) => field.onChange(event.target.checked)}
                 data-testid="pet-neutered-checkbox"
               />
             }

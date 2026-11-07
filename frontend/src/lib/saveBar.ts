@@ -20,6 +20,6 @@ export function dirtyIdsOf(sections: ReadonlyMap<string, SaveBarSection>): strin
     .sort();
 }
 
-export function sameIds(a: readonly string[], b: readonly string[]): boolean {
-  return a.length === b.length && a.every((id, index) => id === b[index]);
+export function sameIds(first: readonly string[], second: readonly string[]): boolean {
+  return first.length === second.length && first.every((id, index) => id === second[index]);
 }

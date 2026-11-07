@@ -11,10 +11,10 @@ export function VisitMedications({ control, species }: Props) {
   const medications = useFieldArray({ control, name: 'medications' });
   return (
     <div className="visit-medications" data-testid="visit-medications">
-      {medications.fields.map((m, i) => (
-        <div className="medication" key={m.id} data-testid="visit-medication-row">
+      {medications.fields.map((medication, index) => (
+        <div className="medication" key={medication.id} data-testid="visit-medication-row">
           <Controller
-            name={`medications.${i}.name`}
+            name={`medications.${index}.name`}
             control={control}
             render={({ field, fieldState }) => (
               <MedicationField
@@ -28,7 +28,7 @@ export function VisitMedications({ control, species }: Props) {
             )}
           />
           <Controller
-            name={`medications.${i}.dosage`}
+            name={`medications.${index}.dosage`}
             control={control}
             render={({ field, fieldState }) => (
               <TextField
@@ -40,7 +40,7 @@ export function VisitMedications({ control, species }: Props) {
             )}
           />
           <Controller
-            name={`medications.${i}.durationDays`}
+            name={`medications.${index}.durationDays`}
             control={control}
             render={({ field, fieldState }) => (
               <TextField
@@ -54,7 +54,7 @@ export function VisitMedications({ control, species }: Props) {
           />
           <IconButton
             aria-label="Remove medication"
-            onClick={() => medications.remove(i)}
+            onClick={() => medications.remove(index)}
             data-testid="remove-medication-button"
           >
             <DeleteIcon />

@@ -164,4 +164,20 @@ export default tseslint.config(
     ignores: ['src/**/*.test.tsx', 'src/test-utils/**', 'src/main.tsx'],
     rules: { 'local/only-the-component': 'error' },
   },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/**/*.test.{ts,tsx}', 'src/**/*.test.*.ts', 'src/api/generated/**', 'src/test-utils/**'],
+    rules: {
+      complexity: ['error', 15],
+      'max-lines-per-function': ['error', { max: 80, skipBlankLines: true, skipComments: true }],
+      'max-params': ['error', 4],
+      'id-length': ['error', { min: 2, exceptions: ['_', 'x', 'y', 'z'], properties: 'never' }],
+      '@typescript-eslint/no-shadow': 'error',
+    },
+  },
+  {
+    files: ['src/**/*.tsx'],
+    ignores: ['src/**/*.test.tsx', 'src/test-utils/**'],
+    rules: { 'max-lines-per-function': ['error', { max: 150, skipBlankLines: true, skipComments: true }] },
+  },
 );

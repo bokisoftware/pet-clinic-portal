@@ -5,7 +5,7 @@ const DAYS: DayKey[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 export function todayKey(timeZone: string, now: Date = new Date()): DayKey {
   try {
     const short = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone }).format(now).toLowerCase();
-    return DAYS.find((d) => short.startsWith(d)) ?? DAYS[now.getDay()] ?? 'mon';
+    return DAYS.find((day) => short.startsWith(day)) ?? DAYS[now.getDay()] ?? 'mon';
   } catch {
     return DAYS[now.getDay()] ?? 'mon';
   }

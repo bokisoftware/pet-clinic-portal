@@ -33,7 +33,7 @@ export function WeightChart({ points }: Props) {
   const y = (kg: number) => PAD.top + (1 - (kg - min) / (max - min)) * innerHeight;
   const coords = points.map((point, index) => ({ x: x(times[index] ?? 0), y: y(point.kg) }));
   const line = coords
-    .map((c, index) => `${index === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`)
+    .map((coord, index) => `${index === 0 ? 'M' : 'L'}${coord.x.toFixed(1)},${coord.y.toFixed(1)}`)
     .join(' ');
   const area =
     coords.length > 1
@@ -47,8 +47,8 @@ export function WeightChart({ points }: Props) {
     const box = event.currentTarget.getBoundingClientRect();
     const pointerX = event.clientX - box.left;
     let nearest = 0;
-    coords.forEach((c, index) => {
-      if (Math.abs(c.x - pointerX) < Math.abs((coords[nearest]?.x ?? 0) - pointerX)) nearest = index;
+    coords.forEach((coord, index) => {
+      if (Math.abs(coord.x - pointerX) < Math.abs((coords[nearest]?.x ?? 0) - pointerX)) nearest = index;
     });
     setHovered(nearest);
   }
@@ -91,8 +91,8 @@ export function WeightChart({ points }: Props) {
             )}
             {area && <path className="area" d={area} />}
             <path className="line" d={line} />
-            {coords.map((c, index) => (
-              <circle key={points[index]?.at} className="point" cx={c.x} cy={c.y} r={2.5} />
+            {coords.map((coord, index) => (
+              <circle key={points[index]?.at} className="point" cx={coord.x} cy={coord.y} r={2.5} />
             ))}
             {shownCoord && (
               <>

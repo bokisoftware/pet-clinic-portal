@@ -12,7 +12,7 @@ export function articleValuesOf(article: KnowledgeArticle | undefined): ArticleF
 }
 
 export function toArticleInput(values: ArticleFormValues): CreateKnowledgeArticleBody {
-  const species = [...new Set(values.species.map((s) => s.trim().toLowerCase()).filter(Boolean))];
+  const species = [...new Set(values.species.map((name) => name.trim().toLowerCase()).filter(Boolean))];
   return {
     clinicId: values.clinicId || null,
     title: values.title.trim(),

@@ -302,9 +302,11 @@ export function CampaignEditor({ campaign: data }: Props) {
     );
   }
 
-  const realClinics = (clinics.data ?? []).filter((c) => !c.demoSandbox && c.isActive);
+  const realClinics = (clinics.data ?? []).filter((clinic) => !clinic.demoSandbox && clinic.isActive);
   const clinicName = admin
-    ? (clinics.data?.find((c) => c.id === values.clinicId)?.name ?? data?.clinicName ?? 'Your clinic')
+    ? (clinics.data?.find((clinic) => clinic.id === values.clinicId)?.name ??
+      data?.clinicName ??
+      'Your clinic')
     : (ownClinic.data?.name ?? 'Your clinic');
   const title = isNew ? 'New campaign' : values.name.trim() || data?.name || 'Campaign';
   const count = preview.data ? preview.data.count : null;

@@ -10,34 +10,38 @@ import type {
 import { nowLocalInput } from '../../../lib/format';
 import { KIND_FIELDS } from './RecordFormDialog.constants';
 
-export function toRecordInput(v: RecordFormValues): CreateRecordBody {
-  const occurredAt = v.occurredAt ? new Date(v.occurredAt).toISOString() : '';
-  switch (v.kind) {
+export function toRecordInput(values: RecordFormValues): CreateRecordBody {
+  const occurredAt = values.occurredAt ? new Date(values.occurredAt).toISOString() : '';
+  switch (values.kind) {
     case 'weight':
-      return { kind: 'weight', occurredAt, data: { kg: Number(v.kg) } };
+      return { kind: 'weight', occurredAt, data: { kg: Number(values.kg) } };
     case 'vaccination': {
-      const data: VaccinationData = { vaccine: v.vaccine.trim() };
-      if (v.nextDueAt) data.nextDueAt = v.nextDueAt;
+      const data: VaccinationData = { vaccine: values.vaccine.trim() };
+      if (values.nextDueAt) data.nextDueAt = values.nextDueAt;
       return { kind: 'vaccination', occurredAt, data };
     }
     case 'medication': {
       const data: MedicationData = {
-        name: v.name.trim(),
-        dosage: v.dosage.trim(),
+        name: values.name.trim(),
+        dosage: values.dosage.trim(),
       };
-      if (v.durationDays) data.durationDays = Number(v.durationDays);
+      if (values.durationDays) data.durationDays = Number(values.durationDays);
       return { kind: 'medication', occurredAt, data };
     }
     case 'visit': {
       const data: VisitData = {
-        diagnosis: v.diagnosis.trim(),
-        medications: v.medications.map((m) =>
-          m.durationDays
-            ? { name: m.name.trim(), dosage: m.dosage.trim(), durationDays: Number(m.durationDays) }
-            : { name: m.name.trim(), dosage: m.dosage.trim() },
+        diagnosis: values.diagnosis.trim(),
+        medications: values.medications.map((medication) =>
+          medication.durationDays
+            ? {
+                name: medication.name.trim(),
+                dosage: medication.dosage.trim(),
+                durationDays: Number(medication.durationDays),
+              }
+            : { name: medication.name.trim(), dosage: medication.dosage.trim() },
         ),
       };
-      if (v.followUpAt) data.followUpAt = v.followUpAt;
+      if (values.followUpAt) data.followUpAt = values.followUpAt;
       return { kind: 'visit', occurredAt, data };
     }
     case 'lab':
@@ -45,37 +49,40 @@ export function toRecordInput(v: RecordFormValues): CreateRecordBody {
         kind: 'lab',
         occurredAt,
         data: {
-          test: v.test.trim(),
-          result: v.result.trim(),
-          ...(v.unit.trim() ? { unit: v.unit.trim() } : {}),
-          ...(v.referenceRange.trim() ? { referenceRange: v.referenceRange.trim() } : {}),
-          ...(v.flag ? { flag: v.flag } : {}),
+          test: values.test.trim(),
+          result: values.result.trim(),
+          ...(values.unit.trim() ? { unit: values.unit.trim() } : {}),
+          ...(values.referenceRange.trim() ? { referenceRange: values.referenceRange.trim() } : {}),
+          ...(values.flag ? { flag: values.flag } : {}),
         },
       };
     case 'imaging':
       return {
         kind: 'imaging',
         occurredAt,
-        data: { modality: v.modality, region: v.region.trim(), findings: v.findings.trim() },
+        data: { modality: values.modality, region: values.region.trim(), findings: values.findings.trim() },
       };
     case 'procedure':
       return {
         kind: 'procedure',
         occurredAt,
-        data: { procedure: v.procedure.trim(), ...(v.notes.trim() ? { notes: v.notes.trim() } : {}) },
+        data: {
+          procedure: values.procedure.trim(),
+          ...(values.notes.trim() ? { notes: values.notes.trim() } : {}),
+        },
       };
     case 'allergy':
       return {
         kind: 'allergy',
         occurredAt,
         data: {
-          substance: v.substance.trim(),
-          severity: v.severity,
-          ...(v.reaction.trim() ? { reaction: v.reaction.trim() } : {}),
+          substance: values.substance.trim(),
+          severity: values.severity,
+          ...(values.reaction.trim() ? { reaction: values.reaction.trim() } : {}),
         },
       };
     case 'note':
-      return { kind: 'note', occurredAt, data: { text: v.text.trim() } };
+      return { kind: 'note', occurredAt, data: { text: values.text.trim() } };
   }
 }
 

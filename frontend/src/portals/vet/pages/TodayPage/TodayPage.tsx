@@ -46,21 +46,25 @@ export function TodayPage() {
   const requested = useQuery(
     listAppointmentsOptions({ query: { status: 'requested', from: dayStart.toISOString(), to: weekAhead } }),
   );
-  const pending = (requested.data ?? []).filter((a) => Date.parse(a.startsAt) > now);
+  const pending = (requested.data ?? []).filter((appointment) => Date.parse(appointment.startsAt) > now);
   const drafts = useQuery(
     listInvoicesOptions({ query: { status: 'draft', page: 1, pageSize: BILLING_PAGE_SIZE } }),
   );
   const confirm = useMutation(confirmAppointmentMutation());
   const today = dateIsoIn(new Date(now).toISOString(), timeZone);
-  const todays = (mine.data ?? []).filter((a) => dateIsoIn(a.startsAt, timeZone) === today);
-  const upcoming = (mine.data ?? []).filter(
-    (a) => Date.parse(a.startsAt) > now && (a.status === 'requested' || a.status === 'confirmed'),
+  const todays = (mine.data ?? []).filter(
+    (appointment) => dateIsoIn(appointment.startsAt, timeZone) === today,
   );
-  const risks = useQuery(appointmentRisksQuery(upcoming.map((a) => a.id)));
+  const upcoming = (mine.data ?? []).filter(
+    (appointment) =>
+      Date.parse(appointment.startsAt) > now &&
+      (appointment.status === 'requested' || appointment.status === 'confirmed'),
+  );
+  const risks = useQuery(appointmentRisksQuery(upcoming.map((appointment) => appointment.id)));
   const risky = upcoming
-    .map((a) => ({ appointment: a, risk: risks.data?.get(a.id) }))
+    .map((appointment) => ({ appointment: appointment, risk: risks.data?.get(appointment.id) }))
     .filter((entry) => entry.risk && entry.risk.level !== 'low')
-    .sort((a, b) => (b.risk?.probability ?? 0) - (a.risk?.probability ?? 0))
+    .sort((first, second) => (second.risk?.probability ?? 0) - (first.risk?.probability ?? 0))
     .slice(0, 6);
   const title = dateTimeFormat({
     weekday: 'long',
@@ -91,8 +95,8 @@ export function TodayPage() {
             >
               {() => (
                 <List disablePadding className="list" data-testid="today-list">
-                  {todays.map((a) => (
-                    <TodayAppointmentRow key={a.id} appointment={a} timeZone={timeZone} />
+                  {todays.map((appointment) => (
+                    <TodayAppointmentRow key={appointment.id} appointment={appointment} timeZone={timeZone} />
                   ))}
                 </List>
               )}
@@ -104,15 +108,15 @@ export function TodayPage() {
                 <EmptyState message="No requests" />
               ) : (
                 <List disablePadding className="list" data-testid="requests-list">
-                  {pending.slice(0, 8).map((a) => (
+                  {pending.slice(0, 8).map((appointment) => (
                     <TodayAppointmentRow
-                      key={a.id}
-                      appointment={a}
+                      key={appointment.id}
+                      appointment={appointment}
                       timeZone={timeZone}
                       withDate
                       aside={
                         <Typography variant="caption" className="vet">
-                          {a.vetDisplayName}
+                          {appointment.vetDisplayName}
                         </Typography>
                       }
                       action={
@@ -120,7 +124,7 @@ export function TodayPage() {
                           size="small"
                           variant="outlined"
                           disabled={confirm.isPending}
-                          onClick={() => confirm.mutate({ path: { id: a.id } })}
+                          onClick={() => confirm.mutate({ path: { id: appointment.id } })}
                           data-testid="quick-confirm-button"
                         >
                           Confirm

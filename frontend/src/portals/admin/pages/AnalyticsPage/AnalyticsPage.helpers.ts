@@ -15,7 +15,7 @@ export function parsePeriod(value: string | null): AnalyticsPeriod {
 }
 
 export function periodLabel(period: AnalyticsPeriod): string {
-  return PERIODS.find((p) => p.value === period)?.label ?? '30 days';
+  return PERIODS.find((option) => option.value === period)?.label ?? '30 days';
 }
 
 const UP_IS_GOOD: Record<Kpi['id'], boolean | null> = {
@@ -119,15 +119,16 @@ export function describe(value: unknown, clinicName: (id: string) => string | un
   if (typeof value !== 'object') return String(value);
   const entries: [string, unknown][] = Object.entries(value);
   return entries
-    .filter(([, v]) => v !== undefined && v !== null)
-    .map(([k, v]) => {
-      const key = k.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
-      if (typeof v === 'string' && UUID.test(v)) return `${key}: ${clinicName(v) ?? toShortId(v)}`;
-      if (typeof v === 'string' && ISO_DATE.test(v)) return `${key}: ${formatDate(v)}`;
-      if (typeof v === 'number' && k === 'rate') return `${key}: ${Math.round(v * 1000) / 10}%`;
-      if (Array.isArray(v)) return `${key}: ${v.length}`;
-      if (typeof v === 'object') return `${key}: ${describe(v, clinicName)}`;
-      return `${key}: ${String(v)}`;
+    .filter(([, entry]) => entry !== undefined && entry !== null)
+    .map(([name, entry]) => {
+      const key = name.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+      if (typeof entry === 'string' && UUID.test(entry))
+        return `${key}: ${clinicName(entry) ?? toShortId(entry)}`;
+      if (typeof entry === 'string' && ISO_DATE.test(entry)) return `${key}: ${formatDate(entry)}`;
+      if (typeof entry === 'number' && name === 'rate') return `${key}: ${Math.round(entry * 1000) / 10}%`;
+      if (Array.isArray(entry)) return `${key}: ${entry.length}`;
+      if (typeof entry === 'object') return `${key}: ${describe(entry, clinicName)}`;
+      return `${key}: ${String(entry)}`;
     })
     .join(', ');
 }

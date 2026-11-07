@@ -15,7 +15,7 @@ export function PetAppointments({ pet, appointments, timeZone }: Props) {
   const [cancelling, setCancelling] = useState<Appointment | null>(null);
   const mine = appointments
     .filter((appointment) => appointment.petId === pet.id)
-    .sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt));
+    .sort((first, second) => Date.parse(second.startsAt) - Date.parse(first.startsAt));
 
   function closeCancel() {
     setCancelling(null);

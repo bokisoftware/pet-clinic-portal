@@ -45,20 +45,25 @@ export function PatientInvoices({ petId }: Props) {
   }
 
   const columns: Column<InvoiceSummaryResponse>[] = [
-    { key: 'number', header: 'Number', render: (i) => i.number, sortValue: (i) => i.number },
+    {
+      key: 'number',
+      header: 'Number',
+      render: (invoice) => invoice.number,
+      sortValue: (invoice) => invoice.number,
+    },
     {
       key: 'date',
       header: 'Date',
-      render: (i) => formatDate(dateOf(i)),
-      sortValue: (i) => Date.parse(dateOf(i)),
+      render: (invoice) => formatDate(dateOf(invoice)),
+      sortValue: (invoice) => Date.parse(dateOf(invoice)),
     },
-    { key: 'status', header: 'Status', render: statusOf, sortValue: (i) => i.status },
+    { key: 'status', header: 'Status', render: statusOf, sortValue: (invoice) => invoice.status },
     {
       key: 'total',
       header: 'Total',
       align: 'right',
-      render: (i) => formatCents(i.totalCents, i.currency),
-      sortValue: (i) => i.totalCents,
+      render: (invoice) => formatCents(invoice.totalCents, invoice.currency),
+      sortValue: (invoice) => invoice.totalCents,
     },
   ];
 
@@ -69,27 +74,27 @@ export function PatientInvoices({ petId }: Props) {
           <DataTable
             rows={loadedInvoices}
             columns={columns}
-            getRowId={(i) => i.id}
+            getRowId={(invoice) => invoice.id}
             rowHref={hrefOf}
             defaultSort={{ key: 'date', direction: 'desc' }}
             emptyMessage="No invoices"
             testId="patient-invoices"
             rowTestId="patient-invoice-row"
-            phoneCard={(i) => (
+            phoneCard={(invoice) => (
               <Stack className="phone-card">
                 <Stack direction="row" className="card-head">
                   <Typography variant="body1" className="card-title">
-                    {i.number}
+                    {invoice.number}
                   </Typography>
                   <Typography variant="body1" className="card-title">
-                    {formatCents(i.totalCents, i.currency)}
+                    {formatCents(invoice.totalCents, invoice.currency)}
                   </Typography>
                 </Stack>
                 <Stack direction="row" className="card-head">
                   <Typography variant="body2" className="card-muted">
-                    {formatDate(dateOf(i))}
+                    {formatDate(dateOf(invoice))}
                   </Typography>
-                  {statusOf(i)}
+                  {statusOf(invoice)}
                 </Stack>
               </Stack>
             )}

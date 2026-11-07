@@ -4,7 +4,7 @@ import type { WeightPoint } from './weights.types';
 export function weightSeries(records: PetRecord[]): WeightPoint[] {
   return records
     .flatMap((record) => (record.kind === 'weight' ? [{ at: record.occurredAt, kg: record.data.kg }] : []))
-    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+    .sort((first, second) => Date.parse(first.at) - Date.parse(second.at));
 }
 
 export function formatKg(kg: number): string {

@@ -17,11 +17,11 @@ export function canOwnerCancel(appointment: Appointment, now: number): boolean {
 export function upcomingAppointments(appointments: Appointment[], now: number): Appointment[] {
   return appointments
     .filter((appointment) => isUpcoming(appointment, now))
-    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+    .sort((first, second) => Date.parse(first.startsAt) - Date.parse(second.startsAt));
 }
 
 export function pastAppointments(appointments: Appointment[], now: number): Appointment[] {
   return appointments
     .filter((appointment) => !isUpcoming(appointment, now))
-    .sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt));
+    .sort((first, second) => Date.parse(second.startsAt) - Date.parse(first.startsAt));
 }

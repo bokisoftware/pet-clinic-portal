@@ -29,10 +29,10 @@ export function vaccinationStatuses(records: PetRecord[], today: Date = new Date
   }
   const order: Record<VaccinationState, number> = { overdue: 0, due: 1, current: 2, none: 3 };
   return [...latest.values()].sort(
-    (a, b) =>
-      order[a.state] - order[b.state] ||
-      (a.nextDueAt ?? '9999').localeCompare(b.nextDueAt ?? '9999') ||
-      a.vaccine.localeCompare(b.vaccine),
+    (first, second) =>
+      order[first.state] - order[second.state] ||
+      (first.nextDueAt ?? '9999').localeCompare(second.nextDueAt ?? '9999') ||
+      first.vaccine.localeCompare(second.vaccine),
   );
 }
 

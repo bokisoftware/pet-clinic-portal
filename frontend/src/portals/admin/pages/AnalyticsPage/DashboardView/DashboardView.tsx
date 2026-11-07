@@ -67,7 +67,7 @@ export function DashboardView({ dashboard, loading, error, stale, onRetry, highl
 
   const span = periodLabel(dashboard.period);
   const weeks = dashboard.appointmentsByWeek;
-  const weekTotal = weeks.reduce((sum, w) => sum + w.completed + w.cancelled + w.noShow, 0);
+  const weekTotal = weeks.reduce((sum, week) => sum + week.completed + week.cancelled + week.noShow, 0);
   const noShows = dashboard.noShowTrend;
   const patients = dashboard.newPatients;
   const monthly = patients.unit === 'month';
@@ -90,7 +90,7 @@ export function DashboardView({ dashboard, loading, error, stale, onRetry, highl
     share: item.share,
   }));
   const times = dashboard.busiestTimes;
-  const hours = times.byHour.map((h) => h.hour);
+  const hours = times.byHour.map((slot) => slot.hour);
   const firstHour = Math.min(...hours);
   const lastHour = Math.max(...hours);
   const hourColumns = hours.length
@@ -100,9 +100,9 @@ export function DashboardView({ dashboard, loading, error, stale, onRetry, highl
       }))
     : [];
   const noShowRate = dashboard.kpis.find((kpi) => kpi.id === 'no_show_rate')?.value;
-  const newPatientTotal = patients.buckets.reduce((sum, b) => sum + b.count, 0);
+  const newPatientTotal = patients.buckets.reduce((sum, bucket) => sum + bucket.count, 0);
   const busiestHour = times.byHour.reduce<BusiestHour | null>(
-    (top, h) => (top === null || h.count > top.count ? h : top),
+    (top, slot) => (top === null || slot.count > top.count ? slot : top),
     null,
   );
 
@@ -127,9 +127,14 @@ export function DashboardView({ dashboard, loading, error, stale, onRetry, highl
           empty={weekTotal === 0 ? 'No appointments in this period.' : null}
           table={{
             columns: ['Week', 'Completed', 'No-show', 'Cancelled'],
-            rows: weeks.map((w) => ({
-              key: w.start,
-              cells: [rangeLabel(w.start, w.end), String(w.completed), String(w.noShow), String(w.cancelled)],
+            rows: weeks.map((week) => ({
+              key: week.start,
+              cells: [
+                rangeLabel(week.start, week.end),
+                String(week.completed),
+                String(week.noShow),
+                String(week.cancelled),
+              ],
             })),
           }}
         >
@@ -137,17 +142,22 @@ export function DashboardView({ dashboard, loading, error, stale, onRetry, highl
             stacked
             label="Appointments per week by outcome"
             testId="appointments-by-week-chart"
-            categories={weeks.map((w) => dayLabel(w.start))}
-            tooltipTitles={weeks.map((w) => rangeLabel(w.start, w.end))}
+            categories={weeks.map((week) => dayLabel(week.start))}
+            tooltipTitles={weeks.map((week) => rangeLabel(week.start, week.end))}
             series={[
               {
                 key: 'completed',
                 label: 'Completed',
                 tone: 'primary',
-                values: weeks.map((w) => w.completed),
+                values: weeks.map((week) => week.completed),
               },
-              { key: 'noShow', label: 'No-show', tone: 'accent', values: weeks.map((w) => w.noShow) },
-              { key: 'cancelled', label: 'Cancelled', tone: 'faint', values: weeks.map((w) => w.cancelled) },
+              { key: 'noShow', label: 'No-show', tone: 'accent', values: weeks.map((week) => week.noShow) },
+              {
+                key: 'cancelled',
+                label: 'Cancelled',
+                tone: 'faint',
+                values: weeks.map((week) => week.cancelled),
+              },
             ]}
             formatValue={formatCount}
           />
@@ -161,16 +171,18 @@ export function DashboardView({ dashboard, loading, error, stale, onRetry, highl
               : `Per week, ${percent(noShowRate)} overall`
           }
           highlighted={highlight === 'no_show_trend'}
-          empty={noShows.every((p) => p.rate === null) ? 'No finished appointments in this period.' : null}
+          empty={
+            noShows.every((point) => point.rate === null) ? 'No finished appointments in this period.' : null
+          }
           table={{
             columns: ['Week', 'No-show rate', 'No-shows', 'Finished'],
-            rows: noShows.map((p) => ({
-              key: p.start,
+            rows: noShows.map((point) => ({
+              key: point.start,
               cells: [
-                rangeLabel(p.start, p.end),
-                p.rate === null ? '–' : percent(p.rate),
-                String(p.noShows),
-                String(p.finished),
+                rangeLabel(point.start, point.end),
+                point.rate === null ? '–' : percent(point.rate),
+                String(point.noShows),
+                String(point.finished),
               ],
             })),
           }}
@@ -178,11 +190,11 @@ export function DashboardView({ dashboard, loading, error, stale, onRetry, highl
           <LineChart
             label="No-show rate per week"
             testId="no-show-trend-chart"
-            points={noShows.map((p) => ({
-              label: dayLabel(p.start),
-              title: rangeLabel(p.start, p.end),
-              value: p.rate,
-              detail: `${p.noShows} of ${p.finished} finished`,
+            points={noShows.map((point) => ({
+              label: dayLabel(point.start),
+              title: rangeLabel(point.start, point.end),
+              value: point.rate,
+              detail: `${point.noShows} of ${point.finished} finished`,
             }))}
             formatValue={percent}
             formatTick={wholePercent}
@@ -196,25 +208,30 @@ export function DashboardView({ dashboard, loading, error, stale, onRetry, highl
           empty={newPatientsEmpty(patients.buckets.length, newPatientTotal)}
           table={{
             columns: [monthly ? 'Month' : 'Week', 'New patients'],
-            rows: patients.buckets.map((b) => ({
-              key: b.start,
-              cells: [monthly ? monthTitle(b.start) : rangeLabel(b.start, b.end), String(b.count)],
+            rows: patients.buckets.map((bucket) => ({
+              key: bucket.start,
+              cells: [
+                monthly ? monthTitle(bucket.start) : rangeLabel(bucket.start, bucket.end),
+                String(bucket.count),
+              ],
             })),
           }}
         >
           <BarChart
             label={monthly ? 'New patients per month' : 'New patients per week'}
             testId="new-patients-chart"
-            categories={patients.buckets.map((b) => (monthly ? monthLabel(b.start) : dayLabel(b.start)))}
-            tooltipTitles={patients.buckets.map((b) =>
-              monthly ? monthTitle(b.start) : rangeLabel(b.start, b.end),
+            categories={patients.buckets.map((bucket) =>
+              monthly ? monthLabel(bucket.start) : dayLabel(bucket.start),
+            )}
+            tooltipTitles={patients.buckets.map((bucket) =>
+              monthly ? monthTitle(bucket.start) : rangeLabel(bucket.start, bucket.end),
             )}
             series={[
               {
                 key: 'patients',
                 label: 'New patients',
                 tone: 'primary',
-                values: patients.buckets.map((b) => b.count),
+                values: patients.buckets.map((bucket) => bucket.count),
               },
             ]}
             formatValue={formatCount}
@@ -228,9 +245,9 @@ export function DashboardView({ dashboard, loading, error, stale, onRetry, highl
           empty={reasons.total === 0 ? 'No visits in this period.' : null}
           table={{
             columns: ['Reason', 'Visits', 'Share'],
-            rows: reasonItems.map((r) => ({
-              key: r.key,
-              cells: [r.label, String(r.count), percent(r.share)],
+            rows: reasonItems.map((reason) => ({
+              key: reason.key,
+              cells: [reason.label, String(reason.count), percent(reason.share)],
             })),
           }}
         >
@@ -249,7 +266,10 @@ export function DashboardView({ dashboard, loading, error, stale, onRetry, highl
           empty={species.length === 0 ? 'No visits in this period.' : null}
           table={{
             columns: ['Species', 'Visits', 'Share'],
-            rows: species.map((s) => ({ key: s.key, cells: [s.label, String(s.count), percent(s.share)] })),
+            rows: species.map((share) => ({
+              key: share.key,
+              cells: [share.label, String(share.count), percent(share.share)],
+            })),
           }}
         >
           <RankedBars items={species} label="Visits by species" testId="species-mix" formatShare={percent} />
@@ -269,7 +289,10 @@ export function DashboardView({ dashboard, loading, error, stale, onRetry, highl
             columns: ['Weekday', 'Visits'],
             rows: WEEKDAYS.map((day) => ({
               key: day.label,
-              cells: [day.title, String(times.byWeekday.find((d) => d.weekday === day.key)?.count ?? 0)],
+              cells: [
+                day.title,
+                String(times.byWeekday.find((weekday) => weekday.weekday === day.key)?.count ?? 0),
+              ],
             })),
           }}
         >
@@ -279,7 +302,7 @@ export function DashboardView({ dashboard, loading, error, stale, onRetry, highl
             unit="visits"
             rows={WEEKDAYS}
             columns={hourColumns}
-            cells={times.cells.map((c) => ({ row: c.weekday, column: c.hour, count: c.count }))}
+            cells={times.cells.map((cell) => ({ row: cell.weekday, column: cell.hour, count: cell.count }))}
           />
         </ChartCard>
       </Box>

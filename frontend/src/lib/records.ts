@@ -85,7 +85,8 @@ export function recordDetails(record: AnyRecord): string[] {
   switch (record.kind) {
     case 'visit': {
       const lines = record.data.medications.map(
-        (m) => `${m.name}: ${m.dosage}${m.durationDays ? `, ${m.durationDays} days` : ''}`,
+        (medication) =>
+          `${medication.name}: ${medication.dosage}${medication.durationDays ? `, ${medication.durationDays} days` : ''}`,
       );
       if (record.data.followUpAt) lines.push(`Follow-up ${formatCalendarDate(record.data.followUpAt)}`);
       return lines;

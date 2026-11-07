@@ -45,19 +45,19 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
     {
       key: 'name',
       header: 'Name',
-      sortValue: (m) => m.displayName,
-      render: (m) => (
+      sortValue: (member) => member.displayName,
+      render: (member) => (
         <Stack className="who">
           <Typography variant="body2" className="name">
-            {m.displayName}
-            {m.id === currentUserId && (
+            {member.displayName}
+            {member.id === currentUserId && (
               <Typography component="span" className="you">
                 You
               </Typography>
             )}
           </Typography>
           <Typography variant="caption" className="email">
-            {m.email}
+            {member.email}
           </Typography>
         </Stack>
       ),
@@ -66,10 +66,10 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
       key: 'specialties',
       header: 'Specialties',
       hideOnNarrow: true,
-      render: (m) => (
+      render: (member) => (
         <Stack direction="row" className="chips">
-          {m.specialties.map((s) => (
-            <Chip key={s} label={s} size="small" variant="outlined" />
+          {member.specialties.map((specialty) => (
+            <Chip key={specialty} label={specialty} size="small" variant="outlined" />
           ))}
         </Stack>
       ),
@@ -77,13 +77,13 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
     {
       key: 'manager',
       header: 'Manager',
-      sortValue: (m) => (m.isManager ? 0 : 1),
-      render: (m) => (
+      sortValue: (member) => (member.isManager ? 0 : 1),
+      render: (member) => (
         <Switch
-          checked={m.isManager}
-          disabled={!isManager || !m.isActive || update.isPending}
-          onChange={(event) => setManager(m, event.target.checked)}
-          slotProps={{ input: { 'aria-label': `${m.displayName} is a manager` } }}
+          checked={member.isManager}
+          disabled={!isManager || !member.isActive || update.isPending}
+          onChange={(event) => setManager(member, event.target.checked)}
+          slotProps={{ input: { 'aria-label': `${member.displayName} is a manager` } }}
           data-testid="manager-switch"
         />
       ),
@@ -91,20 +91,23 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
     {
       key: 'status',
       header: 'Status',
-      sortValue: (m) => (m.isActive ? 0 : 1),
-      render: (m) => (
-        <StatusDot label={m.isActive ? 'active' : 'inactive'} tone={m.isActive ? 'success' : 'neutral'} />
+      sortValue: (member) => (member.isActive ? 0 : 1),
+      render: (member) => (
+        <StatusDot
+          label={member.isActive ? 'active' : 'inactive'}
+          tone={member.isActive ? 'success' : 'neutral'}
+        />
       ),
     },
     {
       key: 'actions',
       header: '',
       align: 'right',
-      render: (m) =>
-        isManager && m.isActive && m.id !== currentUserId ? (
+      render: (member) =>
+        isManager && member.isActive && member.id !== currentUserId ? (
           <IconButton
-            aria-label={`Actions for ${m.displayName}`}
-            onClick={(event) => setMenu({ anchor: event.currentTarget, member: m })}
+            aria-label={`Actions for ${member.displayName}`}
+            onClick={(event) => setMenu({ anchor: event.currentTarget, member: member })}
           >
             <MoreVertIcon fontSize="small" />
           </IconButton>
@@ -135,28 +138,28 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
           <DataTable
             rows={loadedTeam}
             columns={columns}
-            getRowId={(m) => m.id}
+            getRowId={(member) => member.id}
             defaultSort={{ key: 'name', direction: 'asc' }}
             emptyMessage="No vets yet"
             rowTestId="team-row"
             testId="team-table"
-            phoneCard={(m) => (
+            phoneCard={(member) => (
               <Stack direction="row" className="member-card">
                 <Stack className="who">
                   <Typography variant="body2" className="name">
-                    {m.displayName}
-                    {m.id === currentUserId && (
+                    {member.displayName}
+                    {member.id === currentUserId && (
                       <Typography component="span" className="you">
                         You
                       </Typography>
                     )}
                   </Typography>
                   <Typography variant="caption" className="email">
-                    {m.email}
+                    {member.email}
                   </Typography>
-                  <StatusDot label={memberLabel(m)} tone={memberTone(m)} />
+                  <StatusDot label={memberLabel(member)} tone={memberTone(member)} />
                 </Stack>
-                {columns.find((c) => c.key === 'actions')?.render(m)}
+                {columns.find((column) => column.key === 'actions')?.render(member)}
               </Stack>
             )}
           />

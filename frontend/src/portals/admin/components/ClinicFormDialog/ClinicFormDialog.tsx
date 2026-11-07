@@ -68,27 +68,27 @@ export function ClinicFormDialog({ open, onClose, onCreated }: Props) {
       {text('address', 'Address', 'clinic-address-input')}
       <Typography variant="subtitle2">Opening hours</Typography>
       <div className="hours">
-        {DAYS.map((d) => (
-          <div className="day" key={d} data-testid={`hours-${d}`}>
+        {DAYS.map((day) => (
+          <div className="day" key={day} data-testid={`hours-${day}`}>
             <Controller
-              name={`hours.${d}.open`}
+              name={`hours.${day}.open`}
               control={form.control}
               render={({ field }) => (
                 <FormControlLabel
                   className="day-label"
-                  label={DAY_LABEL[d]}
+                  label={DAY_LABEL[day]}
                   control={
                     <Checkbox
                       checked={field.value}
-                      onChange={(e) => field.onChange(e.target.checked)}
-                      data-testid={`hours-${d}-open-checkbox`}
+                      onChange={(event) => field.onChange(event.target.checked)}
+                      data-testid={`hours-${day}-open-checkbox`}
                     />
                   }
                 />
               )}
             />
             <Controller
-              name={`hours.${d}.from`}
+              name={`hours.${day}.from`}
               control={form.control}
               render={({ field, fieldState }) => (
                 <TextField
@@ -97,18 +97,18 @@ export function ClinicFormDialog({ open, onClose, onCreated }: Props) {
                   helperText={fieldState.error?.message}
                   type="time"
                   size="small"
-                  disabled={!hours[d].open}
+                  disabled={!hours[day].open}
                   slotProps={{
                     htmlInput: {
-                      'aria-label': `${DAY_LABEL[d]} opens`,
-                      'data-testid': `hours-${d}-from-input`,
+                      'aria-label': `${DAY_LABEL[day]} opens`,
+                      'data-testid': `hours-${day}-from-input`,
                     },
                   }}
                 />
               )}
             />
             <Controller
-              name={`hours.${d}.to`}
+              name={`hours.${day}.to`}
               control={form.control}
               render={({ field, fieldState }) => (
                 <TextField
@@ -117,11 +117,11 @@ export function ClinicFormDialog({ open, onClose, onCreated }: Props) {
                   helperText={fieldState.error?.message}
                   type="time"
                   size="small"
-                  disabled={!hours[d].open}
+                  disabled={!hours[day].open}
                   slotProps={{
                     htmlInput: {
-                      'aria-label': `${DAY_LABEL[d]} closes`,
-                      'data-testid': `hours-${d}-to-input`,
+                      'aria-label': `${DAY_LABEL[day]} closes`,
+                      'data-testid': `hours-${day}-to-input`,
                     },
                   }}
                 />

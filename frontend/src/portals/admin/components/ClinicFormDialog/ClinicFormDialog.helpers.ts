@@ -6,13 +6,13 @@ import { hoursField, toOpeningHours } from '../../../../lib/openingHours';
 import type { ClinicFormValues } from './ClinicFormDialog.types';
 import { TEXT_FIELDS } from './ClinicFormDialog.constants';
 
-export function toClinicInput(v: ClinicFormValues): CreateClinicBody {
+export function toClinicInput(values: ClinicFormValues): CreateClinicBody {
   return {
-    slug: v.slug.trim(),
-    name: v.name.trim(),
-    address: v.address.trim(),
-    timezone: v.timezone.trim(),
-    openingHours: toOpeningHours(v.hours),
+    slug: values.slug.trim(),
+    name: values.name.trim(),
+    address: values.address.trim(),
+    timezone: values.timezone.trim(),
+    openingHours: toOpeningHours(values.hours),
   };
 }
 
@@ -22,10 +22,10 @@ function isTextField(field: string | undefined): field is (typeof TEXT_FIELDS)[n
 
 export function showServerErrors(form: UseFormReturn<ClinicFormValues>, err: unknown): void {
   const details = fieldErrorsOf(err);
-  for (const d of details) {
-    const field = d.path.split('.')[0];
-    if (isTextField(field)) form.setError(field, { message: d.message });
-    else form.setError('root', { message: `${d.path}: ${d.message}` });
+  for (const detail of details) {
+    const field = detail.path.split('.')[0];
+    if (isTextField(field)) form.setError(field, { message: detail.message });
+    else form.setError('root', { message: `${detail.path}: ${detail.message}` });
   }
   if (details.length === 0) form.setError('root', { message: errorMessage(err, SAVE_FAILED) });
 }

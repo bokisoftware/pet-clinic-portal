@@ -67,12 +67,19 @@ export function VisitNotesEditor({ appointment }: Props) {
   }
 
   function update(patch: Partial<Draft>) {
-    setDraft((d) => (d ? { ...d, ...patch } : d));
+    setDraft((current) => (current ? { ...current, ...patch } : current));
   }
 
-  function updateMedication(i: number, patch: Partial<Medication>) {
-    setDraft((d) =>
-      d ? { ...d, medications: d.medications.map((m, j) => (j === i ? { ...m, ...patch } : m)) } : d,
+  function updateMedication(index: number, patch: Partial<Medication>) {
+    setDraft((current) =>
+      current
+        ? {
+            ...current,
+            medications: current.medications.map((medication, position) =>
+              position === index ? { ...medication, ...patch } : medication,
+            ),
+          }
+        : current,
     );
   }
 
@@ -97,7 +104,10 @@ export function VisitNotesEditor({ appointment }: Props) {
     draft !== null &&
     draft.diagnosis.trim().length > 0 &&
     draft.medications.every(
-      (m) => m.name.trim() && m.dosage.trim() && (!m.durationDays || Number(m.durationDays) >= 1),
+      (medication) =>
+        medication.name.trim() &&
+        medication.dosage.trim() &&
+        (!medication.durationDays || Number(medication.durationDays) >= 1),
     ) &&
     !createRecord.isPending;
 
@@ -112,7 +122,7 @@ export function VisitNotesEditor({ appointment }: Props) {
       <TextField
         label="Raw notes"
         value={notes}
-        onChange={(e) => setNotes(e.target.value)}
+        onChange={(event) => setNotes(event.target.value)}
         multiline
         minRows={4}
         fullWidth
@@ -186,35 +196,37 @@ export function VisitNotesEditor({ appointment }: Props) {
           <TextField
             label="Diagnosis"
             value={draft.diagnosis}
-            onChange={(e) => update({ diagnosis: e.target.value })}
+            onChange={(event) => update({ diagnosis: event.target.value })}
             fullWidth
             slotProps={{ htmlInput: { 'data-testid': 'draft-diagnosis-input' } }}
           />
           <div className="medications">
-            {draft.medications.map((m, i) => (
-              <div className="medication" key={i} data-testid="draft-medication-row">
+            {draft.medications.map((medication, index) => (
+              <div className="medication" key={index} data-testid="draft-medication-row">
                 <TextField
                   label="Medication"
-                  value={m.name}
-                  onChange={(e) => updateMedication(i, { name: e.target.value })}
+                  value={medication.name}
+                  onChange={(event) => updateMedication(index, { name: event.target.value })}
                   slotProps={{ htmlInput: { 'data-testid': 'draft-medication-name-input' } }}
                 />
                 <TextField
                   label="Dosage"
-                  value={m.dosage}
-                  onChange={(e) => updateMedication(i, { dosage: e.target.value })}
+                  value={medication.dosage}
+                  onChange={(event) => updateMedication(index, { dosage: event.target.value })}
                   slotProps={{ htmlInput: { 'data-testid': 'draft-medication-dosage-input' } }}
                 />
                 <TextField
                   label="Days"
                   type="number"
-                  value={m.durationDays}
-                  onChange={(e) => updateMedication(i, { durationDays: e.target.value })}
+                  value={medication.durationDays}
+                  onChange={(event) => updateMedication(index, { durationDays: event.target.value })}
                   slotProps={{ htmlInput: { 'data-testid': 'draft-medication-days-input', min: '1' } }}
                 />
                 <IconButton
                   aria-label="Remove medication"
-                  onClick={() => update({ medications: draft.medications.filter((_, j) => j !== i) })}
+                  onClick={() =>
+                    update({ medications: draft.medications.filter((_, position) => position !== index) })
+                  }
                   data-testid="draft-remove-medication-button"
                 >
                   <DeleteIcon />
@@ -235,7 +247,7 @@ export function VisitNotesEditor({ appointment }: Props) {
             label="Follow-up"
             type="date"
             value={draft.followUpAt}
-            onChange={(e) => update({ followUpAt: e.target.value })}
+            onChange={(event) => update({ followUpAt: event.target.value })}
             slotProps={{
               inputLabel: { shrink: true },
               htmlInput: { 'data-testid': 'draft-follow-up-input' },

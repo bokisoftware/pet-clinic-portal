@@ -52,7 +52,7 @@ export function HomePage() {
         ),
       )
       .filter(needsAttention)
-      .sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt)),
+      .sort((first, second) => first.nextDueAt.localeCompare(second.nextDueAt)),
   );
 
   return (

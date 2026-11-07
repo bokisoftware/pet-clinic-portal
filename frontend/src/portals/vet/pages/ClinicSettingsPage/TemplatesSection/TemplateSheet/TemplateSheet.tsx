@@ -64,11 +64,11 @@ export function TemplateSheet({ open, clinicId, template, onClose }: Props) {
             disabled={template !== null}
             onChange={(event) => {
               field.onChange(event.target.value);
-              const kind = oneOf(Object.values(TemplateKind), event.target.value);
-              if (kind)
+              const chosen = oneOf(Object.values(TemplateKind), event.target.value);
+              if (chosen)
                 form.setValue(
                   'sections',
-                  SECTIONS[kind].map((section) => section.value),
+                  SECTIONS[chosen].map((section) => section.value),
                 );
             }}
             data-testid="template-kind-select"

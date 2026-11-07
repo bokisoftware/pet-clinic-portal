@@ -52,8 +52,9 @@ export function ArticleEditor({ article, clinics }: Props) {
 
   function showErrors(err: unknown) {
     const details = fieldErrorsOf(err);
-    for (const d of details) if (isFieldPath(d.path)) form.setError(d.path, { message: d.message });
-    if (!details.some((d) => isFieldPath(d.path)))
+    for (const issue of details)
+      if (isFieldPath(issue.path)) form.setError(issue.path, { message: issue.message });
+    if (!details.some((detail) => isFieldPath(detail.path)))
       form.setError('root', { message: errorMessage(err, SAVE_FAILED) });
   }
 
@@ -159,7 +160,7 @@ export function ArticleEditor({ article, clinics }: Props) {
           </Paper>
           <ArticleDetails
             control={form.control}
-            clinics={clinics.filter((c) => !c.demoSandbox || c.id === article?.clinicId)}
+            clinics={clinics.filter((clinic) => !clinic.demoSandbox || clinic.id === article?.clinicId)}
             article={article}
           />
         </div>

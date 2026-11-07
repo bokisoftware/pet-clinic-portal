@@ -38,7 +38,9 @@ export function AnalyticsPage() {
   const consoleRef = useRef<HTMLDivElement>(null);
   const clinicParam = params.get('clinic');
   const period = parsePeriod(params.get('period'));
-  const clinic = clinicParam ? clinics.data?.find((c) => c.id === toUuid(clinicParam)) : undefined;
+  const clinic = clinicParam
+    ? clinics.data?.find((candidate) => candidate.id === toUuid(clinicParam))
+    : undefined;
   const scopeReady = !clinicParam || !clinics.isPending;
   const scope = { query: clinic ? { clinicId: clinic.id, period } : { period } };
   const dashboard = useQuery({
@@ -59,7 +61,7 @@ export function AnalyticsPage() {
     meta: NO_REFRESH,
     onSuccess: (fresh) => queryClient.setQueryData(getAnalyticsInsightsQueryKey(scope), fresh),
   });
-  const clinicName = (id: string) => clinics.data?.find((c) => c.id === id)?.name;
+  const clinicName = (id: string) => clinics.data?.find((candidate) => candidate.id === id)?.name;
 
   function askQuestion(text: string, onAnswered?: () => void) {
     const question = text.trim();
@@ -99,8 +101,8 @@ export function AnalyticsPage() {
               label="Clinic"
               allLabel="All clinics"
               options={(clinics.data ?? [])
-                .filter((c) => !c.demoSandbox)
-                .map((c) => ({ value: toShortId(c.id), label: c.name }))}
+                .filter((choice) => !choice.demoSandbox)
+                .map((choice) => ({ value: toShortId(choice.id), label: choice.name }))}
               testId="analytics-clinic-filter"
             />
             <PeriodToggle />

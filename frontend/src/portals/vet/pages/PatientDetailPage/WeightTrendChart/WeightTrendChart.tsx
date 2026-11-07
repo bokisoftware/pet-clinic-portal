@@ -17,14 +17,14 @@ export function WeightTrendChart({ trend }: Props) {
   const { ref, width } = useElementWidth<HTMLDivElement>();
   const [hovered, setHovered] = useState<number | null>(null);
 
-  const history: PlotPoint[] = trend.history.map((p) => ({
-    time: Date.parse(p.measuredAt),
-    kg: p.kg,
+  const history: PlotPoint[] = trend.history.map((point) => ({
+    time: Date.parse(point.measuredAt),
+    kg: point.kg,
     projected: false,
   }));
-  const projection: PlotPoint[] = trend.projection.map((p) => ({
-    time: Date.parse(p.measuredAt),
-    kg: p.kg,
+  const projection: PlotPoint[] = trend.projection.map((point) => ({
+    time: Date.parse(point.measuredAt),
+    kg: point.kg,
     projected: true,
   }));
   const anchor = projection[0];
@@ -39,7 +39,7 @@ export function WeightTrendChart({ trend }: Props) {
       : [];
   const hoverable = [...history, ...projection.slice(1)];
 
-  const kgs = [...hoverable, ...trendLine].map((p) => p.kg);
+  const kgs = [...hoverable, ...trendLine].map((point) => point.kg);
   if (trend.expectedKg !== null) kgs.push(trend.expectedKg);
   const rawMin = Math.min(...kgs);
   const rawMax = Math.max(...kgs);
@@ -49,7 +49,7 @@ export function WeightTrendChart({ trend }: Props) {
   const ticks: number[] = [];
   for (let tick = min; tick <= max + step / 2; tick += step) ticks.push(Number(tick.toFixed(3)));
 
-  const times = hoverable.map((p) => p.time);
+  const times = hoverable.map((point) => point.time);
   const start = Math.min(...times);
   const end = Math.max(...times);
   const innerWidth = Math.max(width - PAD.left - PAD.right, 1);
@@ -58,13 +58,17 @@ export function WeightTrendChart({ trend }: Props) {
     PAD.left + (end === start ? innerWidth / 2 : ((time - start) / (end - start)) * innerWidth);
   const y = (kg: number) => PAD.top + (1 - (kg - min) / (max - min)) * innerHeight;
   const path = (points: WeightPoint[]) =>
-    points.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(p.time).toFixed(1)},${y(p.kg).toFixed(1)}`).join(' ');
+    points
+      .map(
+        (point, index) => `${index === 0 ? 'M' : 'L'}${x(point.time).toFixed(1)},${y(point.kg).toFixed(1)}`,
+      )
+      .join(' ');
 
   const tickCount = width < 480 ? 3 : 5;
   const timeTicks =
     end === start
       ? [start]
-      : Array.from({ length: tickCount }, (_, i) => start + ((end - start) * i) / (tickCount - 1));
+      : Array.from({ length: tickCount }, (_, index) => start + ((end - start) * index) / (tickCount - 1));
 
   const last = history.at(-1);
   const shown = hovered === null ? null : hoverable[hovered];
@@ -73,9 +77,9 @@ export function WeightTrendChart({ trend }: Props) {
     const box = event.currentTarget.getBoundingClientRect();
     const pointerX = event.clientX - box.left;
     let nearest = 0;
-    hoverable.forEach((p, index) => {
+    hoverable.forEach((point, index) => {
       const best = hoverable[nearest];
-      if (best && Math.abs(x(p.time) - pointerX) < Math.abs(x(best.time) - pointerX)) nearest = index;
+      if (best && Math.abs(x(point.time) - pointerX) < Math.abs(x(best.time) - pointerX)) nearest = index;
     });
     setHovered(nearest);
   }
@@ -140,12 +144,12 @@ export function WeightTrendChart({ trend }: Props) {
             {trendLine.length > 0 && <path className="trend" d={path(trendLine)} />}
             {projection.length > 1 && <path className="projection" d={path(projection)} />}
             <path className="measured" d={path(history)} />
-            {history.map((p, index) => (
+            {history.map((point, index) => (
               <circle
-                key={p.time}
+                key={point.time}
                 className={clsx('point', trend.anomaly && index === history.length - 1 && 'anomaly')}
-                cx={x(p.time)}
-                cy={y(p.kg)}
+                cx={x(point.time)}
+                cy={y(point.kg)}
                 r={trend.anomaly && index === history.length - 1 ? 5 : 3}
               />
             ))}

@@ -22,8 +22,8 @@ export function formatMonth(time: number): string {
 export function niceStep(span: number): number {
   const raw = span / 4;
   const magnitude = 10 ** Math.floor(Math.log10(raw));
-  const steps = [1, 2, 2.5, 5, 10].map((s) => s * magnitude);
-  return steps.find((s) => s >= raw) ?? raw;
+  const steps = [1, 2, 2.5, 5, 10].map((step) => step * magnitude);
+  return steps.find((step) => step >= raw) ?? raw;
 }
 
 export function tickAnchor(index: number, count: number): TickAnchor {

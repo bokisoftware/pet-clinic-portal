@@ -6,7 +6,7 @@ export function niceMax(value: number, integer = false): number {
   if (!Number.isFinite(value) || value <= 0) return 1;
   const magnitude = 10 ** Math.floor(Math.log10(value));
   const steps = integer && magnitude === 1 ? [1, 2, 5, 10] : [1, 2, 2.5, 5, 10];
-  const step = steps.find((s) => s * magnitude >= value) ?? 10;
+  const step = steps.find((candidate) => candidate * magnitude >= value) ?? 10;
   return step * magnitude;
 }
 
@@ -16,7 +16,7 @@ function isRoundStep(step: number): boolean {
 }
 
 export function ticks(max: number, integer = false): number[] {
-  const count = [5, 4, 2].find((n) => isRoundStep(max / n)) ?? 4;
+  const count = [5, 4, 2].find((divisor) => isRoundStep(max / divisor)) ?? 4;
   const all = Array.from({ length: count + 1 }, (_, index) => (max / count) * index);
   return integer ? all.filter((tick) => Number.isInteger(tick)) : all;
 }
@@ -27,5 +27,7 @@ export function labelEvery(count: number, width: number, minGap = 44): number {
 }
 
 export function linePath(points: readonly Point[]): string {
-  return points.map((p, index) => `${index === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  return points
+    .map((point, index) => `${index === 0 ? 'M' : 'L'}${point.x.toFixed(1)},${point.y.toFixed(1)}`)
+    .join(' ');
 }

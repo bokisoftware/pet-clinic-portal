@@ -8,7 +8,7 @@ let logoutGeneration = 0;
 const listeners = new Set<() => void>();
 
 function emit() {
-  for (const l of listeners) l();
+  for (const listener of listeners) listener();
 }
 
 export function getAuthState(): AuthState {

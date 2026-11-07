@@ -103,14 +103,14 @@ export function Tour({ steps, index, onIndex, onFinish, onSkip, docked = false }
           role="group"
           aria-label={`Step ${index + 1} of ${steps.length}`}
         >
-          {steps.map((s, i) => (
+          {steps.map((dot, position) => (
             <button
-              key={s.title}
+              key={dot.title}
               type="button"
-              className={clsx('tour-dot', i === index && 'current')}
-              aria-label={`Go to step ${i + 1}: ${s.title}`}
-              aria-current={i === index ? 'step' : undefined}
-              onClick={() => onIndex(i)}
+              className={clsx('tour-dot', position === index && 'current')}
+              aria-label={`Go to step ${position + 1}: ${dot.title}`}
+              aria-current={position === index ? 'step' : undefined}
+              onClick={() => onIndex(position)}
               data-testid="tour-dot"
             />
           ))}

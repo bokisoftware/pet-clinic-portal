@@ -14,8 +14,8 @@ export function speechRecognitionConstructor(): SpeechRecognitionConstructor | n
 export function transcriptOf(event: SpeechRecognitionEventLike): Transcript {
   let final = '';
   let interim = '';
-  for (let i = 0; i < event.results.length; i++) {
-    const result = event.results[i];
+  for (let index = 0; index < event.results.length; index++) {
+    const result = event.results[index];
     const text = result?.[0]?.transcript ?? '';
     if (result?.isFinal) final += text;
     else interim += text;

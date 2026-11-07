@@ -9,13 +9,13 @@ export function isNew(option: ClientOption | null): option is NewClientOption {
 
 function placedErrors<T extends FieldValues>(form: UseFormReturn<T>, err: unknown) {
   const values = form.getValues();
-  return fieldErrorsOf(err).filter((d) => isFormPath(values, d.path));
+  return fieldErrorsOf(err).filter((detail) => isFormPath(values, detail.path));
 }
 
 export function applyFieldErrors<T extends FieldValues>(form: UseFormReturn<T>, err: unknown): void {
   const values = form.getValues();
-  for (const d of fieldErrorsOf(err))
-    if (isFormPath(values, d.path)) form.setError(d.path, { message: d.message });
+  for (const detail of fieldErrorsOf(err))
+    if (isFormPath(values, detail.path)) form.setError(detail.path, { message: detail.message });
 }
 
 export function unplacedMessage<T extends FieldValues>(

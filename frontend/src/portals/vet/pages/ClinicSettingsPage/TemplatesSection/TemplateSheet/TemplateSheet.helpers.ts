@@ -29,7 +29,9 @@ export function toBody(values: Values): TemplateBody {
     isDefault: values.isDefault,
     intro: values.intro,
     closing: values.closing,
-    sections: SECTIONS[values.kind].map((s) => s.value).filter((s) => values.sections.includes(s)),
+    sections: SECTIONS[values.kind]
+      .map((section) => section.value)
+      .filter((section) => values.sections.includes(section)),
   };
 }
 

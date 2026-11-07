@@ -27,65 +27,70 @@ export function InvoiceTable({ invoices, showPet, searchable, emptyMessage, test
   }
 
   const columns: Column<InvoiceSummaryResponse>[] = [
-    { key: 'number', header: 'Number', sortValue: (i) => i.number, render: (i) => i.number },
+    {
+      key: 'number',
+      header: 'Number',
+      sortValue: (invoice) => invoice.number,
+      render: (invoice) => invoice.number,
+    },
     ...(showPet
       ? [
           {
             key: 'pet',
             header: 'Pet',
-            sortValue: (i: InvoiceSummaryResponse) => i.petName,
-            render: (i: InvoiceSummaryResponse) => i.petName,
+            sortValue: (invoice: InvoiceSummaryResponse) => invoice.petName,
+            render: (invoice: InvoiceSummaryResponse) => invoice.petName,
           },
         ]
       : []),
     {
       key: 'date',
       header: 'Date',
-      sortValue: (i) => Date.parse(dateOf(i)),
-      render: (i) => formatDate(dateOf(i)),
+      sortValue: (invoice) => Date.parse(dateOf(invoice)),
+      render: (invoice) => formatDate(dateOf(invoice)),
     },
     {
       key: 'total',
       header: 'Total',
       align: 'right',
-      sortValue: (i) => i.totalCents,
-      render: (i) => (
+      sortValue: (invoice) => invoice.totalCents,
+      render: (invoice) => (
         <Typography component="span" variant="body2" className="amount">
-          {formatCents(i.totalCents, i.currency)}
+          {formatCents(invoice.totalCents, invoice.currency)}
         </Typography>
       ),
     },
-    { key: 'status', header: 'Status', sortValue: (i) => i.status, render: status },
+    { key: 'status', header: 'Status', sortValue: (invoice) => invoice.status, render: status },
   ];
 
   return (
     <Box className="invoice-table">
       <DataTable
-        rows={[...invoices].sort((a, b) => Date.parse(dateOf(b)) - Date.parse(dateOf(a)))}
+        rows={[...invoices].sort((first, second) => Date.parse(dateOf(second)) - Date.parse(dateOf(first)))}
         columns={columns}
-        getRowId={(i) => i.id}
-        rowHref={(i) => ownerPath.invoice(clinicSlug, i.id)}
-        searchText={searchable ? (i) => `${i.number} ${i.petName}` : undefined}
+        getRowId={(invoice) => invoice.id}
+        rowHref={(invoice) => ownerPath.invoice(clinicSlug, invoice.id)}
+        searchText={searchable ? (invoice) => `${invoice.number} ${invoice.petName}` : undefined}
         searchPlaceholder="Search invoices"
         toolbar={toolbar}
         defaultSort={{ key: 'date', direction: 'desc' }}
         emptyMessage={emptyMessage}
         testId={testId}
         rowTestId="invoice-item"
-        phoneCard={(i) => (
+        phoneCard={(invoice) => (
           <Stack className="card">
             <Stack direction="row" className="card-row">
-              <Typography variant="subtitle1">{i.number}</Typography>
+              <Typography variant="subtitle1">{invoice.number}</Typography>
               <Typography variant="subtitle1" className="amount">
-                {formatCents(i.totalCents, i.currency)}
+                {formatCents(invoice.totalCents, invoice.currency)}
               </Typography>
             </Stack>
             <Stack direction="row" className="card-row">
               <Typography variant="body2" className="muted">
-                {showPet ? `${i.petName} · ` : ''}
-                {formatDate(dateOf(i))}
+                {showPet ? `${invoice.petName} · ` : ''}
+                {formatDate(dateOf(invoice))}
               </Typography>
-              {status(i)}
+              {status(invoice)}
             </Stack>
           </Stack>
         )}

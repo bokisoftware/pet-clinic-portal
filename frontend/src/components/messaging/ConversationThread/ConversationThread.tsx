@@ -92,7 +92,9 @@ export function ConversationThread({
   const triage = viewerIsClinic ? (conversation.triage ?? null) : null;
   const last = detail.messages.at(-1);
   const lastFromOther = last !== undefined && last.author.fromClinic !== viewerIsClinic;
-  const lastOwn = [...detail.messages].reverse().find((m) => m.author.fromClinic === viewerIsClinic);
+  const lastOwn = [...detail.messages]
+    .reverse()
+    .find((message) => message.author.fromClinic === viewerIsClinic);
   const seen =
     lastOwn !== undefined &&
     detail.otherReadAt !== null &&

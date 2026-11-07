@@ -2,26 +2,26 @@ import { dateTimeFormat } from '../../../../lib/regional';
 import type { Appointment, OpeningHours } from '../../../../api/generated';
 import type { CalendarWindow, View, PlacedAppointment, VisibleRange } from './SchedulePage.types';
 
-export function localDateIso(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export function localDateIso(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
 export function shiftDays(dateIso: string, days: number): string {
-  const d = new Date(`${dateIso}T12:00:00`);
-  d.setDate(d.getDate() + days);
-  return localDateIso(d);
+  const date = new Date(`${dateIso}T12:00:00`);
+  date.setDate(date.getDate() + days);
+  return localDateIso(date);
 }
 
 export function weekStart(dateIso: string): string {
-  const d = new Date(`${dateIso}T12:00:00`);
-  const offset = (d.getDay() + 6) % 7;
+  const date = new Date(`${dateIso}T12:00:00`);
+  const offset = (date.getDay() + 6) % 7;
   return shiftDays(dateIso, -offset);
 }
 
 export function windowFor(view: View, dateIso: string): CalendarWindow {
   const start = view === 'day' ? dateIso : weekStart(dateIso);
   const count = view === 'day' ? 1 : 7;
-  const days = Array.from({ length: count }, (_, i) => shiftDays(start, i));
+  const days = Array.from({ length: count }, (_, index) => shiftDays(start, index));
   return {
     from: new Date(`${shiftDays(start, -1)}T00:00:00`).toISOString(),
     to: new Date(`${shiftDays(start, count + 1)}T00:00:00`).toISOString(),
@@ -51,8 +51,8 @@ export function dayTitle(dateIso: string, view: View): string {
   );
 }
 
-export function isOpen(a: Appointment): boolean {
-  return a.status === 'requested' || a.status === 'confirmed';
+export function isOpen(appointment: Appointment): boolean {
+  return appointment.status === 'requested' || appointment.status === 'confirmed';
 }
 
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
@@ -66,8 +66,8 @@ export function minutesInZone(iso: string, timeZone: string | undefined): number
     minute: '2-digit',
     hourCycle: 'h23',
   }).formatToParts(new Date(iso));
-  const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? 0);
-  const minute = Number(parts.find((p) => p.type === 'minute')?.value ?? 0);
+  const hour = Number(parts.find((part) => part.type === 'hour')?.value ?? 0);
+  const minute = Number(parts.find((part) => part.type === 'minute')?.value ?? 0);
   return hour * 60 + minute;
 }
 
@@ -94,9 +94,9 @@ export function visibleRange(
       end = Math.max(end, toMinutes(span.close));
     }
   }
-  for (const p of placed) {
-    start = Math.min(start, p.startMinute);
-    end = Math.max(end, p.endMinute);
+  for (const place of placed) {
+    start = Math.min(start, place.startMinute);
+    end = Math.max(end, place.endMinute);
   }
   if (!Number.isFinite(start) || !Number.isFinite(end)) return DEFAULT_RANGE;
   return { start: Math.floor(start / 60) * 60, end: Math.ceil(end / 60) * 60 };
@@ -114,7 +114,7 @@ export function placeInLanes(appointments: Appointment[], timeZone: string | und
       lane: 0,
       lanes: 1,
     }))
-    .sort((a, b) => a.startMinute - b.startMinute || a.endMinute - b.endMinute);
+    .sort((first, second) => first.startMinute - second.startMinute || first.endMinute - second.endMinute);
   let cluster: typeof items = [];
   let clusterEnd = -1;
   const flush = () => {

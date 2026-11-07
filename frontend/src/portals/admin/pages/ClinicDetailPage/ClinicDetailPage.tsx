@@ -51,7 +51,7 @@ export function ClinicDetailPage() {
   const clinicId = toUuid(clinicParam);
   const clinics = useQuery(listAllClinicsOptions());
   const tab = useTab(TABS);
-  const clinic = clinics.data?.find((c) => c.id === clinicId);
+  const clinic = clinics.data?.find((candidate) => candidate.id === clinicId);
 
   return (
     <section className="clinic-detail-page" data-testid="clinic-detail-page">

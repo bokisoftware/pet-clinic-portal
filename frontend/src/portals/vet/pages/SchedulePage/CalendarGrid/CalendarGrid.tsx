@@ -19,13 +19,13 @@ export function CalendarGrid({ columns, hours, timeZone, risks, showVet, dayTest
   const placedByColumn = columns.map((column) => placeInLanes(column.appointments, timeZone));
   const range = visibleRange(
     hours,
-    columns.map((c) => c.date),
+    columns.map((column) => column.date),
     placedByColumn.flat(),
   );
   const height = (range.end - range.start) * PX_PER_MINUTE;
   const hourMarks = Array.from(
     { length: (range.end - range.start) / 60 + 1 },
-    (_, i) => range.start + i * 60,
+    (_, index) => range.start + index * 60,
   );
   const nowMinute = minutesInZone(new Date(now).toISOString(), timeZone);
   const y = (minute: number) => (minute - range.start) * PX_PER_MINUTE;
@@ -87,15 +87,15 @@ export function CalendarGrid({ columns, hours, timeZone, risks, showVet, dayTest
               <Box className="now" ref={cssVars({ '--top': `${y(nowMinute)}px` })} />
             )}
             {(placedByColumn[index] ?? []).map((placed) => {
-              const a = placed.appointment;
-              const risk = risks?.get(a.id);
+              const appointment = placed.appointment;
+              const risk = risks?.get(appointment.id);
               const short = placed.endMinute - placed.startMinute < 30;
               return (
                 <ButtonBase
-                  key={a.id}
+                  key={appointment.id}
                   component={Link}
-                  to={vetPath.appointment(a.id)}
-                  className={clsx('block', a.status.replace('_', '-'), short && 'short')}
+                  to={vetPath.appointment(appointment.id)}
+                  className={clsx('block', appointment.status.replace('_', '-'), short && 'short')}
                   ref={cssVars({
                     '--top': `${y(placed.startMinute) + 1}px`,
                     '--height': `${Math.max(y(placed.endMinute) - y(placed.startMinute) - 2, 18)}px`,
@@ -103,16 +103,16 @@ export function CalendarGrid({ columns, hours, timeZone, risks, showVet, dayTest
                     '--width': `${100 / placed.lanes}%`,
                   })}
                   data-testid="appointment-item"
-                  data-appointment-id={a.id}
-                  data-status={a.status}
+                  data-appointment-id={appointment.id}
+                  data-status={appointment.status}
                 >
                   <Stack className="block-content" data-testid="appointment-link">
                     <Typography variant="caption" className="block-time">
                       {formatClock(placed.startMinute)}
                     </Typography>
                     <Typography variant="body2" className="block-title" noWrap>
-                      {a.petName}
-                      {a.urgency === 'urgent' && (
+                      {appointment.petName}
+                      {appointment.urgency === 'urgent' && (
                         <Box component="span" className="urgent-mark" aria-label="Urgent" />
                       )}
                       {risk && risk.level !== 'low' && (
@@ -123,12 +123,12 @@ export function CalendarGrid({ columns, hours, timeZone, risks, showVet, dayTest
                     </Typography>
                     {!short && (
                       <Typography variant="caption" className="block-meta" noWrap>
-                        {showVet ? a.vetDisplayName : a.reason}
+                        {showVet ? appointment.vetDisplayName : appointment.reason}
                       </Typography>
                     )}
-                    {a.urgency && (
+                    {appointment.urgency && (
                       <Typography component="span" className="sr-only" data-testid="appointment-urgency">
-                        {a.urgency}
+                        {appointment.urgency}
                       </Typography>
                     )}
                   </Stack>

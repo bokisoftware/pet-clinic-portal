@@ -32,8 +32,8 @@ export function NotificationList({ items, isPending, isError, unreadCount, onSel
         </Typography>
       )}
       <ul className="items">
-        {items.map((n) => (
-          <NotificationItem key={n.id} notification={n} onSelect={onSelect} />
+        {items.map((notification) => (
+          <NotificationItem key={notification.id} notification={notification} onSelect={onSelect} />
         ))}
       </ul>
     </div>

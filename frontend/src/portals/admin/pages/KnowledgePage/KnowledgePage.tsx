@@ -31,7 +31,7 @@ export function KnowledgePage() {
   const scope = params.get('scope');
   const status = params.get('status');
   const clinicName = (id: string | null) =>
-    id === null ? 'Global' : (clinics.data?.find((c) => c.id === id)?.name ?? '…');
+    id === null ? 'Global' : (clinics.data?.find((clinic) => clinic.id === id)?.name ?? '…');
   const scopeOptions = [
     { value: 'global', label: 'Global' },
     ...(clinics.data ?? [])

@@ -49,7 +49,9 @@ export function ProfileSection({ me, onSave }: Props) {
             freeSolo
             options={COMMON_SPECIALTIES}
             value={field.value}
-            onChange={(_, value) => field.onChange(value.map((v) => v.trim().toLowerCase()).filter(Boolean))}
+            onChange={(_, value) =>
+              field.onChange(value.map((specialty) => specialty.trim().toLowerCase()).filter(Boolean))
+            }
             renderValue={(values, getItemProps) =>
               values.map((value, index) => (
                 <Chip {...getItemProps({ index })} key={value} label={value} size="small" />

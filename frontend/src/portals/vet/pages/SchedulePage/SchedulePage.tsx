@@ -62,11 +62,15 @@ export function SchedulePage() {
     ...listAppointmentsOptions({ query: { mine: scope === 'mine', from: range.from, to: range.to } }),
     placeholderData: keepPreviousData,
   });
-  const visible = (appointments.data ?? []).filter((a) =>
-    range.days.includes(dateIsoIn(a.startsAt, timeZone)),
+  const visible = (appointments.data ?? []).filter((appointment) =>
+    range.days.includes(dateIsoIn(appointment.startsAt, timeZone)),
   );
   const risks = useQuery(
-    appointmentRisksQuery(visible.filter((a) => isOpen(a) && Date.parse(a.startsAt) > now).map((a) => a.id)),
+    appointmentRisksQuery(
+      visible
+        .filter((appointment) => isOpen(appointment) && Date.parse(appointment.startsAt) > now)
+        .map((appointment) => appointment.id),
+    ),
   );
 
   function set(changes: Record<string, string | null>) {
@@ -79,7 +83,8 @@ export function SchedulePage() {
   }
 
   const step = view === 'day' ? 1 : 7;
-  const byDay = (day: string) => visible.filter((a) => dateIsoIn(a.startsAt, timeZone) === day);
+  const byDay = (day: string) =>
+    visible.filter((appointment) => dateIsoIn(appointment.startsAt, timeZone) === day);
 
   const vetColumns: CalendarColumn[] =
     view === 'day' && scope === 'clinic'
@@ -89,7 +94,7 @@ export function SchedulePage() {
           subtitle: vet.specialties.join(', '),
           date,
           isToday: date === today,
-          appointments: byDay(date).filter((a) => a.vetUserId === vet.id),
+          appointments: byDay(date).filter((appointment) => appointment.vetUserId === vet.id),
           dayTestId: false,
         }))
       : [];

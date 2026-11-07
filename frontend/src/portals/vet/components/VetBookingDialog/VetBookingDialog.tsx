@@ -82,7 +82,7 @@ export function VetBookingDialog({ open, patient, date, onClose, onBooked }: Pro
           loading={patients.isPending}
           getOptionLabel={patientLabel}
           getOptionKey={(row) => row.pet.id}
-          isOptionEqualToValue={(a, b) => a.pet.id === b.pet.id}
+          isOptionEqualToValue={(option, value) => option.pet.id === value.pet.id}
           onChange={(_, value) => {
             setChosen(value);
             setErrors((current) => ({ ...current, patient: undefined }));

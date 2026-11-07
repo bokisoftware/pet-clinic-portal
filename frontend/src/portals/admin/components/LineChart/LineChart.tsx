@@ -12,16 +12,19 @@ export function LineChart({ points, formatValue, formatTick = formatValue, label
   const { ref, width } = useElementWidth<HTMLDivElement>();
   const plotWidth = Math.max(0, width - MARGIN.left - MARGIN.right);
   const plotHeight = CHART_HEIGHT - MARGIN.top - MARGIN.bottom;
-  const max = niceMax(Math.max(0, ...points.map((p) => p.value ?? 0)));
+  const max = niceMax(Math.max(0, ...points.map((point) => point.value ?? 0)));
   const step = points.length > 1 ? plotWidth / (points.length - 1) : plotWidth;
   const x = (index: number) => MARGIN.left + (points.length > 1 ? index * step : plotWidth / 2);
   const y = (value: number) => MARGIN.top + plotHeight - (value / max) * plotHeight;
   const every = labelEvery(points.length, plotWidth, 48);
   const hitWidth = Math.max(step, 1);
-  const placed = points.map((p, index) => ({ x: x(index), y: p.value === null ? null : y(p.value) }));
-  const lastIndex = points.reduce((last, p, index) => (p.value === null ? last : index), -1);
+  const placed = points.map((point, index) => ({
+    x: x(index),
+    y: point.value === null ? null : y(point.value),
+  }));
+  const lastIndex = points.reduce((last, point, index) => (point.value === null ? last : index), -1);
   const last = points[lastIndex];
-  const before = points.slice(0, lastIndex).findLast((p) => p.value !== null);
+  const before = points.slice(0, lastIndex).findLast((point) => point.value !== null);
   const endsFalling = before?.value != null && last?.value != null && before.value > last.value;
 
   return (
@@ -41,13 +44,13 @@ export function LineChart({ points, formatValue, formatTick = formatValue, label
             {segments(placed).map((segment) => (
               <path key={`${segment[0]?.x ?? 0}`} className="line" d={linePath(segment)} />
             ))}
-            {placed.map((p, index) =>
-              p.y === null ? null : (
+            {placed.map((point, index) =>
+              point.y === null ? null : (
                 <circle
                   key={points[index]?.label ?? index}
                   className="dot"
-                  cx={p.x}
-                  cy={p.y}
+                  cx={point.x}
+                  cy={point.y}
                   r={points.length > 20 ? 2.5 : 4}
                 />
               ),
@@ -63,24 +66,30 @@ export function LineChart({ points, formatValue, formatTick = formatValue, label
               </text>
             )}
             {points.map(
-              (p, index) =>
+              (point, index) =>
                 index % every === 0 && (
-                  <text key={p.label} className="tick" x={x(index)} y={CHART_HEIGHT - 6} textAnchor="middle">
-                    {p.label}
+                  <text
+                    key={point.label}
+                    className="tick"
+                    x={x(index)}
+                    y={CHART_HEIGHT - 6}
+                    textAnchor="middle"
+                  >
+                    {point.label}
                   </text>
                 ),
             )}
-            {points.map((p, index) => (
+            {points.map((point, index) => (
               <Tooltip
-                key={p.label}
+                key={point.label}
                 placement="top"
                 title={
                   <Stack>
                     <Typography variant="caption" className="tooltip-value">
-                      {p.value === null ? 'No data' : formatValue(p.value)}
+                      {point.value === null ? 'No data' : formatValue(point.value)}
                     </Typography>
-                    <Typography variant="caption">{p.title}</Typography>
-                    {p.detail && <Typography variant="caption">{p.detail}</Typography>}
+                    <Typography variant="caption">{point.title}</Typography>
+                    {point.detail && <Typography variant="caption">{point.detail}</Typography>}
                   </Stack>
                 }
               >

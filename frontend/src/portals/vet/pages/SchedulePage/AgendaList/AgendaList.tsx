@@ -30,7 +30,9 @@ export function AgendaList({ days }: Props) {
               No appointments
             </Typography>
           ) : (
-            day.appointments.map((a) => <AppointmentCard key={a.id} appointment={a} />)
+            day.appointments.map((appointment) => (
+              <AppointmentCard key={appointment.id} appointment={appointment} />
+            ))
           )}
         </Stack>
       ))}

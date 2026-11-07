@@ -17,6 +17,6 @@ export function rates(campaign: CampaignResponse): Rates {
 }
 
 export function rateText(campaign: CampaignResponse, key: RateName): string {
-  const r = rates(campaign);
-  return r.delivered > 0 ? formatRate(r[key]) : '–';
+  const shares = rates(campaign);
+  return shares.delivered > 0 ? formatRate(shares[key]) : '–';
 }

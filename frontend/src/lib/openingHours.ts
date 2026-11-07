@@ -71,7 +71,7 @@ export const OPENING_HOURS_FORM = zOpeningHours.superRefine((hours, ctx) => {
 export function hoursField(prefix: string) {
   return (path: readonly PropertyKey[]): string | undefined => {
     const [day, part] = path;
-    const known = DAYS.find((d) => d === day);
+    const known = DAYS.find((candidate) => candidate === day);
     if (!known) return undefined;
     return `${prefix}${known}.${part === 'open' ? 'from' : 'to'}`;
   };

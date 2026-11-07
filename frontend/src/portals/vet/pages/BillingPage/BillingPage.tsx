@@ -103,11 +103,11 @@ export function BillingPage() {
             <RevenueChart
               currency={currency}
               months={summary.data.months
-                .filter((m) => m.currency === currency)
-                .map((m) => ({
-                  month: m.month,
-                  issuedCents: m.issuedCents,
-                  paidCents: m.paidCents,
+                .filter((month) => month.currency === currency)
+                .map((month) => ({
+                  month: month.month,
+                  issuedCents: month.issuedCents,
+                  paidCents: month.paidCents,
                 }))}
             />
           )}

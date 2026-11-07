@@ -90,30 +90,37 @@ export function AppointmentTable({
     {
       key: 'when',
       header: 'When',
-      sortValue: (a) => Date.parse(a.startsAt),
-      render: (a) => (
+      sortValue: (appointment) => Date.parse(appointment.startsAt),
+      render: (appointment) => (
         <Stack className="when">
           <Typography variant="body2" component="span" className="date">
-            {formatWeekdayDate(a.startsAt, timeZone)}
+            {formatWeekdayDate(appointment.startsAt, timeZone)}
           </Typography>
           <Typography variant="body2" component="span" className="muted">
-            {formatTime(a.startsAt, timeZone)}
+            {formatTime(appointment.startsAt, timeZone)}
           </Typography>
         </Stack>
       ),
     },
     ...(showPet
-      ? [{ key: 'pet', header: 'Pet', sortValue: (a: Appointment) => a.petName, render: petCell }]
+      ? [
+          {
+            key: 'pet',
+            header: 'Pet',
+            sortValue: (appointment: Appointment) => appointment.petName,
+            render: petCell,
+          },
+        ]
       : []),
-    { key: 'reason', header: 'Reason', render: (a) => a.reason },
+    { key: 'reason', header: 'Reason', render: (appointment) => appointment.reason },
     {
       key: 'vet',
       header: 'Vet',
-      sortValue: (a) => a.vetDisplayName,
-      render: (a) => a.vetDisplayName,
+      sortValue: (appointment) => appointment.vetDisplayName,
+      render: (appointment) => appointment.vetDisplayName,
       hideOnNarrow: true,
     },
-    { key: 'status', header: 'Status', sortValue: (a) => a.status, render: status },
+    { key: 'status', header: 'Status', sortValue: (appointment) => appointment.status, render: status },
     { key: 'actions', header: '', align: 'right', render: actions },
   ];
 
@@ -122,36 +129,41 @@ export function AppointmentTable({
       <DataTable
         rows={appointments}
         columns={columns}
-        getRowId={(a) => a.id}
-        searchText={searchable ? (a) => `${a.reason} ${a.petName} ${a.vetDisplayName}` : undefined}
+        getRowId={(appointment) => appointment.id}
+        searchText={
+          searchable
+            ? (appointment) => `${appointment.reason} ${appointment.petName} ${appointment.vetDisplayName}`
+            : undefined
+        }
         searchPlaceholder="Search appointments"
         toolbar={toolbar}
         defaultSort={{ key: 'when', direction: order }}
         emptyMessage={emptyMessage}
         testId={testId}
         rowTestId="appointment-item"
-        phoneCard={(a) => (
+        phoneCard={(appointment) => (
           <Stack className="appointment-table-card">
             <Stack direction="row" className="card-top">
               <Typography variant="subtitle1" className="card-reason">
-                {a.reason}
+                {appointment.reason}
               </Typography>
-              {status(a)}
+              {status(appointment)}
             </Stack>
             <Typography variant="body2" className="muted">
-              {formatWeekdayDate(a.startsAt, timeZone)} · {formatTime(a.startsAt, timeZone)}
+              {formatWeekdayDate(appointment.startsAt, timeZone)} ·{' '}
+              {formatTime(appointment.startsAt, timeZone)}
             </Typography>
             <Stack direction="row" className="card-bottom">
               <Typography variant="body2" className="muted">
                 {showPet && (
                   <Typography component="span" variant="body2" data-testid="appointment-pet">
-                    {a.petName}
+                    {appointment.petName}
                   </Typography>
                 )}
                 {showPet && ' · '}
-                {a.vetDisplayName}
+                {appointment.vetDisplayName}
               </Typography>
-              {actions(a)}
+              {actions(appointment)}
             </Stack>
           </Stack>
         )}

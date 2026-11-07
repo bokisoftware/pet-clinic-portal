@@ -41,8 +41,8 @@ export function RegisterPage() {
       void navigate(homeFor(me), { replace: true });
     } catch (err) {
       const details = fieldErrorsOf(err);
-      for (const d of details) {
-        if (isFormPath(values, d.path)) form.setError(d.path, { message: d.message });
+      for (const detail of details) {
+        if (isFormPath(values, detail.path)) form.setError(detail.path, { message: detail.message });
       }
       if (details.length === 0) {
         form.setError('root', {
@@ -66,21 +66,21 @@ export function RegisterPage() {
             </Typography>
             <DemoCallout />
             <form className="form" onSubmit={form.handleSubmit(submit)} noValidate>
-              {FIELDS.map((f) => (
+              {FIELDS.map((spec) => (
                 <Controller
-                  key={f.name}
-                  name={f.name}
+                  key={spec.name}
+                  name={spec.name}
                   control={form.control}
                   render={({ field, fieldState }) => (
                     <TextField
                       {...field}
-                      label={f.label}
-                      type={f.type}
-                      autoComplete={f.autoComplete}
+                      label={spec.label}
+                      type={spec.type}
+                      autoComplete={spec.autoComplete}
                       fullWidth
                       error={fieldState.invalid}
                       helperText={fieldState.error?.message}
-                      slotProps={{ htmlInput: { 'data-testid': f.testId } }}
+                      slotProps={{ htmlInput: { 'data-testid': spec.testId } }}
                     />
                   )}
                 />

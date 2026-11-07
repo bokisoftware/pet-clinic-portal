@@ -16,8 +16,8 @@ export function describeAge(birthDate: string | null, now: Date = new Date()): s
   return plural(Math.floor(adjusted / 12), 'year');
 }
 
-function plural(n: number, unit: string): string {
-  return `${n} ${unit}${n === 1 ? '' : 's'}`;
+function plural(count: number, unit: string): string {
+  return `${count} ${unit}${count === 1 ? '' : 's'}`;
 }
 
 export function sexLabel(sex: Pet['sex']): string | null {

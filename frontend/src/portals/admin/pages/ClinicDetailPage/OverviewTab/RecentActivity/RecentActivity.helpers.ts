@@ -20,7 +20,9 @@ export function countByVet(items: readonly Pick<Appointment, 'vetUserId' | 'vetD
     entry.count += 1;
     byVet.set(item.vetUserId, entry);
   }
-  return [...byVet.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  return [...byVet.values()].sort(
+    (first, second) => second.count - first.count || first.name.localeCompare(second.name),
+  );
 }
 
 export function lastDaysRange(days: number, now: Date = new Date()): DateRange {

@@ -28,7 +28,10 @@ export function useNotifications() {
     const onNew = ({ notification }: NotificationPush) => {
       queryClient.setQueryData<NotificationPage>(listNotificationsQueryKey(LIST), (page) =>
         page
-          ? { ...page, items: [notification, ...page.items.filter((n) => n.id !== notification.id)] }
+          ? {
+              ...page,
+              items: [notification, ...page.items.filter((existing) => existing.id !== notification.id)],
+            }
           : page,
       );
       void refreshServerData(queryClient, [
@@ -58,7 +61,12 @@ export function useNotifications() {
     meta: NO_REFRESH,
     onSuccess: (updated) => {
       queryClient.setQueryData<NotificationPage>(listNotificationsQueryKey(LIST), (page) =>
-        page ? { ...page, items: page.items.map((n) => (n.id === updated.id ? updated : n)) } : page,
+        page
+          ? {
+              ...page,
+              items: page.items.map((existing) => (existing.id === updated.id ? updated : existing)),
+            }
+          : page,
       );
       return queryClient.invalidateQueries({ queryKey: getUnreadNotificationCountQueryKey() });
     },

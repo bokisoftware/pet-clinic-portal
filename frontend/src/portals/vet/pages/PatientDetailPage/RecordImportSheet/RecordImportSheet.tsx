@@ -83,7 +83,7 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!extraction) read();
-    else if (selected.size > 0) importing.mutate([...selected].sort((a, b) => a - b));
+    else if (selected.size > 0) importing.mutate([...selected].sort((first, second) => first - second));
   }
 
   const failure =

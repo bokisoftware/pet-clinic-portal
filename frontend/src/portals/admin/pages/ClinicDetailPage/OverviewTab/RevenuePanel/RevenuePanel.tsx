@@ -14,7 +14,7 @@ export function RevenuePanel({ clinicId }: Props) {
   const revenue = useQuery(getRevenueSummaryOptions({ query: { clinicId } }));
   const totals = revenue.data?.totals[0];
   const currency = totals?.currency ?? 'EUR';
-  const months = (revenue.data?.months ?? []).filter((m) => m.currency === currency);
+  const months = (revenue.data?.months ?? []).filter((month) => month.currency === currency);
   const compact = new Intl.NumberFormat(undefined, {
     style: 'currency',
     currency,
@@ -40,16 +40,16 @@ export function RevenuePanel({ clinicId }: Props) {
           <BarChart
             label="Issued and paid per month"
             testId="revenue-chart"
-            categories={months.map((m) => MONTH_FORMAT.format(monthDate(m.month)))}
-            tooltipTitles={months.map((m) => MONTH_YEAR_FORMAT.format(monthDate(m.month)))}
+            categories={months.map((month) => MONTH_FORMAT.format(monthDate(month.month)))}
+            tooltipTitles={months.map((month) => MONTH_YEAR_FORMAT.format(monthDate(month.month)))}
             series={[
               {
                 key: 'issued',
                 label: 'Issued',
                 tone: 'muted',
-                values: months.map((m) => m.issuedCents),
+                values: months.map((month) => month.issuedCents),
               },
-              { key: 'paid', label: 'Paid', tone: 'primary', values: months.map((m) => m.paidCents) },
+              { key: 'paid', label: 'Paid', tone: 'primary', values: months.map((month) => month.paidCents) },
             ]}
             formatValue={(cents) => formatCents(cents, currency)}
             formatTick={(cents) => compact.format(cents / 100)}

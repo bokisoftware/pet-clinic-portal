@@ -50,11 +50,15 @@ export function AppointmentsPage() {
   const petFilter = toUuid(params.get('pet') ?? '');
   const all = appointments.data ?? [];
   const inView = view === 'upcoming' ? upcomingAppointments(all, now) : pastAppointments(all, now);
-  const statusesInView = STATUSES[view].filter((status) => inView.some((a) => a.status === status));
+  const statusesInView = STATUSES[view].filter((status) =>
+    inView.some((appointment) => appointment.status === status),
+  );
   const requestedStatus = params.get('status') ?? '';
   const statusFilter = statusesInView.some((status) => status === requestedStatus) ? requestedStatus : '';
   const rows = inView.filter(
-    (a) => (!petFilter || a.petId === petFilter) && (!statusFilter || a.status === statusFilter),
+    (appointment) =>
+      (!petFilter || appointment.petId === petFilter) &&
+      (!statusFilter || appointment.status === statusFilter),
   );
   const petsList = pets.data ?? [];
 
@@ -74,7 +78,7 @@ export function AppointmentsPage() {
           label="Status"
           options={statusesInView.map((status) => ({
             value: status,
-            label: appointmentStatusLabel(status).replace(/^./, (c) => c.toUpperCase()),
+            label: appointmentStatusLabel(status).replace(/^./, (letter) => letter.toUpperCase()),
           }))}
           testId="appointments-status-filter"
         />

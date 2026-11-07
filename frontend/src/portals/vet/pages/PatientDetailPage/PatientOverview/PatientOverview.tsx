@@ -45,7 +45,7 @@ export function PatientOverview({ petId, records, appointments, timeZone }: Prop
   const now = useNow();
   const upcoming = (appointments ?? [])
     .filter((appointment) => isUpcoming(appointment, now))
-    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+    .sort((first, second) => Date.parse(first.startsAt) - Date.parse(second.startsAt));
   const appointmentsTab = new URLSearchParams(params);
   appointmentsTab.set('tab', 'appointments');
 

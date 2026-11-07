@@ -12,10 +12,12 @@ import { dayCaption, dayLabel, round } from './ForecastChart.helpers';
 
 export function ForecastChart({ actuals, forecast, testId }: Props) {
   const { ref, width } = useElementWidth<HTMLDivElement>();
-  const dates = [...actuals.map((a) => a.date), ...forecast.map((f) => f.date)];
+  const dates = [...actuals.map((actual) => actual.date), ...forecast.map((expected) => expected.date)];
   const plotWidth = Math.max(0, width - MARGIN.left - MARGIN.right);
   const plotHeight = CHART_HEIGHT - MARGIN.top - MARGIN.bottom;
-  const max = niceMax(Math.max(0, ...actuals.map((a) => a.count), ...forecast.map((f) => f.upper)));
+  const max = niceMax(
+    Math.max(0, ...actuals.map((actual) => actual.count), ...forecast.map((expected) => expected.upper)),
+  );
   const step = dates.length > 1 ? plotWidth / (dates.length - 1) : 0;
   const x = (index: number) => MARGIN.left + index * step;
   const y = (value: number) => MARGIN.top + plotHeight - (value / max) * plotHeight;
@@ -23,16 +25,16 @@ export function ForecastChart({ actuals, forecast, testId }: Props) {
   const every = labelEvery(dates.length, plotWidth, 56);
   const lastActual = actuals[actuals.length - 1];
 
-  const actualPath = linePath(actuals.map((a, i) => ({ x: x(i), y: y(a.count) })));
+  const actualPath = linePath(actuals.map((actual, index) => ({ x: x(index), y: y(actual.count) })));
   const forecastPath = linePath([
     ...(lastActual ? [{ x: x(offset - 1), y: y(lastActual.count) }] : []),
-    ...forecast.map((f, i) => ({ x: x(offset + i), y: y(f.expected) })),
+    ...forecast.map((expected, index) => ({ x: x(offset + index), y: y(expected.expected) })),
   ]);
   const bandPath = forecast.length
-    ? `${linePath(forecast.map((f, i) => ({ x: x(offset + i), y: y(f.upper) })))} ${forecast
-        .map((f, i) => ({ x: x(offset + i), y: y(f.lower) }))
+    ? `${linePath(forecast.map((expected, index) => ({ x: x(offset + index), y: y(expected.upper) })))} ${forecast
+        .map((expected, index) => ({ x: x(offset + index), y: y(expected.lower) }))
         .reverse()
-        .map((p) => `L${p.x.toFixed(1)},${p.y.toFixed(1)}`)
+        .map((point) => `L${point.x.toFixed(1)},${point.y.toFixed(1)}`)
         .join(' ')} Z`
     : '';
 

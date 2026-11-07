@@ -25,20 +25,25 @@ export function PatientAppointments({ appointments, timeZone }: Props) {
     {
       key: 'date',
       header: 'Date',
-      render: (a) => formatDateTime(a.startsAt, timeZone),
-      sortValue: (a) => Date.parse(a.startsAt),
+      render: (appointment) => formatDateTime(appointment.startsAt, timeZone),
+      sortValue: (appointment) => Date.parse(appointment.startsAt),
     },
-    { key: 'vet', header: 'Vet', render: (a) => a.vetDisplayName, sortValue: (a) => a.vetDisplayName },
+    {
+      key: 'vet',
+      header: 'Vet',
+      render: (appointment) => appointment.vetDisplayName,
+      sortValue: (appointment) => appointment.vetDisplayName,
+    },
     {
       key: 'reason',
       header: 'Reason',
-      render: (a) => (
+      render: (appointment) => (
         <Typography variant="body2" className="reason">
-          {a.reason}
+          {appointment.reason}
         </Typography>
       ),
     },
-    { key: 'status', header: 'Status', render: statusOf, sortValue: (a) => a.status },
+    { key: 'status', header: 'Status', render: statusOf, sortValue: (appointment) => appointment.status },
   ];
 
   return (
@@ -46,24 +51,26 @@ export function PatientAppointments({ appointments, timeZone }: Props) {
       <DataTable
         rows={appointments}
         columns={columns}
-        getRowId={(a) => a.id}
-        rowHref={(a) => vetPath.appointment(a.id)}
-        searchText={(a) => `${a.reason} ${a.vetDisplayName} ${a.status}`}
+        getRowId={(appointment) => appointment.id}
+        rowHref={(appointment) => vetPath.appointment(appointment.id)}
+        searchText={(appointment) =>
+          `${appointment.reason} ${appointment.vetDisplayName} ${appointment.status}`
+        }
         searchPlaceholder="Search appointments"
         defaultSort={{ key: 'date', direction: 'desc' }}
         emptyMessage="No appointments"
         testId="patient-appointments"
         rowTestId="patient-appointment-row"
-        phoneCard={(a) => (
+        phoneCard={(appointment) => (
           <Stack className="phone-card">
             <Stack direction="row" className="card-head">
               <Typography variant="body1" className="card-title">
-                {formatDateTime(a.startsAt, timeZone)}
+                {formatDateTime(appointment.startsAt, timeZone)}
               </Typography>
-              {statusOf(a)}
+              {statusOf(appointment)}
             </Stack>
             <Typography variant="body2" className="card-muted">
-              {a.reason} · {a.vetDisplayName}
+              {appointment.reason} · {appointment.vetDisplayName}
             </Typography>
           </Stack>
         )}

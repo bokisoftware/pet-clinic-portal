@@ -34,7 +34,7 @@ export function funnelOf(stats: CampaignStats): Funnel {
 }
 
 export function funnelItems(funnel: Funnel): RankedItem[] {
-  const share = (count: number) => ratio(count, funnel.recipients);
+  const share = (reached: number) => ratio(reached, funnel.recipients);
   return [
     { key: 'recipients', label: 'Recipients', count: funnel.recipients, share: share(funnel.recipients) },
     { key: 'delivered', label: 'Delivered', count: funnel.delivered, share: share(funnel.delivered) },
@@ -117,7 +117,7 @@ export function timelineOf(stats: CampaignStats, channels: CampaignResponse['cha
       key: 'opened',
       label: 'Email opened',
       tone: 'primary',
-      values: points.map((p) => p.opened),
+      values: points.map((point) => point.opened),
     });
   }
   if (channels.inApp) {
@@ -125,20 +125,20 @@ export function timelineOf(stats: CampaignStats, channels: CampaignResponse['cha
       key: 'read',
       label: 'Notification read',
       tone: 'muted',
-      values: points.map((p) => p.read),
+      values: points.map((point) => point.read),
     });
   }
   series.push({
     key: 'clicked',
     label: 'Clicked',
     tone: 'accent',
-    values: points.map((p) => p.clicked),
+    values: points.map((point) => point.clicked),
   });
-  return { categories, titles: points.map((p) => full.format(new Date(p.at))), series };
+  return { categories, titles: points.map((point) => full.format(new Date(point.at))), series };
 }
 
 export function hasActivity(stats: CampaignStats): boolean {
-  return stats.timeline.some((p) => p.opened + p.clicked + p.read > 0);
+  return stats.timeline.some((point) => point.opened + point.clicked + point.read > 0);
 }
 
 function gapAround(at: Date, next: TimelinePoint | undefined, previous: TimelinePoint | undefined): number {

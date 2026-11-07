@@ -99,7 +99,9 @@ export function PatientFormDialog({ open, onClose, onCreated }: Props) {
         ]}
         getOptionLabel={(option) => (isNew(option) ? 'New client' : option.displayName)}
         getOptionKey={(option) => (isNew(option) ? 'new-client' : option.id)}
-        isOptionEqualToValue={(a, b) => (isNew(a) ? isNew(b) : !isNew(b) && a.id === b.id)}
+        isOptionEqualToValue={(option, value) =>
+          isNew(option) ? isNew(value) : !isNew(value) && option.id === value.id
+        }
         onChange={(_, value) => {
           setClient(value);
           setClientError(undefined);
@@ -134,20 +136,20 @@ export function PatientFormDialog({ open, onClose, onCreated }: Props) {
         )}
       />
       {isNew(client) &&
-        CLIENT_FIELDS.map((f) => (
+        CLIENT_FIELDS.map((spec) => (
           <Controller
-            key={f.name}
-            name={f.name}
+            key={spec.name}
+            name={spec.name}
             control={clientForm.control}
             render={({ field, fieldState }) => (
               <TextField
                 {...field}
-                label={f.label}
-                type={f.type}
+                label={spec.label}
+                type={spec.type}
                 fullWidth
                 error={fieldState.invalid}
                 helperText={fieldState.error?.message}
-                slotProps={{ htmlInput: { 'data-testid': f.testId } }}
+                slotProps={{ htmlInput: { 'data-testid': spec.testId } }}
               />
             )}
           />

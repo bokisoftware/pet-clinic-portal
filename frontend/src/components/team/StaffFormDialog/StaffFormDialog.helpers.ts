@@ -1,23 +1,23 @@
 import type { StaffFormValues } from './StaffFormDialog.types';
 import type { CreateStaffMemberBody, UpdateStaffMemberBody } from '../../../api/generated';
 
-export function toCreateStaffInput(v: StaffFormValues): CreateStaffMemberBody {
+export function toCreateStaffInput(values: StaffFormValues): CreateStaffMemberBody {
   return {
-    email: v.email.trim(),
-    password: v.password,
-    displayName: v.displayName.trim(),
-    specialties: splitSpecialties(v.specialties),
-    isManager: v.isManager,
+    email: values.email.trim(),
+    password: values.password,
+    displayName: values.displayName.trim(),
+    specialties: splitSpecialties(values.specialties),
+    isManager: values.isManager,
   };
 }
 
-export function toUpdateStaffInput(v: StaffFormValues): UpdateStaffMemberBody {
-  return { displayName: v.displayName.trim(), specialties: splitSpecialties(v.specialties) };
+export function toUpdateStaffInput(values: StaffFormValues): UpdateStaffMemberBody {
+  return { displayName: values.displayName.trim(), specialties: splitSpecialties(values.specialties) };
 }
 
 export function splitSpecialties(value: string): string[] {
   return value
     .split(',')
-    .map((s) => s.trim())
+    .map((specialty) => specialty.trim())
     .filter(Boolean);
 }

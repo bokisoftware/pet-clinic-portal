@@ -151,9 +151,9 @@ export function PatientsPage() {
                 slotProps={{ select: { displayEmpty: true }, htmlInput: { 'aria-label': 'Species' } }}
               >
                 <MenuItem value="">All species</MenuItem>
-                {SPECIES.map((s) => (
-                  <MenuItem key={s} value={s}>
-                    {s}
+                {SPECIES.map((option) => (
+                  <MenuItem key={option} value={option}>
+                    {option}
                   </MenuItem>
                 ))}
               </TextField>
