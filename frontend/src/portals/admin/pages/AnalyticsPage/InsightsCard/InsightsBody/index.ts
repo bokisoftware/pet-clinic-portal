@@ -1,0 +1,1 @@
+export { InsightsBody } from './InsightsBody';

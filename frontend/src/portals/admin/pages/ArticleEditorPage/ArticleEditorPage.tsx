@@ -9,31 +9,36 @@ import { adminPath } from '../../../../app/paths';
 import { ErrorState } from '../../../../components/ui/ErrorState';
 import { LoadingState } from '../../../../components/ui/LoadingState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
-import { toUuid } from '../../../../lib/ids';
 import { ArticleEditor } from './ArticleEditor';
+import { articleViewOf } from './ArticleEditorPage.helpers';
 
 export function ArticleEditorPage() {
-  const { articleId: param } = useParams();
-  const isNew = param === undefined || param === 'new';
-  const articleId = isNew ? undefined : toUuid(param);
+  const { articleId } = useParams();
   const articles = useQuery(listKnowledgeArticlesOptions());
   const clinics = useQuery(listAllClinicsOptions());
-  const article = articles.data?.find((candidate) => candidate.id === articleId);
-  const missing = !isNew && !article && articles.isSuccess && !articles.isFetching;
+  const view = articleViewOf(articleId, {
+    articles: articles.data,
+    loaded: articles.isSuccess,
+    fetching: articles.isFetching,
+    failed: articles.isError,
+    clinicsPending: clinics.isPending,
+  });
 
-  if (articles.isSuccess && !clinics.isPending && (isNew || article))
-    return <ArticleEditor key={article?.id ?? 'new'} article={article} clinics={clinics.data ?? []} />;
+  if (view.state === 'ready')
+    return (
+      <ArticleEditor key={view.article?.id ?? 'new'} article={view.article} clinics={clinics.data ?? []} />
+    );
   return (
     <section className="article-editor-page" data-testid="article-editor-page">
       <PageHeader
         back={{ to: adminPath.knowledge(), label: 'Knowledge', testId: 'back-to-knowledge-link' }}
-        title={isNew ? 'New article' : 'Article'}
+        title={view.isNew ? 'New article' : 'Article'}
       />
-      {articles.isError && (
+      {view.state === 'failed' && (
         <ErrorState message="The article could not be loaded." onRetry={() => void articles.refetch()} />
       )}
-      {missing && <ErrorState message="No article with this id." />}
-      {!articles.isError && !missing && <LoadingState label="Loading article" />}
+      {view.state === 'missing' && <ErrorState message="No article with this id." />}
+      {view.state === 'loading' && <LoadingState label="Loading article" />}
     </section>
   );
 }

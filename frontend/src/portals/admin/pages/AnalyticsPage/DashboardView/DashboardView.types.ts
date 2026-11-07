@@ -11,4 +11,10 @@ export type Props = {
   insights: ReactNode;
 };
 
+export type ChartProps = { dashboard: AnalyticsDashboard; highlighted: boolean };
+
 export type BusiestHour = { hour: number; count: number };
+
+export type RankedItem = { key: string; label: string; count: number; share: number };
+
+export type HourColumn = { key: number; label: string };

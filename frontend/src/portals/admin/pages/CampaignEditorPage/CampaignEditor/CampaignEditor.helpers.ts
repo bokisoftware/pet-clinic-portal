@@ -1,6 +1,6 @@
-import type { AudienceFilter, TestSendResult } from '../../../../../api/generated';
-import type { PreviewAudienceQuery } from './CampaignEditor.types';
-import type { FieldKey } from '../CampaignEditorPage.types';
+import type { AudienceFilter, CampaignResponse, TestSendResult } from '../../../../../api/generated';
+import type { ClinicNameSource, PreviewAudienceQuery } from './CampaignEditor.types';
+import type { CampaignFormValues, FieldKey } from '../CampaignEditorPage.types';
 import { FIELD_KEYS } from '../CampaignEditorPage.constants';
 import { oneOf } from '../../../../../lib/oneOf';
 import { toUuid } from '../../../../../lib/ids';
@@ -50,4 +50,20 @@ export function initialClinicOf(
 export function saveLabelOf(isNew: boolean, saving: boolean): string {
   if (isNew) return 'Save draft';
   return saving ? 'Saving' : 'Save';
+}
+
+export function clinicNameOf({
+  admin,
+  clinics,
+  clinicId,
+  campaignClinic,
+  ownClinic,
+}: ClinicNameSource): string {
+  if (!admin) return ownClinic ?? 'Your clinic';
+  return clinics?.find((clinic) => clinic.id === clinicId)?.name ?? campaignClinic ?? 'Your clinic';
+}
+
+export function titleOf(values: CampaignFormValues, campaign: CampaignResponse | undefined): string {
+  if (!campaign) return 'New campaign';
+  return values.name.trim() || campaign.name || 'Campaign';
 }

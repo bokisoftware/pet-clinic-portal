@@ -1,5 +1,6 @@
 import type { CreateKnowledgeArticleBody, KnowledgeArticle } from '../../../../api/generated';
-import type { ArticleFormValues, BodyBlock } from './ArticleEditorPage.types';
+import { toUuid } from '../../../../lib/ids';
+import type { ArticleFormValues, ArticlesLoad, ArticleView, BodyBlock } from './ArticleEditorPage.types';
 
 export function articleValuesOf(article: KnowledgeArticle | undefined): ArticleFormValues {
   return {
@@ -35,4 +36,14 @@ export function bodyBlocks(body: string): BodyBlock[] {
         return { kind: 'list', items: lines.map((line) => line.replace(BULLET, '')) };
       return { kind: 'paragraph', text: lines.join(' ') };
     });
+}
+
+export function articleViewOf(param: string | undefined, load: ArticlesLoad): ArticleView {
+  const isNew = param === undefined || param === 'new';
+  const articleId = isNew ? undefined : toUuid(param);
+  const article = load.articles?.find((candidate) => candidate.id === articleId);
+  if (load.loaded && !load.clinicsPending && (isNew || article)) return { state: 'ready', article };
+  if (load.failed) return { state: 'failed', isNew };
+  if (!isNew && !article && load.loaded && !load.fetching) return { state: 'missing', isNew };
+  return { state: 'loading', isNew };
 }

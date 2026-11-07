@@ -3,10 +3,9 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
-import { Link as RouterLink, useSearchParams } from 'react-router';
-import type { CampaignResponse, CampaignStatus } from '../../../../api/generated';
+import { Link as RouterLink } from 'react-router';
+import type { CampaignResponse } from '../../../../api/generated';
 import { formatDate } from '../../../../lib/format';
-import { useAuth } from '../../../../auth/useAuth';
 import { DataTable } from '../../../../components/ui/DataTable';
 import type { Column } from '../../../../components/ui/DataTable/DataTable.types';
 import { ErrorState } from '../../../../components/ui/ErrorState';
@@ -16,42 +15,16 @@ import { StatusDot } from '../../../../components/ui/StatusDot';
 import {
   CAMPAIGN_STATUSES,
   campaignErrorMessage,
-  campaignsBase,
   campaignStatusLabel,
   campaignStatusTone,
-  isEditable,
 } from '../../../../lib/campaigns';
-import { toShortId, toUuid } from '../../../../lib/ids';
+import { toShortId } from '../../../../lib/ids';
 import { FilterMenu } from '../../components/FilterMenu';
-import { useQuery, keepPreviousData } from '@tanstack/react-query';
-import {
-  listAllClinicsOptions,
-  listCampaignsOptions,
-} from '../../../../api/generated/@tanstack/react-query.gen';
-import { when, rates, rateText } from './CampaignsPage.helpers';
+import { cardLine, when, rates, rateText } from './CampaignsPage.helpers';
+import { useCampaignList } from './CampaignsPage.hooks';
 
 export function CampaignsPage() {
-  const { user } = useAuth();
-  const admin = user?.role === 'admin';
-  const base = campaignsBase(user);
-  const [params] = useSearchParams();
-  const clinics = useQuery({ ...listAllClinicsOptions(), enabled: admin });
-  const clinicParam = params.get('clinic');
-  const statusParam = params.get('status');
-  const status: CampaignStatus | undefined = CAMPAIGN_STATUSES.find((candidate) => candidate === statusParam);
-  const realClinics = (clinics.data ?? []).filter((clinic) => !clinic.demoSandbox);
-  const realIds = new Set(realClinics.map((clinic) => clinic.id));
-  const clinicId = admin && clinicParam ? toUuid(clinicParam) : undefined;
-  const campaigns = useQuery({
-    ...listCampaignsOptions({ query: { ...(clinicId ? { clinicId } : {}), ...(status ? { status } : {}) } }),
-    enabled: !admin || clinics.isSuccess,
-    placeholderData: keepPreviousData,
-    select: (page) => page.items,
-  });
-  const rows = (campaigns.data ?? []).filter((campaign) => !admin || realIds.has(campaign.clinicId));
-  const href = (campaign: CampaignResponse) =>
-    isEditable(campaign) ? `${base}/${toShortId(campaign.id)}/edit` : `${base}/${toShortId(campaign.id)}`;
-  const newHref = clinicParam ? `${base}/new?clinic=${clinicParam}` : `${base}/new`;
+  const { admin, campaigns, rows, realClinics, loading, failed, filtered, href, newHref } = useCampaignList();
 
   const columns: Column<CampaignResponse>[] = [
     {
@@ -132,8 +105,8 @@ export function CampaignsPage() {
           </Button>
         }
       />
-      {(campaigns.isPending || (admin && clinics.isPending)) && <LoadingState label="Loading campaigns" />}
-      {(campaigns.isError || clinics.isError) && (
+      {loading && <LoadingState label="Loading campaigns" />}
+      {failed && (
         <ErrorState
           message={campaignErrorMessage(campaigns.error, 'Campaigns could not be loaded.')}
           onRetry={() => void campaigns.refetch()}
@@ -148,7 +121,7 @@ export function CampaignsPage() {
           searchText={(campaign) => `${campaign.name} ${campaign.subject} ${campaign.clinicName ?? ''}`}
           searchPlaceholder="Search campaigns"
           defaultSort={{ key: 'date', direction: 'desc' }}
-          emptyMessage={status || clinicId ? 'No campaigns match' : 'No campaigns yet'}
+          emptyMessage={filtered ? 'No campaigns match' : 'No campaigns yet'}
           testId="campaigns-table"
           rowTestId="campaign-row"
           toolbar={
@@ -187,16 +160,7 @@ export function CampaignsPage() {
                 />
               </Stack>
               <Typography variant="body2" className="muted">
-                {[
-                  admin ? campaign.clinicName : null,
-                  formatDate(when(campaign)),
-                  `${campaign.summary.recipients} recipients`,
-                  rates(campaign).delivered > 0
-                    ? `${rateText(campaign, 'opened')} opened · ${rateText(campaign, 'clicked')} clicked`
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
+                {cardLine(campaign, admin)}
               </Typography>
             </Stack>
           )}

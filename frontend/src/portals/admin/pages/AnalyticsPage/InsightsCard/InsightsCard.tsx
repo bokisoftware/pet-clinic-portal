@@ -1,20 +1,14 @@
 import './InsightsCard.css';
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
-import ListItemButton from '@mui/material/ListItemButton';
 import Paper from '@mui/material/Paper';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import RefreshIcon from '@mui/icons-material/Refresh';
-import clsx from 'clsx';
 import { ErrorState } from '../../../../../components/ui/ErrorState';
-import { StatusDot } from '../../../../../components/ui/StatusDot';
+import { InsightsBody } from './InsightsBody';
 import type { Props } from './InsightsCard.types';
-import { TONE } from './InsightsCard.constants';
 
 export function InsightsCard({
   insights,
@@ -56,60 +50,15 @@ export function InsightsCard({
         </Stack>
       )}
       {!busy && error && <ErrorState message="The analysis could not be written." onRetry={onRetry} />}
-      {!busy && regenerateFailed && insights && (
-        <Typography variant="body2" className="note" data-testid="analytics-insights-regenerate-error">
-          A new analysis could not be written; this is the earlier one.
-        </Typography>
-      )}
-      {!busy && insights && insights.findings.length === 0 && (
-        <Typography variant="body2" className="note" data-testid="analytics-insights-empty">
-          Nothing to analyse in this period.
-        </Typography>
-      )}
-      {!busy && insights && insights.findings.length > 0 && (
-        <List disablePadding className="findings">
-          {insights.findings.map((finding) => (
-            <ListItem key={`${finding.figure}:${finding.headline}`} disablePadding className="finding-item">
-              <ListItemButton
-                className={clsx('finding', highlight === finding.figure && 'selected')}
-                selected={highlight === finding.figure}
-                onClick={() => onSelect(finding.figure)}
-                data-testid="analytics-finding"
-                data-figure={finding.figure}
-              >
-                <StatusDot label="" tone={TONE[finding.tone]} className="marker" />
-                <Stack className="body">
-                  <Typography variant="subtitle2" component="h3">
-                    {finding.headline}
-                  </Typography>
-                  <Typography variant="body2" className="text">
-                    {finding.text}
-                  </Typography>
-                </Stack>
-              </ListItemButton>
-            </ListItem>
-          ))}
-        </List>
-      )}
-      {!busy && insights && insights.writtenBy === 'rules' && insights.findings.length > 0 && (
-        <Typography variant="body2" className="note" data-testid="analytics-insights-rules">
-          The model was not available, so these points come straight from the figures.
-        </Typography>
-      )}
-      {!busy && insights && insights.followUps.length > 0 && (
-        <Stack direction="row" className="follow-ups">
-          {insights.followUps.map((question) => (
-            <Chip
-              key={question}
-              label={question}
-              size="small"
-              variant="outlined"
-              disabled={askDisabled}
-              onClick={() => onAsk(question)}
-              data-testid="analytics-follow-up"
-            />
-          ))}
-        </Stack>
+      {!busy && insights && (
+        <InsightsBody
+          insights={insights}
+          regenerateFailed={regenerateFailed}
+          highlight={highlight}
+          onSelect={onSelect}
+          onAsk={onAsk}
+          askDisabled={askDisabled}
+        />
       )}
     </Paper>
   );

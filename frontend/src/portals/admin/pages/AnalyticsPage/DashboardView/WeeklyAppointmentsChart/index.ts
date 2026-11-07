@@ -1,0 +1,1 @@
+export { WeeklyAppointmentsChart } from './WeeklyAppointmentsChart';

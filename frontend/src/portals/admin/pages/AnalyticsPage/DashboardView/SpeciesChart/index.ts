@@ -1,0 +1,1 @@
+export { SpeciesChart } from './SpeciesChart';

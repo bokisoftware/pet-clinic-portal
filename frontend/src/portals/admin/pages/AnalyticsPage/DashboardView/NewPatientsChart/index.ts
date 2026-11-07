@@ -1,0 +1,1 @@
+export { NewPatientsChart } from './NewPatientsChart';
