@@ -25,7 +25,9 @@ describe('BudgetedProvider', () => {
     const limits = budget(true);
     const context: RequestContext = { demoSessionId: 's', ipGroup: 'g', aiFallback: false };
     const wrapped = new BudgetedProvider(real, provider('fake', false), limits, () => context);
-    expect((await wrapped.complete({ system: '', messages: [] })).text).toBe('real');
+    const answer = await wrapped.complete({ system: '', messages: [] });
+    expect(answer.text).toBe('real');
+    expect(answer.fallback).toBeUndefined();
     expect(await wrapped.rerank?.('q', ['a'])).toEqual([5]);
     expect(limits.spend).toHaveBeenCalledTimes(1);
     expect(context.aiFallback).toBe(false);
@@ -42,7 +44,10 @@ describe('BudgetedProvider', () => {
       budget(false),
       () => context,
     );
-    expect((await wrapped.complete({ system: '', messages: [] })).text).toBe('fallback');
+    expect(await wrapped.complete({ system: '', messages: [] })).toMatchObject({
+      text: 'fallback',
+      fallback: true,
+    });
     expect(context.aiFallback).toBe(true);
   });
 

@@ -13,7 +13,6 @@ import {
 import { reencodeImage, requireImage } from '../../common/http/image.js';
 import { silentLogger, type WarnLogger } from '../../common/observability/logger.js';
 import type { NotificationPublisher } from '../../common/realtime/publisher.js';
-import { currentContext } from '../../common/http/request-context.js';
 import { messagePreview, messageReceivedText } from '../../common/notify-text.js';
 import { ageInYears, utcDateIso, type Clock } from '../../common/time.js';
 import type { ClinicsRepo } from '../clinics/clinics.repository.js';
@@ -234,7 +233,7 @@ export class MessagingService {
   }
 
   private scheduleDemoReply(author: Actor, conversation: ConversationView): void {
-    if (!this.demoReplies || author.role !== 'owner' || !currentContext()?.demoSessionId) return;
+    if (!this.demoReplies || author.role !== 'owner' || !author.demo) return;
     const replies = this.demoReplies;
     replies.schedule(() => {
       void this.demoReply(conversation).catch((error: unknown) =>

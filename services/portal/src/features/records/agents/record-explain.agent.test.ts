@@ -13,7 +13,8 @@ const lab = {
 describe('RecordExplainAgent', () => {
   it('names the pet in the prompt, sends the record and returns the explanation text', async () => {
     const provider = new RecordingProvider();
-    const text = await new RecordExplainAgent(provider).explain(lab, pet);
+    const { text, fallback } = await new RecordExplainAgent(provider).explain(lab, pet);
+    expect(fallback).toBe(false);
     expect(text).toContain('ALT');
     expect(text).not.toContain('ask your vet');
     const request = provider.requests[0]!;
@@ -29,7 +30,7 @@ describe('RecordExplainAgent', () => {
       text: '{"text":"# Plain\\n\\nThe test looks at the liver."}',
       usage: { inputTokens: 1, outputTokens: 1 },
     });
-    const text = await new RecordExplainAgent(provider).explain(lab, { ...pet, ageYears: null });
+    const { text } = await new RecordExplainAgent(provider).explain(lab, { ...pet, ageYears: null });
     expect(text).toBe('Plain\n\nThe test looks at the liver.');
   });
 

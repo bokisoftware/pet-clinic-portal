@@ -1,6 +1,6 @@
 import { Type, type Static } from '@sinclair/typebox';
 import { UpstreamError } from '../../../common/http/errors.js';
-import { completeJson } from '../../../common/ai/agent-call.js';
+import { answerJson } from '../../../common/ai/agent-call.js';
 import { toPlainText } from '../../../common/ai/plain-text.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
 import { TONES, type Tone } from '../../../common/vocabulary.js';
@@ -9,7 +9,7 @@ import { EnumOf } from '../../../common/schema.js';
 export type InsightTone = Tone;
 export type FigureFacts = { id: string; label: string; facts: string };
 export type InsightFinding = { headline: string; text: string; figure: string; tone: InsightTone };
-export type InsightDraft = { findings: InsightFinding[]; followUps: string[] };
+export type InsightDraft = { findings: InsightFinding[]; followUps: string[]; fallback: boolean };
 export type InsightRequest = { scope: string; periodLabel: string; figures: readonly FigureFacts[] };
 
 const ToneSchema = EnumOf(TONES);
@@ -77,7 +77,7 @@ export class DashboardInsightsAgent {
   constructor(private readonly provider: ModelProvider) {}
 
   async analyse(request: InsightRequest): Promise<InsightDraft> {
-    const raw = await completeJson(
+    const { value: raw, fallback } = await answerJson(
       this.provider,
       {
         prompt: new URL('./dashboard-insights.md', import.meta.url),
@@ -95,6 +95,6 @@ export class DashboardInsightsAgent {
     const findings = groundedFindings(raw, request.figures, request.periodLabel);
     if (findings.length === 0)
       throw new UpstreamError('The model returned an analysis without grounded findings');
-    return { findings, followUps: cleanFollowUps(raw.followUps) };
+    return { findings, followUps: cleanFollowUps(raw.followUps), fallback };
   }
 }

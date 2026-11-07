@@ -1,7 +1,7 @@
 import { ForbiddenError, ValidationError } from '../http/errors.js';
 import { type JwtUser } from './auth.js';
 
-export type Actor = Pick<JwtUser, 'sub' | 'role' | 'clinicId'>;
+export type Actor = Pick<JwtUser, 'sub' | 'role' | 'clinicId' | 'demo'>;
 
 export function clinicFor(actor: Actor, clinicIdForAdmin: string | undefined): string {
   if (actor.role === 'admin') {

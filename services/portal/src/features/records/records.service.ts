@@ -5,7 +5,6 @@ import { RecordsAgent, type NoteFormat } from './agents/records.agent.js';
 import type { ModelProvider } from '../../common/ai/provider.js';
 import { errorMessage, ForbiddenError, NotFoundError, ValidationError } from '../../common/http/errors.js';
 import { silentLogger, type WarnLogger } from '../../common/observability/logger.js';
-import { currentContext } from '../../common/http/request-context.js';
 import { ageInYears, utcDateIso, type Clock } from '../../common/time.js';
 import { parseOrThrow } from '../../common/http/validation.js';
 import type { OwnersRepo } from '../clients/owners.repository.js';
@@ -69,11 +68,11 @@ export class RecordsService {
     }
     const cached = await this.deps.explanations.findByRecord(record.id);
     if (cached) return cached.text;
-    const text = await this.explainer.explain(
+    const { text, fallback } = await this.explainer.explain(
       { kind: record.kind, occurredAt: record.occurredAt.toISOString(), data: record.data },
       { name: pet.name, species: pet.species, ageYears: ageInYears(pet.birthDate, this.deps.clock.now()) },
     );
-    if (currentContext()?.aiFallback) return text;
+    if (fallback) return text;
     await this.deps.explanations.save({ recordId: record.id, text, model: this.model });
     return text;
   }

@@ -30,7 +30,9 @@ export class BudgetedProvider implements ModelProvider {
   }
 
   async complete(request: CompleteRequest): Promise<Completion> {
-    return (await this.pick()).complete(request);
+    const provider = await this.pick();
+    const completion = await provider.complete(request);
+    return provider === this.fallback ? { ...completion, fallback: true } : completion;
   }
 
   embed(texts: string[], purpose: EmbedPurpose): Promise<number[][]> {

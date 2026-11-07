@@ -5,7 +5,6 @@ import { recordingLogger } from '../../../test/fakes/logger.js';
 import { RecordingProvider } from '../../../test/fakes/recording-provider.js';
 import type { InvoiceSource, RevenueFacts } from '../../common/clients/billing-client.js';
 import { ValidationError } from '../../common/http/errors.js';
-import { runInContext } from '../../common/http/request-context.js';
 import type { AnalyticsRepo, AnalyticsWindow, DashboardRows } from './analytics.repository.js';
 import {
   AnalyticsService,
@@ -341,9 +340,14 @@ describe('AnalyticsService', () => {
 
   it('does not cache an analysis that came from the budget fallback', async () => {
     const provider = new RecordingProvider();
+    const answer = provider.complete.bind(provider);
+    provider.complete = async (request) => ({
+      ...(await answer(request)),
+      fallback: provider.requests.length === 1,
+    });
     const analytics = service(new StubAnalyticsRepo(), billing({}), provider);
-    const context = { demoSessionId: 's', ipGroup: 'g', aiFallback: true };
-    await runInContext(context, () => analytics.insights(northId, '30d'));
+    await analytics.insights(northId, '30d');
+    await analytics.insights(northId, '30d');
     await analytics.insights(northId, '30d');
     expect(provider.requests).toHaveLength(2);
   });

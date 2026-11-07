@@ -15,6 +15,8 @@ export type AgentCall = {
   timeoutMs?: number;
 };
 
+export type Answered<T> = { value: T; fallback: boolean };
+
 export type JsonAnswer<T extends TSchema> = {
   schema: T;
   sent?: TSchema;
@@ -31,16 +33,24 @@ function requestOf(call: AgentCall): CompleteRequest {
   return request;
 }
 
+export async function answerJson<T extends TSchema>(
+  provider: ModelProvider,
+  call: AgentCall,
+  answer: JsonAnswer<T>,
+): Promise<Answered<Static<T>>> {
+  const completion = await provider.complete({ ...requestOf(call), json: answer.sent ?? answer.schema });
+  const raw: unknown = completion.json ?? parseJson(completion.text);
+  if (!Value.Check(answer.schema, raw))
+    throw new UpstreamError(`The model returned ${answer.what} in an unexpected shape`);
+  return { value: raw, fallback: completion.fallback === true };
+}
+
 export async function completeJson<T extends TSchema>(
   provider: ModelProvider,
   call: AgentCall,
   answer: JsonAnswer<T>,
 ): Promise<Static<T>> {
-  const completion = await provider.complete({ ...requestOf(call), json: answer.sent ?? answer.schema });
-  const raw: unknown = completion.json ?? parseJson(completion.text);
-  if (!Value.Check(answer.schema, raw))
-    throw new UpstreamError(`The model returned ${answer.what} in an unexpected shape`);
-  return raw;
+  return (await answerJson(provider, call, answer)).value;
 }
 
 export async function completeText(provider: ModelProvider, call: AgentCall, what: string): Promise<string> {

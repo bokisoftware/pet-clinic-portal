@@ -1,11 +1,12 @@
 import { Type } from '@sinclair/typebox';
 import { UpstreamError } from '../../../common/http/errors.js';
-import { completeJson } from '../../../common/ai/agent-call.js';
+import { answerJson } from '../../../common/ai/agent-call.js';
 import { toPlainText } from '../../../common/ai/plain-text.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
 
 export type ExplainPet = { name: string; species: string; ageYears: number | null };
 export type ExplainRecord = { kind: string; occurredAt: string; data: unknown };
+export type Explanation = { text: string; fallback: boolean };
 
 const ModelExplanation = Type.Object({ text: Type.String() });
 
@@ -16,8 +17,8 @@ const MAX_TEXT = 4000;
 export class RecordExplainAgent {
   constructor(private readonly provider: ModelProvider) {}
 
-  async explain(record: ExplainRecord, pet: ExplainPet): Promise<string> {
-    const raw = await completeJson(
+  async explain(record: ExplainRecord, pet: ExplainPet): Promise<Explanation> {
+    const { value: raw, fallback } = await answerJson(
       this.provider,
       {
         prompt: new URL('./record-explain.md', import.meta.url),
@@ -34,6 +35,6 @@ export class RecordExplainAgent {
     );
     const text = toPlainText(raw.text).slice(0, MAX_TEXT);
     if (!text) throw new UpstreamError('The model returned an empty explanation');
-    return text;
+    return { text, fallback };
   }
 }

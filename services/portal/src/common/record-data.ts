@@ -111,7 +111,12 @@ type ModelRecordByKind = {
   [K in RecordKind]: { kind: K; occurredAt: string; data: RecordDataByKind[K]; summary: string | null };
 };
 export type ModelRecord<K extends RecordKind = RecordKind> = ModelRecordByKind[K];
-export type LooseModelRecord = { kind: RecordKind; occurredAt: string; data: unknown; summary: string | null };
+export type LooseModelRecord = {
+  kind: RecordKind;
+  occurredAt: string;
+  data: unknown;
+  summary: string | null;
+};
 
 export function isModelRecord(record: LooseModelRecord): record is ModelRecord {
   return Value.Check(RECORD_DATA_SCHEMAS[record.kind], record.data);

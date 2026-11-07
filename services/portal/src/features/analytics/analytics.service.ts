@@ -8,7 +8,6 @@ import type { ModelProvider } from '../../common/ai/provider.js';
 import type { InvoiceSource, RevenueFacts } from '../../common/clients/billing-client.js';
 import { errorMessage, ValidationError } from '../../common/http/errors.js';
 import { silentLogger, type WarnLogger } from '../../common/observability/logger.js';
-import { currentContext } from '../../common/http/request-context.js';
 import { addDaysIso, DAY_MS, utcDateIso, type Clock } from '../../common/time.js';
 import type {
   AnalyticsRepo,
@@ -593,7 +592,7 @@ export class AnalyticsService {
           findings: topUp(draft.findings, rules),
           followUps: draft.followUps.length ? draft.followUps : ruleFollowUps(period),
         },
-        keep: !currentContext()?.aiFallback,
+        keep: !draft.fallback,
       };
     } catch (error) {
       this.log.warn(

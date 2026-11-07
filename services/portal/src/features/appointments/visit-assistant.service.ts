@@ -43,7 +43,6 @@ export type VisitAssistantDeps = {
   clock: Clock;
 };
 
-
 const BRIEF_RECORDS = 5;
 const HISTORY_RECORDS = 200;
 const SYNOPSIS_RECENT_RECORDS = 30;

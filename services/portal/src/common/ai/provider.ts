@@ -14,6 +14,7 @@ export type Completion = {
   toolCalls?: ToolCall[];
   json?: unknown;
   usage: { inputTokens: number; outputTokens: number; costUsd?: number };
+  fallback?: boolean;
 };
 
 export type CompleteRequest = {
