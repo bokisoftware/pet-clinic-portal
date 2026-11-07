@@ -9,17 +9,9 @@ import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import UploadIcon from '@mui/icons-material/UploadFileOutlined';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { isProblem } from '../../../api/problems';
+import { useMutation } from '@tanstack/react-query';
 import type { FileResponse } from '../../../api/generated';
-import {
-  deleteFileMutation,
-  getFileContentOptions,
-  getFilePreviewOptions,
-  listAppointmentFilesOptions,
-  listPetFilesOptions,
-  uploadFileMutation,
-} from '../../../api/generated/@tanstack/react-query.gen';
+import { deleteFileMutation } from '../../../api/generated/@tanstack/react-query.gen';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { EmptyState } from '../../ui/EmptyState';
 import { FileTile } from './FileTile';
@@ -27,57 +19,20 @@ import { FileViewerDialog } from '../FileViewerDialog';
 import type { Props } from './FileGallery.types';
 import { ACCEPTED_FILES } from './FileGallery.constants';
 import { dicomSubtitle } from './FileGallery.helpers';
-import { MANUAL_REFRESH } from '../../../api/queryClient';
-import { useSheetFor } from '../../../lib/useSheet';
+import { useFileViewer, useScopeFiles, useUploads } from './FileGallery.hooks';
 
 export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-gallery' }: Props) {
-  const petFiles = useQuery({
-    ...listPetFilesOptions({ path: { pet_id: scope.petId } }),
-    enabled: !scope.appointmentId,
-  });
-  const visitFiles = useQuery({
-    ...listAppointmentFilesOptions({ path: { appointment_id: scope.appointmentId ?? '' } }),
-    enabled: Boolean(scope.appointmentId),
-  });
-  const files = scope.appointmentId ? visitFiles : petFiles;
-  const upload = useMutation(uploadFileMutation());
+  const files = useScopeFiles(scope);
+  const uploads = useUploads(scope);
+  const { viewer, viewing, content } = useFileViewer();
   const remove = useMutation(deleteFileMutation());
   const input = useRef<HTMLInputElement | null>(null);
-  const [errors, setErrors] = useState<string[]>([]);
-  const viewer = useSheetFor<FileResponse>();
-  const viewing = viewer.value;
-  const fileId = { path: { file_id: viewing?.id ?? '' } };
-  const usesPreview = viewing !== null && viewing.kind !== 'pdf' && viewing.hasPreview;
-  const preview = useQuery({
-    ...getFilePreviewOptions(fileId),
-    enabled: viewer.open && usesPreview,
-    staleTime: Infinity,
-    meta: MANUAL_REFRESH,
-  });
-  const original = useQuery({
-    ...getFileContentOptions(fileId),
-    enabled: viewer.open && viewing !== null && !usesPreview,
-    staleTime: Infinity,
-    meta: MANUAL_REFRESH,
-  });
   const [deleting, setDeleting] = useState<FileResponse | null>(null);
 
-  async function onChoose(event: ChangeEvent<HTMLInputElement>) {
+  function onChoose(event: ChangeEvent<HTMLInputElement>) {
     const chosen = [...(event.target.files ?? [])];
     event.target.value = '';
-    const problems: string[] = [];
-    setErrors([]);
-    for (const file of chosen) {
-      try {
-        await upload.mutateAsync({
-          path: { pet_id: scope.petId },
-          body: scope.appointmentId ? { file, appointment_id: scope.appointmentId } : { file },
-        });
-      } catch (err) {
-        problems.push(isProblem(err) ? `${file.name}: ${err.detail}` : `${file.name} could not be uploaded.`);
-      }
-    }
-    setErrors(problems);
+    void uploads.uploadAll(chosen);
   }
 
   function closeDelete() {
@@ -95,7 +50,7 @@ export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-
           variant="outlined"
           startIcon={<UploadIcon />}
           onClick={() => input.current?.click()}
-          disabled={upload.isPending}
+          disabled={uploads.pending}
           data-testid="upload-file-button"
         >
           Upload
@@ -108,14 +63,14 @@ export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-
           accept={ACCEPTED_FILES}
           className="file-input"
           aria-label="Files to upload"
-          onChange={(event: ChangeEvent<HTMLInputElement>) => void onChoose(event)}
+          onChange={onChoose}
           data-testid="file-input"
         />
       </Stack>
-      {upload.isPending && <LinearProgress className="progress" data-testid="upload-progress" />}
-      {errors.length > 0 && (
-        <Alert severity="error" onClose={() => setErrors([])} data-testid="upload-error">
-          {errors.join(' ')}
+      {uploads.pending && <LinearProgress className="progress" data-testid="upload-progress" />}
+      {uploads.errors.length > 0 && (
+        <Alert severity="error" onClose={uploads.clearErrors} data-testid="upload-error">
+          {uploads.errors.join(' ')}
         </Alert>
       )}
       <QueryView
@@ -144,7 +99,7 @@ export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-
         title={viewing?.title ?? ''}
         subtitle={viewing ? dicomSubtitle(viewing) : undefined}
         kind={viewing?.kind === 'pdf' ? 'pdf' : 'image'}
-        content={usesPreview ? preview : original}
+        content={content}
         filename={viewing?.filename ?? 'file'}
         onClose={viewer.hide}
       />

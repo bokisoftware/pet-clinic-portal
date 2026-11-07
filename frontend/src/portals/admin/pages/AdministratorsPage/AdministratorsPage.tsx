@@ -1,12 +1,9 @@
 import './AdministratorsPage.css';
 import { QueryView } from '../../../../components/ui/QueryView';
 import { useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
-import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
@@ -16,47 +13,24 @@ import { useAuth } from '../../../../auth/useAuth';
 import { ConfirmDialog } from '../../../../components/ui/ConfirmDialog';
 import { DataTable } from '../../../../components/ui/DataTable';
 import type { Column } from '../../../../components/ui/DataTable/DataTable.types';
-import { FormSheet } from '../../../../components/ui/FormSheet';
 import { PageHeader } from '../../../../components/ui/PageHeader';
-import { applyServerErrors } from '../../../../lib/saveBarForm';
+import { useSheet } from '../../../../lib/useSheet';
+import { GrantAdminSheet } from './GrantAdminSheet';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import {
   listAllClinicsOptions,
-  addAdministratorMutation,
   listAdministratorsOptions,
   removeAdministratorMutation,
 } from '../../../../api/generated/@tanstack/react-query.gen';
-import { bodyResolver } from '../../../../lib/bodyResolver';
-import { zAddAdministratorBody } from '../../../../api/generated/zod.gen';
-import type { GrantValues } from './AdministratorsPage.types';
 
 export function AdministratorsPage() {
   const { user } = useAuth();
   const administrators = useQuery(listAdministratorsOptions());
   const clinics = useQuery(listAllClinicsOptions());
-  const grant = useMutation(addAdministratorMutation());
   const revoke = useMutation(removeAdministratorMutation());
-  const [adding, setAdding] = useState(false);
+  const adding = useSheet();
   const [removing, setRemoving] = useState<Administrator | null>(null);
-  const form = useForm<GrantValues>({
-    defaultValues: { email: '' },
-    resolver: bodyResolver(zAddAdministratorBody, (values) => ({ email: values.email.trim() })),
-  });
-  const rootError = form.formState.errors.root?.message;
   const clinicName = new Map((clinics.data ?? []).map((clinic) => [clinic.id, clinic.name]));
-
-  function startAdding() {
-    form.reset({ email: '' });
-    grant.reset();
-    setAdding(true);
-  }
-
-  function submit(values: GrantValues) {
-    grant.mutate(
-      { body: { email: values.email.trim() } },
-      { onSuccess: () => setAdding(false), onError: (error) => applyServerErrors(form, error) },
-    );
-  }
 
   const removeButton = (row: Administrator) =>
     row.clinicId && row.id !== user?.id ? (
@@ -112,7 +86,7 @@ export function AdministratorsPage() {
           <Button
             variant="contained"
             startIcon={<AddIcon />}
-            onClick={startAdding}
+            onClick={adding.show}
             data-testid="grant-admin-button"
           >
             Add administrator
@@ -154,39 +128,7 @@ export function AdministratorsPage() {
           />
         )}
       </QueryView>
-      <FormSheet
-        className="grant-admin-sheet"
-        open={adding}
-        onClose={() => setAdding(false)}
-        maxWidth="xs"
-        title="Add administrator"
-        onSubmit={form.handleSubmit(submit)}
-        submitLabel="Add"
-        submitting={grant.isPending}
-        submitTestId="save-admin-button"
-        testId="grant-admin-sheet"
-      >
-        <Controller
-          name="email"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <TextField
-              {...field}
-              label="Vet's email"
-              type="email"
-              fullWidth
-              error={fieldState.invalid}
-              helperText={fieldState.error?.message}
-              slotProps={{ htmlInput: { 'data-testid': 'admin-email-input' } }}
-            />
-          )}
-        />
-        {rootError && (
-          <Alert severity="error" data-testid="grant-admin-error">
-            {rootError}
-          </Alert>
-        )}
-      </FormSheet>
+      <GrantAdminSheet key={adding.key} open={adding.open} onClose={adding.hide} />
       <ConfirmDialog
         open={removing !== null}
         title={`Remove admin access from ${removing?.displayName ?? ''}?`}

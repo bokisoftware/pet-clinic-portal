@@ -1,0 +1,1 @@
+export { ShellFooter } from './ShellFooter';

@@ -9,61 +9,25 @@ import Typography from '@mui/material/Typography';
 import CloseIcon from '@mui/icons-material/Close';
 import clsx from 'clsx';
 import { cssVars } from '../../../../../lib/cssVars';
-import type { Props, Box } from './Tour.types';
-import { FIND_ATTEMPTS, FIND_INTERVAL_MS, SPOTLIGHT_PAD } from './Tour.constants';
-import { dimBands, boxOf } from './Tour.helpers';
+import type { Props } from './Tour.types';
+import { SPOTLIGHT_PAD } from './Tour.constants';
+import { dimBands } from './Tour.helpers';
+import { useEscape, useTourTarget } from './Tour.hooks';
 
 export function Tour({ steps, index, onIndex, onFinish, onSkip, docked = false }: Props) {
   const step = steps[index];
   const titleId = useId();
   const bodyId = useId();
   const card = useRef<HTMLDivElement | null>(null);
-  const [anchor, setAnchor] = useState<Element | null>(null);
-  const [box, setBox] = useState<Box | null>(null);
+  const { anchor, box } = useTourTarget(step?.target);
   const [arrow, setArrow] = useState<HTMLSpanElement | null>(null);
   const last = index === steps.length - 1;
-
-  useEffect(() => {
-    if (!step?.target) return;
-    const selector = step.target;
-    let attempts = 0;
-    const timer = window.setInterval(() => {
-      attempts += 1;
-      const found = [...document.querySelectorAll(selector)].find((el) => el.getClientRects().length > 0);
-      if (found || attempts >= FIND_ATTEMPTS) {
-        window.clearInterval(timer);
-        if (found) found.scrollIntoView?.({ block: 'nearest' });
-        setAnchor(found ?? null);
-        setBox(boxOf(found ?? null));
-      }
-    }, FIND_INTERVAL_MS);
-    return () => window.clearInterval(timer);
-  }, [step?.target]);
-
-  useEffect(() => {
-    if (!anchor) return;
-    const follow = () => setBox(boxOf(anchor));
-    window.addEventListener('resize', follow);
-    window.addEventListener('scroll', follow, true);
-    return () => {
-      window.removeEventListener('resize', follow);
-      window.removeEventListener('scroll', follow, true);
-    };
-  }, [anchor]);
 
   useEffect(() => {
     card.current?.focus({ preventScroll: true });
   }, [index]);
 
-  useEffect(() => {
-    function onEscape(event: globalThis.KeyboardEvent) {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      onSkip();
-    }
-    document.addEventListener('keydown', onEscape);
-    return () => document.removeEventListener('keydown', onEscape);
-  }, [onSkip]);
+  useEscape(onSkip);
 
   if (!step) return null;
 

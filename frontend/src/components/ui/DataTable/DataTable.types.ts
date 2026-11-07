@@ -49,3 +49,7 @@ export type RowOrder<T> = {
   sortKey: string | undefined;
   sortDirection: SortDirection;
 };
+
+export type Paging = { total: number | undefined; page: number; pageSize: number };
+
+export type PageView<T> = { count: number; page: number; pageRows: T[] };

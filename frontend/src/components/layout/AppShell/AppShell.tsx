@@ -1,145 +1,51 @@
 import './AppShell.css';
 import { useState } from 'react';
-import Badge from '@mui/material/Badge';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
 import Snackbar from '@mui/material/Snackbar';
-import List from '@mui/material/List';
-import ListItemButton from '@mui/material/ListItemButton';
-import ListItemIcon from '@mui/material/ListItemIcon';
-import ListItemText from '@mui/material/ListItemText';
-import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import MenuIcon from '@mui/icons-material/Menu';
-import LogoutIcon from '@mui/icons-material/LogoutOutlined';
-import AdminIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
-import ClinicIcon from '@mui/icons-material/LocalHospitalOutlined';
-import { NavLink, Outlet, useNavigate } from 'react-router';
+import { Outlet } from 'react-router';
 import clsx from 'clsx';
-import { errorMessage } from '../../../api/problems';
-import { useAuth } from '../../../auth/useAuth';
-import { homeFor, loginFor } from '../../../auth/store';
 import { DemoBanner } from './DemoBanner';
 import { NotificationBell } from './NotificationBell';
 import { PortalTour } from './PortalTour';
 import { usePortalTour } from './PortalTour/PortalTour.hooks';
-import { describeTodayHours } from '../../../lib/clinic';
+import { ShellAccount } from './ShellAccount';
+import { ShellFooter } from './ShellFooter';
+import { ShellNav } from './ShellNav';
 import { regionalKey } from '../../../lib/regional';
 import { usePhone } from '../../../lib/usePhone';
 import type { Props } from './AppShell.types';
-import { type StaffRole } from '../../../api/generated';
 import { RAIL_QUERY } from './AppShell.constants';
+import { useAccountActions } from './AppShell.hooks';
 
 export function AppShell({ title, portal, nav, clinic }: Props) {
-  const { user, logout, switchRole } = useAuth();
-  const navigate = useNavigate();
   const phone = usePhone();
   const rail = useMediaQuery(RAIL_QUERY, { noSsr: true });
   const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = () => setMenuOpen(false);
   const tour = usePortalTour(portal);
   const touring = tour.index !== null;
   const drawerOpen = menuOpen || (phone && tour.step?.inMenu === true);
-  const [switching, setSwitching] = useState(false);
-  const [switchError, setSwitchError] = useState<string | null>(null);
-
-  async function onLogout() {
-    setMenuOpen(false);
-    const target = user ? loginFor(user.role, user.clinicSlug) : '/';
-    await logout();
-    void navigate(target, { replace: true });
-  }
-
-  const otherRole = user?.roles.find((role): role is StaffRole => role !== user.role && role !== 'owner');
-
-  async function onSwitch(role: StaffRole) {
-    setMenuOpen(false);
-    setSwitching(true);
-    setSwitchError(null);
-    try {
-      const me = await switchRole(role);
-      void navigate(homeFor(me), { replace: true });
-    } catch (error) {
-      setSwitchError(
-        errorMessage(
-          error,
-          role === 'admin' ? 'Could not open the admin console.' : 'Could not open the clinic portal.',
-        ),
-      );
-    } finally {
-      setSwitching(false);
-    }
-  }
+  const actions = useAccountActions(closeMenu);
 
   const brand = (
     <Typography className="shell-brand" component="p" title={title}>
       {title}
     </Typography>
   );
-
-  const links = (large: boolean) => (
-    <List component="nav" aria-label="Portal navigation" className="shell-nav" disablePadding>
-      {nav.map((item) => (
-        <Tooltip key={item.to} title={rail ? item.label : ''} placement="right">
-          <ListItemButton
-            component={NavLink}
-            to={item.to}
-            onClick={() => setMenuOpen(false)}
-            className={clsx('shell-nav-item', large && 'shell-large')}
-            data-testid={item.testId}
-          >
-            <ListItemIcon className="shell-nav-icon">
-              <Badge
-                badgeContent={item.badge}
-                color="error"
-                invisible={!item.badge}
-                data-testid={`${item.testId}-badge`}
-              >
-                {item.icon}
-              </Badge>
-            </ListItemIcon>
-            <ListItemText primary={item.label} className="shell-nav-label" />
-          </ListItemButton>
-        </Tooltip>
-      ))}
-    </List>
-  );
-
   const account = (
-    <Stack direction="row" className="shell-account">
-      <Typography className="shell-user" variant="body2" data-testid="shell-user-name" noWrap>
-        {user?.displayName}
-      </Typography>
-      {otherRole && (
-        <Tooltip title={otherRole === 'admin' ? 'Admin console' : 'Clinic portal'}>
-          <span className="shell-switch-wrap">
-            <IconButton
-              className="shell-switch"
-              onClick={() => void onSwitch(otherRole)}
-              disabled={switching}
-              aria-label={
-                otherRole === 'admin' ? 'Switch to the admin console' : 'Switch to the clinic portal'
-              }
-              data-testid="switch-role-button"
-            >
-              {otherRole === 'admin' ? <AdminIcon fontSize="small" /> : <ClinicIcon fontSize="small" />}
-            </IconButton>
-          </span>
-        </Tooltip>
-      )}
-      <Tooltip title="Log out">
-        <IconButton
-          className="shell-logout"
-          onClick={onLogout}
-          aria-label="Log out"
-          data-testid="logout-button"
-        >
-          <LogoutIcon fontSize="small" />
-        </IconButton>
-      </Tooltip>
-    </Stack>
+    <ShellAccount
+      userName={actions.userName}
+      otherRole={actions.otherRole}
+      switching={actions.switching}
+      onSwitch={(role) => void actions.onSwitch(role)}
+      onLogout={() => void actions.onLogout()}
+    />
   );
 
   return (
@@ -150,7 +56,7 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
             {brand}
             <NotificationBell />
           </Stack>
-          {links(false)}
+          <ShellNav nav={nav} rail={rail} large={false} onNavigate={closeMenu} />
           {account}
         </Stack>
       )}
@@ -169,26 +75,14 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
         <Box component="main" className="shell-content">
           <Outlet key={regionalKey()} />
         </Box>
-        {clinic && (
-          <Box component="footer" className="shell-footer" data-testid="shell-footer">
-            <Typography variant="body2" className="shell-footer-title">
-              {clinic.name}
-            </Typography>
-            <Typography variant="body2" className="shell-footer-line">
-              {clinic.address}
-            </Typography>
-            <Typography variant="body2" className="shell-footer-line" data-testid="footer-hours">
-              {describeTodayHours(clinic)}
-            </Typography>
-          </Box>
-        )}
+        {clinic && <ShellFooter clinic={clinic} />}
       </Stack>
 
       <Snackbar
-        open={switchError !== null}
+        open={actions.switchError !== null}
         autoHideDuration={6000}
-        onClose={() => setSwitchError(null)}
-        message={switchError}
+        onClose={actions.clearSwitchError}
+        message={actions.switchError}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
         data-testid="switch-role-error"
       />
@@ -199,7 +93,7 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
         <Drawer
           anchor="left"
           open={drawerOpen}
-          onClose={() => setMenuOpen(false)}
+          onClose={closeMenu}
           disableEnforceFocus={touring}
           disableEscapeKeyDown={touring}
           classes={{ paper: clsx('app-shell-drawer', portal) }}
@@ -207,7 +101,7 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
           <Stack direction="row" className="shell-sidebar-head">
             {brand}
           </Stack>
-          {links(true)}
+          <ShellNav nav={nav} rail={rail} large onNavigate={closeMenu} />
           {account}
         </Drawer>
       )}

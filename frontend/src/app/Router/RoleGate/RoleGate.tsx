@@ -4,33 +4,24 @@ import { Navigate, Outlet, useParams } from 'react-router';
 import { homeFor, loginFor } from '../../../auth/store';
 import { useAuth } from '../../../auth/useAuth';
 import { LoadingState } from '../../../components/ui/LoadingState';
+import { isOtherClinic, roleToSwitchTo } from './RoleGate.helpers';
 import type { Props } from './RoleGate.types';
 
 export function RoleGate({ role }: Props) {
   const { status, user, logout, switchRole } = useAuth();
   const { clinicSlug } = useParams();
-  const slugMismatch =
-    status === 'authenticated' &&
-    user !== null &&
-    role === 'owner' &&
-    clinicSlug !== undefined &&
-    user.clinicSlug !== clinicSlug;
-
-  const staffRole = role === 'owner' ? null : role;
-  const switching =
-    status === 'authenticated' &&
-    user !== null &&
-    staffRole !== null &&
-    user.role !== staffRole &&
-    user.roles.includes(staffRole);
+  const signedIn = status === 'authenticated';
+  const slugMismatch = signedIn && isOtherClinic(user, role, clinicSlug);
+  const staffRole = signedIn ? roleToSwitchTo(user, role) : null;
+  const switching = staffRole !== null;
 
   useEffect(() => {
     if (slugMismatch) void logout();
   }, [slugMismatch, logout]);
 
   useEffect(() => {
-    if (switching && staffRole) void switchRole(staffRole).catch(() => logout());
-  }, [switching, staffRole, switchRole, logout]);
+    if (staffRole) void switchRole(staffRole).catch(() => logout());
+  }, [staffRole, switchRole, logout]);
 
   if (status === 'loading' || slugMismatch || switching) {
     return (

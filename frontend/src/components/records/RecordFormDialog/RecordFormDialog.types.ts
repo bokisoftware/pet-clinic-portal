@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Control } from 'react-hook-form';
 import {
   type PetSpecies,
@@ -5,6 +6,7 @@ import {
   type AllergySeverity,
   type ImagingModality,
   type LabFlag,
+  type CreateRecordBody,
 } from '../../../api/generated';
 
 export type RecordFormValues = {
@@ -57,3 +59,16 @@ export type Props = {
 };
 
 export type RefinableField = 'text' | 'findings' | 'notes';
+
+type RecordBody<K extends RecordKind> = Extract<CreateRecordBody, { kind: K }>;
+
+export type RecordBuilders = {
+  [K in RecordKind]: (values: RecordFormValues, occurredAt: string) => RecordBody<K>;
+};
+
+export type KindFieldsProps = {
+  kind: RecordKind;
+  control: RecordControl;
+  species?: PetSpecies | undefined;
+  refineAction: (name: RefinableField) => ReactNode;
+};

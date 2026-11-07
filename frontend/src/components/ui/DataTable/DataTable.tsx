@@ -11,7 +11,7 @@ import { usePhone } from '../../../lib/usePhone';
 import { DataTableCards } from './DataTableCards';
 import { DataTableGrid } from './DataTableGrid';
 import { useTableParams } from './DataTable.hooks';
-import { sortedRows } from './DataTable.helpers';
+import { pageOf, sortedRows, toggledSort } from './DataTable.helpers';
 import type { Props } from './DataTable.types';
 
 export function DataTable<T>({
@@ -39,9 +39,8 @@ export function DataTable<T>({
       total === undefined ? sortedRows(rows, columns, { query, searchText, sortKey, sortDirection }) : rows,
     [rows, columns, query, searchText, sortKey, sortDirection, total],
   );
-  const count = total ?? visible.length;
-  const page = Math.min(table.page, Math.max(1, Math.ceil(count / pageSize)) - 1);
-  const pageRows = total === undefined ? visible.slice(page * pageSize, page * pageSize + pageSize) : visible;
+  const { count, page, pageRows } = pageOf(visible, { total, page: table.page, pageSize });
+  const searchId = searchTestId ?? (testId ? `${testId}-search` : undefined);
 
   return (
     <Stack className="data-table" data-testid={testId}>
@@ -58,7 +57,7 @@ export function DataTable<T>({
               slotProps={{
                 htmlInput: {
                   'aria-label': searchPlaceholder,
-                  'data-testid': searchTestId ?? (testId ? `${testId}-search` : undefined),
+                  'data-testid': searchId,
                 },
                 input: {
                   startAdornment: (
@@ -96,12 +95,7 @@ export function DataTable<T>({
             rowTestId={rowTestId}
             sortKey={sortKey}
             sortDirection={sortDirection}
-            onSort={(key) =>
-              table.update({
-                sort: `${key}:${sortKey === key && sortDirection === 'asc' ? 'desc' : 'asc'}`,
-                page: null,
-              })
-            }
+            onSort={(key) => table.update({ sort: toggledSort(key, sortKey, sortDirection), page: null })}
           />
         ))}
       {count > pageSize && (
