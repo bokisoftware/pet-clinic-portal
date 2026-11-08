@@ -3,7 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CreateRecordBody } from '../../../api/generated';
-import { handleCreateRecord, handleRefineNotes } from '../../../api/generated/msw.gen';
+import {
+  handleCreateRecord,
+  handleRefineNotes,
+  handleSearchMedications,
+} from '../../../api/generated/msw.gen';
 import { server } from '../../../test-utils/msw';
 import { problem } from '../../../test-utils/problems';
 import { petRecord } from '../../../test-utils/records';
@@ -58,6 +62,7 @@ describe('RecordFormDialog', { timeout: 20000 }, () => {
         return HttpResponse.json(petRecord({ kind: 'note', data: { text: 'saved' } }), { status: 201 });
       }),
       handleRefineNotes({ body: { refined: 'Bright, alert and responsive. Eating well.' } }),
+      handleSearchMedications({ body: [] }),
     );
   });
   afterEach(() => server.resetHandlers());
