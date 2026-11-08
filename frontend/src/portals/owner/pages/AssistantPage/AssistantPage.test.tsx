@@ -103,6 +103,7 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
   let store: Store;
   let asked: AskedQuestion[];
   let deleted: string[];
+  let opened: string[];
 
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
   beforeEach(() => {
@@ -111,6 +112,7 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
     store = { conversations: [], messages: {} };
     asked = [];
     deleted = [];
+    opened = [];
     server.use(
       handleAskAssistant(async ({ params, request }) => {
         const body = await request.json();
@@ -146,6 +148,7 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
         return HttpResponse.json(store.conversations.filter((c) => !petId || c.petId === petId));
       }),
       handleGetAssistantConversation(({ params }) => {
+        opened.push(String(params['id']));
         const conversation = store.conversations.find((c) => c.id === params['id']);
         if (!conversation) return problem(404, 'Conversation not found');
         return HttpResponse.json({ conversation, messages: store.messages[conversation.id] ?? [] });
@@ -252,13 +255,15 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
 
     await user.click(screen.getByTestId('assistant-history-menu'));
     await user.click(await screen.findByTestId('assistant-delete-chat'));
+    const openedBefore = opened.length;
     await user.click(within(await screen.findByTestId('confirm-dialog')).getByTestId('confirm-button'));
     await waitFor(() => expect(deleted).toEqual([OLD_ID]));
     expect(await screen.findByTestId('assistant-history-empty')).toBeInTheDocument();
+    expect(opened.slice(openedBefore)).not.toContain(OLD_ID);
     expect(`${router.state.location.pathname}${router.state.location.search}`).toBe(
       `${BASE}?petId=${toShortId(maxPet.id)}`,
     );
-    expect(screen.queryByTestId('assistant-answer')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByTestId('assistant-answer')).not.toBeInTheDocument());
   });
 
   it('switching pet starts a new chat for that pet with its own history', async () => {

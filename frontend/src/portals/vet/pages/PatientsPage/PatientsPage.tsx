@@ -130,7 +130,7 @@ export function PatientsPage() {
             getRowId={(row) => row.pet.id}
             rowHref={patientHref}
             searchText={patientSearchText}
-            searchPlaceholder="Search by pet, owner, phone or microchip"
+            searchPlaceholder="Search pet, owner, phone or microchip"
             searchTestId="patient-search-input"
             defaultSort={{ key: 'name', direction: 'asc' }}
             emptyMessage="No patients match"

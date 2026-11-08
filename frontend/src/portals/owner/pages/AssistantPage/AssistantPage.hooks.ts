@@ -12,7 +12,7 @@ import {
   listAssistantConversationsQueryKey,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { errorMessage } from '../../../../api/problems';
-import { NO_REFRESH } from '../../../../api/queryClient';
+import { NO_REFRESH, refreshServerData } from '../../../../api/queryClient';
 import { ownerPath } from '../../../../app/paths';
 import { toUuid } from '../../../../lib/ids';
 import { markScenarioStep } from '../../../../lib/scenarios';
@@ -70,11 +70,7 @@ export function useAsk({ clinicSlug, conversationId, chosen, thread }: ChatScope
 export function useChatRemoval(clinicSlug: string, conversationId: string | undefined) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const remove = useMutation({
-    ...deleteAssistantConversationMutation(),
-    onSuccess: (_, { path }) =>
-      queryClient.removeQueries({ queryKey: getAssistantConversationQueryKey({ path }) }),
-  });
+  const remove = useMutation({ ...deleteAssistantConversationMutation(), meta: NO_REFRESH });
   const [deleting, setDeleting] = useState<AssistantConversation | null>(null);
 
   function close() {
@@ -89,8 +85,11 @@ export function useChatRemoval(clinicSlug: string, conversationId: string | unde
       { path: { id: removed.id } },
       {
         onSuccess: () => {
-          if (removed.id === conversationId)
-            void navigate(ownerPath.assistant(clinicSlug, removed.petId), { replace: true });
+          const removedKey = getAssistantConversationQueryKey({ path: { id: removed.id } });
+          const stillOnScreen = removed.id === conversationId;
+          if (stillOnScreen) void navigate(ownerPath.assistant(clinicSlug, removed.petId), { replace: true });
+          else queryClient.removeQueries({ queryKey: removedKey });
+          void refreshServerData(queryClient, [removedKey]);
           close();
         },
       },

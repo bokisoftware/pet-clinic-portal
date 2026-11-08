@@ -3,7 +3,7 @@
   flex-direction: column;
   min-height: 0;
   height: 100%;
-  overflow: hidden;
+  overflow-y: auto;
 
   @media (width <= 719px) {
     border-radius: 0;
