@@ -70,6 +70,43 @@ public sealed class PriceListAndPlatformTests(BillingServiceFixture fixture)
         (await _client.StatusOfAsync(HttpMethod.Get, "/api/billing/summary", TestTokens.Create(Guid.NewGuid(), "owner", null))).ShouldBe(HttpStatusCode.Forbidden);
     }
 
+    [Theory]
+    [InlineData("GET", "/api/billing/invoices?petId=not-a-guid", null)]
+    [InlineData("GET", "/api/billing/invoices?page=first", null)]
+    [InlineData("GET", "/api/billing/summary?from=yesterday", null)]
+    [InlineData("PUT", "/api/billing/price-list", "{\"items\": [")]
+    [InlineData("PUT", "/api/billing/price-list", "")]
+    public async Task A_request_that_cannot_be_read_is_a_validation_problem(string method, string path, string? body)
+    {
+        using var request = new HttpRequestMessage(new HttpMethod(method), path);
+        request.Headers.Authorization = new("Bearer", TestTokens.Vet(TestClinic.Create()));
+        if (body is not null)
+        {
+            request.Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json");
+        }
+
+        using var response = await fixture.Factory.CreateClient().SendAsync(request);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        response.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        problem.GetProperty("type").GetString().ShouldBe("about:blank");
+        problem.GetProperty("title").GetString().ShouldBe("Bad Request");
+        problem.GetProperty("status").GetInt32().ShouldBe(400);
+        problem.GetProperty("code").GetString().ShouldBe("VALIDATION_ERROR");
+        problem.GetProperty("detail").GetString().ShouldNotBeNullOrWhiteSpace();
+        problem.TryGetProperty("traceId", out _).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task A_route_id_that_is_not_a_guid_and_an_unknown_method_keep_their_statuses()
+    {
+        var vet = TestTokens.Vet(TestClinic.Create());
+
+        (await _client.StatusOfAsync(HttpMethod.Get, "/api/billing/invoices/42", vet)).ShouldBe(HttpStatusCode.NotFound);
+        (await _client.StatusOfAsync(HttpMethod.Delete, "/api/billing/price-list", vet)).ShouldBe(HttpStatusCode.MethodNotAllowed);
+    }
+
     [Fact]
     public async Task Summary_for_admin_covers_every_clinic()
     {

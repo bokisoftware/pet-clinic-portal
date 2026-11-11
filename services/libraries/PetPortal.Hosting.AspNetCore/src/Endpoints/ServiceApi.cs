@@ -22,7 +22,7 @@ public static class ServiceApi
         return services.AddServiceAuthentication(configuration);
     }
 
-    public static RouteGroupBuilder MapServiceApi(this WebApplication app, string prefix, params int[] problemStatuses)
+    public static WebApplication UseServiceApi(this WebApplication app, string prefix)
     {
         ArgumentNullException.ThrowIfNull(app);
         app.UseExceptionHandler();
@@ -32,6 +32,9 @@ public static class ServiceApi
 
         app.MapOpenApi(prefix + "/openapi.json").AllowAnonymous();
         app.MapHealthEndpoints(prefix);
-        return app.MapGroup(prefix).ProducesProblems(problemStatuses);
+        return app;
     }
+
+    public static RouteGroupBuilder MapServiceApi(this WebApplication app, string prefix, params int[] problemStatuses) =>
+        app.UseServiceApi(prefix).MapGroup(prefix).ProducesProblems(problemStatuses);
 }
