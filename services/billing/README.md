@@ -18,7 +18,7 @@ relay, migrator, health, telemetry and JWT code comes from `services/building-bl
 | `Billing.Contracts` | the HTTP DTOs and the published `petportal.invoice.*` events (`InvoiceEventData`, `InvoiceEvents`); no references |
 | `Billing.Application` | use cases by feature (invoices, price lists, billable records, appointments, scheduling, summaries), repository interfaces, the consumed appointment and record events |
 | `Billing.Infrastructure` | EF Core (`Persistence/`), the messaging topology (`Messaging/`), hosted workers, health checks |
-| `Billing.Api` | minimal API endpoints, JWT auth, ProblemDetails mapping, OpenTelemetry setup, `Program.cs` |
+| `Billing.Api` | MVC controllers, JWT auth, ProblemDetails mapping, OpenTelemetry setup, `Program.cs` |
 
 `Billing.ArchitectureTests` (the shared rules of `PetPortal.BuildingBlocks.Testing`) fails when a project references a layer the rule does not allow, a
 unit-test project references more than the project it tests, a file declares more than one

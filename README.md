@@ -76,7 +76,7 @@ flowchart LR
 | `api` (`services/portal/`) | TypeScript, Fastify 5, Drizzle | clinics, users, pets, appointments, records, knowledge, notifications, the AI assistant and agents |
 | `gateway` (`services/gateway/`) | nginx | the single entry point: routes `/api/*` and `/socket.io` to the services and everything else to `web`; serves the merged OpenAPI document at `/api/openapi.json` |
 | `web` (`frontend/`) | React 19, MUI 7, TanStack Query | the three portals |
-| `billing` (`services/billing/`) | C#, ASP.NET Core minimal API, EF Core | price lists, invoices, payments |
+| `billing` (`services/billing/`) | C#, ASP.NET Core controllers, EF Core | price lists, invoices, payments |
 | `campaigns` (`services/campaigns/`) | C#, ASP.NET Core minimal API, EF Core, MailKit | campaigns to pet owners (in-app and email), deliveries, opens and clicks, unsubscribes, transactional email; sends over SMTP only |
 | `insights` (`services/insights/`) | Python, FastAPI, scikit-learn | no-show risk, weight trends, demand forecasts, records import from PDF |
 | `documents` (`services/documents/`) | Python, FastAPI, WeasyPrint, pydicom | uploaded photos, PDFs and DICOM scans with previews, clinic letterheads and PDF templates, PDF invoices and visit reports |

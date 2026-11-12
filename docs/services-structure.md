@@ -21,7 +21,8 @@ services/
 │   │                                      #   topic setup, Kafka health check, outbox EF configurations
 │   ├── PetPortal.Hosting/                 # no refs: migrator, database setup and health check, JWT key, diagnostics
 │   ├── PetPortal.Hosting.AspNetCore/      # → Hosting: ServiceHost, health endpoints and probe, OpenTelemetry,
-│   │                                      #   service JWT auth, AddServiceApi/MapServiceApi, OpenAPI transformers,
+│   │                                      #   service JWT auth, AddServiceApi/MapServiceApi, AddServiceControllers/
+│   │                                      #   UseServiceApi for MVC controllers, OpenAPI transformers,
 │   │                                      #   ProblemExceptionHandler with the common problems, build-time document hook
 │   ├── PetPortal.Testing.Architecture/    # shared architecture test bases (CodeRuleTests, ServiceLayerTests)
 │   ├── PetPortal.Testing.Integration/     # Kafka and HTTP helpers for the integration tests: Eventually,
@@ -61,7 +62,8 @@ services/
 │   │   ├── Billing.Contracts/       # no refs; NuGet package for other services
 │   │   │   └── Invoices/            # HTTP DTOs + Events/ (published integration events)
 │   │   └── Billing.Api/             # → Application, Infrastructure, Contracts (composition root)
-│   │       ├── Endpoints/
+│   │       ├── Controllers/         # MVC controllers (campaigns: Endpoints/, minimal API)
+│   │       ├── Routing/             # route templates and operation ids
 │   │       ├── Auth/
 │   │       ├── Errors/              # exceptions → ProblemDetails
 │   │       ├── Mapping/             # domain → contract DTOs
@@ -169,7 +171,9 @@ the running service serves.
   per service, `libraries/Libraries.slnx` and `services/services.slnx`.
 - Shared build config in `services/`: `Directory.Build.props`, `Directory.Packages.props` (CPM),
   `global.json`, `.editorconfig`.
-- Api: minimal API endpoints in `Endpoints/`, `TypedResults`, ProblemDetails,
+- Api: billing has MVC controllers in `Controllers/` (`[ApiController]`, `ActionResult<T>`, route
+  templates and operation ids as constants in `Routing/`); campaigns has minimal API endpoints in
+  `Endpoints/` with `TypedResults`. Both answer errors as ProblemDetails and have
   `Properties/launchSettings.json` (billing on 7441, campaigns on 7442), `appsettings.Development.json`
   with an own `<svc>_dev` database on the stack's Postgres and no Kafka.
 - Namespaces = project name + folder path. One public type per file. File-scoped namespaces.

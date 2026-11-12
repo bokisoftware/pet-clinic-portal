@@ -1,5 +1,4 @@
 using Billing.Api.Auth;
-using Billing.Api.Endpoints;
 using Billing.Api.Errors;
 using Billing.Api.OpenApi;
 using Billing.Api.Routing;
@@ -20,13 +19,7 @@ public static class DependencyInjection
 
     public static WebApplication UseBillingApi(this WebApplication app)
     {
-        app.MapServiceApi(
-                ApiRoutes.Prefix,
-                StatusCodes.Status401Unauthorized,
-                StatusCodes.Status403Forbidden,
-                StatusCodes.Status404NotFound,
-                StatusCodes.Status409Conflict)
-            .MapSummaryEndpoints();
+        app.UseServiceApi(ApiRoutes.Prefix);
         app.MapControllers();
         return app;
     }
