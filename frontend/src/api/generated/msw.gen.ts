@@ -2875,6 +2875,37 @@ export function handleListInvoices(response?: HandleListInvoicesResponse | HttpR
     }, options);
 }
 
+export type HandleListPetInvoicesResponse = {
+    body: ListPetInvoicesResponses[200];
+    status?: 200;
+};
+
+/**
+ * Handler for the `GET /api/billing/pets/{petId}/invoices` operation.
+ */
+export function handleListPetInvoices(response?: HandleListPetInvoicesResponse | HttpResponseResolver<{
+    petId: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+    return http.get<{
+        petId: string;
+    }, never>(`${options?.baseUrl ?? '*'}/api/billing/pets/:petId/invoices`, info => {
+        if (typeof response === 'function') {
+            return response(info);
+        }
+        const body = response?.body;
+        if (body !== undefined) {
+            return HttpResponse.json(body, { status: response?.status ?? 200 });
+        }
+        if (options?.responseFallback === 'passthrough') {
+            return;
+        }
+        return new Response('Not Implemented', {
+            status: 501,
+            statusText: 'Not Implemented'
+        });
+    }, options);
+}
+
 export type HandleGetInvoiceResponse = {
     body: GetInvoiceResponses[200];
     status?: 200;
@@ -3063,64 +3094,6 @@ export function handleRemoveInvoiceLine(response?: HandleRemoveInvoiceLineRespon
     }, options);
 }
 
-export type HandleListPetInvoicesResponse = {
-    body: ListPetInvoicesResponses[200];
-    status?: 200;
-};
-
-/**
- * Handler for the `GET /api/billing/pets/{petId}/invoices` operation.
- */
-export function handleListPetInvoices(response?: HandleListPetInvoicesResponse | HttpResponseResolver<{
-    petId: string;
-}, never>, options?: RequestHandlerOptions): HttpHandler {
-    return http.get<{
-        petId: string;
-    }, never>(`${options?.baseUrl ?? '*'}/api/billing/pets/:petId/invoices`, info => {
-        if (typeof response === 'function') {
-            return response(info);
-        }
-        const body = response?.body;
-        if (body !== undefined) {
-            return HttpResponse.json(body, { status: response?.status ?? 200 });
-        }
-        if (options?.responseFallback === 'passthrough') {
-            return;
-        }
-        return new Response('Not Implemented', {
-            status: 501,
-            statusText: 'Not Implemented'
-        });
-    }, options);
-}
-
-export type HandleGetRevenueSummaryResponse = {
-    body: GetRevenueSummaryResponses[200];
-    status?: 200;
-};
-
-/**
- * Handler for the `GET /api/billing/summary` operation.
- */
-export function handleGetRevenueSummary(response?: HandleGetRevenueSummaryResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
-    return http.get<never, never>(`${options?.baseUrl ?? '*'}/api/billing/summary`, info => {
-        if (typeof response === 'function') {
-            return response(info);
-        }
-        const body = response?.body;
-        if (body !== undefined) {
-            return HttpResponse.json(body, { status: response?.status ?? 200 });
-        }
-        if (options?.responseFallback === 'passthrough') {
-            return;
-        }
-        return new Response('Not Implemented', {
-            status: 501,
-            statusText: 'Not Implemented'
-        });
-    }, options);
-}
-
 export type HandleGetPriceListResponse = {
     body: GetPriceListResponses[200];
     status?: 200;
@@ -3158,6 +3131,33 @@ export type HandleReplacePriceListResponse = {
  */
 export function handleReplacePriceList(response?: HandleReplacePriceListResponse | HttpResponseResolver<never, ReplacePriceListData['body']>, options?: RequestHandlerOptions): HttpHandler {
     return http.put<never, ReplacePriceListData['body']>(`${options?.baseUrl ?? '*'}/api/billing/price-list`, info => {
+        if (typeof response === 'function') {
+            return response(info);
+        }
+        const body = response?.body;
+        if (body !== undefined) {
+            return HttpResponse.json(body, { status: response?.status ?? 200 });
+        }
+        if (options?.responseFallback === 'passthrough') {
+            return;
+        }
+        return new Response('Not Implemented', {
+            status: 501,
+            statusText: 'Not Implemented'
+        });
+    }, options);
+}
+
+export type HandleGetRevenueSummaryResponse = {
+    body: GetRevenueSummaryResponses[200];
+    status?: 200;
+};
+
+/**
+ * Handler for the `GET /api/billing/summary` operation.
+ */
+export function handleGetRevenueSummary(response?: HandleGetRevenueSummaryResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
+    return http.get<never, never>(`${options?.baseUrl ?? '*'}/api/billing/summary`, info => {
         if (typeof response === 'function') {
             return response(info);
         }
@@ -4723,6 +4723,10 @@ export type MswHandlerFactories = {
      */
     listInvoices: typeof handleListInvoices;
     /**
+     * Handler for the `GET /api/billing/pets/{petId}/invoices` operation.
+     */
+    listPetInvoices: typeof handleListPetInvoices;
+    /**
      * Handler for the `GET /api/billing/invoices/{id}` operation.
      */
     getInvoice: typeof handleGetInvoice;
@@ -4747,14 +4751,6 @@ export type MswHandlerFactories = {
      */
     removeInvoiceLine: typeof handleRemoveInvoiceLine;
     /**
-     * Handler for the `GET /api/billing/pets/{petId}/invoices` operation.
-     */
-    listPetInvoices: typeof handleListPetInvoices;
-    /**
-     * Handler for the `GET /api/billing/summary` operation.
-     */
-    getRevenueSummary: typeof handleGetRevenueSummary;
-    /**
      * Handler for the `GET /api/billing/price-list` operation.
      */
     getPriceList: typeof handleGetPriceList;
@@ -4762,6 +4758,10 @@ export type MswHandlerFactories = {
      * Handler for the `PUT /api/billing/price-list` operation.
      */
     replacePriceList: typeof handleReplacePriceList;
+    /**
+     * Handler for the `GET /api/billing/summary` operation.
+     */
+    getRevenueSummary: typeof handleGetRevenueSummary;
     /**
      * Handler for the `GET /api/campaigns/v1/campaigns` operation.
      */
@@ -5029,16 +5029,16 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
         getAssistantConversation: wrap(handleGetAssistantConversation),
         draftCampaign: wrap(handleDraftCampaign),
         listInvoices: wrap(handleListInvoices),
+        listPetInvoices: wrap(handleListPetInvoices),
         getInvoice: wrap(handleGetInvoice),
         issueInvoice: wrap(handleIssueInvoice),
         voidInvoice: wrap(handleVoidInvoice),
         payInvoice: wrap(handlePayInvoice),
         addInvoiceLine: wrap(handleAddInvoiceLine),
         removeInvoiceLine: wrap(handleRemoveInvoiceLine),
-        listPetInvoices: wrap(handleListPetInvoices),
-        getRevenueSummary: wrap(handleGetRevenueSummary),
         getPriceList: wrap(handleGetPriceList),
         replacePriceList: wrap(handleReplacePriceList),
+        getRevenueSummary: wrap(handleGetRevenueSummary),
         listCampaigns: wrap(handleListCampaigns),
         createCampaign: wrap(handleCreateCampaign),
         cancelCampaign: wrap(handleCancelCampaign),
@@ -5144,11 +5144,11 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
             invoke(pick.markAppointmentNoShow, overrides.markAppointmentNoShow),
             invoke(pick.markNotificationRead, overrides.markNotificationRead),
             invoke(pick.askAssistant, overrides.askAssistant),
+            invoke(pick.listPetInvoices, overrides.listPetInvoices),
             invoke(pick.issueInvoice, overrides.issueInvoice),
             invoke(pick.voidInvoice, overrides.voidInvoice),
             invoke(pick.payInvoice, overrides.payInvoice),
             invoke(pick.addInvoiceLine, overrides.addInvoiceLine),
-            invoke(pick.listPetInvoices, overrides.listPetInvoices),
             invoke(pick.getPetWeightTrend, overrides.getPetWeightTrend),
             invoke(pick.getClinicForecast, overrides.getClinicForecast),
             invoke(pick.getClinicNoShowStats, overrides.getClinicNoShowStats),
@@ -5230,9 +5230,9 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
             invoke(pick.createAppointment, overrides.createAppointment),
             invoke(pick.listNotifications, overrides.listNotifications),
             invoke(pick.listInvoices, overrides.listInvoices),
-            invoke(pick.getRevenueSummary, overrides.getRevenueSummary),
             invoke(pick.getPriceList, overrides.getPriceList),
             invoke(pick.replacePriceList, overrides.replacePriceList),
+            invoke(pick.getRevenueSummary, overrides.getRevenueSummary),
             invoke(pick.getModelMetadata, overrides.getModelMetadata)
         ];
     };

@@ -1833,6 +1833,21 @@ export const listInvoicesInfiniteOptions = (options?: Options<ListInvoicesData>)
     return opts as Omit<typeof opts, 'initialData'>;
 };
 
+export const listPetInvoicesQueryKey = (options: Options<ListPetInvoicesData>) => createQueryKey('listPetInvoices', options);
+
+export const listPetInvoicesOptions = (options: Options<ListPetInvoicesData>) => queryOptions<ListPetInvoicesResponse, ListPetInvoicesError, ListPetInvoicesResponse, ReturnType<typeof listPetInvoicesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listPetInvoices({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listPetInvoicesQueryKey(options)
+});
+
 export const getInvoiceQueryKey = (options: Options<GetInvoiceData>) => createQueryKey('getInvoice', options);
 
 export const getInvoiceOptions = (options: Options<GetInvoiceData>) => queryOptions<GetInvoiceResponse, GetInvoiceError, GetInvoiceResponse, ReturnType<typeof getInvoiceQueryKey>>({
@@ -1918,36 +1933,6 @@ export const removeInvoiceLineMutation = (options?: Partial<Options<RemoveInvoic
     return mutationOptions;
 };
 
-export const listPetInvoicesQueryKey = (options: Options<ListPetInvoicesData>) => createQueryKey('listPetInvoices', options);
-
-export const listPetInvoicesOptions = (options: Options<ListPetInvoicesData>) => queryOptions<ListPetInvoicesResponse, ListPetInvoicesError, ListPetInvoicesResponse, ReturnType<typeof listPetInvoicesQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await listPetInvoices({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: listPetInvoicesQueryKey(options)
-});
-
-export const getRevenueSummaryQueryKey = (options?: Options<GetRevenueSummaryData>) => createQueryKey('getRevenueSummary', options);
-
-export const getRevenueSummaryOptions = (options?: Options<GetRevenueSummaryData>) => queryOptions<GetRevenueSummaryResponse, GetRevenueSummaryError, GetRevenueSummaryResponse, ReturnType<typeof getRevenueSummaryQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-        const { data } = await getRevenueSummary({
-            ...options,
-            ...queryKey[0],
-            signal,
-            throwOnError: true
-        });
-        return data;
-    },
-    queryKey: getRevenueSummaryQueryKey(options)
-});
-
 export const getPriceListQueryKey = (options?: Options<GetPriceListData>) => createQueryKey('getPriceList', options);
 
 export const getPriceListOptions = (options?: Options<GetPriceListData>) => queryOptions<GetPriceListResponse, GetPriceListError, GetPriceListResponse, ReturnType<typeof getPriceListQueryKey>>({
@@ -1976,6 +1961,21 @@ export const replacePriceListMutation = (options?: Partial<Options<ReplacePriceL
     };
     return mutationOptions;
 };
+
+export const getRevenueSummaryQueryKey = (options?: Options<GetRevenueSummaryData>) => createQueryKey('getRevenueSummary', options);
+
+export const getRevenueSummaryOptions = (options?: Options<GetRevenueSummaryData>) => queryOptions<GetRevenueSummaryResponse, GetRevenueSummaryError, GetRevenueSummaryResponse, ReturnType<typeof getRevenueSummaryQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getRevenueSummary({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getRevenueSummaryQueryKey(options)
+});
 
 export const listCampaignsQueryKey = (options?: Options<ListCampaignsData>) => createQueryKey('listCampaigns', options);
 

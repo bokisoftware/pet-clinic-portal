@@ -1007,6 +1007,12 @@ export const listInvoices = <ThrowOnError extends boolean = true>(options?: Opti
     ...options
 });
 
+export const listPetInvoices = <ThrowOnError extends boolean = true>(options: Options<ListPetInvoicesData, ThrowOnError>): RequestResult<ListPetInvoicesResponses, ListPetInvoicesErrors, ThrowOnError> => (options.client ?? client).get<ListPetInvoicesResponses, ListPetInvoicesErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/billing/pets/{petId}/invoices',
+    ...options
+});
+
 export const getInvoice = <ThrowOnError extends boolean = true>(options: Options<GetInvoiceData, ThrowOnError>): RequestResult<GetInvoiceResponses, GetInvoiceErrors, ThrowOnError> => (options.client ?? client).get<GetInvoiceResponses, GetInvoiceErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/billing/invoices/{id}',
@@ -1051,18 +1057,6 @@ export const removeInvoiceLine = <ThrowOnError extends boolean = true>(options: 
     ...options
 });
 
-export const listPetInvoices = <ThrowOnError extends boolean = true>(options: Options<ListPetInvoicesData, ThrowOnError>): RequestResult<ListPetInvoicesResponses, ListPetInvoicesErrors, ThrowOnError> => (options.client ?? client).get<ListPetInvoicesResponses, ListPetInvoicesErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/billing/pets/{petId}/invoices',
-    ...options
-});
-
-export const getRevenueSummary = <ThrowOnError extends boolean = true>(options?: Options<GetRevenueSummaryData, ThrowOnError>): RequestResult<GetRevenueSummaryResponses, GetRevenueSummaryErrors, ThrowOnError> => (options?.client ?? client).get<GetRevenueSummaryResponses, GetRevenueSummaryErrors, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/billing/summary',
-    ...options
-});
-
 export const getPriceList = <ThrowOnError extends boolean = true>(options?: Options<GetPriceListData, ThrowOnError>): RequestResult<GetPriceListResponses, GetPriceListErrors, ThrowOnError> => (options?.client ?? client).get<GetPriceListResponses, GetPriceListErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/billing/price-list',
@@ -1077,6 +1071,12 @@ export const replacePriceList = <ThrowOnError extends boolean = true>(options: O
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+export const getRevenueSummary = <ThrowOnError extends boolean = true>(options?: Options<GetRevenueSummaryData, ThrowOnError>): RequestResult<GetRevenueSummaryResponses, GetRevenueSummaryErrors, ThrowOnError> => (options?.client ?? client).get<GetRevenueSummaryResponses, GetRevenueSummaryErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/billing/summary',
+    ...options
 });
 
 export const listCampaigns = <ThrowOnError extends boolean = true>(options?: Options<ListCampaignsData, ThrowOnError>): RequestResult<ListCampaignsResponses, ListCampaignsErrors, ThrowOnError> => (options?.client ?? client).get<ListCampaignsResponses, ListCampaignsErrors, ThrowOnError>({

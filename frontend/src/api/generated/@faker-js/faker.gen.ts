@@ -4564,6 +4564,30 @@ export const fakeListInvoicesResponse404 = (options?: Options): ListInvoicesErro
 
 export const fakeListInvoicesResponse409 = (options?: Options): ListInvoicesErrors[409] => fakeProblemDetails(options);
 
+export const fakeListPetInvoicesRequest = (options?: Options): Omit<ListPetInvoicesData, 'url'> => {
+    const f = options?.faker ?? faker;
+    return {
+        path: {
+            petId: f.string.uuid()
+        }
+    };
+};
+
+export const fakeListPetInvoicesResponse200 = (options?: Options): ListPetInvoicesResponses[200] => {
+    const f = options?.faker ?? faker;
+    return f.helpers.multiple(() => fakeInvoiceSummaryResponse(options));
+};
+
+export const fakeListPetInvoicesResponse400 = (options?: Options): ListPetInvoicesErrors[400] => fakeProblemDetails(options);
+
+export const fakeListPetInvoicesResponse401 = (options?: Options): ListPetInvoicesErrors[401] => fakeProblemDetails(options);
+
+export const fakeListPetInvoicesResponse403 = (options?: Options): ListPetInvoicesErrors[403] => fakeProblemDetails(options);
+
+export const fakeListPetInvoicesResponse404 = (options?: Options): ListPetInvoicesErrors[404] => fakeProblemDetails(options);
+
+export const fakeListPetInvoicesResponse409 = (options?: Options): ListPetInvoicesErrors[409] => fakeProblemDetails(options);
+
 export const fakeGetInvoiceRequest = (options?: Options): Omit<GetInvoiceData, 'url'> => {
     const f = options?.faker ?? faker;
     return {
@@ -4693,53 +4717,6 @@ export const fakeRemoveInvoiceLineResponse404 = (options?: Options): RemoveInvoi
 
 export const fakeRemoveInvoiceLineResponse409 = (options?: Options): RemoveInvoiceLineErrors[409] => fakeProblemDetails(options);
 
-export const fakeListPetInvoicesRequest = (options?: Options): Omit<ListPetInvoicesData, 'url'> => {
-    const f = options?.faker ?? faker;
-    return {
-        path: {
-            petId: f.string.uuid()
-        }
-    };
-};
-
-export const fakeListPetInvoicesResponse200 = (options?: Options): ListPetInvoicesResponses[200] => {
-    const f = options?.faker ?? faker;
-    return f.helpers.multiple(() => fakeInvoiceSummaryResponse(options));
-};
-
-export const fakeListPetInvoicesResponse400 = (options?: Options): ListPetInvoicesErrors[400] => fakeProblemDetails(options);
-
-export const fakeListPetInvoicesResponse401 = (options?: Options): ListPetInvoicesErrors[401] => fakeProblemDetails(options);
-
-export const fakeListPetInvoicesResponse403 = (options?: Options): ListPetInvoicesErrors[403] => fakeProblemDetails(options);
-
-export const fakeListPetInvoicesResponse404 = (options?: Options): ListPetInvoicesErrors[404] => fakeProblemDetails(options);
-
-export const fakeListPetInvoicesResponse409 = (options?: Options): ListPetInvoicesErrors[409] => fakeProblemDetails(options);
-
-export const fakeGetRevenueSummaryRequest = (options?: Options): Omit<GetRevenueSummaryData, 'url'> => {
-    const f = options?.faker ?? faker;
-    return {
-        query: {
-            ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { from: f.date.recent().toISOString().slice(0, 10) },
-            ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { to: f.date.recent().toISOString().slice(0, 10) },
-            ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { clinicId: f.string.uuid() }
-        }
-    };
-};
-
-export const fakeGetRevenueSummaryResponse200 = (options?: Options): GetRevenueSummaryResponses[200] => fakeRevenueSummary(options);
-
-export const fakeGetRevenueSummaryResponse400 = (options?: Options): GetRevenueSummaryErrors[400] => fakeProblemDetails(options);
-
-export const fakeGetRevenueSummaryResponse401 = (options?: Options): GetRevenueSummaryErrors[401] => fakeProblemDetails(options);
-
-export const fakeGetRevenueSummaryResponse403 = (options?: Options): GetRevenueSummaryErrors[403] => fakeProblemDetails(options);
-
-export const fakeGetRevenueSummaryResponse404 = (options?: Options): GetRevenueSummaryErrors[404] => fakeProblemDetails(options);
-
-export const fakeGetRevenueSummaryResponse409 = (options?: Options): GetRevenueSummaryErrors[409] => fakeProblemDetails(options);
-
 export const fakeGetPriceListRequest = (options?: Options): Omit<GetPriceListData, 'url'> => {
     const f = options?.faker ?? faker;
     return {
@@ -4776,6 +4753,29 @@ export const fakeReplacePriceListResponse403 = (options?: Options): ReplacePrice
 export const fakeReplacePriceListResponse404 = (options?: Options): ReplacePriceListErrors[404] => fakeProblemDetails(options);
 
 export const fakeReplacePriceListResponse409 = (options?: Options): ReplacePriceListErrors[409] => fakeProblemDetails(options);
+
+export const fakeGetRevenueSummaryRequest = (options?: Options): Omit<GetRevenueSummaryData, 'url'> => {
+    const f = options?.faker ?? faker;
+    return {
+        query: {
+            ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { from: f.date.recent().toISOString().slice(0, 10) },
+            ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { to: f.date.recent().toISOString().slice(0, 10) },
+            ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { clinicId: f.string.uuid() }
+        }
+    };
+};
+
+export const fakeGetRevenueSummaryResponse200 = (options?: Options): GetRevenueSummaryResponses[200] => fakeRevenueSummary(options);
+
+export const fakeGetRevenueSummaryResponse400 = (options?: Options): GetRevenueSummaryErrors[400] => fakeProblemDetails(options);
+
+export const fakeGetRevenueSummaryResponse401 = (options?: Options): GetRevenueSummaryErrors[401] => fakeProblemDetails(options);
+
+export const fakeGetRevenueSummaryResponse403 = (options?: Options): GetRevenueSummaryErrors[403] => fakeProblemDetails(options);
+
+export const fakeGetRevenueSummaryResponse404 = (options?: Options): GetRevenueSummaryErrors[404] => fakeProblemDetails(options);
+
+export const fakeGetRevenueSummaryResponse409 = (options?: Options): GetRevenueSummaryErrors[409] => fakeProblemDetails(options);
 
 export const fakeListCampaignsRequest = (options?: Options): Omit<ListCampaignsData, 'url'> => {
     const f = options?.faker ?? faker;

@@ -6391,6 +6391,49 @@ export type ListInvoicesResponses = {
 
 export type ListInvoicesResponse = ListInvoicesResponses[keyof ListInvoicesResponses];
 
+export type ListPetInvoicesData = {
+    body?: never;
+    path: {
+        petId: string;
+    };
+    query?: never;
+    url: '/api/billing/pets/{petId}/invoices';
+};
+
+export type ListPetInvoicesErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type ListPetInvoicesError = ListPetInvoicesErrors[keyof ListPetInvoicesErrors];
+
+export type ListPetInvoicesResponses = {
+    /**
+     * OK
+     */
+    200: Array<InvoiceSummaryResponse>;
+};
+
+export type ListPetInvoicesResponse = ListPetInvoicesResponses[keyof ListPetInvoicesResponses];
+
 export type GetInvoiceData = {
     body?: never;
     path: {
@@ -6650,94 +6693,6 @@ export type RemoveInvoiceLineResponses = {
 
 export type RemoveInvoiceLineResponse = RemoveInvoiceLineResponses[keyof RemoveInvoiceLineResponses];
 
-export type ListPetInvoicesData = {
-    body?: never;
-    path: {
-        petId: string;
-    };
-    query?: never;
-    url: '/api/billing/pets/{petId}/invoices';
-};
-
-export type ListPetInvoicesErrors = {
-    /**
-     * Bad Request
-     */
-    400: ProblemDetails;
-    /**
-     * Unauthorized
-     */
-    401: ProblemDetails;
-    /**
-     * Forbidden
-     */
-    403: ProblemDetails;
-    /**
-     * Not Found
-     */
-    404: ProblemDetails;
-    /**
-     * Conflict
-     */
-    409: ProblemDetails;
-};
-
-export type ListPetInvoicesError = ListPetInvoicesErrors[keyof ListPetInvoicesErrors];
-
-export type ListPetInvoicesResponses = {
-    /**
-     * OK
-     */
-    200: Array<InvoiceSummaryResponse>;
-};
-
-export type ListPetInvoicesResponse = ListPetInvoicesResponses[keyof ListPetInvoicesResponses];
-
-export type GetRevenueSummaryData = {
-    body?: never;
-    path?: never;
-    query?: {
-        from?: string;
-        to?: string;
-        clinicId?: string;
-    };
-    url: '/api/billing/summary';
-};
-
-export type GetRevenueSummaryErrors = {
-    /**
-     * Bad Request
-     */
-    400: ProblemDetails;
-    /**
-     * Unauthorized
-     */
-    401: ProblemDetails;
-    /**
-     * Forbidden
-     */
-    403: ProblemDetails;
-    /**
-     * Not Found
-     */
-    404: ProblemDetails;
-    /**
-     * Conflict
-     */
-    409: ProblemDetails;
-};
-
-export type GetRevenueSummaryError = GetRevenueSummaryErrors[keyof GetRevenueSummaryErrors];
-
-export type GetRevenueSummaryResponses = {
-    /**
-     * OK
-     */
-    200: RevenueSummary;
-};
-
-export type GetRevenueSummaryResponse = GetRevenueSummaryResponses[keyof GetRevenueSummaryResponses];
-
 export type GetPriceListData = {
     body?: never;
     path?: never;
@@ -6821,6 +6776,51 @@ export type ReplacePriceListResponses = {
 };
 
 export type ReplacePriceListResponse = ReplacePriceListResponses[keyof ReplacePriceListResponses];
+
+export type GetRevenueSummaryData = {
+    body?: never;
+    path?: never;
+    query?: {
+        from?: string;
+        to?: string;
+        clinicId?: string;
+    };
+    url: '/api/billing/summary';
+};
+
+export type GetRevenueSummaryErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type GetRevenueSummaryError = GetRevenueSummaryErrors[keyof GetRevenueSummaryErrors];
+
+export type GetRevenueSummaryResponses = {
+    /**
+     * OK
+     */
+    200: RevenueSummary;
+};
+
+export type GetRevenueSummaryResponse = GetRevenueSummaryResponses[keyof GetRevenueSummaryResponses];
 
 export type ListCampaignsData = {
     body?: never;

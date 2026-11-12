@@ -3116,6 +3116,15 @@ export const zListInvoicesQuery = z.object({
  */
 export const zListInvoicesResponse = zInvoicePageResponse;
 
+export const zListPetInvoicesPath = z.object({
+    petId: z.uuid()
+});
+
+/**
+ * OK
+ */
+export const zListPetInvoicesResponse = z.array(zInvoiceSummaryResponse);
+
 export const zGetInvoicePath = z.object({
     id: z.uuid()
 });
@@ -3175,26 +3184,6 @@ export const zRemoveInvoiceLinePath = z.object({
  */
 export const zRemoveInvoiceLineResponse = zInvoiceDetailResponse;
 
-export const zListPetInvoicesPath = z.object({
-    petId: z.uuid()
-});
-
-/**
- * OK
- */
-export const zListPetInvoicesResponse = z.array(zInvoiceSummaryResponse);
-
-export const zGetRevenueSummaryQuery = z.object({
-    from: z.iso.date().optional(),
-    to: z.iso.date().optional(),
-    clinicId: z.uuid().optional()
-});
-
-/**
- * OK
- */
-export const zGetRevenueSummaryResponse = zRevenueSummary;
-
 export const zGetPriceListQuery = z.object({
     clinicId: z.uuid().optional()
 });
@@ -3210,6 +3199,17 @@ export const zReplacePriceListBody = zReplacePriceListRequest;
  * OK
  */
 export const zReplacePriceListResponse = zPriceListResponse;
+
+export const zGetRevenueSummaryQuery = z.object({
+    from: z.iso.date().optional(),
+    to: z.iso.date().optional(),
+    clinicId: z.uuid().optional()
+});
+
+/**
+ * OK
+ */
+export const zGetRevenueSummaryResponse = zRevenueSummary;
 
 export const zListCampaignsQuery = z.object({
     clinicId: z.uuid().optional(),
