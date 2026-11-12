@@ -26,7 +26,6 @@ public static class DependencyInjection
                 StatusCodes.Status403Forbidden,
                 StatusCodes.Status404NotFound,
                 StatusCodes.Status409Conflict)
-            .MapPriceListEndpoints()
             .MapSummaryEndpoints();
         app.MapControllers();
         return app;
