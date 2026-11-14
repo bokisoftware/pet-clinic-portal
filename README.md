@@ -101,7 +101,7 @@ three languages test against, is in `contracts/`.
 cp services/portal/.env.example services/portal/.env
 cp .env.example .env    # set MODELS_DIR to the folder with the GGUF files (see Local AI)
 make reset              # databases and Kafka from scratch, migrate, seed
-make up                 # db, Kafka, the services, local models, api (watch) and web (vite)
+make up                 # db, Kafka, the services, local models (not with AI=openrouter), api (watch) and web (vite)
 ```
 
 ### Ports
@@ -324,7 +324,8 @@ holds every email the app sent: before setting `BIND_ADDR` to anything but 127.0
 
 By default all model work runs on this machine (ADR 0012). OpenRouter can take its place
 (ADR 0022): put `AI=openrouter` and `OPENROUTER_API_KEY` in the root `.env`, then
-`make reset` or `make reindex-knowledge`. Only OpenRouter providers that neither store nor train on
+`make reset` or `make reindex-knowledge`. With `AI=openrouter`, `make serve` and `make up` start no
+local model and nothing uses the GPU. Only OpenRouter providers that neither store nor train on
 prompts are used, and the api records tokens and cost per day in `ai_usage`.
 
 | Feature | Where | How |

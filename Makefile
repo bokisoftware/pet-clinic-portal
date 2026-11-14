@@ -9,6 +9,7 @@ export COMPOSE_IGNORE_ORPHANS := 1
 export
 
 AI_COMPOSE   := $(if $(filter openrouter,$(AI)),-f docker-compose.openrouter.yml,)
+AI_SERVICES  := $(if $(filter openrouter,$(AI)),,llm embed rerank)
 DEMO_COMPOSE := $(if $(filter 1 true,$(DEMO)),-f docker-compose.demo.yml,)
 TELEMETRY_COMPOSE := $(if $(filter 1 true,$(TELEMETRY)),-f docker-compose.telemetry.yml,)
 ERRORS_COMPOSE := $(if $(filter 1 true,$(ERRORS)),-f docker-compose.errors.yml,)
@@ -43,10 +44,10 @@ help: ## list targets
 services/portal/.env:
 	@echo "services/portal/.env is missing. Copy services/portal/.env.example to services/portal/.env first." && exit 1
 
-up: services/portal/.env ## dev app (api-dev in watch mode, web-dev with Vite hot reload) next to make serve, on the same database, Kafka and services; starts the shared services only if they are not running
+up: services/portal/.env ## dev app (api-dev in watch mode, web-dev with Vite hot reload) next to make serve, on the same database, Kafka and services; starts the shared services only if they are not running; no local models with AI=openrouter
 	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_DEV) --profile telemetry up -d --no-recreate $(TELEMETRY_SERVICES))
 	$(if $(ERRORS_COMPOSE),$(COMPOSE_DEV) --profile errors up -d --no-recreate $(ERRORS_SERVICES))
-	$(COMPOSE_DEV) --profile ai --profile platform up --build -d --no-recreate db kafka kafka-ui mailpit billing campaigns insights documents llm embed rerank
+	$(COMPOSE_DEV) --profile ai --profile platform up --build -d --no-recreate db kafka kafka-ui mailpit billing campaigns insights documents $(AI_SERVICES)
 	$(COMPOSE_DEV) --profile dev up --build -d api-dev gateway-dev web-dev openapi-watch merge-watch client-watch
 	-$(MAKE) seed-campaigns
 	-$(MAKE) seed-documents
@@ -56,7 +57,7 @@ up: services/portal/.env ## dev app (api-dev in watch mode, web-dev with Vite ho
 serve: services/portal/.env ## production images: the gateway on 0.0.0.0:WEB_PORT in front of the web app, the api and the services, reachable from other devices over Tailscale
 	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_SERVE) --profile telemetry up -d $(TELEMETRY_SERVICES))
 	$(if $(ERRORS_COMPOSE),$(COMPOSE_SERVE) --profile errors up -d $(ERRORS_SERVICES))
-	$(COMPOSE_SERVE) --profile ai --profile platform up --build -d db kafka mailpit billing campaigns insights documents llm embed rerank
+	$(COMPOSE_SERVE) --profile ai --profile platform up --build -d db kafka mailpit billing campaigns insights documents $(AI_SERVICES)
 	$(COMPOSE_SERVE) --profile tools run --rm --build migrate
 	$(COMPOSE_SERVE) up --build -d --wait api web gateway
 	-$(MAKE) seed-campaigns
@@ -87,8 +88,8 @@ shell-web: ## shell in the web container
 ai-down: ## stop the local models and free the GPU (the app falls back to errors on AI features)
 	$(COMPOSE_DEV) --profile ai stop llm embed rerank
 
-ai-up: ## start only the local models
-	$(COMPOSE_DEV) --profile ai up -d llm embed rerank
+ai-up: ## start only the local models; nothing to start with AI=openrouter
+	$(if $(AI_SERVICES),$(COMPOSE_DEV) --profile ai up -d $(AI_SERVICES),@echo "AI=openrouter: the models run at OpenRouter, no local models to start.")
 
 build: ## build the dev images and the e2e runner without starting anything
 	$(COMPOSE_DEV) build api web
