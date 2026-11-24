@@ -18,9 +18,22 @@ export async function endDemo(page: Page): Promise<void> {
     .catch(() => undefined);
 }
 
-export async function switchTo(page: Page, role: 'owner' | 'vet'): Promise<void> {
+export type DemoRole = 'vet' | 'owner' | 'admin';
+
+const DEMO_HOMES: Record<DemoRole, RegExp> = {
+  vet: /\/clinic\/today/,
+  owner: /\/portal\/demo-\d+\/home/,
+  admin: /\/admin\/clinics/,
+};
+
+export async function chooseRole(page: Page, role: DemoRole): Promise<void> {
   await page.getByTestId('demo-switch-button').click();
-  await expect(page).toHaveURL(role === 'owner' ? /\/portal\/demo-\d+\/home/ : /\/clinic\/today/);
+  await page.getByTestId(`demo-role-${role}`).click();
+  await expect(page).toHaveURL(DEMO_HOMES[role]);
+}
+
+export async function switchTo(page: Page, role: DemoRole): Promise<void> {
+  await chooseRole(page, role);
   const tour = page.getByTestId('tour-card');
   await tour.waitFor({ timeout: 3000 }).catch(() => undefined);
   if (await tour.count()) {

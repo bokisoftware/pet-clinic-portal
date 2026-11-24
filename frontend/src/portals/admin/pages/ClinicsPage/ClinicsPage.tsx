@@ -26,6 +26,7 @@ import { STATUS_OPTIONS } from './ClinicsPage.constants';
 import { tabsFor, clinicHref } from './ClinicsPage.helpers';
 import { adminPath } from '../../../../app/paths';
 
+import { useDemoClinic } from '../../scope';
 export function ClinicsPage() {
   const clinics = useQuery(listAllClinicsOptions());
   const navigate = useNavigate();
@@ -47,8 +48,11 @@ export function ClinicsPage() {
   const view = useTab(tabs, 'view');
   const demo = view === 'demo';
   const status = params.get('status');
+  const demoClinic = useDemoClinic();
   const rows = (clinics.data ?? []).filter(
-    (clinic) => clinic.demoSandbox === demo && (!status || (status === 'active') === clinic.isActive),
+    (clinic) =>
+      (demoClinic !== null || clinic.demoSandbox === demo) &&
+      (!status || (status === 'active') === clinic.isActive),
   );
 
   const columns: Column<AdminClinic>[] = [
@@ -108,19 +112,21 @@ export function ClinicsPage() {
       <PageHeader
         title="Clinics"
         actions={
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={creating.show}
-            data-testid="create-clinic-button"
-          >
-            New clinic
-          </Button>
+          demoClinic === null && (
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={creating.show}
+              data-testid="create-clinic-button"
+            >
+              New clinic
+            </Button>
+          )
         }
       >
-        <TabBar tabs={tabs} param="view" label="Clinic lists" />
+        {demoClinic === null && <TabBar tabs={tabs} param="view" label="Clinic lists" />}
       </PageHeader>
-      {clinics.isSuccess && demo && (
+      {clinics.isSuccess && demo && demoClinic === null && (
         <Typography variant="body2" className="muted demo-note" data-testid="demo-clinics-note">
           The sandboxes behind Try the demo. Each visitor gets one; they are rebuilt every night and left out
           of the overview, analytics and campaigns.

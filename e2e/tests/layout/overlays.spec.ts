@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { settle } from '../../fixtures/a11y.js';
 import { contextFor } from '../../fixtures/auth.js';
 import { CAMPAIGN_DRAFT_ID, mockCampaigns } from '../../fixtures/campaigns.js';
-import { endDemo, sandboxSlug, startDemo, switchTo } from '../../fixtures/demo.js';
+import { chooseRole, endDemo, sandboxSlug, startDemo, switchTo } from '../../fixtures/demo.js';
 import { expectLayoutSound, wideFonts, widenFonts, type KnownLayoutIssue } from '../../fixtures/layout.js';
 
 test.afterEach(({ page }) => endDemo(page));
@@ -35,9 +35,22 @@ test.describe('layout: overlays', () => {
 
   test('every step of the owner tour', async ({ page }) => {
     await startDemo(page);
-    await page.getByTestId('demo-switch-button').click();
-    await expect(page).toHaveURL(/\/portal\/demo-\d+\/home/);
+    await chooseRole(page, 'owner');
     await everyTourStep(page, 'owner-tour');
+  });
+
+  test('every step of the demo admin tour', async ({ page }) => {
+    await startDemo(page);
+    await chooseRole(page, 'admin');
+    await everyTourStep(page, 'demo-admin-tour');
+  });
+
+  test('the demo role menu', async ({ page }) => {
+    await startDemo(page);
+    await page.getByTestId('demo-switch-button').click();
+    await expect(page.getByTestId('demo-role-admin')).toBeVisible();
+    await expectLayoutSound(page, 'demo-role-menu', KNOWN, test.info());
+    await page.keyboard.press('Escape');
   });
 
   test('the help menu, the scenarios panel and the events panel', async ({ page }) => {
