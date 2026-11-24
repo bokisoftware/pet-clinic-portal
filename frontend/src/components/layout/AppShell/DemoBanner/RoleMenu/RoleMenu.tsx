@@ -1,3 +1,4 @@
+import './RoleMenu.css';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Menu from '@mui/material/Menu';
@@ -9,6 +10,7 @@ import type { Props } from './RoleMenu.types';
 export function RoleMenu({ anchor, current, onClose, onChoose }: Props) {
   return (
     <Menu
+      className="demo-role-menu"
       anchorEl={anchor}
       open={anchor !== null}
       onClose={onClose}
