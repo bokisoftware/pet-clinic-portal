@@ -1,5 +1,6 @@
 .data-table {
   gap: 12px;
+  scroll-margin-top: 16px;
 
   .toolbar {
     align-items: center;
@@ -10,6 +11,20 @@
   .search {
     flex: 0 1 420px;
     min-width: 200px;
+
+    input {
+      text-overflow: ellipsis;
+    }
+  }
+
+  .table-scroll {
+    .MuiTableCell-root:first-child {
+      padding-left: 20px;
+    }
+
+    .MuiTableCell-root:last-child {
+      padding-right: 20px;
+    }
   }
 
   .linked {
@@ -42,5 +57,19 @@
     .search {
       flex-basis: 100%;
     }
+
+    .table-scroll {
+      .MuiTableCell-root:first-child {
+        padding-left: 16px;
+      }
+
+      .MuiTableCell-root:last-child {
+        padding-right: 16px;
+      }
+    }
+  }
+
+  @media (width <= 719px), (height <= 499px) and (width <= 1099px) {
+    scroll-margin-top: calc(var(--topbar-height) + 12px);
   }
 }

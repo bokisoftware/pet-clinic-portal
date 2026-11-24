@@ -51,7 +51,7 @@ export function MessagesPage() {
     );
 
   return (
-    <Box component="section" className="messages-page" data-testid="messages-page">
+    <Box component="section" className="messages-page messaging-page" data-testid="messages-page">
       {!(phone && selectedId) && (
         <PageHeader
           title="Messages"

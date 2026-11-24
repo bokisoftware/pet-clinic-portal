@@ -6,7 +6,6 @@ import Paper from '@mui/material/Paper';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import CloseIcon from '@mui/icons-material/Close';
 import { errorMessage } from '../../../../api/problems';
 import { useQuery } from '@tanstack/react-query';
@@ -31,7 +30,6 @@ export function RecordExplainPanel({ record, onClose }: Props) {
     >
       <Stack direction="row" className="head">
         <Typography variant="subtitle2" className="title">
-          <AutoAwesomeIcon className="ai-mark" fontSize="inherit" />
           In plain words
         </Typography>
         <IconButton size="small" aria-label="Close explanation" onClick={onClose} data-testid="explain-close">
@@ -55,7 +53,7 @@ export function RecordExplainPanel({ record, onClose }: Props) {
           }
           data-testid="explain-error"
         >
-          {errorMessage(explanation.error, 'The explanation is not available right now.')}
+          {errorMessage(explanation.error, 'The explanation could not be written. Try again.')}
         </Alert>
       )}
       {explanation.isSuccess && (

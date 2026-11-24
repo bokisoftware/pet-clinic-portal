@@ -15,7 +15,7 @@
   }
 
   .label {
-    padding: 0 8px;
+    padding: 0 16px;
     background: transparent;
     color: var(--mui-palette-text-secondary);
     font-size: 13px;
@@ -29,7 +29,7 @@
   }
 
   .item .MuiListItemSecondaryAction-root {
-    right: 4px;
+    right: 3px;
   }
 
   .item-menu {
@@ -51,6 +51,7 @@
 
 .assistant-history-menu {
   min-width: 180px;
+  margin-top: 4px;
 
   .danger {
     color: var(--mui-palette-error-main);

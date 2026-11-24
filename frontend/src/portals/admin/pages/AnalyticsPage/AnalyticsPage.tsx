@@ -3,12 +3,12 @@ import { useRef, useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import { useSearchParams } from 'react-router';
 import { errorMessage } from '../../../../api/problems';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { toShortId, toUuid } from '../../../../lib/ids';
 import { FilterMenu } from '../../components/FilterMenu';
+import { shownClinic, useDemoClinic } from '../../scope';
 import { AnswerCard } from './AnswerCard';
 import { DashboardView } from './DashboardView';
 import { parsePeriod } from './AnalyticsPage.helpers';
@@ -28,15 +28,17 @@ import { MANUAL_REFRESH, NO_REFRESH } from '../../../../api/queryClient';
 import type { AnalyticsEntry } from './AnalyticsPage.types';
 import { figureElement } from './AnalyticsPage.helpers';
 
+import { markScenarioStep } from '../../../../lib/scenarios';
 export function AnalyticsPage() {
   const clinics = useQuery(listAllClinicsOptions());
+  const demoClinic = useDemoClinic();
   const queryClient = useQueryClient();
   const ask = useMutation({ ...askClinicDataMutation(), meta: NO_REFRESH });
   const [params] = useSearchParams();
   const [entries, setEntries] = useState<AnalyticsEntry[]>([]);
   const [highlight, setHighlight] = useState<string | null>(null);
   const consoleRef = useRef<HTMLDivElement>(null);
-  const clinicParam = params.get('clinic');
+  const clinicParam = params.get('clinic') ?? (demoClinic ? toShortId(demoClinic) : null);
   const period = parsePeriod(params.get('period'));
   const clinic = clinicParam
     ? clinics.data?.find((candidate) => candidate.id === toUuid(clinicParam))
@@ -73,6 +75,7 @@ export function AnalyticsPage() {
       {
         onSuccess: (answer) => {
           setEntries((list) => list.map((entry) => (entry.id === id ? { ...entry, answer } : entry)));
+          markScenarioStep('admin.asked');
           onAnswered?.();
         },
         onError: () => setEntries((list) => list.filter((entry) => entry.id !== id)),
@@ -82,11 +85,11 @@ export function AnalyticsPage() {
 
   function selectFigure(figure: string) {
     setHighlight(figure);
-    figureElement(figure)?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    figureElement(figure)?.scrollIntoView?.({ block: 'center' });
   }
 
   function askFollowUp(question: string) {
-    consoleRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    consoleRef.current?.scrollIntoView?.({ block: 'start' });
     askQuestion(question);
   }
 
@@ -100,8 +103,9 @@ export function AnalyticsPage() {
               param="clinic"
               label="Clinic"
               allLabel="All clinics"
+              fixed={demoClinic !== null}
               options={(clinics.data ?? [])
-                .filter((choice) => !choice.demoSandbox)
+                .filter(shownClinic(demoClinic))
                 .map((choice) => ({ value: toShortId(choice.id), label: choice.name }))}
               testId="analytics-clinic-filter"
             />
@@ -133,9 +137,6 @@ export function AnalyticsPage() {
         }
       />
       <Box className="console-section" ref={consoleRef}>
-        <Typography variant="h6" component="h2" className="console-title">
-          Ask a question
-        </Typography>
         <Stack className="console">
           <QuestionComposer busy={ask.isPending} onAsk={askQuestion} />
           {ask.isError && (

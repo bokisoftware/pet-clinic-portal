@@ -1,7 +1,7 @@
 .demo-banner {
   align-items: center;
   gap: 12px;
-  padding: 6px 16px 6px 24px;
+  padding: 6px calc(max(0px, (100% - 1200px) / 2) + var(--page-pad));
   border-bottom: 1px solid var(--mui-palette-divider);
   background: color-mix(in srgb, var(--mui-palette-warning-main) 14%, var(--mui-palette-background-paper));
   color: var(--mui-palette-text-primary);
@@ -9,6 +9,7 @@
   .line {
     flex: 1;
     min-width: 0;
+    max-width: none;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -20,15 +21,22 @@
 
   .actions {
     flex-shrink: 0;
+    align-items: center;
     gap: 6px;
+
+    .MuiIconButton-root {
+      width: 30px;
+      height: 30px;
+      color: var(--mui-palette-primary-main);
+    }
   }
 
-  @media (width <= 719px) {
-    gap: 4px;
-    padding: 4px 8px 4px 16px;
+  @media (width <= 719px), (height <= 499px) and (width <= 1099px) {
+    gap: 8px;
+    padding: 4px 16px;
 
     .actions {
-      gap: 2px;
+      gap: 4px;
     }
   }
 }

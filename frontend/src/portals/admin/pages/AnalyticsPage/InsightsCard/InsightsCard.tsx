@@ -4,7 +4,6 @@ import Paper from '@mui/material/Paper';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { ErrorState } from '../../../../../components/ui/ErrorState';
 import { InsightsBody } from './InsightsBody';
@@ -28,7 +27,6 @@ export function InsightsCard({
     <Paper variant="outlined" component="section" className="insights-card" data-testid="analytics-insights">
       <Stack direction="row" className="head">
         <Typography variant="h6" component="h2" className="title">
-          <AutoAwesomeIcon className="ai-mark" fontSize="inherit" />
           AI analysis
         </Typography>
         <Button
@@ -38,7 +36,7 @@ export function InsightsCard({
           disabled={busy}
           data-testid="analytics-insights-regenerate"
         >
-          Regenerate
+          Rewrite
         </Button>
       </Stack>
       {busy && (

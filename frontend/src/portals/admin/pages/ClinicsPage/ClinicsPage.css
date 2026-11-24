@@ -8,18 +8,28 @@
   }
 
   .clinic-card {
-    gap: 4px;
-  }
-
-  .card-head {
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    gap: 2px;
   }
 
   .card-title {
     min-width: 0;
     font-weight: 600;
+  }
+
+  .card-path,
+  .card-zone {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .card-foot {
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .card-foot > .status-dot {
+    flex: none;
   }
 
   .name-cell {
@@ -30,5 +40,33 @@
   .demo-note {
     max-width: 72ch;
     margin-bottom: 12px;
+  }
+
+  .table-scroll table {
+    table-layout: fixed;
+  }
+
+  .table-scroll th:nth-child(1) {
+    width: 32%;
+  }
+
+  .table-scroll th:nth-child(2) {
+    width: 22%;
+  }
+
+  .table-scroll th:nth-child(3) {
+    width: 20%;
+  }
+
+  .table-scroll th:nth-child(4) {
+    width: 10%;
+  }
+
+  .table-scroll th:nth-child(5) {
+    width: 16%;
+  }
+
+  .table-scroll td {
+    overflow-wrap: anywhere;
   }
 }

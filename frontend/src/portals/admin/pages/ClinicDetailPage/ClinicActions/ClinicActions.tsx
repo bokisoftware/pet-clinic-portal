@@ -26,6 +26,7 @@ export function ClinicActions({ clinic }: Props) {
   return (
     <Stack direction="row" className="clinic-actions">
       <Button
+        className="open-portal"
         variant="outlined"
         href={ownerPath.login(clinic.slug)}
         target="_blank"
@@ -69,7 +70,7 @@ export function ClinicActions({ clinic }: Props) {
       <ConfirmDialog
         open={confirming}
         title={`Deactivate ${clinic.name}?`}
-        message="Every account at the clinic is signed out and its open appointments are cancelled."
+        message="Every account at the clinic is logged out and its open appointments are cancelled."
         confirmLabel="Deactivate clinic"
         busy={deactivate.isPending}
         error={deactivate.error}

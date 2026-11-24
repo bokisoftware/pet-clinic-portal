@@ -1,6 +1,10 @@
 .signup-page {
+  h1 {
+    margin-bottom: 4px;
+  }
+
   .form {
-    gap: 14px;
+    gap: 16px;
   }
 
   .group {

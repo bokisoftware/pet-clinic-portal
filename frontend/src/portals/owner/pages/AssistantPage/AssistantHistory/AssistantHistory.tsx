@@ -81,12 +81,16 @@ export function AssistantHistory({
                   className="item"
                   secondaryAction={
                     <IconButton
-                      edge="end"
                       size="small"
                       className="item-menu"
                       aria-label={`Actions for ${conversation.title}`}
                       disabled={disabled}
-                      onClick={(event) => setMenu({ anchor: event.currentTarget, conversation })}
+                      onClick={(event) =>
+                        setMenu({
+                          anchor: event.currentTarget.closest('li') ?? event.currentTarget,
+                          conversation,
+                        })
+                      }
                       data-testid="assistant-history-menu"
                     >
                       <MoreVertIcon fontSize="small" />

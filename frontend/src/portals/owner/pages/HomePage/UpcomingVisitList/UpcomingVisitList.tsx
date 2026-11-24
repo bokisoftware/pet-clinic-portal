@@ -9,6 +9,7 @@ import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../li
 import type { Props } from './UpcomingVisitList.types';
 import { part } from './UpcomingVisitList.helpers';
 
+import { DotList } from '../../../../../components/DotList/DotList';
 export function UpcomingVisitList({ appointments, timeZone }: Props) {
   return (
     <List className="upcoming-visit-list" disablePadding>
@@ -27,9 +28,13 @@ export function UpcomingVisitList({ appointments, timeZone }: Props) {
               {appointment.reason}
             </Typography>
             <Typography variant="body2" className="meta" noWrap>
-              {part(appointment.startsAt, { weekday: 'short' }, timeZone)}{' '}
-              {formatTime(appointment.startsAt, timeZone)} · {appointment.petName} ·{' '}
-              {appointment.vetDisplayName}
+              <DotList
+                items={[
+                  `${part(appointment.startsAt, { weekday: 'short' }, timeZone)} ${formatTime(appointment.startsAt, timeZone)}`,
+                  appointment.petName,
+                  appointment.vetDisplayName,
+                ]}
+              />
             </Typography>
           </Stack>
           <StatusDot

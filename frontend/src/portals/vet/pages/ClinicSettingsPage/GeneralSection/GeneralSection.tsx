@@ -17,6 +17,7 @@ import type { Values, Props } from './GeneralSection.types';
 import { TIME_ZONES } from './GeneralSection.constants';
 import { toValues, changedFields } from './GeneralSection.helpers';
 
+import { saveBarPopperProps } from '../../../../../lib/saveBarPopper';
 export function GeneralSection({ clinic, canEdit, onSave }: Props) {
   const form = useForm<Values>({
     values: toValues(clinic),
@@ -89,6 +90,7 @@ export function GeneralSection({ clinic, canEdit, onSave }: Props) {
             disableClearable
             disabled={!canEdit}
             onChange={(_, value) => field.onChange(value)}
+            slotProps={{ popper: saveBarPopperProps }}
             renderInput={(params) => (
               <TextField
                 {...params}

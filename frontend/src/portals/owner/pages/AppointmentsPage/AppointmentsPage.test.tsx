@@ -155,7 +155,7 @@ describe('owner AppointmentsPage', { timeout: 20_000 }, () => {
     const rows = await screen.findAllByTestId('appointment-item');
     await user.click(within(rows[1]!).getByTestId('prepare-button'));
     const dialog = await screen.findByTestId('prep-dialog');
-    expect(within(dialog).getByTestId('demo-warning')).toHaveTextContent('Demo: prepared by AI');
+    expect(within(dialog).getByTestId('demo-warning')).toHaveTextContent('Demo: the tips are written by AI');
     expect(await within(dialog).findAllByTestId('prep-line')).toHaveLength(3);
     expect(dialog).toHaveTextContent('Max: Annual check-up');
     expect(asked).toEqual([upcomingCheckup.id]);
@@ -171,7 +171,9 @@ describe('owner AppointmentsPage', { timeout: 20_000 }, () => {
     const { user } = renderAppointments();
     const rows = await screen.findAllByTestId('appointment-item');
     await user.click(within(rows[0]!).getByTestId('prepare-button'));
-    expect(await screen.findByTestId('prep-error', {}, { timeout: 10_000 })).toHaveTextContent('unavailable');
+    expect(await screen.findByTestId('prep-error', {}, { timeout: 10_000 })).toHaveTextContent(
+      'could not be written',
+    );
   });
 
   it('offers a retry when appointments fail to load', async () => {

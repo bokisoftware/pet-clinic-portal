@@ -1,9 +1,10 @@
 import { cleanup, screen, within } from '@testing-library/react';
-import { HttpResponse } from 'msw';
+import { HttpResponse, http } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, setSession } from '../../../../auth/store';
 import { adminClinics } from '../../../../test-utils/admin-fixtures';
-import { adminUser } from '../../../../test-utils/fixtures';
+import { adminClinicList } from '../../../../test-utils/campaign-fixtures';
+import { adminUser, demoAdminUser } from '../../../../test-utils/fixtures';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
 import { OverviewPage } from './OverviewPage';
@@ -49,6 +50,31 @@ describe('admin OverviewPage', () => {
       expect.stringMatching(/^\/admin\/clinics\//),
     );
     expect(await within(cards.at(-1)!).findByText('No briefing right now.')).toBeInTheDocument();
+  });
+
+  it('shows a demo admin the briefing of the demo clinic without the sandbox note', async () => {
+    setSession('tok', demoAdminUser);
+    const sandbox = adminClinicList.filter((clinic) => clinic.id === demoAdminUser.clinicId);
+    server.use(
+      http.get('/api/v1/admin/clinics', () => HttpResponse.json(sandbox)),
+      http.get('/api/v1/admin/clinics/:id/briefing', ({ params }) =>
+        HttpResponse.json({
+          clinicId: params['id'],
+          clinicName: 'Riverside Vets',
+          generatedAt: '2026-10-28T09:00:00.000Z',
+          headline: 'A busy week.',
+          writtenBy: 'rules',
+          items: [],
+          facts: [],
+        }),
+      ),
+    );
+    renderRoute(<OverviewPage />);
+    const cards = await screen.findAllByTestId('clinic-briefing-card');
+    expect(cards).toHaveLength(1);
+    expect(await within(cards[0]!).findByText('A busy week.')).toBeInTheDocument();
+    expect(screen.queryByTestId('overview-sandbox-note')).not.toBeInTheDocument();
+    expect(screen.queryByText('No active clinics')).not.toBeInTheDocument();
   });
 
   it('handles no clinics and a failed load', async () => {

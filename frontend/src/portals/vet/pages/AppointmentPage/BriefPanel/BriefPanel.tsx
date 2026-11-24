@@ -22,6 +22,7 @@ import {
 import type { Props } from './BriefPanel.types';
 import { signed } from './BriefPanel.helpers';
 
+import { DotList } from '../../../../../components/DotList/DotList';
 export function BriefPanel({ appointment }: Props) {
   const path = { id: appointment.id };
   const brief = useQuery(getAppointmentBriefOptions({ path }));
@@ -74,13 +75,17 @@ export function BriefPanel({ appointment }: Props) {
                   {brief.data.lastWeight.trend === 'down' && <TrendingDownIcon className="muted" />}
                   {brief.data.lastWeight.trend === 'stable' && <TrendingFlatIcon className="muted" />}
                 </Stack>
-                <Typography variant="body2" className="muted">
-                  {brief.data.lastWeight.deltaKg !== null && (
-                    <Box component="span" data-testid="brief-weight-delta">
-                      {signed(brief.data.lastWeight.deltaKg)} since the previous weighing ·{' '}
-                    </Box>
-                  )}
-                  {formatDate(brief.data.lastWeight.occurredAt)}
+                <Typography variant="body2" component="div" className="muted">
+                  <DotList
+                    items={[
+                      brief.data.lastWeight.deltaKg !== null && (
+                        <Box component="span" data-testid="brief-weight-delta">
+                          {signed(brief.data.lastWeight.deltaKg)} since the previous weighing
+                        </Box>
+                      ),
+                      formatDate(brief.data.lastWeight.occurredAt),
+                    ]}
+                  />
                 </Typography>
               </Stack>
             ) : (
@@ -100,7 +105,7 @@ export function BriefPanel({ appointment }: Props) {
                     className="vaccination"
                     data-testid="brief-vaccination"
                   >
-                    <Typography variant="body1" className="vaccine">
+                    <Typography variant="body2" className="vaccine">
                       {vaccination.vaccine}
                     </Typography>
                     <StatusDot

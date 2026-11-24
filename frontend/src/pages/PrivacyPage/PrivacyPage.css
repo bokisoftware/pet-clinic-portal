@@ -6,7 +6,6 @@
   }
 
   .paragraph {
-    max-width: 68ch;
     color: var(--mui-palette-text-secondary);
   }
 }

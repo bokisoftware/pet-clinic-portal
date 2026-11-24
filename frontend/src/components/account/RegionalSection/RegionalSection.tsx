@@ -17,6 +17,7 @@ import { regionalField, toPreferencesBody, toValues } from './RegionalSection.he
 import { bodyResolver } from '../../../lib/bodyResolver';
 import { zUpdateMeBody } from '../../../api/generated/zod.gen';
 
+import { saveBarPopperProps } from '../../../lib/saveBarPopper';
 export function RegionalSection({ preferences, defaultTimeZone }: Props) {
   const update = useMutation({ ...updateMeMutation(), onSuccess: updateSessionUser });
   const showsTimeZone = defaultTimeZone !== undefined;
@@ -48,6 +49,7 @@ export function RegionalSection({ preferences, defaultTimeZone }: Props) {
               disableClearable
               getOptionLabel={(zone) => zone || `Clinic time (${defaultTimeZone})`}
               onChange={(_, value) => field.onChange(value)}
+              slotProps={{ listbox: { className: 'regional-zone-list' }, popper: saveBarPopperProps }}
               renderInput={(params) => (
                 <TextField
                   {...params}

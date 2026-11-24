@@ -1,5 +1,6 @@
 .period-toggle {
   .MuiToggleButton-root {
+    min-height: 34px;
     white-space: nowrap;
   }
 }

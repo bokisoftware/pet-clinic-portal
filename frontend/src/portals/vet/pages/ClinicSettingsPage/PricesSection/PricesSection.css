@@ -25,8 +25,11 @@
   @media (width <= 719px) {
     .price-row {
       flex-wrap: wrap;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--mui-palette-divider);
+    }
+
+    .price-row + .price-row {
+      padding-top: 12px;
+      border-top: 1px solid var(--mui-palette-divider);
     }
 
     .code,

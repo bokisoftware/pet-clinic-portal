@@ -42,6 +42,7 @@
   .shell-main {
     flex: 1 1 auto;
     min-width: 0;
+    padding-bottom: var(--save-bar-space, 0);
   }
 
   .shell-topbar {
@@ -92,12 +93,14 @@
     }
 
     .shell-sidebar .shell-account {
+      flex-direction: column;
       justify-content: center;
+      gap: 2px;
       padding: 8px 0;
     }
   }
 
-  @media (width <= 719px) {
+  @media (width <= 719px), (height <= 499px) and (width <= 1099px) {
     .shell-main {
       min-height: 100dvh;
     }
@@ -113,6 +116,12 @@
 
 .app-shell-drawer {
   width: min(300px, 84vw);
+
+  > .shell-sidebar-head {
+    border-bottom: 1px solid var(--mui-palette-divider);
+    margin-bottom: 4px;
+  }
+
   padding: 0 8px 8px;
   padding-bottom: calc(8px + env(safe-area-inset-bottom));
 

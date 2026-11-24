@@ -1,5 +1,5 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { HttpResponse } from 'msw';
+import { HttpResponse, http } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
@@ -11,7 +11,7 @@ import {
   sentCampaign,
   southCampaign,
 } from '../../../../test-utils/campaign-fixtures';
-import { adminUser, managerUser } from '../../../../test-utils/fixtures';
+import { adminUser, demoAdminUser, managerUser } from '../../../../test-utils/fixtures';
 import { setPhone } from '../../../../test-utils/media';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
@@ -95,6 +95,28 @@ describe('CampaignsPage', () => {
     await user.click(screen.getByRole('menuitem', { name: 'Sent' }));
     await waitFor(() => expect(screen.getAllByTestId('campaign-row')).toHaveLength(1));
     expect(queries.at(-1)?.get('status')).toBe('sent');
+  });
+
+  it('shows a demo admin the campaigns of the demo clinic with that clinic as the only filter', async () => {
+    setSession('tok', demoAdminUser);
+    server.use(
+      http.get('/api/v1/admin/clinics', () =>
+        HttpResponse.json(adminClinicList.filter((c) => c.id === demoAdminUser.clinicId)),
+      ),
+    );
+    const { user } = renderRoute(<CampaignsPage />, {
+      path: '/admin/campaigns',
+      userOptions: { delay: null },
+    });
+    const rows = await screen.findAllByTestId('campaign-row');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toHaveTextContent('Sandbox campaign');
+    const filter = screen.getByTestId('campaigns-clinic-filter');
+    expect(filter).toHaveTextContent('Clinic: Riverside Vets');
+    await user.click(filter);
+    expect(screen.queryByTestId('campaigns-clinic-filter-all')).not.toBeInTheDocument();
+    expect(screen.getAllByTestId('campaigns-clinic-filter-option')).toHaveLength(1);
+    expect(screen.queryByText('All clinics')).not.toBeInTheDocument();
   });
 
   it('shows a manager only their clinic without the clinic column or filter', async () => {

@@ -1,5 +1,5 @@
 .filter-menu {
-  min-height: 38px;
+  min-height: 40px;
   padding-inline: 14px 8px;
   border-radius: 999px;
   white-space: nowrap;
@@ -19,4 +19,8 @@
     border-color: var(--mui-palette-primary-main);
     background: rgb(var(--mui-palette-primary-mainChannel) / 14%);
   }
+}
+
+.filter-menu-list {
+  margin-top: 4px;
 }

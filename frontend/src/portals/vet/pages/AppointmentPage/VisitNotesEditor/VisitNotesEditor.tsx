@@ -4,7 +4,6 @@ import { useMutation } from '@tanstack/react-query';
 import Paper from '@mui/material/Paper';
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import Alert from '@mui/material/Alert';
 import { errorMessage, SAVE_FAILED } from '../../../../../api/problems';
 import { RefineNotePanel } from '../../../../../components/records/RefineNotePanel';
@@ -78,7 +77,7 @@ export function VisitNotesEditor({ appointment }: Props) {
       className="visit-notes-editor"
       data-testid="visit-notes-editor"
     >
-      <DemoWarning what="notes may go to AI" />
+      <DemoWarning what="drafts and refined notes are written by AI" />
       <TextField
         label="Raw notes"
         value={notes}
@@ -106,7 +105,6 @@ export function VisitNotesEditor({ appointment }: Props) {
       <div className="row">
         <DictationButton dictation={dictation} />
         <Button
-          startIcon={<AutoAwesomeIcon />}
           disabled={!notes.trim() || refining}
           onClick={() => {
             setRefining(true);
@@ -122,7 +120,7 @@ export function VisitNotesEditor({ appointment }: Props) {
           onClick={draftFromNotes}
           data-testid="draft-from-notes-button"
         >
-          {structure.isPending ? 'Reading the notes' : 'Draft from notes'}
+          {structure.isPending ? 'Drafting…' : 'Draft from notes'}
         </Button>
         {!draft && (
           <Button onClick={() => setDraft(EMPTY_DRAFT)} data-testid="write-visit-button">

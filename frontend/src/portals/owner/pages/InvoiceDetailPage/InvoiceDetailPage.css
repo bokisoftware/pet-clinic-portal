@@ -1,3 +1,9 @@
 .invoice-detail-page {
-  max-width: 880px;
+  @media (width >= 720px) {
+    .object-header .facts {
+      grid-template-columns: none;
+      grid-auto-columns: auto;
+      grid-auto-flow: column;
+    }
+  }
 }

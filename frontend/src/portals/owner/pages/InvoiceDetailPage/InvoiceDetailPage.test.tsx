@@ -80,7 +80,7 @@ describe('owner InvoiceDetailPage', () => {
     await waitFor(() => expect(screen.getByTestId('invoice-status')).toHaveTextContent('Paid'));
     expect(payBodies).toEqual([{ method: 'card' }]);
     expect(screen.queryByTestId('pay-invoice-button')).not.toBeInTheDocument();
-    expect(screen.getByText(/· card/)).toBeInTheDocument();
+    expect(screen.getByText('card')).toBeInTheDocument();
   });
 
   it('keeps the dialog open with the problem detail when the payment fails', async () => {

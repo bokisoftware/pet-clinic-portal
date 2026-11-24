@@ -10,7 +10,7 @@ export function MessagingWorkspace({ toolbar, list, thread }: Props) {
   const phone = usePhone();
   if (phone && thread) return <Stack className="messaging-workspace phone">{thread}</Stack>;
   return (
-    <Stack className={clsx('messaging-workspace', phone && 'phone')}>
+    <Stack className={clsx('messaging-workspace', phone ? 'phone' : 'fill')}>
       {toolbar && (
         <Stack direction="row" className="toolbar">
           {toolbar}

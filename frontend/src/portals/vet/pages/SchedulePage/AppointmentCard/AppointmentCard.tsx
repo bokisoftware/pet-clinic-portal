@@ -11,6 +11,7 @@ import { useClinicTimeZone } from '../../../../../lib/useClinicTimeZone';
 import type { Props } from './AppointmentCard.types';
 import { vetPath } from '../../../../../app/paths';
 
+import { DotList } from '../../../../../components/DotList/DotList';
 export function AppointmentCard({ appointment }: Props) {
   const timeZone = useClinicTimeZone();
   return (
@@ -46,7 +47,7 @@ export function AppointmentCard({ appointment }: Props) {
           {appointment.petName} <span className="species">({appointment.petSpecies})</span>
         </Typography>
         <Typography className="meta" variant="body2">
-          {appointment.ownerDisplayName} · {appointment.vetDisplayName}
+          <DotList items={[appointment.ownerDisplayName, appointment.vetDisplayName]} />
         </Typography>
         <Typography className="reason" variant="body2">
           {appointment.reason}

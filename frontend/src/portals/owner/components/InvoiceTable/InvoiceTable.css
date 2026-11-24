@@ -1,4 +1,12 @@
 .invoice-table {
+  .MuiTableCell-root:first-child {
+    padding-left: 20px;
+  }
+
+  .MuiTableCell-root:last-child {
+    padding-right: 20px;
+  }
+
   .amount {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;

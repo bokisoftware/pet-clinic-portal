@@ -1,8 +1,17 @@
 .clinic-actions {
+  flex-wrap: nowrap;
   align-items: center;
   gap: 8px;
 
+  .open-portal {
+    flex: none;
+    white-space: nowrap;
+  }
+
   .more {
+    width: 36px;
+    height: 36px;
+    padding: 0;
     border: 1px solid var(--mui-palette-divider);
     background: var(--mui-palette-background-paper);
   }

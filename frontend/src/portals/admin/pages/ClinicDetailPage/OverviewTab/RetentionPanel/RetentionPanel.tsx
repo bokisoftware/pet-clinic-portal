@@ -25,7 +25,7 @@ export function RetentionPanel({ clinicId }: Props) {
   return (
     <OverviewPanel
       className="retention-panel"
-      title="Lapsed clients"
+      title="Lapsed owners"
       aside={
         summary && summary.lapsedRate !== null
           ? `${summary.lapsedClients} of ${summary.activeClients + summary.lapsedClients}`

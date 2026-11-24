@@ -8,6 +8,8 @@ import TextField from '@mui/material/TextField';
 import type { Props } from './QuestionComposer.types';
 import { EXAMPLES } from './QuestionComposer.constants';
 
+import Typography from '@mui/material/Typography';
+import clsx from 'clsx';
 export function QuestionComposer({ busy, onAsk }: Props) {
   const [question, setQuestion] = useState('');
 
@@ -23,7 +25,10 @@ export function QuestionComposer({ busy, onAsk }: Props) {
   }
 
   return (
-    <Paper variant="outlined" className="question-composer">
+    <Paper variant="outlined" component="section" className="question-composer">
+      <Typography variant="h6" component="h2" className="title">
+        Ask a question
+      </Typography>
       <form
         className="row"
         onSubmit={(event: FormEvent) => {
@@ -38,7 +43,7 @@ export function QuestionComposer({ busy, onAsk }: Props) {
           maxRows={6}
           fullWidth
           value={question}
-          placeholder="Ask a question about the data"
+          placeholder="Ask about the data"
           onChange={(event) => setQuestion(event.target.value)}
           onKeyDown={onKeyDown}
           slotProps={{
@@ -56,7 +61,10 @@ export function QuestionComposer({ busy, onAsk }: Props) {
           disabled={busy || !question.trim()}
           data-testid="analytics-ask-button"
         >
-          {busy ? 'Working' : 'Ask'}
+          <span className="ask-labels">
+            <span className={clsx('ask-label', busy && 'hidden')}>Ask</span>
+            <span className={clsx('ask-label', !busy && 'hidden')}>Loading</span>
+          </span>
         </Button>
       </form>
       <Stack direction="row" className="examples">

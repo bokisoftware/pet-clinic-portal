@@ -73,7 +73,8 @@ describe('BillingPage', () => {
   it('shows outstanding totals for six months and the first page of invoices linked to the patient', async () => {
     renderRoute(<BillingPage />, { path: '/clinic/billing' });
     expect(await screen.findByTestId('outstanding-total')).toHaveTextContent('250.00');
-    expect(screen.getByText(/Issued .*1,200\.00 · Paid .*950\.00/)).toBeInTheDocument();
+    expect(screen.getByText(/Issued .*1,200\.00/)).toBeInTheDocument();
+    expect(screen.getByText(/Paid .*950\.00/)).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Issued and paid revenue per month' }).children).toHaveLength(2);
     const summaryQuery = queries.find((q) => q.has('from'));
     expect(summaryQuery?.get('from')).toBe('2026-01-01');

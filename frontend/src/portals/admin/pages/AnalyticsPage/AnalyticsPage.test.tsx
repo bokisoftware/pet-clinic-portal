@@ -1,5 +1,5 @@
-import { screen, waitFor, within } from '@testing-library/react';
-import { HttpResponse } from 'msw';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import { HttpResponse, http } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, setSession } from '../../../../auth/store';
 import { toShortId } from '../../../../lib/ids';
@@ -11,7 +11,9 @@ import {
   answer,
   northPaws,
 } from '../../../../test-utils/admin-fixtures';
-import { adminUser } from '../../../../test-utils/fixtures';
+import { adminClinicList } from '../../../../test-utils/campaign-fixtures';
+import { adminUser, demoAdminUser } from '../../../../test-utils/fixtures';
+import { clientTicks } from '../../../../lib/scenarios';
 import { setPhone } from '../../../../test-utils/media';
 import { server } from '../../../../test-utils/msw';
 import { renderRoute } from '../../../../test-utils/router';
@@ -104,6 +106,27 @@ describe('AnalyticsPage', () => {
     expect(asked).toEqual([
       { question: 'How many appointments were completed this month?', clinicId: northPaws.id },
     ]);
+  });
+
+  it('keeps a demo admin on the demo clinic and ticks the question off', async () => {
+    setSession('tok', demoAdminUser);
+    const sandbox = adminClinicList.filter((clinic) => clinic.id === demoAdminUser.clinicId);
+    server.use(http.get('/api/v1/admin/clinics', () => HttpResponse.json(sandbox)));
+    const { user } = renderPage();
+    const filter = screen.getByTestId('analytics-clinic-filter');
+    await waitFor(() => expect(filter).toHaveTextContent('Clinic: Riverside Vets'));
+    await waitFor(() => expect(dashboardQueries.at(-1)).toContain(`clinicId=${demoAdminUser.clinicId}`));
+    await user.type(screen.getByTestId('analytics-question-input'), 'How many completed?');
+    await user.click(screen.getByTestId('analytics-ask-button'));
+    const entry = await screen.findByTestId('analytics-entry');
+    await within(entry).findByTestId('analytics-answer');
+    expect(entry).toHaveTextContent('Riverside Vets');
+    expect(entry).not.toHaveTextContent('All clinics');
+    expect(asked).toEqual([{ question: 'How many completed?', clinicId: demoAdminUser.clinicId }]);
+    expect(clientTicks()['admin.asked']).toBe(true);
+    await user.click(filter);
+    expect(screen.queryByTestId('analytics-clinic-filter-all')).not.toBeInTheDocument();
+    cleanup();
   });
 
   it('sends with Enter but not with Shift+Enter', async () => {

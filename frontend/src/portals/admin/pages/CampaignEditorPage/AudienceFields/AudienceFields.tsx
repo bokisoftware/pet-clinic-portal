@@ -81,7 +81,7 @@ export function AudienceFields({ values, onChange, error }: Props) {
         </TextField>
         <TextField
           select
-          label="Upcoming visit"
+          label="Upcoming appointment"
           value={values.upcomingAppointment}
           onChange={(event) =>
             onChange({ upcomingAppointment: oneOf(TRI_STATES, event.target.value) ?? 'any' })

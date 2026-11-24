@@ -41,9 +41,9 @@ export function PrepDialog({ appointment, timeZone, onClose }: Props) {
             at {formatTime(appointment.startsAt, timeZone)}
           </Typography>
         )}
-        <DemoWarning what="prepared by AI" />
+        <DemoWarning what="the tips are written by AI" />
         {prep.isPending && (
-          <div className="loading" aria-label="Preparing your checklist">
+          <div className="loading" aria-label="Loading tips">
             <Skeleton variant="text" width="90%" />
             <Skeleton variant="text" width="75%" />
             <Skeleton variant="text" width="85%" />
@@ -51,7 +51,7 @@ export function PrepDialog({ appointment, timeZone, onClose }: Props) {
         )}
         {prep.isError && (
           <div className="retry" data-testid="prep-error">
-            <Typography variant="body2">The checklist is unavailable right now.</Typography>
+            <Typography variant="body2">Preparation tips could not be written. Try again.</Typography>
             <Button size="small" onClick={() => void prep.refetch()}>
               Retry
             </Button>

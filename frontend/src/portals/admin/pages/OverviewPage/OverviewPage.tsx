@@ -8,16 +8,19 @@ import { ClinicBriefingCard } from './ClinicBriefingCard';
 import { useQuery } from '@tanstack/react-query';
 import { listAllClinicsOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 
+import { shownClinic, useDemoClinic } from '../../scope';
 export function OverviewPage() {
   const clinics = useQuery(listAllClinicsOptions());
-  const active = (clinics.data ?? []).filter((clinic) => clinic.isActive && !clinic.demoSandbox);
-  const sandboxes = (clinics.data ?? []).filter((clinic) => clinic.demoSandbox).length;
+  const demoClinic = useDemoClinic();
+  const shown = shownClinic(demoClinic);
+  const active = (clinics.data ?? []).filter((clinic) => clinic.isActive && shown(clinic));
+  const sandboxes = demoClinic ? 0 : (clinics.data ?? []).filter((clinic) => clinic.demoSandbox).length;
   return (
     <Box component="section" className="overview-page" data-testid="admin-overview-page">
       <PageHeader title="Overview" />
       {sandboxes > 0 && (
         <Typography variant="body2" className="note" data-testid="overview-sandbox-note">
-          {sandboxes} demo sandbox clinics are left out of the overview.
+          {sandboxes} demo clinics are left out of the overview.
         </Typography>
       )}
       <QueryView

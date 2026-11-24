@@ -1,7 +1,5 @@
 .settings-tab {
   gap: 16px;
-  max-width: 880px;
-  padding-bottom: 72px;
 
   &.hidden {
     display: none;

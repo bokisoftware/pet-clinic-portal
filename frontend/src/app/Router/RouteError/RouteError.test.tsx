@@ -18,7 +18,7 @@ describe('RouteError', () => {
       { errorElement: <RouteError />, children: [{ path: '/', Component: Broken }] },
     ]);
     render(<RouterProvider router={router} />);
-    expect(await screen.findByTestId('route-error')).toHaveTextContent('Something went wrong');
+    expect(await screen.findByTestId('route-error')).toHaveTextContent('This page could not be shown');
     expect(screen.getByTestId('route-error-reload')).toBeInTheDocument();
     expect(tracking.reportError).toHaveBeenCalledWith(expect.objectContaining({ message: 'render failed' }));
   });

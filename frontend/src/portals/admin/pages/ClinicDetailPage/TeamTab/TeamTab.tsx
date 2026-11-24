@@ -166,7 +166,7 @@ export function TeamTab({ clinic }: Props) {
       <ConfirmDialog
         open={removing !== null}
         title={`Deactivate ${removing?.displayName ?? ''}?`}
-        message="Their open appointments are cancelled and they can no longer sign in."
+        message="Their open appointments are cancelled and they can no longer log in."
         confirmLabel="Deactivate"
         busy={deactivate.isPending}
         error={deactivate.error}

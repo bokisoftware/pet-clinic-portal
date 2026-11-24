@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import './ClinicDetailPage.css';
 import { QueryView } from '../../../../components/ui/QueryView';
 import Box from '@mui/material/Box';
@@ -24,6 +25,7 @@ import { TABS } from './ClinicDetailPage.constants';
 import { adminPath } from '../../../../app/paths';
 import { ownerPath } from '../../../../app/paths';
 
+import { markScenarioStep } from '../../../../lib/scenarios';
 export function ClinicDetailPage() {
   function factsOf(clinic: Clinic): ObjectFact[] {
     const today = clinic.openingHours[todayKey(clinic.timezone)];
@@ -52,6 +54,12 @@ export function ClinicDetailPage() {
   const clinics = useQuery(listAllClinicsOptions());
   const tab = useTab(TABS);
   const clinic = clinics.data?.find((candidate) => candidate.id === clinicId);
+  const found = clinic !== undefined;
+
+  useEffect(() => {
+    if (found && tab === 'team') markScenarioStep('admin.team');
+    if (found && tab === 'settings') markScenarioStep('admin.settings');
+  }, [found, tab]);
 
   return (
     <section className="clinic-detail-page" data-testid="clinic-detail-page">

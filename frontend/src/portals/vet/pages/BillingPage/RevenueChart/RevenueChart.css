@@ -1,12 +1,23 @@
 .revenue-chart {
-  align-items: stretch;
-  gap: 8px;
-  height: 160px;
+  gap: 12px;
+
+  .months {
+    align-items: stretch;
+    gap: 8px;
+    height: 160px;
+  }
 
   .month {
     flex: 1 1 0;
     min-width: 0;
     gap: 6px;
+    border-radius: 4px;
+    cursor: default;
+
+    &:focus-visible {
+      outline: 2px solid var(--mui-palette-primary-main);
+      outline-offset: -2px;
+    }
   }
 
   .bars {
@@ -39,5 +50,30 @@
   .label {
     color: var(--mui-palette-text-secondary);
     text-align: center;
+  }
+
+  .legend {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .key {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+
+  .hint {
+    color: var(--mui-palette-text-secondary);
   }
 }

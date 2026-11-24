@@ -66,7 +66,7 @@ export function HomePage() {
             to={ownerPath.book(clinicSlug)}
             data-testid="home-book-button"
           >
-            Book a visit
+            Book appointment
           </Button>
         }
       />

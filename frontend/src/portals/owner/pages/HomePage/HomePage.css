@@ -6,17 +6,21 @@
   .pets {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-    gap: 12px;
+    grid-auto-rows: 1fr;
+    gap: 20px;
   }
 
   .columns {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 20px;
-    align-items: start;
   }
 
   @media (width <= 959px) {
+    .pets {
+      gap: 12px;
+    }
+
     .columns {
       grid-template-columns: minmax(0, 1fr);
     }

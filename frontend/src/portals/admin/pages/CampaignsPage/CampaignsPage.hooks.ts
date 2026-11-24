@@ -9,6 +9,7 @@ import { useAuth } from '../../../../auth/useAuth';
 import { CAMPAIGN_STATUSES, campaignsBase, isEditable } from '../../../../lib/campaigns';
 import { toShortId, toUuid } from '../../../../lib/ids';
 
+import { shownClinic, useDemoClinic } from '../../scope';
 export function useCampaignList() {
   const { user } = useAuth();
   const admin = user?.role === 'admin';
@@ -18,7 +19,8 @@ export function useCampaignList() {
   const clinicParam = params.get('clinic');
   const statusParam = params.get('status');
   const status: CampaignStatus | undefined = CAMPAIGN_STATUSES.find((candidate) => candidate === statusParam);
-  const realClinics = (clinics.data ?? []).filter((clinic) => !clinic.demoSandbox);
+  const demoClinic = useDemoClinic();
+  const realClinics = (clinics.data ?? []).filter(shownClinic(demoClinic));
   const realIds = new Set(realClinics.map((clinic) => clinic.id));
   const clinicId = admin && clinicParam ? toUuid(clinicParam) : undefined;
   const campaigns = useQuery({
@@ -33,6 +35,7 @@ export function useCampaignList() {
     campaigns,
     rows: (campaigns.data ?? []).filter((campaign) => !admin || realIds.has(campaign.clinicId)),
     realClinics,
+    demoClinic,
     loading: campaigns.isPending || (admin && clinics.isPending),
     failed: campaigns.isError || clinics.isError,
     filtered: Boolean(status || clinicId),

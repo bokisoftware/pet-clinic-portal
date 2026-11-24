@@ -7,7 +7,6 @@ import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { getClinicBriefing } from '../../../../../../api/generated';
 import { ErrorState } from '../../../../../../components/ui/ErrorState';
@@ -40,7 +39,6 @@ export function BriefingPanel({ clinicId }: Props) {
     <Paper variant="outlined" component="section" className="briefing-panel" data-testid="briefing-panel">
       <Stack direction="row" className="head">
         <Typography variant="h6" component="h2" className="title">
-          <AutoAwesomeIcon className="ai-mark" fontSize="inherit" />
           This week
         </Typography>
         <Button
@@ -61,7 +59,10 @@ export function BriefingPanel({ clinicId }: Props) {
         </Stack>
       )}
       {query.isError && (
-        <ErrorState message="The briefing could not be written." onRetry={() => void query.refetch()} />
+        <ErrorState
+          message="The briefing could not be written. Try again."
+          onRetry={() => void query.refetch()}
+        />
       )}
       {briefing && !refresh.isPending && (
         <>

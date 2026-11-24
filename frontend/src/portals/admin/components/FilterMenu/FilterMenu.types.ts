@@ -5,5 +5,6 @@ export type Props = {
   label: string;
   options: FilterOption[];
   allLabel?: string;
+  fixed?: boolean;
   testId: string;
 };

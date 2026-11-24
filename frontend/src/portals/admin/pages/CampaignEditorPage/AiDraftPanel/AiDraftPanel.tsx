@@ -3,7 +3,6 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { DemoWarning } from '../../../../../components/ui/DemoWarning';
 import { MAX_GOAL_LENGTH } from '../CampaignEditorPage.constants';
 import type { Props } from './AiDraftPanel.types';
@@ -11,7 +10,7 @@ import type { Props } from './AiDraftPanel.types';
 export function AiDraftPanel({ goal, onGoal, onDraft, drafting, error }: Props) {
   return (
     <Stack className="ai-draft-panel">
-      <DemoWarning what="the goal is sent to an AI model" />
+      <DemoWarning what="the draft is written by AI" />
       <Stack direction="row" className="row">
         <TextField
           className="goal"
@@ -30,12 +29,11 @@ export function AiDraftPanel({ goal, onGoal, onDraft, drafting, error }: Props) 
         />
         <Button
           className="draft"
-          startIcon={<AutoAwesomeIcon fontSize="small" />}
           onClick={onDraft}
           disabled={!goal.trim() || drafting}
           data-testid="campaign-draft-button"
         >
-          {drafting ? 'Writing a draft' : 'Draft with AI'}
+          {drafting ? 'Drafting…' : 'Draft with AI'}
         </Button>
       </Stack>
       {error && (

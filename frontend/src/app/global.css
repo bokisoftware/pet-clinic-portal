@@ -56,7 +56,7 @@ input:-webkit-autofill:focus {
   --sidebar-rail: 60px;
 }
 
-@media (width <= 719px) {
+@media (width <= 719px), (height <= 499px) and (width <= 1099px) {
   :root {
     --page-pad: 16px;
   }
@@ -64,4 +64,21 @@ input:-webkit-autofill:focus {
   .table-scroll .MuiTableCell-root {
     white-space: nowrap;
   }
+}
+
+.MuiAutocomplete-root,
+.MuiFormControl-root {
+  scroll-margin-top: calc(var(--topbar-height) + var(--demo-banner-height, 0px) + 16px);
+}
+
+.select-menu-paper {
+  margin-top: 4px;
+}
+
+p,
+li,
+.MuiTypography-root,
+.MuiChip-label,
+.MuiAlert-message {
+  text-wrap: pretty;
 }

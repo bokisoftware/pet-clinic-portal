@@ -9,9 +9,9 @@ import { describeAge, sexLabel, speciesLabel } from '../../../../lib/pets';
 import type { Props } from './PetCard.types';
 import { ownerPath } from '../../../../app/paths';
 
+import { DotList } from '../../../../components/DotList/DotList';
 export function PetCard({ pet }: Props) {
   const { clinicSlug = '' } = useParams();
-  const kind = [speciesLabel(pet.species), pet.breed].filter(Boolean).join(' · ');
   const facts = [sexLabel(pet.sex), describeAge(pet.birthDate)].filter(Boolean).join(' · ');
   return (
     <Card className="pet-card" data-testid="pet-item">
@@ -27,7 +27,7 @@ export function PetCard({ pet }: Props) {
             {pet.name}
           </Typography>
           <Typography className="line kind" variant="body2">
-            {kind}
+            <DotList items={[speciesLabel(pet.species), pet.breed]} />
           </Typography>
           {facts && (
             <Typography className="line" variant="body2" noWrap>

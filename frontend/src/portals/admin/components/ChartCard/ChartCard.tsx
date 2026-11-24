@@ -16,6 +16,7 @@ import clsx from 'clsx';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import type { Props } from './ChartCard.types';
 
+import { keepUnitsTogether } from '../../text/keepTogether';
 export function ChartCard({
   figure,
   title,
@@ -43,12 +44,12 @@ export function ChartCard({
           </Typography>
           {aside && (
             <Typography variant="body2" className="aside">
-              {aside}
+              {keepUnitsTogether(aside)}
             </Typography>
           )}
         </Stack>
         {!empty && (
-          <Tooltip title={toggleLabel}>
+          <Tooltip title={toggleLabel} placement="left">
             <IconButton
               size="small"
               aria-label={toggleLabel}

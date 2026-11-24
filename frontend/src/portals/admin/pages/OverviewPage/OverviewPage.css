@@ -1,4 +1,8 @@
 .overview-page {
+  .page-header .row {
+    min-height: 36px;
+  }
+
   .note {
     margin-bottom: 12px;
     color: var(--mui-palette-text-secondary);

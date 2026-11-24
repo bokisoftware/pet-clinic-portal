@@ -24,6 +24,7 @@ import { STATUS_OPTIONS } from './KnowledgePage.constants';
 import { articleHref, speciesText } from './KnowledgePage.helpers';
 import { adminPath } from '../../../../app/paths';
 
+import { keepHyphenated } from '../../../../lib/text';
 export function KnowledgePage() {
   const articles = useQuery(listKnowledgeArticlesOptions());
   const clinics = useQuery(listAllClinicsOptions());
@@ -57,7 +58,7 @@ export function KnowledgePage() {
           onClick={(event) => event.stopPropagation()}
           data-testid="article-title"
         >
-          {article.title}
+          {keepHyphenated(article.title)}
         </Link>
       ),
     },

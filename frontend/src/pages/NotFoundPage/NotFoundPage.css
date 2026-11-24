@@ -1,7 +1,5 @@
 .not-found-page {
-  padding-top: 64px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  align-items: flex-start;
+  .title {
+    margin-bottom: 4px;
+  }
 }

@@ -68,7 +68,10 @@ describe('owner PetListPage', { timeout: 20_000 }, () => {
     renderPets();
     const cards = await screen.findAllByTestId('pet-item');
     expect(cards).toHaveLength(2);
-    expect(cards[0]).toHaveTextContent('Dog · Labrador');
+    expect([...cards[0]!.querySelectorAll('.kind .dot-list-item')].map((item) => item.textContent)).toEqual([
+      'Dog',
+      'Labrador',
+    ]);
     expect(cards[0]).toHaveTextContent('Male');
     expect(screen.getAllByTestId('pet-link')[0]).toHaveAttribute(
       'href',

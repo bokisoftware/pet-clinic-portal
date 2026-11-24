@@ -32,7 +32,7 @@ export function AnswerCard({ entry, clinicName }: Props) {
           {entry.answer.answer}
         </Typography>
       ) : (
-        <LinearProgress className="progress" aria-label="Working it out" />
+        <LinearProgress className="progress" aria-label="Loading answer" />
       )}
       {toolCalls.length > 0 && (
         <Stack className="trace">

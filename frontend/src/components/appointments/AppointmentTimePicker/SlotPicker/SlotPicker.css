@@ -17,17 +17,18 @@
   }
 
   .slot {
+    min-width: 0;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
-  @media (width <= 719px) {
+  @media (width <= 719px), (height <= 499px) and (width <= 1099px) {
     .grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
     }
 
     .slot {
-      padding-inline: 0;
+      padding-inline: 6px;
     }
   }
 }

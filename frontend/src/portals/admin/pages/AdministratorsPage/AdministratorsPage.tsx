@@ -89,7 +89,8 @@ export function AdministratorsPage() {
             onClick={adding.show}
             data-testid="grant-admin-button"
           >
-            Add administrator
+            <span className="label-full">Add administrator</span>
+            <span className="label-short">Add</span>
           </Button>
         }
       />

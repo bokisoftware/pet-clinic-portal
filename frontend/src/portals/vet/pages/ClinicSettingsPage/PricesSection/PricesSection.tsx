@@ -47,7 +47,12 @@ export function PricesSection({ canEdit }: Props) {
         canEdit && (
           <Button
             startIcon={<AddIcon />}
-            onClick={() => rows.append({ code: '', name: '', price: '0.00' })}
+            onClick={() =>
+              rows.append(
+                { code: '', name: '', price: '0.00' },
+                { focusName: `items.${rows.fields.length}.name` },
+              )
+            }
             data-testid="add-price-button"
           >
             Add item

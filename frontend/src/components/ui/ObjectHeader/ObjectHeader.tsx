@@ -3,10 +3,12 @@ import Link from '@mui/material/Link';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import clsx from 'clsx';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { Link as RouterLink } from 'react-router';
 import type { Props } from './ObjectHeader.types';
 
+import Box from '@mui/material/Box';
 export function ObjectHeader({ avatar, title, badges, facts, actions, back, tabs, testId }: Props) {
   return (
     <Paper variant="outlined" className="object-header" data-testid={testId}>
@@ -26,9 +28,9 @@ export function ObjectHeader({ avatar, title, badges, facts, actions, back, tabs
             {badges}
           </Stack>
           {facts && facts.length > 0 && (
-            <Stack direction="row" component="dl" className="facts">
+            <Box component="dl" className="facts">
               {facts.map((fact) => (
-                <Stack key={fact.label} className="fact">
+                <Stack key={fact.label} className={clsx('fact', fact.wide && 'wide', fact.className)}>
                   <Typography component="dt" variant="caption" className="fact-label">
                     {fact.label}
                   </Typography>
@@ -37,7 +39,7 @@ export function ObjectHeader({ avatar, title, badges, facts, actions, back, tabs
                   </Typography>
                 </Stack>
               ))}
-            </Stack>
+            </Box>
           )}
         </Stack>
         {actions && (

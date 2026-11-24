@@ -13,10 +13,6 @@
     color: var(--mui-palette-text-secondary);
   }
 
-  .ai-mark {
-    color: var(--mui-palette-secondary-main);
-  }
-
   .lines {
     margin: 0;
     padding-left: 18px;

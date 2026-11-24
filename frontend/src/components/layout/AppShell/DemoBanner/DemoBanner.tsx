@@ -4,6 +4,7 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import SwapIcon from '@mui/icons-material/SwapHorizOutlined';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import HelpIcon from '@mui/icons-material/HelpOutlineOutlined';
 import { useLocation, useNavigate } from 'react-router';
 import { homeFor } from '../../../../auth/store';
@@ -13,9 +14,10 @@ import { EventsPanel } from './EventsPanel';
 import { ScenariosPanel } from './ScenariosPanel';
 import { usePhone } from '../../../../lib/usePhone';
 import type { DemoRole, Portal } from '../../../../api/generated';
-import { SWITCH_LABELS } from './DemoBanner.constants';
+import { roleLabel } from './DemoBanner.constants';
 import { useDemoSession, usePublishedHeight } from './DemoBanner.hooks';
 import { HelpMenu } from './HelpMenu';
+import { RoleMenu } from './RoleMenu';
 import { aiLabel } from './DemoBanner.helpers';
 
 export function DemoBanner() {
@@ -28,22 +30,25 @@ export function DemoBanner() {
   const [scenarios, setScenarios] = useState(false);
   const [events, setEvents] = useState(false);
   const [help, setHelp] = useState<HTMLElement | null>(null);
+  const [roles, setRoles] = useState<HTMLElement | null>(null);
   const { pathname } = useLocation();
   const phone = usePhone();
   const root = useRef<HTMLElement | null>(null);
   usePublishedHeight(root, demo);
 
   useEffect(() => {
-    if (user?.demo) markRoute(pathname);
-  }, [pathname, user?.demo]);
+    if (user?.demo) markRoute(pathname, user.role);
+  }, [pathname, user?.demo, user?.role]);
 
   if (!user?.demo) return null;
 
   const portal: Portal = user.role;
-  const target: DemoRole = user.role === 'owner' ? 'vet' : 'owner';
+  const current: DemoRole = user.role;
   const ai = switchFailed ? 'Switching failed. Try again.' : aiLabel(session.data);
 
-  async function onSwitch() {
+  async function onSwitch(target: DemoRole) {
+    setRoles(null);
+    if (target === current) return;
     setSwitching(true);
     setSwitchFailed(false);
     try {
@@ -87,14 +92,24 @@ export function DemoBanner() {
         <Button
           variant="outlined"
           size="small"
-          startIcon={<SwapIcon />}
-          onClick={() => void onSwitch()}
+          startIcon={phone ? undefined : <SwapIcon />}
+          endIcon={<ArrowDropDownIcon />}
+          onClick={(event) => setRoles(event.currentTarget)}
           disabled={switching}
+          aria-haspopup="menu"
+          aria-expanded={roles !== null}
+          aria-label={`Viewing as: ${roleLabel(current)}. Switch roles`}
           data-testid="demo-switch-button"
         >
-          {phone ? SWITCH_LABELS[target].short : SWITCH_LABELS[target].full}
+          {phone ? roleLabel(current) : `Viewing as: ${roleLabel(current)}`}
         </Button>
       </Stack>
+      <RoleMenu
+        anchor={roles}
+        current={current}
+        onClose={() => setRoles(null)}
+        onChoose={(role) => void onSwitch(role)}
+      />
       <HelpMenu
         anchor={help}
         portal={portal}

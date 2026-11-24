@@ -64,7 +64,8 @@ describe('owner HomePage', () => {
     renderHome();
     const due = await screen.findAllByTestId('vaccination-item');
     expect(due.map((item) => item.getAttribute('data-state'))).toEqual(['overdue', 'due']);
-    expect(due[0]).toHaveTextContent('Pepper · Feline flu');
+    expect(due[0]).toHaveTextContent('Pepper');
+    expect(due[0]).toHaveTextContent('Feline flu');
     expect(within(due[0]!).getByTestId('book-vaccination-button')).toHaveAttribute(
       'href',
       `/portal/north-paws/appointments/new?petId=${toShortId(pepperPet.id)}&reason=Feline+flu+vaccination`,

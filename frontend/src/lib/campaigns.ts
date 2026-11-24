@@ -68,11 +68,11 @@ export function campaignErrorMessage(error: unknown, fallback: string): string {
     case 403:
       return 'Only clinic managers and administrators can run campaigns.';
     case 404:
-      return 'This campaign was not found. It may have been removed or belong to another clinic.';
+      return "This campaign doesn't exist or isn't in your clinic.";
     case 409:
       return 'This campaign has already gone out, was cancelled, or changed meanwhile. Reload the page to see where it stands.';
     case 422:
-      return 'No pet owners match this audience, so there is nobody to send it to. Widen the audience and try again.';
+      return 'No pet owners match this audience. Widen it and try again.';
     case 429:
       return 'This demo has sent as many campaigns as it may. Start a new demo to send more.';
     case 502:

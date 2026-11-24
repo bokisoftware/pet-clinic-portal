@@ -24,6 +24,8 @@ import { toShortId } from '../../../../../lib/ids';
 import { noticeOf } from '../../../../../lib/navigationNotice';
 import { useDebouncedValue } from '../../../../../lib/useDebouncedValue';
 import { useLeaveGuard } from '../../../../../lib/useLeaveGuard';
+import { markScenarioStep } from '../../../../../lib/scenarios';
+import { shownClinic, useDemoClinic } from '../../../scope';
 import {
   audienceInput,
   audienceKey,
@@ -217,6 +219,7 @@ export function useSchedule(data: CampaignResponse | undefined, form: CampaignFo
 }
 
 export function useCampaignSend({ data, form, saving, base }: SendDeps) {
+  const admin = useAuth().user?.role === 'admin';
   const sendCampaign = useMutation(sendCampaignMutation());
   const cancel = useMutation(cancelCampaignMutation());
   const test = useMutation({ ...sendCampaignTestMutation(), meta: NO_REFRESH });
@@ -239,7 +242,10 @@ export function useCampaignSend({ data, form, saving, base }: SendDeps) {
       sendCampaign.mutate(
         { path: { id: current.id }, body: { scheduledAt } },
         {
-          onSuccess: (result) => saving.leave(`${base}/${toShortId(result.id)}`),
+          onSuccess: (result) => {
+            if (admin) markScenarioStep('admin.campaign.sent');
+            saving.leave(`${base}/${toShortId(result.id)}`);
+          },
           onError: saving.fail('Sending failed. Try again.'),
         },
       ),
@@ -337,6 +343,7 @@ export function useCampaignEditor(data: CampaignResponse | undefined) {
   const base = campaignsBase(user);
   const [params] = useSearchParams();
   const clinics = useQuery({ ...listAllClinicsOptions(), enabled: admin });
+  const demoClinic = useDemoClinic();
   const ownClinic = useQuery({
     ...getClinicOptions({ path: { slug: user?.clinicSlug ?? '' } }),
     enabled: !admin && Boolean(user?.clinicSlug),
@@ -344,7 +351,11 @@ export function useCampaignEditor(data: CampaignResponse | undefined) {
   const sync = useAudienceSync(data);
   const form = useCampaignValues(
     data,
-    initialClinicOf(admin, params.get('clinic'), user?.clinicId),
+    initialClinicOf(
+      admin,
+      params.get('clinic') ?? (demoClinic ? toShortId(demoClinic) : null),
+      user?.clinicId,
+    ),
     sync.schedule,
   );
   const audience = useAudiencePreview(data, form.values);
@@ -366,7 +377,7 @@ export function useCampaignEditor(data: CampaignResponse | undefined) {
     isNew: data === undefined,
     admin,
     base,
-    clinics: (clinics.data ?? []).filter((clinic) => !clinic.demoSandbox && clinic.isActive),
+    clinics: (clinics.data ?? []).filter((clinic) => shownClinic(demoClinic)(clinic) && clinic.isActive),
     clinicName,
     form,
     audienceError: sync.error,

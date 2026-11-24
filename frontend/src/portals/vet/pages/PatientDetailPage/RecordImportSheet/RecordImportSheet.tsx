@@ -93,7 +93,7 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
       testId="record-import-sheet"
     >
       <Stack className="body">
-        <DemoWarning what="documents are read by AI" />
+        <DemoWarning what="the records are written by AI" />
         <FilePicker
           file={file}
           busy={busy}
@@ -101,7 +101,7 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
           onPick={pick}
           onSample={() => void loadSample()}
         />
-        {extract.isPending && <LinearProgress aria-label="Reading the document" />}
+        {extract.isPending && <LinearProgress aria-label="Extracting records…" />}
         {extraction && (
           <ImportCandidates
             extraction={extraction}

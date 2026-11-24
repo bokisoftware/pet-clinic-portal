@@ -3,6 +3,8 @@ export type TourStep = {
   title: string;
   body: string;
   inMenu?: boolean;
+  demoBody?: string;
   demoOnly?: boolean;
+  realOnly?: boolean;
   managerOnly?: boolean;
 };

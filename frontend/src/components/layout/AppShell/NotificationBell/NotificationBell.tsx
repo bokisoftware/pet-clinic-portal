@@ -65,7 +65,10 @@ export function NotificationBell() {
         anchorEl={anchor}
         open={anchor !== null}
         onClose={close}
-        slotProps={{ paper: { className: 'notification-bell-paper' }, list: { ...MENU_TEST_ID } }}
+        slotProps={{
+          paper: { className: 'notification-bell-paper' },
+          list: { ...MENU_TEST_ID, disablePadding: true },
+        }}
       >
         <NotificationList
           items={items}

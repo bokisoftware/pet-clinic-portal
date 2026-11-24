@@ -17,10 +17,6 @@
     gap: 8px;
   }
 
-  .ai-mark {
-    color: var(--mui-palette-secondary-main);
-  }
-
   .items {
     display: flex;
     flex-direction: column;

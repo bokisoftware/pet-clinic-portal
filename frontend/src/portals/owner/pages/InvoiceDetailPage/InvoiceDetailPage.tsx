@@ -21,6 +21,7 @@ import {
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { ownerPath } from '../../../../app/paths';
 
+import { DotList } from '../../../../components/DotList/DotList';
 export function InvoiceDetailPage() {
   const { clinicSlug = '', invoiceId: invoiceParam = '' } = useParams();
   const invoiceId = toUuid(invoiceParam);
@@ -46,7 +47,11 @@ export function InvoiceDetailPage() {
           ? [
               {
                 label: 'Paid',
-                value: `${formatDateTime(invoice.data.payment.paidAt)} · ${invoice.data.payment.method}`,
+                value: (
+                  <DotList
+                    items={[formatDateTime(invoice.data.payment.paidAt), invoice.data.payment.method]}
+                  />
+                ),
               },
             ]
           : []),

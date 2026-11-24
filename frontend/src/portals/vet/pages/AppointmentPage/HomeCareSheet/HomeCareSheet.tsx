@@ -56,15 +56,15 @@ export function HomeCareSheet({ appointment, open, onClose, onSent }: Props) {
       testId="home-care-sheet"
     >
       <Box className="body">
-        <DemoWarning what="instructions are drafted by AI" />
+        <DemoWarning what="the instructions are written by AI" />
         <Typography variant="body2" className="hint">
-          Written for {appointment.ownerDisplayName} from the records of this visit. Check every medicine and
-          dose, edit freely, then send. It lands in {appointment.petName}'s records as a note.
+          Drafted from this visit's records for {appointment.ownerDisplayName}. Check every medicine and dose
+          before you send. It is saved to {appointment.petName}'s records as a note.
         </Typography>
         {drafting && (
           <Box className="drafting" data-testid="home-care-drafting">
             <CircularProgress size={20} />
-            <Typography variant="body2">Reading the visit records</Typography>
+            <Typography variant="body2">Drafting instructions…</Typography>
           </Box>
         )}
         {draft.isError && (
@@ -77,7 +77,10 @@ export function HomeCareSheet({ appointment, open, onClose, onSent }: Props) {
             }
             data-testid="home-care-draft-error"
           >
-            {errorMessage(draft.error, 'The draft could not be written. You can still write it yourself.')}
+            {errorMessage(
+              draft.error,
+              'The instructions could not be written. Try again, or write them yourself.',
+            )}
           </Alert>
         )}
         {!drafting && (

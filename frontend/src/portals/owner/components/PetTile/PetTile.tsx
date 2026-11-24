@@ -10,11 +10,10 @@ import { describeAge, speciesLabel } from '../../../../lib/pets';
 import type { Props } from './PetTile.types';
 import { ownerPath } from '../../../../app/paths';
 
+import { DotList } from '../../../../components/DotList/DotList';
 export function PetTile({ pet }: Props) {
   const { clinicSlug = '' } = useParams();
-  const line = [pet.breed ?? speciesLabel(pet.species), describeAge(pet.birthDate)]
-    .filter(Boolean)
-    .join(' · ');
+  const parts = [pet.breed ?? speciesLabel(pet.species), describeAge(pet.birthDate)].filter(Boolean);
   return (
     <Card className="pet-tile" data-testid="home-pet-item">
       <CardActionArea className="action" component={Link} to={ownerPath.pet(clinicSlug, pet.id)}>
@@ -24,7 +23,7 @@ export function PetTile({ pet }: Props) {
             {pet.name}
           </Typography>
           <Typography variant="body2" className="line">
-            {line}
+            <DotList items={parts} />
           </Typography>
         </Stack>
         <ChevronRightIcon className="chevron" />

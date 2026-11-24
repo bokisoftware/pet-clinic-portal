@@ -1,6 +1,4 @@
 .clinic-settings-page {
-  padding-bottom: 72px;
-
   .layout {
     align-items: flex-start;
     gap: 32px;
@@ -21,7 +19,6 @@
   .sections {
     flex: 1 1 auto;
     min-width: 0;
-    max-width: 880px;
     gap: 20px;
   }
 

@@ -8,7 +8,6 @@ import TextField from '@mui/material/TextField';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { errorMessage } from '../../../api/problems';
 import type { NoteFormat } from '../../../api/generated';
 import type { Props } from './RefineNotePanel.types';
@@ -18,7 +17,6 @@ export function RefineNotePanel({ refine, onAccept, onClose }: Props) {
     <Paper variant="outlined" className="refine-note-panel" data-testid="refine-note-panel">
       <Stack direction="row" className="head">
         <Typography variant="subtitle2" className="title">
-          <AutoAwesomeIcon className="ai-mark" fontSize="inherit" />
           Refined with AI
         </Typography>
         <ToggleButtonGroup

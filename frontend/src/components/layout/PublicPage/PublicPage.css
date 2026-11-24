@@ -2,9 +2,17 @@
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
-  align-items: center;
-  padding: 32px 0;
+  align-items: flex-start;
+  padding: var(--public-top, 32px) 0 32px;
   background: var(--mui-palette-background-default);
+
+  .frame {
+    max-width: 444px;
+  }
+
+  &.document .frame {
+    max-width: 768px;
+  }
 
   .card {
     display: flex;
@@ -26,21 +34,30 @@
     color: var(--mui-palette-text-secondary);
   }
 
-  &.document {
-    display: block;
+  .MuiButton-root:not(.MuiButton-sizeSmall) {
+    min-height: 42px;
+  }
 
-    .card {
-      gap: 20px;
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  &.document .card {
+    gap: 20px;
+
+    > .brand + * {
+      margin-top: -4px;
     }
+  }
+
+  @media (height <= 499px) {
+    padding: 16px 0;
   }
 
   @media (width <= 719px) {
     align-items: flex-start;
-    padding: 24px 0;
-
-    &.document {
-      padding: 16px 0;
-    }
+    padding: 16px 0;
 
     .card {
       padding: 8px 0;

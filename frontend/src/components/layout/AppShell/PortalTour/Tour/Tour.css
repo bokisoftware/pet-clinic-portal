@@ -9,14 +9,9 @@
     left: var(--tour-left);
     width: var(--tour-width);
     height: var(--tour-height);
-    border-radius: 12px;
-    box-shadow: 0 0 0 2px rgb(var(--mui-palette-primary-mainChannel) / 70%);
+    border-radius: var(--tour-corner);
+    box-shadow: inset 0 0 0 2px var(--mui-palette-primary-main);
     pointer-events: none;
-    transition:
-      top 220ms ease,
-      left 220ms ease,
-      width 220ms ease,
-      height 220ms ease;
 
     &::after {
       content: '';
@@ -84,6 +79,10 @@
     z-index: 1401;
     inset: auto 0 0;
     pointer-events: none;
+
+    &.top {
+      inset: 0 0 auto;
+    }
   }
 
   .tour-centre {
@@ -144,9 +143,14 @@
   pointer-events: auto;
 
   .tour-head {
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 8px;
+
+    .MuiIconButton-root {
+      flex: none;
+      margin: -6px -6px -6px 0;
+    }
   }
 
   .tour-title {
@@ -154,7 +158,9 @@
   }
 
   .tour-body {
+    max-width: none;
     color: var(--mui-palette-text-secondary);
+    text-wrap: pretty;
   }
 
   .tour-foot {
@@ -165,7 +171,7 @@
   }
 
   .tour-dots {
-    flex: 1 1 auto;
+    flex: 1 1 100%;
     gap: 2px;
   }
 

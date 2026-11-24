@@ -1,4 +1,5 @@
-import { act, screen } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setPhone } from '../../../test-utils/media';
 import { renderRoute } from '../../../test-utils/router';
@@ -76,20 +77,29 @@ describe('FormSheet', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('pops its own history entry when closed by the app', () => {
+  it('pops its own history entry when closed by the app', async () => {
     setPhone(true);
     const back = vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
     const { rerender } = renderRoute(sheet({ open: true }));
     rerender(<></>);
-    expect(back).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(back).toHaveBeenCalledTimes(1));
   });
 
-  it('leaves history alone when the entry was already popped', () => {
+  it('stays open when React mounts its effects twice', async () => {
+    setPhone(true);
+    const back = vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
+    renderRoute(<StrictMode>{sheet({ open: true })}</StrictMode>);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(back).not.toHaveBeenCalled();
+  });
+
+  it('leaves history alone when the entry was already popped', async () => {
     setPhone(true);
     const back = vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
     const { unmount } = renderRoute(sheet({ open: true }));
     window.history.replaceState({ other: true }, '');
     unmount();
+    await new Promise((resolve) => setTimeout(resolve, 20));
     expect(back).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,6 @@
 .audience-fields {
   gap: 16px;
+  container-type: inline-size;
 
   .species {
     gap: 8px;
@@ -15,12 +16,25 @@
   }
 
   .selects {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
 
-  .selects > .MuiTextField-root {
-    flex: 1 1 160px;
-    min-width: 0;
+  @container (width < 410px) {
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+
+      .MuiChip-root {
+        width: 100%;
+      }
+    }
+  }
+
+  @container (width >= 500px) {
+    .selects {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 }

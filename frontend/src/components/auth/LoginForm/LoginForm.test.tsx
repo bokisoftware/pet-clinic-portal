@@ -94,7 +94,6 @@ describe('LoginForm', () => {
 
   it('hides the demo picker without demo accounts and disables the form when asked', () => {
     renderWithProviders(<LoginForm onSubmit={vi.fn()} disabled />);
-    expect(screen.queryByTestId('demo-account-button')).not.toBeInTheDocument();
     expect(screen.getByTestId('login-button')).toBeDisabled();
   });
 

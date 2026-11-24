@@ -1,3 +1,43 @@
 .inbox-page {
   min-width: 0;
+
+  .toolbar {
+    container: inbox-toolbar / inline-size;
+  }
+
+  .inbox-status {
+    box-sizing: border-box;
+    height: 32px;
+    padding: 2px;
+
+    .MuiToggleButton-root {
+      padding-block: 0;
+    }
+  }
+
+  .inbox-filters {
+    flex-wrap: wrap;
+    gap: inherit;
+  }
+
+  .inbox-filter {
+    box-sizing: border-box;
+    height: 32px;
+    padding-block: 0;
+  }
+
+  @container inbox-toolbar (width < 440px) {
+    .inbox-status,
+    .inbox-filters {
+      flex: 1 1 100%;
+    }
+
+    .inbox-status .MuiToggleButton-root {
+      flex: 1 1 0;
+    }
+
+    .inbox-filter {
+      flex: 1 1 auto;
+    }
+  }
 }

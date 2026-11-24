@@ -16,10 +16,10 @@ export function RouteError() {
   return (
     <Container className="route-error" maxWidth="sm" data-testid="route-error">
       <Typography variant="h5" component="h1">
-        Something went wrong
+        This page could not be shown
       </Typography>
       <Typography variant="body1" className="route-error-text">
-        This page stopped working. Reloading usually fixes it.
+        Reload it or go back.
       </Typography>
       <Button variant="contained" onClick={() => window.location.reload()} data-testid="route-error-reload">
         Reload

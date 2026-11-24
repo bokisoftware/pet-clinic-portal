@@ -22,6 +22,7 @@ import { useAuth } from '../../../../../auth/useAuth';
 import { clientTicks, scenarioHref, SCENARIOS, subscribeScenarios } from '../../../../../lib/scenarios';
 import type { ScenarioStep } from '../../../../../lib/scenarios.types';
 import type { Props } from './ScenariosPanel.types';
+import { ROLE_HINTS } from './ScenariosPanel.constants';
 
 export function ScenariosPanel({ open, onClose }: Props) {
   const server = useQuery({ ...getDemoScenarioProgressOptions(), enabled: open, refetchInterval: 15_000 });
@@ -37,9 +38,9 @@ export function ScenariosPanel({ open, onClose }: Props) {
     if (!slug) return;
     setGoing(step.key);
     try {
-      if (user?.role !== step.role) await switchDemo(step.role);
+      const me = user?.role === step.role ? user : await switchDemo(step.role);
       onClose();
-      void navigate(scenarioHref(step, slug));
+      void navigate(scenarioHref(step, { clinicSlug: slug, clinicId: me?.clinicId ?? null }));
     } finally {
       setGoing(null);
     }
@@ -49,9 +50,9 @@ export function ScenariosPanel({ open, onClose }: Props) {
     <Drawer anchor="right" open={open} onClose={onClose} classes={{ paper: 'scenarios-panel' }}>
       <Stack direction="row" className="head">
         <Typography variant="h6" component="h2">
-          Guided scenarios
+          Things to try
         </Typography>
-        <IconButton aria-label="Close the scenarios" onClick={onClose} data-testid="scenarios-close">
+        <IconButton aria-label="Close things to try" onClick={onClose} data-testid="scenarios-close">
           <CloseIcon />
         </IconButton>
       </Stack>
@@ -64,7 +65,7 @@ export function ScenariosPanel({ open, onClose }: Props) {
           <section key={scenario.id} className="scenario" data-testid={`scenario-${scenario.id}`}>
             <Typography variant="subtitle1" component="h3" className="title">
               {scenario.title}
-              {finished && <span className="finished"> · done</span>}
+              {finished && <span className="finished">{'\u00a0·\u00a0done'}</span>}
             </Typography>
             <Typography variant="body2" className="summary">
               {scenario.summary}
@@ -88,10 +89,7 @@ export function ScenariosPanel({ open, onClose }: Props) {
                         </span>
                       )}
                     </ListItemIcon>
-                    <ListItemText
-                      primary={step.label}
-                      secondary={step.role === 'vet' ? 'As the vet' : 'As the pet owner'}
-                    />
+                    <ListItemText primary={step.label} secondary={ROLE_HINTS[step.role]} />
                     <ChevronIcon className="chevron" fontSize="small" />
                   </ListItemButton>
                 </ListItem>

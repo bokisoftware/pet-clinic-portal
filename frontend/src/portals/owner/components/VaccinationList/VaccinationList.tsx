@@ -13,6 +13,7 @@ import type { Props } from './VaccinationList.types';
 import { STATE_LABEL, STATE_TONE } from './VaccinationList.constants';
 import { ownerPath } from '../../../../app/paths';
 
+import { DotList } from '../../../../components/DotList/DotList';
 export function VaccinationList({ vaccinations, pets, bookable = false }: Props) {
   const { clinicSlug = '' } = useParams();
   const petsById = new Map((pets ?? []).map((pet) => [pet.id, pet]));
@@ -38,7 +39,7 @@ export function VaccinationList({ vaccinations, pets, bookable = false }: Props)
             {pet && <PetAvatar pet={pet} size="sm" className="avatar" />}
             <Stack className="text">
               <Typography variant="body1" className="name">
-                {pet ? `${pet.name} · ${vaccination.vaccine}` : vaccination.vaccine}
+                <DotList items={[pet?.name, vaccination.vaccine]} />
               </Typography>
               <Typography variant="body2" className="date">
                 {formatCalendarDate(vaccination.nextDueAt)}
@@ -58,7 +59,7 @@ export function VaccinationList({ vaccinations, pets, bookable = false }: Props)
                   to={bookUrl}
                   data-testid="book-vaccination-button"
                 >
-                  Book
+                  Book appointment
                 </Button>
               )}
             </Stack>

@@ -103,6 +103,8 @@ describe('CampaignDetailPage', () => {
     cleanup();
     server.use(handleGetCampaign(() => problem(404, 'Not found')));
     renderDetail(sentCampaign.id);
-    expect(await screen.findByText(/This campaign was not found/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/This campaign doesn't exist or isn't in your clinic/),
+    ).toBeInTheDocument();
   });
 });

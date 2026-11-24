@@ -5,7 +5,6 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { formatDate } from '../../../../lib/format';
 import { RecordExplainPanel } from '../RecordExplainPanel';
 import { RecordKindIcon } from '../../../../components/records/RecordKindIcon';
@@ -14,6 +13,7 @@ import { RecordNotes } from '../../../../components/records/RecordNotes';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import type { Props } from './PetRecordList.types';
 
+import { DotList } from '../../../../components/DotList/DotList';
 export function PetRecordList({ records, emptyMessage }: Props) {
   const [explaining, setExplaining] = useState<string | null>(null);
   if (records.length === 0) {
@@ -29,14 +29,13 @@ export function PetRecordList({ records, emptyMessage }: Props) {
               {describeRecord(record)}
             </Typography>
             <Typography variant="body2" className="kind">
-              {RECORD_KIND_LABEL[record.kind]} · {formatDate(record.occurredAt)}
+              <DotList items={[RECORD_KIND_LABEL[record.kind], formatDate(record.occurredAt)]} />
             </Typography>
             <RecordNotes record={record} />
             {record.explainable && !record.summary && explaining !== record.id && (
               <Button
                 size="small"
                 className="explain"
-                startIcon={<AutoAwesomeIcon />}
                 onClick={() => setExplaining(record.id)}
                 data-testid="explain-record-button"
               >

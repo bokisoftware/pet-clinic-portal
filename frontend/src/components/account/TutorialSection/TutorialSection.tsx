@@ -8,10 +8,10 @@ import type { Props } from './TutorialSection.types';
 
 export function TutorialSection({ portal }: Props) {
   return (
-    <SettingsSection id="tutorial" title="Tutorial">
+    <SettingsSection id="tutorial" title="Tour">
       <div className="tutorial-section">
         <Typography variant="body2" className="hint">
-          A short tour of this portal, one screen at a time.
+          A short tour of this portal, screen by screen.
         </Typography>
         <Button
           variant="outlined"
@@ -19,7 +19,7 @@ export function TutorialSection({ portal }: Props) {
           onClick={() => requestTour(portal)}
           data-testid="restart-tutorial-button"
         >
-          Restart the tour
+          Start the tour
         </Button>
       </div>
     </SettingsSection>

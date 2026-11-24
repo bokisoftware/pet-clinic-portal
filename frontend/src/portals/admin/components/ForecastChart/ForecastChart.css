@@ -20,13 +20,20 @@
     stroke-dasharray: 2 3;
   }
 
-  .tick {
+  .tick,
+  .today-label {
     font-size: 11.5px;
     fill: var(--mui-palette-text-secondary);
   }
 
+  .today-label {
+    paint-order: stroke;
+    stroke: var(--mui-palette-background-paper);
+    stroke-width: 3px;
+  }
+
   .band {
-    fill: rgb(var(--mui-palette-primary-mainChannel) / 16%);
+    fill: rgb(var(--mui-palette-primary-mainChannel) / 18%);
   }
 
   .actual,

@@ -67,3 +67,13 @@ export const clinic: Clinic = {
   },
   isActive: true,
 };
+
+export const demoAdminUser: Me = {
+  ...adminUser,
+  id: '66666666-6666-4666-8666-666666666666',
+  email: 'claire.dawson@demo-01.test',
+  displayName: 'Dr. Claire Dawson',
+  clinicId: 'dddddddd-dddd-4ddd-8ddd-dddddddd0001',
+  clinicSlug: 'demo-01',
+  demo: true,
+};

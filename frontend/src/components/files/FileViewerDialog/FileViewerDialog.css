@@ -34,10 +34,43 @@
     background: var(--color-night);
   }
 
+  .stage.plain {
+    background: var(--mui-palette-background-default);
+  }
+
+  .no-preview {
+    align-items: center;
+    gap: 8px;
+    max-width: 360px;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .no-preview-icon {
+    margin-bottom: 4px;
+    color: var(--mui-palette-text-secondary);
+    font-size: 48px;
+  }
+
+  .no-preview-hint {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .no-preview-actions {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
   .loading {
     width: 80%;
     height: 80%;
     background: rgb(var(--color-white-channel) / 8%);
+  }
+
+  .stage.plain .loading {
+    background: var(--mui-palette-action-hover);
   }
 
   .image {

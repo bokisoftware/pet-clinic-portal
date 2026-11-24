@@ -54,7 +54,7 @@ describe('campaigns helpers', () => {
     expect(campaignErrorMessage(problem(422), 'x')).toMatch(/No pet owners match/);
     expect(campaignErrorMessage(problem(429), 'x')).toMatch(/demo has sent as many campaigns/);
     expect(campaignErrorMessage(problem(403), 'x')).toMatch(/clinic managers/);
-    expect(campaignErrorMessage(problem(404), 'x')).toMatch(/not found/);
+    expect(campaignErrorMessage(problem(404), 'x')).toMatch(/doesn't exist/);
     expect(campaignErrorMessage(problem(502), 'x')).toMatch(/not answering/);
     expect(campaignErrorMessage(problem(400, 'Pick a time in the future.'), 'x')).toBe(
       'Pick a time in the future.',

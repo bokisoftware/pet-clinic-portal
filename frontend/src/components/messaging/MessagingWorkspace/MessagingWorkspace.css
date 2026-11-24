@@ -1,7 +1,12 @@
+.app-shell:has(.messaging-workspace.fill) .shell-footer {
+  display: none;
+}
+
 .messaging-workspace {
   gap: 12px;
 
   .toolbar {
+    flex: none;
     align-items: center;
     flex-wrap: wrap;
     gap: 8px 12px;
@@ -10,12 +15,10 @@
   .panes {
     align-items: stretch;
     gap: 16px;
-    height: calc(100dvh - 220px);
-    min-height: 480px;
   }
 
   .list-pane {
-    flex: 0 0 360px;
+    flex: 0 0 clamp(260px, 34%, 360px);
     min-width: 0;
     overflow-y: auto;
   }
@@ -23,12 +26,23 @@
   .thread-pane {
     flex: 1 1 auto;
     min-width: 0;
+    min-height: 0;
   }
 
   .placeholder {
     display: grid;
     place-items: center;
     height: 100%;
+  }
+
+  &.fill {
+    flex: 1 1 auto;
+    min-height: 0;
+
+    .panes {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
   }
 
   &.phone {
@@ -52,7 +66,23 @@
   }
 
   &.phone .conversation-thread {
-    margin: -16px -16px -32px;
+    margin: -16px calc(-1 * var(--page-pad)) -32px;
     height: calc(100dvh - var(--topbar-height) - var(--demo-banner-height, 0px));
+  }
+}
+
+.messaging-page {
+  min-width: 0;
+
+  &:has(> .messaging-workspace.fill) {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--demo-banner-height, 0px) - 48px);
+    min-height: 420px;
+    margin-bottom: -24px;
+
+    & > :not(.messaging-workspace) {
+      flex: none;
+    }
   }
 }

@@ -8,8 +8,18 @@
 
   .tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
+  }
+
+  .tiles.quad {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @media (width >= 1400px) {
+    .tiles:not(.quad) {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
   }
 
   .charts {
@@ -27,5 +37,9 @@
   &.phone .tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+  }
+
+  &.phone .tiles.quad > :first-child {
+    grid-column: span 2;
   }
 }

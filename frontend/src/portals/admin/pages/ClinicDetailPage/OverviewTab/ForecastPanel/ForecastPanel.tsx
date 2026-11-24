@@ -15,7 +15,7 @@ export function ForecastPanel({ clinicId }: Props) {
     <OverviewPanel
       className="forecast-panel"
       title="Demand"
-      aside="Last 8 weeks and next 4"
+      aside="Per week, last 8 and next 4"
       testId="forecast-panel"
     >
       <QueryView

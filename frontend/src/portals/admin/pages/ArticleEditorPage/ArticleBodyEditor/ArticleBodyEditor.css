@@ -6,12 +6,23 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 8px;
+
+    .MuiToggleButton-root {
+      height: 34px;
+      min-height: 34px;
+    }
+
+    > .MuiButton-root {
+      height: 40px;
+      min-height: 40px;
+    }
   }
 
   .preview {
     gap: 14px;
-    min-height: 420px;
-    padding: 16px 4px;
+    min-height: 426px;
+    padding: 0;
+    box-sizing: border-box;
   }
 
   .paragraph {

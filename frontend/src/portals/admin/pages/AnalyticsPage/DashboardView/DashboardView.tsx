@@ -34,7 +34,7 @@ export function DashboardView({ dashboard, loading, error, stale, onRetry, highl
   const span = periodLabel(dashboard.period);
   return (
     <Stack className={root} data-testid="analytics-dashboard">
-      <Box className="tiles" data-testid="analytics-kpis">
+      <Box className={clsx('tiles', dashboard.kpis.length % 3 !== 0 && 'quad')} data-testid="analytics-kpis">
         {dashboard.kpis.map((kpi) => (
           <KpiTile key={kpi.id} kpi={kpi} periodLabel={span} highlighted={highlight === kpi.id} />
         ))}

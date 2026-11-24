@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { ChatMessage, ChatReply } from '../AssistantPage.types';
 
 export type Props = {
@@ -7,6 +8,7 @@ export type Props = {
   busy: boolean;
   loading?: boolean | undefined;
   error: string | null;
+  notice?: ReactNode | undefined;
   onAsk: (question: string) => void;
   onBook: (reply: ChatReply) => void;
 };

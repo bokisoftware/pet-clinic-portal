@@ -2,7 +2,6 @@ import './HistorySummary.css';
 import Typography from '@mui/material/Typography';
 import Skeleton from '@mui/material/Skeleton';
 import Button from '@mui/material/Button';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import clsx from 'clsx';
 import type { Props } from './HistorySummary.types';
 
@@ -10,11 +9,10 @@ export function HistorySummary({ lines, isPending, isError, onRetry, className }
   return (
     <div className={clsx('history-summary', className)} data-testid="brief-synopsis">
       <Typography className="label" variant="caption">
-        <AutoAwesomeIcon className="ai-mark" fontSize="inherit" />
         History
       </Typography>
       {isPending && (
-        <div aria-label="Summarising history">
+        <div aria-label="Loading the summary">
           <Skeleton variant="text" width="90%" />
           <Skeleton variant="text" width="70%" />
           <Skeleton variant="text" width="80%" />
@@ -23,7 +21,7 @@ export function HistorySummary({ lines, isPending, isError, onRetry, className }
       {isError && (
         <div className="error">
           <Typography className="muted" variant="body2">
-            The summary is unavailable.
+            The summary could not be written. Try again.
           </Typography>
           <Button size="small" onClick={onRetry}>
             Retry

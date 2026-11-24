@@ -9,7 +9,6 @@ import TextField from '@mui/material/TextField';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { bodyBlocks } from '../ArticleEditorPage.helpers';
 import type { Mode, Props } from './ArticleBodyEditor.types';
 
@@ -47,12 +46,11 @@ export function ArticleBodyEditor({
         <Button
           variant="outlined"
           size="small"
-          startIcon={<AutoAwesomeIcon fontSize="small" />}
           disabled={!canDraft || drafting}
           onClick={onDraft}
           data-testid="draft-article-button"
         >
-          {drafting ? 'Writing a draft' : 'Draft with AI'}
+          {drafting ? 'Drafting…' : 'Draft with AI'}
         </Button>
       </Stack>
       {draftError && (

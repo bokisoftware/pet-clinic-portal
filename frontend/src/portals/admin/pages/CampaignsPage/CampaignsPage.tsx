@@ -24,7 +24,8 @@ import { cardLine, when, rates, rateText } from './CampaignsPage.helpers';
 import { useCampaignList } from './CampaignsPage.hooks';
 
 export function CampaignsPage() {
-  const { admin, campaigns, rows, realClinics, loading, failed, filtered, href, newHref } = useCampaignList();
+  const { admin, campaigns, rows, realClinics, demoClinic, loading, failed, filtered, href, newHref } =
+    useCampaignList();
 
   const columns: Column<CampaignResponse>[] = [
     {
@@ -131,6 +132,7 @@ export function CampaignsPage() {
                   param="clinic"
                   label="Clinic"
                   allLabel="All clinics"
+                  fixed={demoClinic !== null}
                   options={realClinics.map((clinic) => ({
                     value: toShortId(clinic.id),
                     label: clinic.name,

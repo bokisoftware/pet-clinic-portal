@@ -1,5 +1,5 @@
 .owner-login-page {
-  .title {
+  .card > h1 {
     margin-bottom: 4px;
   }
 }

@@ -7,6 +7,7 @@ import DescriptionIcon from '@mui/icons-material/DescriptionOutlined';
 import { Link as RouterLink } from 'react-router';
 import type { Props } from './CitationList.types';
 
+import { regionalCitationLabel } from '../../../lib/citations';
 export function CitationList({ citations, recordsHref }: Props) {
   if (citations.length === 0) return null;
   return (
@@ -23,7 +24,7 @@ export function CitationList({ citations, recordsHref }: Props) {
             <Link key={key} component={RouterLink} to={recordsHref} variant="caption" className="source">
               {icon}
               <Typography component="span" variant="caption" data-testid="citation-item">
-                {citation.label}
+                {regionalCitationLabel(citation.label)}
               </Typography>
             </Link>
           );
@@ -32,7 +33,7 @@ export function CitationList({ citations, recordsHref }: Props) {
           <Typography key={key} component="span" variant="caption" className="source plain">
             {icon}
             <Typography component="span" variant="caption" data-testid="citation-item">
-              {citation.label}
+              {regionalCitationLabel(citation.label)}
             </Typography>
           </Typography>
         );

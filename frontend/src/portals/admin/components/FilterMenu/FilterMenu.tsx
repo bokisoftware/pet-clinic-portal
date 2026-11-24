@@ -12,10 +12,12 @@ import clsx from 'clsx';
 import { useSearchParams } from 'react-router';
 import type { Props } from './FilterMenu.types';
 
-export function FilterMenu({ param, label, options, allLabel = 'All', testId }: Props) {
+export function FilterMenu({ param, label, options, allLabel = 'All', fixed = false, testId }: Props) {
   const [params, setParams] = useSearchParams();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const current = options.find((option) => option.value === params.get(param));
+  const [room, setRoom] = useState(320);
+  const current =
+    options.find((option) => option.value === params.get(param)) ?? (fixed ? options[0] : undefined);
 
   function choose(value: string | null) {
     const next = new URLSearchParams(params);
@@ -32,18 +34,31 @@ export function FilterMenu({ param, label, options, allLabel = 'All', testId }: 
         variant="outlined"
         className={clsx('filter-menu', current && 'set')}
         endIcon={<ArrowDropDownIcon />}
-        onClick={(event) => setAnchor(event.currentTarget)}
+        onClick={(event) => {
+          setRoom(window.innerHeight - event.currentTarget.getBoundingClientRect().bottom - 20);
+          setAnchor(event.currentTarget);
+        }}
         aria-haspopup="menu"
         data-testid={testId}
       >
         {current ? `${label}: ${current.label}` : label}
       </Button>
-      <Menu anchorEl={anchor} open={anchor !== null} onClose={() => setAnchor(null)}>
-        <MenuItem selected={!current} onClick={() => choose(null)} data-testid={`${testId}-all`}>
-          <ListItemIcon>{!current && <CheckIcon fontSize="small" />}</ListItemIcon>
-          <ListItemText>{allLabel}</ListItemText>
-        </MenuItem>
-        <Divider />
+      <Menu
+        variant="menu"
+        anchorEl={anchor}
+        open={anchor !== null}
+        onClose={() => setAnchor(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+        slotProps={{ paper: { className: 'filter-menu-list', style: { maxHeight: Math.max(room, 160) } } }}
+      >
+        {!fixed && (
+          <MenuItem selected={!current} onClick={() => choose(null)} data-testid={`${testId}-all`}>
+            <ListItemIcon>{!current && <CheckIcon fontSize="small" />}</ListItemIcon>
+            <ListItemText>{allLabel}</ListItemText>
+          </MenuItem>
+        )}
+        {!fixed && <Divider />}
         {options.map((option) => (
           <MenuItem
             key={option.value}

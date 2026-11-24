@@ -1,9 +1,17 @@
 .campaigns-page {
   gap: 16px;
 
+  > .page-header {
+    margin-bottom: 4px;
+  }
+
   .filters {
     flex-wrap: wrap;
     gap: 8px;
+
+    .MuiButton-root {
+      min-height: 40px;
+    }
   }
 
   .name {

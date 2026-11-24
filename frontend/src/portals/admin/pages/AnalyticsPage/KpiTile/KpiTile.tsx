@@ -8,6 +8,7 @@ import clsx from 'clsx';
 import { changeTone, formatChange, formatKpiValue } from '../AnalyticsPage.helpers';
 import type { Props } from './KpiTile.types';
 
+import { keepUnitsTogether } from '../../../text/keepTogether';
 export function KpiTile({ kpi, periodLabel, highlighted }: Props) {
   const change = formatChange(kpi);
   const tone = changeTone(kpi);
@@ -41,7 +42,7 @@ export function KpiTile({ kpi, periodLabel, highlighted }: Props) {
         )}
         <Typography variant="body2" component="span" className="previous">
           {kpi.previous === null || kpi.change === null
-            ? `No comparison with the ${periodLabel} before`
+            ? keepUnitsTogether(`No comparison with the ${periodLabel} before`)
             : `vs ${formatKpiValue(kpi, kpi.previous)}`}
         </Typography>
       </Stack>

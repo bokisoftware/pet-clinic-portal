@@ -7,6 +7,7 @@
   overflow: hidden;
 
   .messages {
+    position: relative;
     flex: 1 1 auto;
     min-height: 0;
     gap: 20px;
@@ -32,6 +33,7 @@
 
   .message {
     gap: 10px;
+    text-wrap: pretty;
     max-width: min(640px, 88%);
     line-height: 1.6;
 
@@ -86,7 +88,13 @@
 
   .input .MuiFilledInput-root {
     border-radius: 20px;
-    padding: 10px 16px;
+    padding: 0 16px;
+  }
+
+  .input textarea {
+    box-sizing: content-box;
+    padding-block: 10px;
+    clip-path: inset(10px 0);
   }
 
   .send {
@@ -107,15 +115,15 @@
     }
   }
 
-  @media (width <= 719px) {
-    overflow: visible;
+  @media (width <= 719px), (height <= 499px) and (width <= 1099px) {
+    margin: 0 calc(-1 * var(--page-pad));
     border: 0;
     border-radius: 0;
     background: transparent;
 
     .messages {
-      overflow: visible;
-      padding: 8px 0 16px;
+      gap: 16px;
+      padding: 8px var(--page-pad) 16px;
     }
 
     .message {
@@ -123,11 +131,40 @@
     }
 
     .composer {
-      position: sticky;
-      bottom: 0;
-      z-index: 5;
-      margin: 0 calc(-1 * var(--page-pad));
       padding: 8px var(--page-pad) calc(8px + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (height <= 499px) {
+    .messages {
+      gap: 12px;
+      padding-block: 8px;
+    }
+
+    .suggestion {
+      padding-block: 3px;
+      font-size: 13px;
+    }
+
+    .demo-warning {
+      flex: none;
+      margin-bottom: 0;
+      padding: 0 10px;
+      font-size: 13px;
+
+      .MuiAlert-icon {
+        margin-right: 8px;
+        padding: 5px 0;
+        font-size: 18px;
+      }
+
+      .MuiAlert-message {
+        padding: 5px 0;
+      }
+    }
+
+    .composer {
+      padding-block: 6px calc(6px + env(safe-area-inset-bottom));
     }
   }
 }

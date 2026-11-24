@@ -5,6 +5,14 @@
 
     .slug {
       flex: 1 1 auto;
+
+      .MuiInputAdornment-root {
+        margin-right: 0;
+      }
+
+      input {
+        padding-left: 0;
+      }
     }
 
     .copy {

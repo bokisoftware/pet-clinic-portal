@@ -200,7 +200,10 @@ describe('AppShell', () => {
     expect(screen.getByTestId('help-how')).toHaveAttribute('href', '/demo/how-it-works');
     expect(screen.getByTestId('help-ai')).toHaveAttribute('href', '/demo/ai');
     await user.keyboard('{Escape}');
+    expect(within(banner).getByTestId('demo-switch-button')).toHaveTextContent('Viewing as: Vet');
     await user.click(within(banner).getByTestId('demo-switch-button'));
+    expect(screen.getByTestId('demo-role-admin')).toHaveTextContent('Admin console');
+    await user.click(screen.getByTestId('demo-role-owner'));
     await waitFor(() => expect(switched).toEqual({ role: 'owner' }));
     await waitFor(() => expect(getAuthState().user?.role).toBe('owner'));
   });
@@ -257,6 +260,7 @@ describe('AppShell', () => {
     const banner = await screen.findByTestId('demo-banner');
     expect(await within(banner).findByTestId('demo-ai-left')).toHaveTextContent('AI used up');
     await user.click(within(banner).getByTestId('demo-switch-button'));
+    await user.click(screen.getByTestId('demo-role-admin'));
     expect(await within(banner).findByText(/Switching failed/)).toBeInTheDocument();
     expect(within(banner).getByTestId('demo-switch-button')).toBeEnabled();
     expect(getAuthState().user?.role).toBe('vet');

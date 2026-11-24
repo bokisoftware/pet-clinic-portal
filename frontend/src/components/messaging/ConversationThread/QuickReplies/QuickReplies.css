@@ -1,17 +1,19 @@
 .quick-replies {
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 8px;
+  gap: 6px;
+  min-width: 0;
 
   .label {
     display: inline-flex;
     align-items: center;
+    align-self: flex-start;
     gap: 4px;
     color: var(--mui-palette-text-secondary);
   }
 
-  .ai-mark {
-    color: var(--mui-palette-secondary-main);
+  .suggestions {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    min-width: 0;
   }
 
   .suggestion {
@@ -23,6 +25,7 @@
 
   .suggestion .MuiChip-label {
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
   }
 }

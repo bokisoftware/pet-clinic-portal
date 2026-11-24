@@ -71,7 +71,10 @@ describe('CampaignEditorPage', () => {
   let tests = 0;
   let cancelled = 0;
 
-  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  beforeAll(() => {
+    server.listen({ onUnhandledRequest: 'error' });
+    Element.prototype.scrollIntoView = vi.fn();
+  });
   afterAll(() => server.close());
   beforeEach(() => {
     stored = { ...draftCampaign };
@@ -392,7 +395,9 @@ describe('CampaignEditorPage', () => {
   it('shows a missing campaign in plain words', async () => {
     server.use(handleGetCampaign(() => problem(404, 'Not found')));
     renderEditor(`/clinic/campaigns/${SHORT}/edit`);
-    expect(await screen.findByText(/This campaign was not found/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/This campaign doesn't exist or isn't in your clinic/),
+    ).toBeInTheDocument();
   });
 
   it('lets an admin choose one of the real clinics and drafts for it', async () => {

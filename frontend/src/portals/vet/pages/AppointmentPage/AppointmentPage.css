@@ -1,11 +1,13 @@
 .appointment-page {
   .owner {
-    display: inline-flex;
-    flex-wrap: wrap;
-    column-gap: 10px;
+    display: flex;
+    flex-direction: column;
   }
 
   .contact {
+    align-self: flex-start;
+    white-space: nowrap;
+    overflow-wrap: normal;
     font-weight: 400;
     color: var(--mui-palette-text-secondary);
     text-decoration: none;
@@ -16,7 +18,7 @@
     }
   }
 
-  .error {
+  .page-alert {
     margin-bottom: 16px;
   }
 
@@ -28,17 +30,34 @@
   }
 
   @media (width >= 720px) {
+    .object-header .facts {
+      grid-template-columns: repeat(auto-fill, minmax(148px, 200px));
+    }
+  }
+
+  @media (width >= 1100px) {
+    .object-header .identity {
+      flex-wrap: wrap;
+    }
+
+    .object-header .names {
+      flex: 1 1 440px;
+    }
+
     .object-header .actions {
       flex: none;
       flex-wrap: nowrap;
     }
   }
 
-  @media (width <= 719px) {
-    .object-header .identity .names {
-      flex: 1 1 0;
+  @media (width <= 399px) {
+    .object-header .vet-fact,
+    .object-header .owner-fact {
+      grid-column: 1 / -1;
     }
+  }
 
+  @media (width <= 719px) {
     .object-header .actions .MuiButton-contained {
       order: -1;
       flex-basis: 100%;

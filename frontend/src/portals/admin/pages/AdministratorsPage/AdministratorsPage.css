@@ -1,4 +1,22 @@
 .administrators-page {
+  .grant-button {
+    white-space: nowrap;
+  }
+
+  .label-short {
+    display: none;
+  }
+
+  @media (width <= 374px) {
+    .label-full {
+      display: none;
+    }
+
+    .label-short {
+      display: inline;
+    }
+  }
+
   .name {
     font-weight: 500;
   }

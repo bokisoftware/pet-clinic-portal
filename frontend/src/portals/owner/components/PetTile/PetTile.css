@@ -9,6 +9,7 @@
   .action {
     display: flex;
     align-items: center;
+    height: 100%;
     gap: 12px;
     padding: 12px 8px 12px 12px;
   }

@@ -6,14 +6,14 @@ import { HistorySummary } from '.';
 describe('HistorySummary', () => {
   it('shows a skeleton while summarising', () => {
     render(<HistorySummary lines={undefined} isPending isError={false} onRetry={vi.fn()} />);
-    expect(screen.getByLabelText('Summarising history')).toBeInTheDocument();
+    expect(screen.getByLabelText('Loading the summary')).toBeInTheDocument();
     expect(screen.queryByTestId('brief-synopsis-line')).not.toBeInTheDocument();
   });
 
   it('offers a retry when the summary failed', async () => {
     const onRetry = vi.fn();
     render(<HistorySummary lines={undefined} isPending={false} isError onRetry={onRetry} />);
-    expect(screen.getByText('The summary is unavailable.')).toBeInTheDocument();
+    expect(screen.getByText('The summary could not be written. Try again.')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
   });

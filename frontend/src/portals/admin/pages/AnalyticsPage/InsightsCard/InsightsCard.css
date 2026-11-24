@@ -17,10 +17,6 @@
     gap: 6px;
   }
 
-  .ai-mark {
-    color: var(--mui-palette-secondary-main);
-  }
-
   .loading {
     gap: 4px;
   }
