@@ -21,9 +21,11 @@ Open http://localhost:7400 and press **Try the demo** on the login, sign-up or r
 go to `/demo`); `/demo/how-it-works` explains the demo. Logging in and signing up work as usual next
 to it. `make up` works too, on http://localhost:7401.
 
-Inside the demo, the banner shows the AI requests left, a button to view the sandbox as the vet or
-as the pet owner, and a Help menu: a tour of the current portal, the guided scenarios (checklists
-that tick themselves off from the sandbox's data), how the demo works and the AI features map.
+Inside the demo, the banner shows the AI requests left, a role menu to view the sandbox as the vet,
+the pet owner or the admin, and a Help menu: a tour of the current portal, the guided scenarios
+(checklists for each role that tick themselves off from the sandbox's data and the pages visited),
+how the demo works and the AI features map. The demo admin is the sandbox's manager vet acting as
+admin; the admin console then shows only that sandbox clinic.
 
 ## AI features map
 
@@ -129,6 +131,8 @@ before it rebuilds the sandboxes. Links in the email point at `PUBLIC_BASE_URL` 
 | `DEMO_AI_DAILY_CALLS` | 3000 | model calls per day for everyone |
 | `DEMO_AI_DAILY_USD` | 2 | dollars per day for everyone, from `ai_usage` |
 | `DEMO_REPLY_DELAY_MS` | 4000 | delay before the sandbox vet answers an owner message |
+| `DEMO_RELEASE_HOLD_MS` | access-token lifetime + 1 min | how long an ended demo keeps its clinic out of the pool, so tokens from that visit expire before the next visitor gets it (0 only in test stacks) |
+| `DEMO_RELEASE_HOLD_MS` | access-token lifetime + 1 min | how long an ended demo keeps its clinic out of the pool, so tokens from that visit expire before the next visitor gets it (0 only in test stacks) |
 | `Campaigns__DemoCampaignLimit` | 5 | campaigns a demo session can schedule or send (campaigns service; the sixth send is a 429) |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` | empty | Cloudflare Turnstile on the start button; off when empty |
 | `DEMO_TRUST_CF_IP` | false | read the visitor's address from `CF-Connecting-IP` behind Cloudflare |

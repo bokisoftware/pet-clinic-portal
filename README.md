@@ -240,8 +240,8 @@ instead is refused, so knowing someone's email is not enough to see their pet's 
 password login keep working, and the login, sign-up and register pages show a "Try the demo"
 callout. `/demo` starts it and `/demo/how-it-works` explains it. Each visitor leases one of 10
 private sandbox clinics (Riverside Vets, Willow Lane Vets and so on) until two hours after their
-last request and plays both the vet and the pet owner. A banner shows the AI requests left, a
-switch between the vet and the owner view, and a Help menu with the portal tour, guided scenarios
+last request and plays the vet, the pet owner and the admin (scoped to that one clinic). A banner
+shows the AI requests left, a role menu, and a Help menu with the portal tour, guided scenarios
 and how the demo works. AI calls are budgeted per session, per network and per day. How to run it
 and the budgets: [`docs/demo-mode.md`](docs/demo-mode.md).
 

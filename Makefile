@@ -221,9 +221,10 @@ coverage: ## coverage with enforced minimums for every package (the .NET librari
 	$(MAKE) seedgen-check
 	$(MAKE) meddata-check
 
-demo-reset: ## demo reset: empty Mailpit, rebuild every sandbox from the seed, serve again and seed the demo campaigns and files
+demo-reset: ## demo reset: empty Mailpit, rebuild every sandbox from the seed, keep sandboxes unleased until tokens from before the reset expire, serve again and seed the demo campaigns and files
 	$(MAKE) mail-clear
 	$(MAKE) reset
+	$(COMPOSE_DEV) exec -T db psql -U pet_portal -d pet_portal -c "UPDATE demo_sandboxes SET leased_until = now() + interval '$${DEMO_RESET_HOLD:-61 minutes}'"
 	$(MAKE) serve
 
 seed-campaigns: ## seed the demo campaigns of $(CAMPAIGNS_PLAN) into the running campaigns service (sent with opens and clicks, scheduled, draft); skips clinics that already have campaigns

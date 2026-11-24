@@ -32,13 +32,20 @@ small machine.
   so billing, insights and documents, which only check the token, cannot be reached through an old
   token once a sandbox has a new visitor. With every sandbox leased the visitor sees "the demo is
   busy".
-- **One click between roles.** `POST /demo/switch` issues tokens for the sandbox's vet or its pet
-  owner within the same demo session.
+- **One click between roles.** `POST /demo/switch` issues tokens for the sandbox's vet, its pet
+  owner or its manager acting as admin within the same demo session. A demo admin token carries the
+  sandbox `clinicId` and the `demo` claim, and every admin read and action is scoped to that clinic
+  in the api, billing, campaigns, insights and documents: lists hold only it, a request naming
+  another clinic gets 404, and platform-wide changes (clinics, administrators, the shared knowledge
+  base) are refused. Real admins have no `demo` claim and keep platform-wide access.
+- **A released sandbox stays out of the pool** until access tokens from that visit have expired
+  (`DEMO_RELEASE_HOLD_MS`, by default the access-token lifetime plus a minute), and its sockets are
+  dropped, so an old token cannot reach the next visitor's data.
 - **Demo mode** (`DEMO_MODE=true`) adds "Try the demo" to the login and sign-up pages as the
   quickest way in; sign-up and password login stay available. Sandbox users get a random password
   at every seed, so a sandbox is reached only through a lease. A guard blocks password and role
-  changes, clinic creation and deactivation, staff deactivation and manager changes for demo
-  sessions.
+  changes, clinic creation and deactivation, staff deactivation, manager changes, administrator
+  changes and knowledge base saves for demo sessions.
 - **Abuse and cost.** Cloudflare Turnstile on the start button when keys are set. IPs are never
   stored: the address (`CF-Connecting-IP` behind Cloudflare, IPv6 grouped by /64) is hashed with a
   salt and only limits sessions per hour and AI calls per day. AI calls are budgeted per session,
