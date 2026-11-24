@@ -26,6 +26,6 @@ describe('FakeProvider', () => {
     });
     expect(greeting).toMatchObject({ text: 'Hello Max', usage: { inputTokens: 100, outputTokens: 50 } });
     const unknown = await provider.complete({ system: '# agent: other', messages: [] });
-    expect(unknown.text).toBe('Scripted response (other)');
+    expect(unknown.text).toBe('This demo has used all its AI requests.');
   });
 });

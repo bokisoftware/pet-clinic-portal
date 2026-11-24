@@ -23,6 +23,8 @@ from tests.pdf_builder import minimal_pdf, slow_pdf
 VET = bearer("vet")
 ADMIN = bearer("admin", sub="admin", clinic_id=None)
 OWNER = bearer("owner", sub=OWNER_USER_ID)
+DEMO_VET = bearer("vet", demo="session-1")
+DEMO_ADMIN = bearer("admin", demo="session-1")
 SERVICE = bearer("service", sub="api", clinic_id=None)
 OTHER_VET = bearer("vet", clinic_id=OTHER_CLINIC_ID)
 
@@ -220,6 +222,24 @@ async def test_model_metadata_before_and_after_training(api: ApiHarness) -> None
     assert (await api.client.get("/api/insights/model", headers=OWNER)).status_code == 403
 
 
+async def test_model_metadata_for_demo_callers_hides_platform_numbers(api: ApiHarness) -> None:
+    for record in synthetic_history(400):
+        await api.project(appointment_event(record))
+    await api.runtime.trainer.train_once()
+    for headers in (DEMO_VET, DEMO_ADMIN):
+        body = (await api.client.get("/api/insights/model", headers=headers)).json()
+        assert body["trained"] is True
+        assert "lead_time_days" in body["features"]
+        assert body["trainedAt"] is None
+        assert body["rows"] is None
+        assert body["holdoutRows"] is None
+        assert body["auc"] is None
+        assert body["positiveRate"] is None
+        assert body["untrainedReason"] is None
+    real = (await api.client.get("/api/insights/model", headers=VET)).json()
+    assert real["rows"] > 200
+
+
 async def test_untrained_reason_is_reported(api: ApiHarness) -> None:
     await api.runtime.trainer.train_once()
     body = (await api.client.get("/api/insights/model", headers=VET)).json()
@@ -327,7 +347,7 @@ async def test_extract_is_vet_only_and_maps_llm_failures(api: ApiHarness) -> Non
         response.json().items()
         >= {
             "code": "UPSTREAM_ERROR",
-            "detail": "The model took too long to answer",
+            "detail": "Couldn't read records from this document. Try again, or add them by hand.",
         }.items()
     )
     missing = await api.client.post("/api/insights/records/extract", headers=VET)

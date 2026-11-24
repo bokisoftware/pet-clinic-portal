@@ -23,7 +23,7 @@ describe('AnalyticsAgent', () => {
     expect(result.toolCalls).toEqual([
       { name: 'countAppointments', arguments: { clinicId: 'c1' }, result: { count: 8 } },
     ]);
-    expect(result.answer).toBe('Based on the data: {"count":8}');
+    expect(result.answer).toBe('8 appointments.');
   });
 
   it('sends the assistant tool call back before its result', async () => {

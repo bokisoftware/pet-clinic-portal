@@ -8,13 +8,16 @@ function citationOf(input: Record<string, unknown>): { articleId: string } | { r
   return null;
 }
 
+const OUT_OF_REQUESTS_ANSWER =
+  "This demo has used all its AI requests, so the assistant can't answer. Message the clinic instead.";
+
 export const ASSISTANT_SCRIPTS: ScriptBook = {
   assistant: (input) => {
     const question = textOf(input['question']);
     const citation = citationOf(input);
     const booking = /\bbook/i.test(question);
     return jsonReply({
-      answer: `Scripted answer for: ${question}`,
+      answer: OUT_OF_REQUESTS_ANSWER,
       citations: citation ? [citation] : [],
       suggestBooking: booking,
       urgency: booking ? 'routine' : undefined,

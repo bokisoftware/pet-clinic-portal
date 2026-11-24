@@ -27,6 +27,7 @@ describe('ClientsService', () => {
   let clock: FakeClock;
   let service: ClientsService;
   let auth: AuthService;
+  let clinics: FakeClinicsRepository;
   let vetA: Actor;
   let vetB: Actor;
   let clinicA: string;
@@ -35,7 +36,7 @@ describe('ClientsService', () => {
     users = new FakeUsersRepository();
     owners = new FakeOwnersRepository(users);
     pets = new FakePetsRepository(owners, users);
-    const clinics = new FakeClinicsRepository();
+    clinics = new FakeClinicsRepository();
     clinics.users = users;
     clock = new FakeClock(new Date('2026-06-15T10:00:00.000Z'));
     service = new ClientsService(owners, users, clinics, clock);
@@ -158,5 +159,29 @@ describe('ClientsService', () => {
       auth.activate({ token: tokenOf(second.path), password: 'Passw0rd!' }),
     ).rejects.toBeInstanceOf(ValidationError);
     await expect(service.invite(vetB, linda.owner.id)).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it('a demo vet cannot invite a client, and an invite into a demo clinic cannot be activated', async () => {
+    const lena = await addLinda();
+    await expect(service.invite({ ...vetA, demo: 'session' }, lena.owner.id)).rejects.toThrow(
+      new ForbiddenError('Not available in the demo.'),
+    );
+    const invite = await service.invite(vetA, lena.owner.id);
+    const token = new URL(invite.path, 'http://x').searchParams.get('token') ?? '';
+    const sandboxAuth = new AuthService({
+      users,
+      owners,
+      clinics,
+      tokens: new TokenService(jwt),
+      clock,
+      rateLimits: new FakeRateLimitsRepository(),
+      options: {
+        demoSessions: { isLive: async () => true, isSandboxClinic: async (id: string) => id === clinicA },
+      },
+    });
+    await expect(sandboxAuth.activate({ token, password: 'Passw0rd!' })).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+    expect((await users.findById(lena.owner.userId))?.passwordHash).toBeNull();
   });
 });

@@ -121,13 +121,13 @@ describe('ClinicsService', () => {
     };
 
     it('creates an active clinic', async () => {
-      const c = await service.create(input);
+      const c = await service.create(input, admin);
       expect(c.isActive).toBe(true);
       expect((await service.getBySlug('new-clinic')).id).toBe(c.id);
     });
 
     it('slug must be unique → ConflictError', async () => {
-      await expect(service.create({ ...input, slug: 'a' })).rejects.toBeInstanceOf(ConflictError);
+      await expect(service.create({ ...input, slug: 'a' }, admin)).rejects.toBeInstanceOf(ConflictError);
     });
 
     it('the schema keeps the slug kebab-case', () => {
@@ -136,11 +136,14 @@ describe('ClinicsService', () => {
     });
 
     it('timezone must be a valid IANA name and hours must open before they close → ValidationError', async () => {
-      await expect(service.create({ ...input, timezone: 'Mars/Olympus' })).rejects.toBeInstanceOf(
+      await expect(service.create({ ...input, timezone: 'Mars/Olympus' }, admin)).rejects.toBeInstanceOf(
         ValidationError,
       );
       await expect(
-        service.create({ ...input, openingHours: { ...closed, mon: { open: '18:00', close: '08:00' } } }),
+        service.create(
+          { ...input, openingHours: { ...closed, mon: { open: '18:00', close: '08:00' } } },
+          admin,
+        ),
       ).rejects.toBeInstanceOf(ValidationError);
     });
 
@@ -350,6 +353,51 @@ describe('ClinicsService', () => {
       expect(result.cancelledAppointments).toHaveLength(1);
       expect(result.cancelledAppointments[0]?.vetUserId).toBe(vetA);
       expect(appointments.rows.find((a) => a.vetUserId === other.id)?.status).toBe('confirmed');
+    });
+  });
+
+  describe('a demo admin', () => {
+    const demo = (): Actor => ({ sub: vetA, role: 'admin', clinicId: clinicA, demo: 'session' });
+
+    it('works on its own clinic like the manager and answers 404 for any other clinic', async () => {
+      const other = (await service.getBySlug('b')).id;
+      expect((await service.update(clinicA, { name: 'Renamed' }, demo())).name).toBe('Renamed');
+      expect((await service.listTeam(clinicA, demo())).map((m) => m.id)).toContain(vetA);
+      expect((await service.updateStaff(clinicA, vetA, { displayName: 'Newer' }, demo())).displayName).toBe(
+        'Newer',
+      );
+      expect(await service.isManagerOf(demo(), other)).toBe(false);
+      await expect(service.update(other, { name: 'x' }, demo())).rejects.toBeInstanceOf(NotFoundError);
+      await expect(service.listTeam(other, demo())).rejects.toBeInstanceOf(NotFoundError);
+      await expect(
+        service.createStaff(other, { email: 'x@b', password: 'password123', displayName: 'X' }, demo()),
+      ).rejects.toBeInstanceOf(NotFoundError);
+      await expect(service.updateStaff(other, vetA, { displayName: 'x' }, demo())).rejects.toBeInstanceOf(
+        NotFoundError,
+      );
+    });
+
+    it('cannot create or deactivate clinics or deactivate staff', async () => {
+      await expect(
+        service.create(
+          { slug: 'demo-new', name: 'N', address: '', timezone: 'UTC', openingHours: closed },
+          demo(),
+        ),
+      ).rejects.toThrow(new ForbiddenError('Not available in the demo.'));
+      await expect(service.deactivate(clinicA, demo())).rejects.toBeInstanceOf(ForbiddenError);
+      await expect(service.deactivateStaff(clinicA, vetA, demo())).rejects.toBeInstanceOf(ForbiddenError);
+      expect((await service.getById(clinicA)).isActive).toBe(true);
+    });
+
+    it('cannot add a staff login, so it cannot probe which emails are taken', async () => {
+      const demoVet: Actor = { sub: vetA, role: 'vet', clinicId: clinicA, demo: 'session' };
+      const before = await service.listTeam(clinicA, demo());
+      for (const actor of [demo(), demoVet])
+        for (const email of ['new@a', 'v1@a', 'v2@a'])
+          await expect(
+            service.createStaff(clinicA, { email, password: 'password123', displayName: 'New' }, actor),
+          ).rejects.toThrow(new ForbiddenError('Not available in the demo.'));
+      expect(await service.listTeam(clinicA, demo())).toEqual(before);
     });
   });
 

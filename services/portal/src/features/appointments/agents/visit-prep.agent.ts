@@ -1,5 +1,5 @@
 import { Type, type Static } from '@sinclair/typebox';
-import { UpstreamError } from '../../../common/http/errors.js';
+import { aiNotWritten, UpstreamError } from '../../../common/http/errors.js';
 import { completeJson } from '../../../common/ai/agent-call.js';
 import { toPlainText } from '../../../common/ai/plain-text.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
@@ -66,10 +66,11 @@ export class VisitPrepAgent {
         maxTokens: VISIT_PREP_MAX_TOKENS,
         timeoutMs: VISIT_PREP_TIMEOUT_MS,
       },
-      { schema: ModelVisitPrep, what: 'preparation notes' },
+      { schema: ModelVisitPrep, what: 'preparation notes', subject: 'Preparation tips' },
     );
     const lines = prepLines(raw);
-    if (lines.length === 0) throw new UpstreamError('The model returned no preparation notes');
+    if (lines.length === 0)
+      throw new UpstreamError(aiNotWritten('Preparation tips'), { reason: 'no preparation notes' });
     return lines;
   }
 }

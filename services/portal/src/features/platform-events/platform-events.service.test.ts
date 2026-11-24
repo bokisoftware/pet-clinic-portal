@@ -150,7 +150,7 @@ describe('PlatformEventsService', () => {
     expect(outcome).toBe('handled');
     expect(notifications.repo.rows[0]).toMatchObject({
       title: "Max's weight changed",
-      body: '34.9 kg is 7.1% above the usual trend. A check-up can rule out a problem.',
+      body: '34.9 kg is 7.1% above the usual trend.',
     });
     const unknownPet = await service.handle(
       envelope('petportal.insight.weight_anomaly.v1', {

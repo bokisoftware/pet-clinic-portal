@@ -44,11 +44,14 @@ def token(
     clinic_id: UUID | None = CLINIC_ID,
     secret: str = JWT_SECRET,
     expires_in: int = 900,
+    demo: str | None = None,
 ) -> str:
     issued = int(time.time())
     claims: dict[str, Any] = {"sub": str(sub), "role": role, "iat": issued, "exp": issued + expires_in}
     if clinic_id is not None:
         claims["clinicId"] = str(clinic_id)
+    if demo is not None:
+        claims["demo"] = demo
     return jwt.encode(claims, secret, algorithm="HS256")
 
 
@@ -66,6 +69,10 @@ def owner(sub: UUID = OWNER_USER_ID) -> dict[str, str]:
 
 def admin() -> dict[str, str]:
     return bearer("admin", clinic_id=None, sub=uuid4())
+
+
+def demo_admin(clinic_id: UUID = CLINIC_ID) -> dict[str, str]:
+    return bearer("admin", clinic_id=clinic_id, sub=VET_USER_ID, demo="demo-session")
 
 
 def envelope(

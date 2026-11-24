@@ -1,6 +1,8 @@
 namespace Billing.Application.Access;
 
-public sealed record Caller(Guid UserId, CallerRole Role, Guid? ClinicId)
+public sealed record Caller(Guid UserId, CallerRole Role, Guid? ClinicId, string? DemoSession = null)
 {
-    public bool SeesEveryClinic => Role is CallerRole.Admin or CallerRole.Service;
+    public bool IsDemoAdmin => Role == CallerRole.Admin && DemoSession is not null;
+
+    public bool SeesEveryClinic => Role == CallerRole.Service || (Role == CallerRole.Admin && DemoSession is null);
 }

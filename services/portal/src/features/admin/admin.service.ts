@@ -1,3 +1,4 @@
+import { adminScope, forbidInDemo, isDemoAdmin, type Actor } from '../../common/auth/actor.js';
 import { AnalyticsAgent, type AnalyticsAnswer } from './agents/analytics.agent.js';
 import { ArticleDraftAgent } from './agents/article-draft.agent.js';
 import type { AnalyticsSource, RangeFilter } from './agents/tools/analytics.tools.js';
@@ -39,11 +40,13 @@ export class AdminService {
     this.articleDraft = new ArticleDraftAgent(deps.provider);
   }
 
-  async listClinics(): Promise<ClinicListRow[]> {
-    return this.deps.clinics.listAll();
+  async listClinics(actor: Actor): Promise<ClinicListRow[]> {
+    const all = await this.deps.clinics.listAll();
+    return isDemoAdmin(actor) ? all.filter((clinic) => clinic.id === actor.clinicId) : all;
   }
 
-  async ask(question: string, clinicId?: string): Promise<AnalyticsAnswer> {
+  async ask(actor: Actor, question: string, requestedClinicId?: string): Promise<AnalyticsAnswer> {
+    const clinicId = adminScope(actor, requestedClinicId);
     const trimmed = question.trim();
     if (!trimmed) throw new ValidationError('Question is empty', [{ path: 'question', message: 'Required' }]);
     const today = utcDateIso(this.deps.clock.now());
@@ -77,15 +80,21 @@ export class AdminService {
     };
   }
 
-  async listArticles(): Promise<ArticleWithChunks[]> {
-    const [articles, counts] = await Promise.all([
+  async listArticles(actor: Actor): Promise<ArticleWithChunks[]> {
+    const [all, counts] = await Promise.all([
       this.deps.knowledge.listAll(),
       this.deps.knowledge.countChunksByArticle(),
     ]);
+    const articles = isDemoAdmin(actor)
+      ? all.filter((article) =>
+          article.clinicId === null ? article.published : article.clinicId === actor.clinicId,
+        )
+      : all;
     return articles.map((article) => ({ article, chunkCount: counts.get(article.id) ?? 0 }));
   }
 
-  async createArticle(input: ArticleInput): Promise<ArticleWithChunks> {
+  async createArticle(actor: Actor, input: ArticleInput): Promise<ArticleWithChunks> {
+    forbidInDemo(actor);
     await this.assertClinic(input.clinicId);
     const body = input.body.trim();
     const chunks = await this.embedOrNothing(body);
@@ -100,7 +109,8 @@ export class AdminService {
     return { article, chunkCount };
   }
 
-  async updateArticle(id: string, patch: Partial<ArticleInput>): Promise<ArticleWithChunks> {
+  async updateArticle(actor: Actor, id: string, patch: Partial<ArticleInput>): Promise<ArticleWithChunks> {
+    forbidInDemo(actor);
     const existing = await this.deps.knowledge.findById(id);
     if (!existing) throw new NotFoundError('Article not found');
     const newBody = patch.body?.trim();

@@ -42,7 +42,7 @@ export function sandboxConversationRows(data: SandboxData, now: Date): Conversat
         conversationId: id,
         clinicId: entry.clinicId,
         authorUserId: entry.vetUserId,
-        body: 'Hi Susan, Miso is a month overdue for her FVRCP booster. Could you book a visit this week?',
+        body: 'Hi Susan, Miso is a month overdue for her FVRCP booster. Could you book an appointment this week?',
         createdAt: at(26),
       },
       {

@@ -3,7 +3,7 @@ import { DateTimeOut, Nullable, StringEnum } from '../../common/schema.js';
 import { USER_ROLES } from '../../common/vocabulary.js';
 import { TUTORIAL_STATES, type UserRole } from '../../common/vocabulary.js';
 
-export const DEMO_ROLES = ['vet', 'owner'] as const satisfies readonly UserRole[];
+export const DEMO_ROLES = ['vet', 'owner', 'admin'] as const satisfies readonly UserRole[];
 export const SANDBOX_EVENT_STATUSES = ['published', 'pending', 'failed'] as const;
 export const DEMO_ACCOUNT_PORTALS = ['staff', 'admin', 'owner'] as const;
 export const DemoConfigResponse = Type.Object(

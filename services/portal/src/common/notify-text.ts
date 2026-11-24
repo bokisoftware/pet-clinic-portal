@@ -102,7 +102,7 @@ export function reminderText(petName: string, startsAt: Date, now: Date, timeZon
 export function vaccinationDueText(petName: string, vaccine: string, nextDueAt: string): NotificationText {
   return {
     title: `${petName}: ${vaccine} due on ${formatDay(nextDueAt)}`,
-    body: `${petName}'s ${vaccine} vaccination is due soon. Book a visit to keep it up to date.`,
+    body: `${petName}'s ${vaccine} vaccination is due soon. Book an appointment before then.`,
   };
 }
 

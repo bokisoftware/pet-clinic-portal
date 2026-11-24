@@ -3,6 +3,7 @@ using Billing.Api.IntegrationTests.Support;
 using Billing.Application.Persistence;
 using Billing.Contracts.Invoices;
 using Billing.Contracts.Invoices.Events;
+using Billing.Contracts.PriceLists;
 using Billing.Domain.PriceLists;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -75,6 +76,37 @@ public sealed class InvoiceFlowTests(BillingServiceFixture fixture)
         (await _client.GetAsync<List<InvoiceSummaryResponse>>(petInvoices, TestTokens.Vet(clinic))).ShouldHaveSingleItem().Id.ShouldBe(draft.Id);
         (await _client.GetAsync<List<InvoiceSummaryResponse>>(petInvoices, TestTokens.Vet(otherClinic))).ShouldBeEmpty();
         (await _client.GetAsync<List<InvoiceSummaryResponse>>(petInvoices, TestTokens.Owner(clinic))).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task A_demo_admin_reads_the_clinic_of_its_token_only()
+    {
+        var clinic = TestClinic.Create();
+        var otherClinic = TestClinic.Create();
+        var appointmentId = Guid.NewGuid();
+        var otherAppointmentId = Guid.NewGuid();
+        await fixture.Events.AppointmentAsync(clinic, "completed", appointmentId, RecentVisit);
+        await fixture.Events.AppointmentAsync(otherClinic, "completed", otherAppointmentId, RecentVisit);
+        var own = await WaitForDetailAsync(appointmentId, TestTokens.Vet(clinic), _ => true);
+        var foreign = await WaitForDetailAsync(otherAppointmentId, TestTokens.Vet(otherClinic), _ => true);
+        var demoAdmin = TestTokens.DemoAdmin(clinic);
+
+        var page = await _client.GetAsync<InvoicePageResponse>("/api/billing/invoices", demoAdmin);
+        page.Items.ShouldAllBe(item => item.ClinicId == clinic.ClinicId);
+        page.Items.Select(item => item.Id).ShouldContain(own.Id);
+        (await _client.GetAsync<InvoiceDetailResponse>($"/api/billing/invoices/{own.Id}", demoAdmin)).Id.ShouldBe(own.Id);
+        (await _client.GetAsync<PriceListResponse>("/api/billing/price-list", demoAdmin)).Items.ShouldNotBeEmpty();
+        (await _client.StatusOfAsync(HttpMethod.Get, "/api/billing/summary", demoAdmin)).ShouldBe(HttpStatusCode.OK);
+
+        (await _client.StatusOfAsync(HttpMethod.Get, $"/api/billing/invoices/{foreign.Id}", demoAdmin)).ShouldBe(HttpStatusCode.NotFound);
+        (await _client.StatusOfAsync(HttpMethod.Get, $"/api/billing/invoices?clinicId={otherClinic.ClinicId}", demoAdmin)).ShouldBe(HttpStatusCode.NotFound);
+        (await _client.StatusOfAsync(HttpMethod.Get, $"/api/billing/price-list?clinicId={otherClinic.ClinicId}", demoAdmin)).ShouldBe(HttpStatusCode.NotFound);
+        (await _client.StatusOfAsync(HttpMethod.Get, $"/api/billing/summary?clinicId={otherClinic.ClinicId}", demoAdmin)).ShouldBe(HttpStatusCode.NotFound);
+        (await _client.StatusOfAsync(HttpMethod.Post, $"/api/billing/invoices/{own.Id}/issue", demoAdmin)).ShouldBe(HttpStatusCode.Forbidden);
+        (await _client.StatusOfAsync(HttpMethod.Get, "/api/billing/invoices", TestTokens.Create(Guid.NewGuid(), "admin", null, demo: "demo-session")))
+            .ShouldBe(HttpStatusCode.Forbidden);
+        (await _client.GetAsync<InvoiceDetailResponse>($"/api/billing/invoices/{foreign.Id}", TestTokens.Create(Guid.NewGuid(), "admin", clinic.ClinicId)))
+            .Id.ShouldBe(foreign.Id);
     }
 
     [Fact]

@@ -11,13 +11,13 @@ export function knowledgeRows(manifest: Manifest): NewKnowledgeArticle[] {
       title: "Caring for your dog's ears",
       species: ['dog'],
       published: true,
-      body: `Healthy dog ears are pale pink inside, smell neutral and have a little light-coloured wax. Floppy-eared breeds and dogs that love water hold moisture in the ear canal, which makes irritation and infection more likely. A quick look once a week, when you are already cuddling or brushing, is enough to catch most problems early.
+      body: `Dry your dog's ears after every swim or bath. Water left in the ear canal softens the skin, and that moisture lets yeast and bacteria grow. Dogs with floppy ears or hairy ear canals hold more of it, so they get ear infection more often.
 
-Signs that something is wrong include head shaking, scratching at one ear, a strong or sour smell, dark discharge, redness, or a dog that flinches when the ear is touched. Any of these for more than a day or two deserves a visit. Ear problems rarely clear up on their own, and the longer the canal stays inflamed the longer it takes to settle.
+Wipe the ear flap and the opening of the canal with a soft cloth or a cotton pad. Don't put cotton buds into the canal: they push wax deeper and can damage the eardrum. If the vet gave you an ear cleaner, use it as often as they said and no more, because cleaning too often irritates the skin.
 
-Drying the ears after a swim or a bath is the single most useful habit. Gently wipe the visible part of the ear flap and the entrance of the canal with a soft cloth. Do not push anything into the canal: cotton buds compact wax and can damage the ear drum. If your vet has recommended a cleaning routine, follow the frequency they gave you rather than cleaning more often, because over-cleaning irritates the skin.
+A healthy ear is pale pink inside, has a little light-coloured wax and doesn't smell. Book an appointment if your dog shakes its head, scratches at one ear or tilts its head, or if the ear is red, smells or has dark discharge, and it hasn't settled in a day or two.
 
-At the clinic the vet looks deep into the canal with an otoscope and may take a small sample to see whether yeast, bacteria or mites are involved. Treatment depends on what is found, and the vet will show you how to apply anything prescribed. A follow-up check after treatment confirms the canal has healed, which matters because infections that look better on the outside can linger deeper down.`,
+At the clinic the vet looks down the canal with an otoscope and often takes a swab to see whether yeast, bacteria or mites are the cause. Come back for the follow-up check: an ear can look fine outside and still be infected inside.`,
     },
     {
       id: id('rabbitDental'),
@@ -25,13 +25,18 @@ At the clinic the vet looks deep into the canal with an otoscope and may take a 
       title: 'Rabbit dental health basics',
       species: ['rabbit'],
       published: true,
-      body: `A rabbit's teeth grow throughout its life, and they are worn down by chewing. The front teeth are easy to see, but the cheek teeth at the back do most of the grinding and cause most of the trouble. Dental disease is one of the most common reasons rabbits visit the vet, and diet is the biggest factor you control.
+      body: `A rabbit's teeth grow all its life, the front ones about 2 mm a week, and only chewing keeps them the right length. Most problems start in the cheek teeth at the back, where you can't see them.
 
-Hay should make up the bulk of what a rabbit eats every day: a pile at least the size of the rabbit. Long-strand grass hay keeps the cheek teeth grinding side to side, which is exactly the motion that wears them evenly. Pellets and treats are chewed with an up-and-down motion and do not provide the same wear, so keep them small and measured.
+Give a pile of grass hay at least the size of the rabbit every day. Rabbits grind hay from side to side, and that chewing wears the cheek teeth down evenly. Pellets and treats need much less chewing, so keep them to a measured amount.
 
-Watch for a rabbit that picks at food, drops half-chewed pieces, drools, has a wet chin, or produces fewer and smaller droppings. Weight loss and a rough coat can also point to a sore mouth. Rabbits hide pain well, so a change in eating habits is often the first and only sign.
+Signs of a sore mouth:
 
-Because so much of the mouth is hidden, a proper dental check needs a vet and often a brief look under sedation. Overgrown or sharp edges on the cheek teeth can be smoothed, and the vet will talk through diet changes to slow the problem returning. Regular check-ups catch early changes before they affect eating.`,
+- picking at food or dropping half-chewed pieces
+- drooling or a wet chin
+- fewer and smaller droppings
+- weight loss or a scruffy coat
+
+Seeing the back teeth properly needs the vet, and sometimes a short sedation. Sharp points on the cheek teeth can be burred down. Book a dental check once a year, or more often if your rabbit has had dental problems before.`,
     },
     {
       id: id('coreVaccines'),
@@ -39,13 +44,13 @@ Because so much of the mouth is hidden, a proper dental check needs a vet and of
       title: 'Core vaccination schedules for dogs and cats',
       species: ['dog', 'cat'],
       published: true,
-      body: `Core vaccines protect against the diseases that are widespread, severe or dangerous to people, and every dog and cat should receive them regardless of lifestyle. Non-core vaccines are chosen with your vet based on where you live, whether your pet travels or boards, and how much time it spends outdoors.
+      body: `Core vaccines are the ones every dog and cat should have, whatever its lifestyle. For dogs they cover distemper, parvovirus and infectious hepatitis, and in most of Europe leptospirosis too. For cats they cover panleukopenia and the two cat flu viruses, herpesvirus and calicivirus. Rabies is added wherever the law requires it or your pet travels. Other vaccines, such as kennel cough or feline leukaemia, depend on how your pet lives: boarding, travel, time outdoors.
 
-Puppies and kittens receive a series of doses a few weeks apart, because the protection they got from their mother fades at a different time in each animal. The series finishes once the young animal is old enough for its immune system to respond fully. Until the series is complete, limit contact with unknown animals.
+Puppies and kittens get their first dose at about 8 weeks, then one every 3 to 4 weeks until they are at least 16 weeks old. The antibodies they got from their mother block the vaccine for a different length of time in each animal, which is why one dose isn't enough. Keep them away from unknown animals until the course is finished. A booster follows at 6 to 12 months.
 
-After the initial series, boosters keep protection topped up. How often depends on the vaccine and the product used, and your vet records the next due date for each one. The portal sends a reminder when a booster is coming up, and the vet reviews the plan at every annual check so it still fits your pet's life.
+After that, leptospirosis is boosted every year and cat flu often is too; most of the others are given every three years. The vet records the due date of each vaccine, and the portal sends a reminder before a booster is due.
 
-Mild tiredness or a small tender spot where the injection was given can occur for a day. Anything more, such as facial swelling, vomiting or difficulty breathing, is unusual and needs prompt attention. Tell the vet about any reaction so the plan can be adjusted next time.`,
+A day of tiredness or a small tender lump where the injection went in is normal. Facial swelling, vomiting or trouble breathing after a vaccine is rare: call the clinic straight away, and tell the vet before the next dose.`,
     },
     {
       id: id('toxicFoods'),
@@ -53,11 +58,16 @@ Mild tiredness or a small tender spot where the injection was given can occur fo
       title: 'Foods and plants that are poisonous to pets',
       species: ['dog', 'cat'],
       published: true,
-      body: `Some everyday foods are dangerous to dogs and cats even in small amounts. Grapes and raisins can cause sudden kidney failure in dogs, and there is no safe dose. Chocolate, especially dark chocolate and cocoa powder, contains theobromine, which causes vomiting, a racing heart and seizures. Onions, garlic, leeks and chives damage red blood cells in both dogs and cats, whether raw, cooked or powdered. Xylitol, a sweetener in sugar-free gum, sweets and some peanut butters, makes a dog's blood sugar crash within minutes and can damage the liver.
+      body: `These foods, plants and household products can poison dogs and cats, some in very small amounts:
 
-Cats are most at risk from lilies. Every part of the plant, including the pollen and the water in the vase, can cause kidney failure in a cat that licks or chews it. Other common household hazards are human painkillers such as ibuprofen and paracetamol, rat and slug bait, antifreeze, and cannabis edibles. Keep medicines in closed cupboards and never give a pet a human medicine unless your vet tells you to.
+- Grapes, raisins, sultanas and currants cause kidney failure in dogs. There is no known safe amount.
+- Chocolate, worst in dark chocolate and cocoa powder, causes vomiting, a racing heart, tremors and seizures.
+- Onions, garlic, leeks and chives damage red blood cells in dogs and cats, whether raw, cooked or powdered.
+- Xylitol (birch sugar), found in sugar-free gum, sweets and some peanut butters, makes a dog's blood sugar drop within an hour and can damage the liver.
+- Lilies and daylilies are the main danger for cats: every part, including the pollen and the water in the vase, can cause kidney failure.
+- Human painkillers such as ibuprofen and paracetamol, rat and slug bait, antifreeze and cannabis edibles. Paracetamol is especially dangerous for cats.
 
-If you think your pet has eaten something poisonous, call the clinic straight away, even if your pet seems fine. Many poisons cause no signs for hours, and treatment works best before they do. Note what was eaten, roughly how much and when, and bring the packaging if you have it. Do not try to make your pet vomit at home unless the vet tells you to, because some substances do more harm coming back up.`,
+If your pet may have eaten any of these, call the clinic straight away, even if it seems well. Many poisons show no signs for hours, and treatment works best before they appear. Note what was eaten, how much and when, and bring the packet. Don't make your pet vomit at home unless the vet tells you to: some things do more damage coming back up.`,
     },
     {
       id: id('vomiting'),
@@ -65,11 +75,19 @@ If you think your pet has eaten something poisonous, call the clinic straight aw
       title: 'Vomiting and diarrhoea: when to call the vet',
       species: ['dog', 'cat'],
       published: true,
-      body: `A single episode of vomiting or a loose stool in an otherwise bright, hungry pet is common and often settles on its own. Dogs in particular eat things they should not, and their stomach empties it out. What matters is how your pet seems in between: alert, drinking and interested in food is reassuring; quiet, hiding or refusing food is not.
+      body: `One bout of vomiting or one loose stool in a pet that is otherwise bright and hungry often settles within a day. Watch your pet between episodes. If it is quiet, hiding or won't eat, call us.
 
-Call the clinic the same day if vomiting happens more than two or three times in a day, if there is blood in the vomit or stool, if your pet cannot keep water down, if the belly looks swollen or tight, or if your pet is very young, old or has an existing illness. Repeated unproductive retching in a large dog with a swollen belly is an emergency, because the stomach may have twisted. So is vomiting after eating something poisonous or a toy that could block the gut.
+Call the clinic the same day if:
 
-For a mild upset, take food away for a few hours but keep fresh water available, then offer small amounts of a bland meal such as plain cooked chicken and rice several times a day before returning gradually to the normal food. Do not give human anti-diarrhoea or anti-sickness medicines. If things are not clearly improving within a day, or your pet gets quieter rather than brighter, book a visit.`,
+- vomiting happens more than two or three times in a day
+- there is blood in the vomit or stool
+- your pet can't keep water down
+- the belly looks swollen or tight
+- your pet is very young, old or already ill
+
+A large dog that retches without bringing anything up and has a swollen belly needs a vet immediately, because the stomach may have twisted. The same goes for vomiting after eating something poisonous, or a toy or bone that could block the gut.
+
+For a mild upset, keep fresh water available and hold food back for a few hours. Then give small meals of plain cooked chicken and rice several times a day, and mix the usual food back in over a day or two. Don't give human anti-diarrhoea or anti-sickness medicines. Book an appointment if your pet isn't clearly better within a day.`,
     },
     {
       id: id('parasites'),
@@ -77,11 +95,11 @@ For a mild upset, take food away for a few hours but keep fresh water available,
       title: 'Fleas, ticks and worms: year-round prevention',
       species: ['dog', 'cat'],
       published: true,
-      body: `Fleas, ticks and intestinal worms are the most common parasites of dogs and cats, and they are a year-round problem in heated homes. Fleas lay eggs in carpets and bedding, so by the time you see one on your pet there are usually many more in the house. Ticks wait in long grass and can pass on infections such as Lyme disease. Worms are picked up from soil, prey, fleas and other animals, and some can also infect people, especially children.
+      body: `Fleas, ticks and intestinal worms affect dogs and cats all year, because central heating keeps fleas breeding through the winter. Only a small part of a flea population lives on the pet: the eggs, larvae and pupae are in carpets and bedding. Ticks wait in long grass and can pass on Lyme disease and other infections. Worms come from soil, prey, fleas and other animals, and some, such as roundworms, can infect people, especially children.
 
-Prevention is far easier than treating an infestation. Your vet can recommend a product that suits your pet's lifestyle: spot-on treatments, tablets and collars cover different combinations of fleas, ticks and worms, and they last for different lengths of time. Use products made for the right species and weight. Some dog flea treatments contain permethrin, which is deadly to cats, so never use a dog product on a cat.
+Spot-ons, tablets and collars each cover a different mix of fleas, ticks and worms and last for different lengths of time. The vet can pick one for your pet's species, weight and habits. Never use a dog flea product on a cat: many contain permethrin, which is deadly to cats.
 
-After walks in the countryside, run your hands over your dog's body and check the ears, armpits and between the toes for ticks. Remove a tick with a tick hook by twisting gently, without squeezing the body, and do not burn it or cover it in oil. Wash bedding regularly, vacuum often, and treat every pet in the household at the same time, because an untreated animal keeps the cycle going.`,
+After walks in the countryside, run your hands over your dog and check the ears, armpits and between the toes. Take ticks off with a tick hook, twisting gently without squeezing the body, and don't burn them or cover them in oil. Treat every pet in the house at the same time, and wash bedding and vacuum often.`,
     },
     {
       id: id('dogWeight'),
@@ -89,11 +107,11 @@ After walks in the countryside, run your hands over your dog's body and check th
       title: 'Keeping your dog at a healthy weight',
       species: ['dog'],
       published: true,
-      body: `Extra weight is one of the most common and most preventable problems in dogs. Even a few kilos shortens life expectancy and makes arthritis, diabetes and breathing problems more likely. Weight usually creeps on slowly, so a dog that gains half a kilo a month can be noticeably overweight within a year without anyone noticing a change from day to day.
+      body: `Overweight dogs get arthritis, diabetes and breathing problems more often and live shorter lives. In a long-term study of Labradors, the dogs kept lean lived about two years longer than their littermates. Weight goes on slowly: half a kilo a month is six kilos by the end of the year.
 
-You should be able to feel your dog's ribs easily under a thin layer of fat, see a waist when you look from above, and see the belly tuck up when you look from the side. If you have to press to find the ribs, your dog is carrying too much. Weigh your dog every month, at the clinic or at home, and write the number down, because the trend tells you more than any single reading.
+You should feel your dog's ribs easily under a thin layer of fat, see a waist from above and a tuck behind the ribs from the side. If you have to press to find the ribs, your dog is carrying too much. Weigh your dog once a month and write it down.
 
-To bring weight down, measure every meal with scales or a measuring cup rather than filling the bowl by eye, and count treats and table scraps as part of the daily food, not on top of it. Swap some treats for pieces of carrot or green beans, and use part of the daily kibble as training rewards. Aim for a steady loss of about one to two percent of body weight a week. Your vet can work out a target weight and a daily food amount and check progress with you every few weeks.`,
+To bring the weight down, weigh each meal on kitchen scales and count treats and table scraps as part of the day's food. Use some of the daily kibble as training rewards, or swap treats for carrot or green beans. Aim to lose 1 to 2% of body weight a week. The vet can set a target weight and a daily food amount, and weigh your dog every few weeks.`,
     },
     {
       id: id('dogExercise'),
@@ -101,11 +119,11 @@ To bring weight down, measure every meal with scales or a measuring cup rather t
       title: 'How much exercise does your dog need',
       species: ['dog'],
       published: true,
-      body: `Most adult dogs need at least one to two hours of activity a day, split into two or more sessions, but the right amount depends on breed, age and health. Working and sporting breeds such as Labradors, collies and spaniels need more, while many small and flat-faced breeds are happy with less and struggle in the heat. A tired dog is usually a calmer dog, and regular exercise helps keep weight and joints in good shape.
+      body: `Most adult dogs need one to two hours of activity a day, split into at least two sessions. Collies, spaniels, Labradors and other working breeds often need more. Many small and flat-faced breeds need less and overheat easily. Dogs that get enough exercise are usually calmer at home, and it keeps weight and joints in shape.
 
-Exercise is more than distance. Sniffing on a walk, playing fetch, learning a new trick and food puzzles all use energy and keep the mind busy. Puppies should have several short play sessions rather than long runs, because their joints are still developing; avoid long runs and repeated jumping until your vet says the skeleton has finished growing. Older dogs often do better with shorter, more frequent walks on soft ground.
+Sniffing, fetch, tricks and food puzzles count as exercise too. Puppies do better with several short play sessions than with long runs; avoid long runs and repeated jumping until the vet says growth has finished. Older dogs often manage shorter, more frequent walks on soft ground better.
 
-Watch for signs that your dog has done too much: lagging behind, heavy panting that does not settle with rest, limping, or stiffness the next morning. In hot weather walk early or late, carry water, and keep off hot pavement. If your dog suddenly tires much faster than usual, coughs during exercise or collapses, stop and call the clinic.`,
+Stop and rest if your dog lags behind, pants heavily without settling, or limps. In hot weather walk early or late, take water and keep off hot pavement. Call the clinic if your dog suddenly tires much faster than usual, coughs during exercise or collapses.`,
     },
     {
       id: id('catUrinary'),
@@ -113,11 +131,11 @@ Watch for signs that your dog has done too much: lagging behind, heavy panting t
       title: 'Urinary problems in cats',
       species: ['cat'],
       published: true,
-      body: `Cats often hide illness, and the litter tray is one of the best places to spot it. Signs of a urinary problem include going to the tray often and producing only a little, straining, crying while passing urine, blood in the urine, licking the genital area, and urinating outside the tray. Stress, a diet low in moisture, being overweight and too little activity all make urinary problems more likely.
+      body: `A male cat that strains in the litter tray and passes little or no urine needs a vet the same day, within hours if you can. The male urethra is narrow and can be blocked by crystals or inflammation, and a blocked cat can become critically ill within a day.
 
-A male cat that strains in the tray and passes little or no urine is an emergency. The urethra of a male cat is narrow and can become completely blocked by crystals or inflammation. A blocked cat can become dangerously ill within a day, so call the clinic immediately rather than waiting to see if it passes.
+Other signs of a urinary problem are going to the tray often and passing only a little, crying while passing urine, blood in the urine, licking the genital area, and urinating outside the tray. Stress, a dry diet, being overweight and too little activity all make urinary problems more likely.
 
-You can lower the risk by helping your cat drink more: offer wet food, place several water bowls away from the food bowl, and try a water fountain if your cat likes running water. Keep litter trays clean, provide one more tray than the number of cats, and put them in quiet places. Reduce stress where you can with hiding places, high perches and a predictable routine. If your vet has prescribed a urinary diet, feed it on its own, because mixing in other foods undoes its effect.`,
+To lower the risk, help your cat drink more. Feed wet food, put several water bowls away from the food bowl, and try a water fountain if your cat likes running water. Keep one more litter tray than you have cats, clean them often and put them in quiet places. Hiding places, high perches and a predictable routine reduce stress. If the vet prescribed a urinary diet, feed it on its own: other food mixed in stops it working.`,
     },
     {
       id: id('afterSurgery'),
@@ -125,11 +143,13 @@ You can lower the risk by helping your cat drink more: offer wet food, place sev
       title: 'Caring for your pet after surgery',
       species: null,
       published: true,
-      body: `Most pets go home on the day of their operation, still a little sleepy from the anaesthetic. Offer a small meal and water that evening, keep your pet warm and quiet, and expect the full appetite to return the next day. Some pets whine or seem disorientated for the first evening; this usually passes overnight.
+      body: `Most pets go home on the day of their operation, still sleepy from the anaesthetic. Offer a small meal and water that evening and keep your pet warm and quiet. The usual appetite comes back the next day. Some pets whine or seem confused the first evening; this normally passes overnight.
 
-Check the wound twice a day. A little redness and swelling along the edges is normal in the first days. Call the clinic if the wound is gaping, bleeding, oozing pus or smells unpleasant, if the swelling grows, or if your pet stops eating, vomits repeatedly or seems in pain. Stop your pet licking or chewing the wound by using the cone or body suit the clinic provided, because a single night of licking can open stitches and cause infection.
+Check the wound twice a day. A little redness and swelling along the edges is normal in the first days. Call the clinic if the wound gapes, bleeds, oozes pus or smells, if the swelling grows, or if your pet stops eating, vomits repeatedly or seems in pain.
 
-Keep exercise to short lead walks for toilet breaks until the vet says otherwise, usually for ten to fourteen days, and stop jumping on furniture and climbing stairs where you can. Do not bathe your pet or let the wound get wet until the stitches are out. Give any prescribed medicine exactly as instructed, and bring your pet back for the wound check even if everything looks fine.`,
+Keep the cone or body suit on so your pet can't lick or chew the wound. One night of licking can open the stitches and infect the wound.
+
+Limit exercise to short lead walks for toilet breaks until the vet says otherwise, usually ten to fourteen days, and stop jumping on furniture and climbing stairs where you can. Don't bathe your pet or let the wound get wet until the stitches are out. Give any medicine exactly as prescribed, and bring your pet back for the wound check even if everything looks fine.`,
     },
     {
       id: id('rabbitGutStasis'),
@@ -137,11 +157,11 @@ Keep exercise to short lead walks for toilet breaks until the vet says otherwise
       title: 'Gut stasis in rabbits',
       species: ['rabbit'],
       published: true,
-      body: `A rabbit's gut needs to keep moving all the time. Gut stasis is when it slows down or stops, and it is one of the most common emergencies in pet rabbits. It is often triggered by something else: dental pain, stress, a diet too low in hay, dehydration, or another illness that stops the rabbit eating.
+      body: `Gut stasis is when a rabbit's gut slows down or stops. A rabbit that has eaten nothing and passed no droppings for 12 hours needs a vet the same day. Most rabbits treated early recover; left for a day or two, stasis can kill.
 
-Warning signs are a rabbit that eats less or stops eating, produces fewer, smaller or no droppings, sits hunched and still, presses its belly to the floor, or grinds its teeth. A rabbit that has not eaten or passed droppings for twelve hours needs to see a vet the same day. Rabbits go downhill quickly once the gut stops, and early treatment makes a large difference.
+It usually follows something else: dental pain, stress, too little hay, dehydration, or another illness that stops the rabbit eating. Watch for a rabbit that eats less or nothing, passes fewer, smaller or no droppings, sits hunched, presses its belly to the floor or grinds its teeth.
 
-Prevention is mostly about diet and routine. Unlimited grass hay should be available at all times and make up most of what your rabbit eats, with a small portion of leafy greens and only a measured amount of pellets. Make sure fresh water is always available, ideally in a bowl as well as a bottle, and give your rabbit space to exercise every day. Keep an eye on the droppings: plenty of large, round droppings every day is the best sign that the gut is working.`,
+Unlimited grass hay should make up most of what your rabbit eats, with a handful of leafy greens and a measured amount of pellets. Give water in a bowl as well as a bottle, and room to move every day. Plenty of large, round droppings every day means the gut is working.`,
     },
   ];
 }

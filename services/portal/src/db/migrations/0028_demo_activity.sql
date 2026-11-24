@@ -1,0 +1,1 @@
+ALTER TABLE "demo_sessions" ADD COLUMN "activity" jsonb DEFAULT '{}'::jsonb NOT NULL;

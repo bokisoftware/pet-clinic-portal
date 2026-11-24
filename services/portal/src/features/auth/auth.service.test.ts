@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import { createSigner } from 'fast-jwt';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FakeClinicsRepository } from '../../../test/fakes/clinics.repository.js';
 import { FakeClock } from '../../../test/fakes/clock.js';
@@ -168,7 +169,7 @@ describe('AuthService', () => {
       const refreshed = await service.refresh(asAdmin.refreshToken);
       expect(refreshed.user.role).toBe('admin');
 
-      const back = await service.switchRole(asAdmin.user.id, 'vet');
+      const back = await service.switchRole({ sub: asAdmin.user.id, role: 'admin' }, 'vet');
       expect(tokens.verifyAccess(back.accessToken)).toMatchObject({ role: 'vet', clinicId: clinicA });
       expect((await service.refresh(back.refreshToken)).user.role).toBe('vet');
       expect((await service.me(back.user.id, 'admin')).role).toBe('admin');
@@ -179,7 +180,9 @@ describe('AuthService', () => {
       await expect(
         service.login({ email: 'dual@x.com', password: 'Passw0rd!', as: 'admin' }),
       ).rejects.toBeInstanceOf(ForbiddenError);
-      await expect(service.switchRole(vet.id, 'admin')).rejects.toBeInstanceOf(ForbiddenError);
+      await expect(
+        service.switchRole({ sub: vet.id, role: 'vet', clinicId: clinicA }, 'admin'),
+      ).rejects.toBeInstanceOf(ForbiddenError);
       await expect(
         service.login({ email: 'admin@x.com', password: 'Passw0rd!', as: 'vet' }),
       ).rejects.toBeInstanceOf(ForbiddenError);
@@ -259,6 +262,140 @@ describe('AuthService', () => {
       await expect(
         service.login({ clinicSlug: 'a', email: 'mia@example.com', password: 'Passw0rd!' }),
       ).rejects.toBeInstanceOf(UnauthorizedError);
+    });
+  });
+
+  describe('demo admin', () => {
+    const SESSION = '00000000-0000-4000-8000-0000000000d1';
+    const demoAuth = () =>
+      new AuthService({
+        users,
+        owners,
+        clinics,
+        tokens,
+        clock: new FakeClock(),
+        rateLimits: new FakeRateLimitsRepository(),
+        options: {
+          demoSessions: { isLive: async () => true, isSandboxClinic: async (id: string) => id === clinicA },
+        },
+      });
+    const addSandboxVet = async (isManager: boolean) =>
+      users.create({
+        clinicId: clinicA,
+        email: 'sandbox@x.com',
+        passwordHash: await bcrypt.hash('Passw0rd!', 4),
+        role: 'vet',
+        displayName: 'Dr. Sandbox',
+        isManager,
+      });
+
+    it('signs the sandbox manager in as an admin scoped to the sandbox clinic, and refresh keeps it', async () => {
+      const vet = await addSandboxVet(true);
+      const auth = demoAuth();
+      const asAdmin = await auth.issueDemo(vet.id, SESSION, true);
+      expect(tokens.verifyAccess(asAdmin.accessToken)).toEqual({
+        sub: vet.id,
+        role: 'admin',
+        clinicId: clinicA,
+        ver: 0,
+        demo: SESSION,
+      });
+      expect(tokens.verifyRefresh(asAdmin.refreshToken)).toMatchObject({ role: 'admin', demo: SESSION });
+      expect(asAdmin.user).toMatchObject({
+        role: 'admin',
+        roles: ['admin'],
+        clinicId: clinicA,
+        clinicSlug: 'a',
+        demo: true,
+      });
+      const refreshed = await auth.refresh(asAdmin.refreshToken);
+      expect(tokens.verifyAccess(refreshed.accessToken)).toMatchObject({
+        role: 'admin',
+        clinicId: clinicA,
+        demo: SESSION,
+      });
+      expect(await auth.me(vet.id, 'admin', SESSION)).toMatchObject({ role: 'admin', roles: ['admin'] });
+      const asVet = await auth.issueDemo(vet.id, SESSION);
+      expect(asVet.user).toMatchObject({ role: 'vet', roles: ['vet'], demo: true });
+    });
+
+    it('refuses the demo admin role to a vet who does not manage the clinic', async () => {
+      const vet = await addSandboxVet(false);
+      await expect(demoAuth().issueDemo(vet.id, SESSION, true)).rejects.toBeInstanceOf(ForbiddenError);
+      expect((await demoAuth().me(vet.id, 'admin', SESSION)).role).toBe('vet');
+      await expect(
+        service.switchRole({ sub: vet.id, role: 'vet', clinicId: clinicA }, 'admin'),
+      ).rejects.toBeInstanceOf(ForbiddenError);
+    });
+
+    it('refuses password sessions for people of a demo clinic and keeps demo sessions working', async () => {
+      const vet = await addSandboxVet(true);
+      const auth = demoAuth();
+      await expect(auth.login({ email: 'sandbox@x.com', password: 'Passw0rd!' })).rejects.toBeInstanceOf(
+        UnauthorizedError,
+      );
+      await expect(
+        auth.login({ email: 'sandbox@x.com', password: 'Passw0rd!', as: 'vet' }),
+      ).rejects.toBeInstanceOf(UnauthorizedError);
+      await expect(auth.refresh(tokens.signRefresh(vet.id, 0))).rejects.toBeInstanceOf(UnauthorizedError);
+      await expect(auth.refresh(tokens.signRefresh(vet.id, 0, 'admin'))).rejects.toBeInstanceOf(
+        UnauthorizedError,
+      );
+      await expect(
+        auth.register({
+          clinicSlug: 'a',
+          email: 'new@x.com',
+          password: 'Passw0rd!',
+          displayName: 'New',
+          phone: '+1',
+        }),
+      ).rejects.toBeInstanceOf(ValidationError);
+      expect(await users.findOwnerByEmail(clinicA, 'new@x.com')).toBeUndefined();
+      const demo = await auth.issueDemo(vet.id, SESSION);
+      expect((await auth.refresh(demo.refreshToken)).user.demo).toBe(true);
+      await expect(
+        auth.register({
+          clinicSlug: 'b',
+          email: 'b@x.com',
+          password: 'Passw0rd!',
+          displayName: 'B',
+          phone: '+1',
+        }),
+      ).resolves.toBeTruthy();
+    });
+
+    it('refuses a role switch from a demo token in the service', async () => {
+      const vet = await addSandboxVet(true);
+      await expect(
+        service.switchRole({ sub: vet.id, role: 'vet', clinicId: clinicA, demo: SESSION }, 'admin'),
+      ).rejects.toThrow(new ForbiddenError('Not available in the demo.'));
+    });
+
+    it('refuses a password change from a demo token in the service', async () => {
+      const vet = await addSandboxVet(true);
+      await expect(
+        service.changePassword(
+          vet.id,
+          { currentPassword: 'Passw0rd!', newPassword: 'Another-pass1' },
+          'vet',
+          SESSION,
+        ),
+      ).rejects.toThrow(new ForbiddenError('Not available in the demo.'));
+    });
+
+    it('treats a refresh token with an empty demo claim as invalid', async () => {
+      const vet = await addSandboxVet(true);
+      const forged = createSigner({ key: `${jwt.secret}:refresh`, expiresIn: 60_000 })({
+        sub: vet.id,
+        ver: 0,
+        demo: '',
+      });
+      expect(() => tokens.verifyRefresh(forged)).toThrow(UnauthorizedError);
+    });
+
+    it('keeps a real admin session platform-wide without a clinic in the token', async () => {
+      const real = await service.login({ email: 'admin@x.com', password: 'Passw0rd!' });
+      expect(tokens.verifyAccess(real.accessToken)).toEqual({ sub: real.user.id, role: 'admin', ver: 0 });
     });
   });
 

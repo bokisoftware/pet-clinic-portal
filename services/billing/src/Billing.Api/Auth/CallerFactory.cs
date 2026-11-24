@@ -30,6 +30,18 @@ public static class CallerFactory
             throw new InvalidCallerException("A vet token needs a clinicId.");
         }
 
-        return new Caller(userId, role, clinicId);
+        var demoClaim = principal.FindFirstValue(BillingClaims.Demo);
+        if (demoClaim is not null && string.IsNullOrWhiteSpace(demoClaim))
+        {
+            throw new InvalidCallerException("The token demo claim is empty.");
+        }
+
+        var demo = demoClaim;
+        if (role == CallerRole.Admin && demo is not null && clinicId is null)
+        {
+            throw new InvalidCallerException("A demo admin token needs a clinicId.");
+        }
+
+        return new Caller(userId, role, clinicId, demo);
     }
 }

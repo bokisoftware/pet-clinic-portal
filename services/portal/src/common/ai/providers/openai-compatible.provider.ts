@@ -1,7 +1,7 @@
 import { Type, type Static, type TSchema } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
 import type { AiConfig } from '../../config.js';
-import { errorMessage, UpstreamError } from '../../http/errors.js';
+import { AI_UNAVAILABLE, errorMessage, UpstreamError } from '../../http/errors.js';
 import { isRecord, parseJson } from '../json.js';
 import {
   EMBEDDING_DIMENSIONS,
@@ -132,7 +132,8 @@ export class OpenAiCompatibleProvider implements ModelProvider {
     if (first.kind === 'done') return first.completion;
     const second = await this.completeOnce(request, budget * 2);
     if (second.kind === 'done') return second.completion;
-    throw new UpstreamError('The model ran out of room before it finished answering', {
+    throw new UpstreamError(AI_UNAVAILABLE, {
+      reason: 'completion hit the token limit twice',
       maxTokens: budget * 2,
     });
   }
@@ -157,10 +158,11 @@ export class OpenAiCompatibleProvider implements ModelProvider {
     });
     const rows = [...(data.data ?? [])].sort((first, second) => first.index - second.index);
     if (rows.length !== texts.length)
-      throw new UpstreamError('The embedding model returned the wrong number of vectors');
+      throw new UpstreamError(AI_UNAVAILABLE, { reason: 'embedding count does not match the input' });
     const wrongSize = rows.find((row) => row.embedding.length !== EMBEDDING_DIMENSIONS);
     if (wrongSize)
-      throw new UpstreamError('The embedding model returns vectors of the wrong size', {
+      throw new UpstreamError(AI_UNAVAILABLE, {
+        reason: 'embedding vectors have the wrong size',
         expected: EMBEDDING_DIMENSIONS,
         received: wrongSize.embedding.length,
       });
@@ -255,25 +257,27 @@ export class OpenAiCompatibleProvider implements ModelProvider {
       });
     } catch (error) {
       const timedOut = error instanceof Error && error.name === 'TimeoutError';
-      throw new UpstreamError(
-        timedOut ? 'The model took too long to answer' : 'The model server is unreachable',
-        {
-          cause: errorMessage(error),
-        },
-      );
+      throw new UpstreamError(AI_UNAVAILABLE, {
+        reason: timedOut ? 'provider timed out' : 'provider unreachable',
+        cause: errorMessage(error),
+      });
     }
     if (!response.ok)
-      throw new UpstreamError(`The model server returned ${response.status}`, { status: response.status });
+      throw new UpstreamError(AI_UNAVAILABLE, {
+        reason: 'provider returned an error status',
+        status: response.status,
+      });
     let data: unknown;
     try {
       data = await response.json();
     } catch (error) {
-      throw new UpstreamError('The model server sent an unreadable answer', {
+      throw new UpstreamError(AI_UNAVAILABLE, {
+        reason: 'provider body is not JSON',
         cause: errorMessage(error),
       });
     }
     if (!Value.Check(schema, data))
-      throw new UpstreamError('The model server returned an unexpected response shape');
+      throw new UpstreamError(AI_UNAVAILABLE, { reason: 'provider response does not match the schema' });
     return data;
   }
 }

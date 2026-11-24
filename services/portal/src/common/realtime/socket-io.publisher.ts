@@ -1,5 +1,6 @@
 import type { Server } from 'socket.io';
 import type { NotificationEvent, NotificationPublisher } from './publisher.js';
+import { demoRoom } from './socket.plugin.js';
 
 export class SocketIoPublisher implements NotificationPublisher {
   constructor(private readonly io: Server) {}
@@ -10,5 +11,9 @@ export class SocketIoPublisher implements NotificationPublisher {
 
   disconnect(userId: string): void {
     this.io.in(`user:${userId}`).disconnectSockets(true);
+  }
+
+  disconnectDemo(sessionId: string): void {
+    this.io.in(demoRoom(sessionId)).disconnectSockets(true);
   }
 }

@@ -33,7 +33,7 @@ describe('VisitPrepAgent', () => {
     expect(request.system).toContain('Miso, a 3-year-old cat');
     expect(request.system).toContain('"Blood test and FVRCP booster"');
     expect(request.messages[0]!.content).toContain('"due":"overdue by 32 days"');
-    expect(lines[0]).toBe('No food from midnight before the visit; water is fine.');
+    expect(lines[0]).toBe('No food from midnight before the appointment; water is fine.');
     expect(lines).toContain('Bring the vaccination record if you have it at home.');
     expect(lines.some((line) => /carrier/.test(line))).toBe(true);
     expect(lines.length).toBeLessThanOrEqual(MAX_PREP_LINES);

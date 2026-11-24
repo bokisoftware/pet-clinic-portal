@@ -43,9 +43,9 @@ class Upstream:
             body = response.json()
         except ValueError as error:
             logger.warning("upstream answered with invalid JSON", extra={"url": url})
-            raise ApiError(502, f"The {what} came back in an unexpected shape") from error
+            raise ApiError(502, f"The {what} could not be loaded") from error
         if not isinstance(body, dict):
-            raise ApiError(502, f"The {what} came back in an unexpected shape")
+            raise ApiError(502, f"The {what} could not be loaded")
         return body
 
     async def get_model[Model: BaseModel](self, url: str, what: str, model: type[Model]) -> Model:

@@ -90,7 +90,7 @@ async def test_report_context_uses_clinic_time_and_the_template() -> None:
     context = await report_context(typed_report(), BUILT_IN["visit_report"], TODAY)
     assert context["visit"]["when"] == "Monday 2 Nov 2026, 10:30"
     assert context["pet"]["description"] == "Dog, Labrador"
-    assert "Max" in str(context["intro"]) and "North Paws" in str(context["intro"])
+    assert str(context["intro"]) == "Thank you for bringing Max in today."
     assert context["sections"][0] == "reason"
     data = report_data()
     data["pet"] = {**data["pet"], "species": "cat", "breed": None}
@@ -108,7 +108,7 @@ async def test_invoice_context_with_and_without_a_payment() -> None:
     assert paid["invoice"]["total"] == "EUR 60.00"
     assert paid["invoice"]["payment"]["paid_at"] == "3 Nov 2026"
     assert paid["owner"]["name"] == "Mia Walker"
-    assert "North Paws" in str(paid["closing"])
+    assert str(paid["closing"]) == "Questions about this invoice? Message us in Pet Portal."
     open_invoice = await invoice_context(
         typed_invoice(payment=None, status="issued", issuedAt=None), None, BUILT_IN["invoice"], TODAY
     )

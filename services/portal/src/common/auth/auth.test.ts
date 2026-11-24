@@ -2,8 +2,10 @@ import Fastify from 'fastify';
 import { describe, expect, it } from 'vitest';
 import { FakeClock } from '../../../test/fakes/clock.js';
 import { ActiveUsers } from '../limits/active-users.js';
-import { jwtPlugin, optionalViewer, requireRole, TokenService, verifyToken } from './auth.js';
+import { createSigner } from 'fast-jwt';
+import { bearerToken, jwtPlugin, optionalViewer, requireRole, TokenService, verifyToken } from './auth.js';
 import { errorHandler } from '../http/errors.js';
+import { runInContext } from '../http/request-context.js';
 
 const jwt = { secret: 'unit-test-secret-unit-test-secret', accessTtl: '1h', refreshTtl: '7d' };
 
@@ -87,6 +89,54 @@ describe('requireRole', () => {
       headers: { authorization: `Bearer ${refresh}` },
     });
     expect(res.statusCode).toBe(401);
+  });
+});
+
+describe('demo claims', () => {
+  const tokens = new TokenService(jwt);
+  const forged = (demo: string) =>
+    createSigner({ key: jwt.secret, expiresIn: 60_000 })({ sub: 'u1', role: 'vet', clinicId: 'c1', demo });
+
+  it('rejects an empty or blank demo claim as an invalid token', async () => {
+    const app = await appWithRoutes();
+    for (const demo of ['', ' ']) {
+      expect(() => verifyToken(jwt.secret, forged(demo))).toThrow(/Invalid token payload/);
+      const res = await app.inject({
+        method: 'GET',
+        url: '/vet-only',
+        headers: { authorization: `Bearer ${forged(demo)}` },
+      });
+      expect(res.statusCode).toBe(401);
+    }
+  });
+
+  it('reads the bearer scheme in any letter case, as the verifier does', () => {
+    expect(bearerToken('Bearer abc')).toBe('abc');
+    expect(bearerToken('bearer abc')).toBe('abc');
+    expect(bearerToken('BEARER abc')).toBe('abc');
+    expect(bearerToken('Basic abc')).toBeUndefined();
+    expect(bearerToken('Bearer a b')).toBeUndefined();
+    expect(bearerToken(undefined)).toBeUndefined();
+  });
+
+  it('refuses a token whose demo claim differs from what the demo guard saw', async () => {
+    const app = Fastify();
+    await app.register(jwtPlugin, jwt);
+    app.decorate('activeUsers', new ActiveUsers(async () => 0, new FakeClock()));
+    app.setErrorHandler(errorHandler);
+    app.addHook('onRequest', (_request, _reply, done) => {
+      runInContext({ demoSessionId: null, ipGroup: 'g', aiFallback: false }, done);
+    });
+    app.get('/vet-only', { preHandler: requireRole('vet') }, async (req) => ({
+      demo: req.user.demo ?? null,
+    }));
+    await app.ready();
+    const call = (token: string) =>
+      app.inject({ method: 'GET', url: '/vet-only', headers: { authorization: `bearer ${token}` } });
+    const demo = tokens.signAccess({ sub: 'u1', role: 'vet', clinicId: 'c1', demo: 'session' });
+    expect((await call(demo)).statusCode).toBe(401);
+    const real = tokens.signAccess({ sub: 'u1', role: 'vet', clinicId: 'c1' });
+    expect((await call(real)).json()).toEqual({ demo: null });
   });
 });
 

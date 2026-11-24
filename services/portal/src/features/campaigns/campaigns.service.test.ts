@@ -148,6 +148,12 @@ describe('CampaignsService', () => {
     ).rejects.toBeInstanceOf(NotFoundError);
   });
 
+  it('lets a demo admin draft for its own clinic only', async () => {
+    const demoAdmin = { sub: 'demo', role: 'admin' as const, clinicId, demo: 'session' };
+    expect((await service.draft(demoAdmin, clinicId, 'news')).ctaPath).toMatch(/^\/portal\/north\//);
+    await expect(service.draft(demoAdmin, otherClinicId, 'news')).rejects.toBeInstanceOf(NotFoundError);
+  });
+
   it('lists the owner-portal paths with booking first and counts months back', () => {
     expect(ownerPortalPaths('demo-01').map((p) => p.path)).toEqual([
       '/portal/demo-01/appointments/new',

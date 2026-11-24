@@ -1,5 +1,13 @@
+import { isRecord, parseJson } from '../../../common/ai/json.js';
 import type { ToolCall } from '../../../common/ai/provider.js';
-import { lastUserMessage, type ScriptBook } from '../../../common/ai/scripted.js';
+import type { ScriptBook } from '../../../common/ai/scripted.js';
+
+function plainFigures(result: string): string {
+  const data = parseJson(result);
+  const count = isRecord(data) ? data['count'] : undefined;
+  if (typeof count === 'number') return `${count} ${count === 1 ? 'appointment' : 'appointments'}.`;
+  return 'The figures are in the lookup below.';
+}
 
 export const ADMIN_SCRIPTS: ScriptBook = {
   analytics: (_input, request) => {
@@ -10,10 +18,7 @@ export const ADMIN_SCRIPTS: ScriptBook = {
     }
     const toolMessage = [...request.messages].reverse().find((message) => message.role === 'tool');
     const result = toolMessage && toolMessage.role === 'tool' ? toolMessage.content : 'no data';
-    return { text: `Based on the data: ${result}` };
+    return { text: plainFigures(result) };
   },
-  'article-draft': (_input, request) => {
-    const title = lastUserMessage(request);
-    return { text: `What ${title.toLowerCase()} means for your pet.\n\nWhen to call the clinic.` };
-  },
+  'article-draft': () => ({ text: '' }),
 };

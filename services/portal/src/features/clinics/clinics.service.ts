@@ -1,4 +1,4 @@
-import type { Actor } from '../../common/auth/actor.js';
+import { assertClinicScope, forbidInDemo, isDemoAdmin, type Actor } from '../../common/auth/actor.js';
 import {
   allowedDurationsText,
   isAllowedDuration,
@@ -95,7 +95,8 @@ export class ClinicsService {
     return vets.map(toStaffMember);
   }
 
-  async create(input: CreateClinicInput): Promise<Clinic> {
+  async create(input: CreateClinicInput, actor: Actor): Promise<Clinic> {
+    forbidInDemo(actor);
     validateClinicFields(input);
     if (await this.deps.clinics.findBySlug(input.slug)) {
       throw new ConflictError('A clinic with this slug already exists', [
@@ -110,7 +111,7 @@ export class ClinicsService {
   }
 
   async isManagerOf(actor: Actor, clinicId: string): Promise<boolean> {
-    if (actor.role === 'admin') return true;
+    if (actor.role === 'admin') return !isDemoAdmin(actor) || actor.clinicId === clinicId;
     if (actor.role !== 'vet' || actor.clinicId !== clinicId) return false;
     const user = await this.deps.users.findById(actor.sub);
     return user?.isManager === true && user.isActive;
@@ -122,6 +123,7 @@ export class ClinicsService {
   }
 
   async listTeam(clinicId: string, actor: Actor): Promise<StaffDetail[]> {
+    assertClinicScope(actor, clinicId);
     if (actor.role === 'owner' || (actor.role === 'vet' && actor.clinicId !== clinicId))
       throw new ForbiddenError('Only staff of this clinic can see its team');
     await this.getById(clinicId);
@@ -129,6 +131,7 @@ export class ClinicsService {
   }
 
   async update(id: string, patch: UpdateClinicInput, actor: Actor): Promise<Clinic> {
+    assertClinicScope(actor, id);
     if (actor.role === 'owner') throw new ForbiddenError('Owners cannot update a clinic');
     if (actor.role === 'vet' && actor.clinicId !== id)
       throw new ForbiddenError('Vets may only update their own clinic');
@@ -153,6 +156,7 @@ export class ClinicsService {
   }
 
   async deactivate(id: string, actor: Actor): Promise<DeactivationResult> {
+    forbidInDemo(actor);
     await this.getById(id);
     const clinic = await this.deps.clinics.update(id, { isActive: false });
     if (!clinic) throw new NotFoundError('Clinic not found');
@@ -169,6 +173,8 @@ export class ClinicsService {
   }
 
   async createStaff(clinicId: string, input: CreateStaffInput, actor: Actor): Promise<StaffDetail> {
+    assertClinicScope(actor, clinicId);
+    forbidInDemo(actor);
     await this.requireManager(actor, clinicId);
     const clinic = await this.getById(clinicId);
     if (!clinic.isActive) throw new ValidationError('Clinic is deactivated');
@@ -214,6 +220,7 @@ export class ClinicsService {
     patch: UpdateStaffInput,
     actor: Actor,
   ): Promise<StaffDetail> {
+    assertClinicScope(actor, clinicId);
     const manager = await this.isManagerOf(actor, clinicId);
     if (actor.role === 'owner' || (actor.role === 'vet' && actor.clinicId !== clinicId))
       throw new ForbiddenError('Vets may only update their own clinic');
@@ -234,6 +241,8 @@ export class ClinicsService {
   }
 
   async deactivateStaff(clinicId: string, userId: string, actor: Actor): Promise<StaffDeactivationResult> {
+    forbidInDemo(actor);
+    assertClinicScope(actor, clinicId);
     await this.requireManager(actor, clinicId);
     const clinic = await this.getById(clinicId);
     const existing = await this.deps.users.findVet(clinicId, userId);

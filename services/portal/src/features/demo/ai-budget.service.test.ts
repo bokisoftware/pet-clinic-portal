@@ -16,7 +16,7 @@ describe('AiBudgetService', () => {
     repo.addSandbox('clinic-b', 'vet-b', 'owner-b');
     const clock = new FakeClock(new Date('2026-11-01T10:00:00.000Z'));
     budget = new AiBudgetService(repo, budgets, clock);
-    sessionId = (await repo.lease('group', clock.now(), 60_000))?.session.id ?? '';
+    sessionId = (await repo.lease('group', clock.now(), 60_000, 0))?.session.id ?? '';
   });
 
   const context = (id: string | null, ipGroup = 'group') => ({
@@ -35,7 +35,7 @@ describe('AiBudgetService', () => {
   });
 
   it('caps a network per day across its sessions', async () => {
-    const other = (await repo.lease('group', new Date('2026-11-01T10:00:00Z'), 60_000))?.session.id ?? '';
+    const other = (await repo.lease('group', new Date('2026-11-01T10:00:00Z'), 60_000, 0))?.session.id ?? '';
     for (let i = 0; i < 3; i++) await budget.spend(context(sessionId));
     await budget.spend(context(other));
     expect(await budget.left(other, 'group')).toEqual({ calls: 0, exhausted: true });

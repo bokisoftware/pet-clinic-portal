@@ -43,6 +43,7 @@ export function fakeEmbedding(text: string): number[] {
   return vector.map((value) => value / norm);
 }
 
+const OUT_OF_REQUESTS = 'This demo has used all its AI requests.';
 const SCRIPTED_USAGE = { inputTokens: 100, outputTokens: 50 };
 
 export class FakeProvider implements ModelProvider {
@@ -58,7 +59,7 @@ export class FakeProvider implements ModelProvider {
   async complete(request: CompleteRequest): Promise<Completion> {
     const agent = agentOf(request.system);
     const script = this.scripts[agent];
-    const reply = script ? script(inputOf(request), request) : { text: `Scripted response (${agent})` };
+    const reply = script ? script(inputOf(request), request) : { text: OUT_OF_REQUESTS };
     return { ...reply, usage: SCRIPTED_USAGE };
   }
 }

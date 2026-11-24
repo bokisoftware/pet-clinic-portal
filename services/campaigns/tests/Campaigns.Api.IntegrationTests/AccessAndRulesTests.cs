@@ -43,6 +43,37 @@ public sealed class AccessAndRulesTests(CampaignsServiceFixture fixture)
     }
 
     [Fact]
+    public async Task A_demo_admin_works_in_the_clinic_of_its_token_only()
+    {
+        const string Preview = "/api/campaigns/v1/audience-preview";
+        var clinic = TestClinic.Create(fixture.Directory, owners: 1);
+        var other = TestClinic.Create(fixture.Directory);
+        var demoAdmin = TestTokens.Create(clinic.Manager.UserId, "admin", clinic.ClinicId, Guid.NewGuid().ToString());
+        var foreign = (await _client.CreateAsync(other.ManagerToken(), CampaignsClient.Draft())).GetProperty("id").GetGuid();
+
+        var created = await _client.CreateAsync(demoAdmin, CampaignsClient.Draft(name: "Demo admin", channels: new { inApp = true, email = false }));
+        created.GetProperty("clinicId").GetGuid().ShouldBe(clinic.ClinicId);
+        var id = created.GetProperty("id").GetGuid();
+        var listed = await _client.JsonAsync(HttpMethod.Get, Campaigns, demoAdmin);
+        listed.GetProperty("items").EnumerateArray().ShouldAllBe(item => item.GetProperty("clinicId").GetGuid() == clinic.ClinicId);
+        listed.GetProperty("items").EnumerateArray().Select(item => item.GetProperty("id").GetGuid()).ShouldContain(id);
+        (await _client.JsonAsync(HttpMethod.Get, Preview, demoAdmin)).GetProperty("count").GetInt32().ShouldBe(1);
+        await _client.JsonAsync(HttpMethod.Post, $"{Campaigns}/{id}/send", demoAdmin);
+
+        (await _client.StatusOfAsync(HttpMethod.Get, $"{Campaigns}?clinicId={other.ClinicId}", demoAdmin)).ShouldBe(HttpStatusCode.NotFound);
+        (await _client.StatusOfAsync(HttpMethod.Post, Campaigns, demoAdmin, CampaignsClient.Draft(clinicId: other.ClinicId))).ShouldBe(HttpStatusCode.NotFound);
+        (await _client.StatusOfAsync(HttpMethod.Get, $"{Preview}?clinicId={other.ClinicId}", demoAdmin)).ShouldBe(HttpStatusCode.NotFound);
+        (await _client.StatusOfAsync(HttpMethod.Get, $"{Campaigns}/{foreign}", demoAdmin)).ShouldBe(HttpStatusCode.NotFound);
+        (await _client.StatusOfAsync(HttpMethod.Patch, $"{Campaigns}/{foreign}", demoAdmin, new { name = "Taken" })).ShouldBe(HttpStatusCode.NotFound);
+        (await _client.StatusOfAsync(HttpMethod.Post, $"{Campaigns}/{foreign}/send", demoAdmin)).ShouldBe(HttpStatusCode.NotFound);
+        (await _client.StatusOfAsync(HttpMethod.Get, $"{Campaigns}/{foreign}/stats", demoAdmin)).ShouldBe(HttpStatusCode.NotFound);
+        (await _client.StatusOfAsync(HttpMethod.Delete, $"{Campaigns}/{foreign}", demoAdmin)).ShouldBe(HttpStatusCode.NotFound);
+        (await _client.StatusOfAsync(HttpMethod.Get, Campaigns, TestTokens.Create(Guid.NewGuid(), "admin", null, "session-1"))).ShouldBe(HttpStatusCode.Forbidden);
+        var realAdmin = TestTokens.Create(Guid.NewGuid(), "admin", clinic.ClinicId);
+        (await _client.JsonAsync(HttpMethod.Get, $"{Campaigns}/{foreign}", realAdmin)).GetProperty("id").GetGuid().ShouldBe(foreign);
+    }
+
+    [Fact]
     public async Task An_audience_is_counted_before_the_campaign_is_saved()
     {
         const string Preview = "/api/campaigns/v1/audience-preview";

@@ -56,6 +56,39 @@ def test_principal_access_rules() -> None:
     assert not vet.can_see(OTHER_CLINIC_ID, OWNER_USER_ID)
 
 
+def test_demo_admin_tokens_are_scoped_to_their_clinic() -> None:
+    principal = decode_token(token("admin", demo="session-1"), JWT_SECRET)
+    assert principal == Principal(sub=str(VET_USER_ID), role="admin", clinic_id=CLINIC_ID, demo="session-1")
+    assert principal.is_demo_admin
+    assert principal.can_read_clinic(CLINIC_ID)
+    assert not principal.can_read_clinic(OTHER_CLINIC_ID)
+    assert principal.can_see(CLINIC_ID, OWNER_USER_ID)
+    assert not principal.can_see(OTHER_CLINIC_ID, OWNER_USER_ID)
+    assert not principal.is_vet_of(CLINIC_ID)
+
+
+@pytest.mark.parametrize("demo", ["", " "])
+@pytest.mark.parametrize("role", ["admin", "vet", "owner"])
+def test_empty_demo_claims_are_invalid_tokens(role: str, demo: str) -> None:
+    with pytest.raises(ApiError) as caught:
+        decode_token(token(role, demo=demo), JWT_SECRET)
+    assert caught.value.status == 401
+    assert caught.value.message == "Invalid token"
+
+
+def test_real_admins_keep_platform_access() -> None:
+    real = decode_token(token("admin"), JWT_SECRET)
+    assert not real.is_demo_admin
+    assert real.can_read_clinic(OTHER_CLINIC_ID)
+    assert not decode_token(token("vet", demo="session-1"), JWT_SECRET).is_demo_admin
+
+
+def test_demo_admin_tokens_need_a_clinic() -> None:
+    with pytest.raises(ApiError) as caught:
+        decode_token(token("admin", clinic_id=None, demo="session-1"), JWT_SECRET)
+    assert caught.value.status == 403
+
+
 def test_service_tokens_carry_the_given_subject() -> None:
     claims = jwt.decode(
         service_token(JWT_SECRET, 1000, "svc", lifetime=60),
@@ -91,3 +124,20 @@ def test_require_roles_checks_bearer_and_role() -> None:
     assert (
         owner.json().items() >= {"code": "FORBIDDEN", "detail": "Role owner cannot use this endpoint"}.items()
     )
+
+
+def test_null_demo_claims_are_invalid_tokens() -> None:
+    forged = jwt.encode(
+        {
+            "sub": str(VET_USER_ID),
+            "role": "admin",
+            "clinicId": str(CLINIC_ID),
+            "demo": None,
+            "exp": 4_102_444_800,
+        },
+        JWT_SECRET,
+        algorithm="HS256",
+    )
+    with pytest.raises(ApiError) as caught:
+        decode_token(forged, JWT_SECRET)
+    assert caught.value.status == 401

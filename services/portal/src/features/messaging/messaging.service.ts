@@ -43,8 +43,7 @@ export type ImageUpload = { data: Buffer };
 export type AttachmentFile = { contentType: string; byteSize: number; data: Buffer };
 export type DemoReplies = { delayMs: number; schedule: (run: () => void, delayMs: number) => void };
 
-const SCRIPTED_REPLY =
-  "Thanks for your message. I've read it and added a note to the record; we'll go through it together at the visit.";
+const SCRIPTED_REPLY = "Thanks, I've read it. I'll reply properly today.";
 export type StartConversationInput = Static<typeof StartConversationBody>;
 export type ConversationPatch = Static<typeof UpdateConversationBody>;
 export type InboxFilters = { status?: ConversationStatus; mine?: boolean; unread?: boolean };
@@ -126,13 +125,13 @@ export class MessagingService {
     if (details.length > 0) throw new ValidationError('Invalid message', details);
     const ownerId = scope.owner ? scope.owner.id : input.ownerId;
     if (!ownerId || !(await this.deps.owners.findById(scope.clinicId, ownerId)))
-      throw new ValidationError('Unknown client', [
-        { path: 'ownerId', message: 'Not a client of this clinic' },
+      throw new ValidationError('Unknown owner', [
+        { path: 'ownerId', message: 'Not an owner at this clinic' },
       ]);
     if (input.petId) {
       const pet = await this.deps.pets.findById(scope.clinicId, input.petId);
       if (!pet || pet.ownerId !== ownerId)
-        throw new ValidationError('Unknown pet', [{ path: 'petId', message: 'Not a pet of this client' }]);
+        throw new ValidationError('Unknown pet', [{ path: 'petId', message: 'Not a pet of this owner' }]);
     }
     const now = this.deps.clock.now();
     const created = await this.deps.conversations.start(

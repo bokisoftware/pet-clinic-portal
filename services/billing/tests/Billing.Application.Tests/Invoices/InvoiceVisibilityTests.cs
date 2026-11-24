@@ -58,6 +58,26 @@ public sealed class InvoiceVisibilityTests
     }
 
     [Fact]
+    public async Task Demo_admin_sees_the_clinic_of_its_token_only()
+    {
+        var invoices = await InvoicesAsync();
+        var demoAdmin = new Caller(Guid.NewGuid(), CallerRole.Admin, TestEvents.ClinicId, "demo-session");
+
+        demoAdmin.SeesEveryClinic.ShouldBeFalse();
+        demoAdmin.IsDemoAdmin.ShouldBeTrue();
+        invoices.AsQueryable().VisibleTo(demoAdmin).Count().ShouldBe(2);
+        invoices.AsQueryable().VisibleTo(demoAdmin, TestEvents.ClinicId).Count().ShouldBe(2);
+        InvoiceVisibility.CanView(invoices[2], demoAdmin).ShouldBeFalse();
+        InvoiceVisibility.CanManage(invoices[0], demoAdmin).ShouldBeFalse();
+        Should.Throw<ResourceNotFoundException>(() => invoices.AsQueryable().VisibleTo(demoAdmin, OtherClinicId));
+        Should.Throw<ResourceNotFoundException>(() => invoices.AsQueryable().VisibleTo(demoAdmin with { ClinicId = null }));
+        InvoiceVisibility.ClinicScope(demoAdmin, null).ShouldBe(TestEvents.ClinicId);
+        InvoiceVisibility.ClinicScope(demoAdmin, TestEvents.ClinicId).ShouldBe(TestEvents.ClinicId);
+        Should.Throw<ResourceNotFoundException>(() => InvoiceVisibility.ClinicScope(demoAdmin, OtherClinicId));
+        new Caller(Guid.NewGuid(), CallerRole.Admin, TestEvents.ClinicId).SeesEveryClinic.ShouldBeTrue();
+    }
+
+    [Fact]
     public void Clinic_scope_is_the_vet_clinic_or_the_admin_choice()
     {
         var requested = Guid.NewGuid();

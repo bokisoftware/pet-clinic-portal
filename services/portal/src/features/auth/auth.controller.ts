@@ -87,8 +87,7 @@ export function authController(
           response: { 200: AuthResponse, ...errorResponses(400, 401, 403) },
         },
       },
-      async (request, reply) =>
-        send(reply, 200, await service.switchRole(request.user.sub, request.body.role)),
+      async (request, reply) => send(reply, 200, await service.switchRole(request.user, request.body.role)),
     );
 
     app.post(
@@ -184,7 +183,12 @@ export function authController(
         },
       },
       async (request, reply) => {
-        const result = await service.changePassword(request.user.sub, request.body, request.user.role);
+        const result = await service.changePassword(
+          request.user.sub,
+          request.body,
+          request.user.role,
+          request.user.demo,
+        );
         request.server.activeUsers.forget(request.user.sub);
         return send(reply, 200, result);
       },

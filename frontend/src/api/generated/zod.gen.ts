@@ -262,7 +262,11 @@ export const zDemoConfig = z.object({
     leaseMinutes: z.int()
 });
 
-export const zDemoRole = z.enum(['vet', 'owner']);
+export const zDemoRole = z.enum([
+    'vet',
+    'owner',
+    'admin'
+]);
 
 export const zDraftCampaignBody = z.object({
     clinicId: z.uuid(),

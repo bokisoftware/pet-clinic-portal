@@ -33,6 +33,6 @@ describe('QuickRepliesAgent', () => {
     expect(await new QuickRepliesAgent(noisy).run(input)).toEqual(['One', 'Two', 'Three']);
     const odd = new RecordingProvider();
     odd.complete = async () => ({ text: '{"suggestions":"no"}', usage: { inputTokens: 1, outputTokens: 1 } });
-    await expect(new QuickRepliesAgent(odd).run(input)).rejects.toThrow('expected shape');
+    await expect(new QuickRepliesAgent(odd).run(input)).rejects.toThrow('could not be written');
   });
 });

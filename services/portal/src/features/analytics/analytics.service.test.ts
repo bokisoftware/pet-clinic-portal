@@ -4,7 +4,7 @@ import { FakeClock } from '../../../test/fakes/clock.js';
 import { recordingLogger } from '../../../test/fakes/logger.js';
 import { RecordingProvider } from '../../../test/fakes/recording-provider.js';
 import type { InvoiceSource, RevenueFacts } from '../../common/clients/billing-client.js';
-import { ValidationError } from '../../common/http/errors.js';
+import { NotFoundError, ValidationError } from '../../common/http/errors.js';
 import type { AnalyticsRepo, AnalyticsWindow, DashboardRows } from './analytics.repository.js';
 import {
   AnalyticsService,
@@ -27,6 +27,7 @@ import {
 
 const hours = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null };
 const TODAY = '2026-10-31';
+const admin = { sub: '00000000-0000-4000-8000-0000000000ad', role: 'admin' as const };
 
 function rows(patch: Partial<DashboardRows> = {}): DashboardRows {
   return {
@@ -234,7 +235,7 @@ describe('AnalyticsService', () => {
 
   it('computes the KPIs against the period before from one repository call', async () => {
     const repo = new StubAnalyticsRepo();
-    const dashboard = await service(repo).dashboard(undefined, '30d');
+    const dashboard = await service(repo).dashboard(admin, undefined, '30d');
     expect(repo.windows).toEqual([
       {
         clinicId: null,
@@ -258,7 +259,7 @@ describe('AnalyticsService', () => {
 
   it('adds revenue from billing across the real clinics, leaving the sandboxes out', async () => {
     const invoices = billing({ '2026-10-01': eur(10_000), '2026-09-01': eur(8_000) });
-    const dashboard = await service(new StubAnalyticsRepo(), invoices).dashboard(undefined, '30d');
+    const dashboard = await service(new StubAnalyticsRepo(), invoices).dashboard(admin, undefined, '30d');
     expect(dashboard.kpis.find((k) => k.id === 'revenue')).toMatchObject({
       value: 20_000,
       previous: 16_000,
@@ -272,17 +273,37 @@ describe('AnalyticsService', () => {
 
   it('scopes to one clinic, marks AI requests as platform-wide, and refuses an unknown clinic', async () => {
     const repo = new StubAnalyticsRepo();
-    const dashboard = await service(repo).dashboard(southId, '90d');
+    const dashboard = await service(repo).dashboard(admin, southId, '90d');
     expect(repo.windows[0]?.clinicId).toBe(southId);
     expect(dashboard.clinicName).toBe('South Tails');
     expect(dashboard.kpis.find((k) => k.id === 'ai_requests')?.platformWide).toBe(true);
-    await expect(service().dashboard('00000000-0000-4000-8000-0000000000ff', '30d')).rejects.toBeInstanceOf(
-      ValidationError,
+    await expect(
+      service().dashboard(admin, '00000000-0000-4000-8000-0000000000ff', '30d'),
+    ).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it('pins a demo admin to its sandbox clinic and hides every other clinic', async () => {
+    const demoAdmin = { sub: 'demo', role: 'admin' as const, clinicId: sandboxId, demo: 'session' };
+    const repo = new StubAnalyticsRepo();
+    const dashboard = await service(repo).dashboard(demoAdmin, undefined, '30d');
+    expect(repo.windows[0]?.clinicId).toBe(sandboxId);
+    expect(dashboard.clinicId).toBe(sandboxId);
+    expect(dashboard.kpis.map((k) => k.id)).not.toContain('ai_requests');
+    expect(figureFacts(dashboard).map((f) => f.id)).not.toContain('ai_requests');
+    await expect(service().dashboard(demoAdmin, northId, '30d')).rejects.toBeInstanceOf(NotFoundError);
+    const analytics = service();
+    const real = await analytics.insights(admin, sandboxId, '30d');
+    const demo = await analytics.insights(demoAdmin, undefined, '30d');
+    expect(demo).not.toBe(real);
+    expect(demo.clinicId).toBe(sandboxId);
+    expect((await service().dashboard(admin, sandboxId, '30d')).kpis.map((k) => k.id)).toContain(
+      'ai_requests',
     );
+    await expect(service().insights(demoAdmin, southId, '30d')).rejects.toBeInstanceOf(NotFoundError);
   });
 
   it('writes figure facts with the same rounding the tiles use', async () => {
-    const dashboard = await service().dashboard(northId, '30d');
+    const dashboard = await service().dashboard(admin, northId, '30d');
     const facts = Object.fromEntries(figureFacts(dashboard).map((f) => [f.id, f.facts]));
     expect(facts['appointments']).toBe('19 in the last 30 days; 12 in the 30 days before (+58%).');
     expect(facts['no_show_rate']).toBe(
@@ -307,9 +328,9 @@ describe('AnalyticsService', () => {
       species: [],
       slots: [],
     });
-    const ids = figureFacts(await service(new StubAnalyticsRepo(empty)).dashboard(undefined, '30d')).map(
-      (f) => f.id,
-    );
+    const ids = figureFacts(
+      await service(new StubAnalyticsRepo(empty)).dashboard(admin, undefined, '30d'),
+    ).map((f) => f.id);
     expect(ids).toEqual([
       'appointments',
       'new_patients',
@@ -322,19 +343,19 @@ describe('AnalyticsService', () => {
   it('analyses with the model, caches per clinic, period and day, and regenerates on request', async () => {
     const provider = new RecordingProvider();
     const analytics = service(new StubAnalyticsRepo(), billing({}), provider);
-    const first = await analytics.insights(northId, '30d');
+    const first = await analytics.insights(admin, northId, '30d');
     expect(first.writtenBy).toBe('model');
     expect(first.findings.map((f) => f.figure)).toEqual(['appointments', 'completion_rate', 'no_show_rate']);
     expect(first.followUps).toEqual(['Which vet saw the most appointments in the last 30 days?']);
-    expect(await analytics.insights(northId, '30d')).toBe(first);
-    await analytics.insights(northId, '90d');
-    await analytics.insights(undefined, '30d');
+    expect(await analytics.insights(admin, northId, '30d')).toBe(first);
+    await analytics.insights(admin, northId, '90d');
+    await analytics.insights(admin, undefined, '30d');
     expect(provider.requests).toHaveLength(3);
-    const again = await analytics.insights(northId, '30d', true);
+    const again = await analytics.insights(admin, northId, '30d', true);
     expect(again).not.toBe(first);
     expect(provider.requests).toHaveLength(4);
     clock.advance(24 * 60 * 60 * 1000);
-    await analytics.insights(northId, '30d');
+    await analytics.insights(admin, northId, '30d');
     expect(provider.requests).toHaveLength(5);
   });
 
@@ -346,9 +367,9 @@ describe('AnalyticsService', () => {
       fallback: provider.requests.length === 1,
     });
     const analytics = service(new StubAnalyticsRepo(), billing({}), provider);
-    await analytics.insights(northId, '30d');
-    await analytics.insights(northId, '30d');
-    await analytics.insights(northId, '30d');
+    await analytics.insights(admin, northId, '30d');
+    await analytics.insights(admin, northId, '30d');
+    await analytics.insights(admin, northId, '30d');
     expect(provider.requests).toHaveLength(2);
   });
 
@@ -359,13 +380,13 @@ describe('AnalyticsService', () => {
     };
     const log = recordingLogger();
     const analytics = service(new StubAnalyticsRepo(), billing({}), provider, log);
-    const insights = await analytics.insights(undefined, '30d');
+    const insights = await analytics.insights(admin, undefined, '30d');
     expect(insights.writtenBy).toBe('rules');
     expect(insights.findings.length).toBeGreaterThan(0);
     expect(insights.findings[0]?.tone).toBe('bad');
     expect(insights.followUps).toHaveLength(2);
     expect(log.warnings[0]?.message).toBe('dashboard analysis fell back to rules');
-    expect(await analytics.insights(undefined, '30d')).not.toBe(insights);
+    expect(await analytics.insights(admin, undefined, '30d')).not.toBe(insights);
   });
 
   it('has no rule findings when nothing changed and no chart has data', async () => {
@@ -379,7 +400,7 @@ describe('AnalyticsService', () => {
       slots: [],
       aiRequests: { current: 0, previous: 0 },
     });
-    const dashboard = await service(new StubAnalyticsRepo(empty)).dashboard(undefined, '30d');
+    const dashboard = await service(new StubAnalyticsRepo(empty)).dashboard(admin, undefined, '30d');
     expect(ruleFindings(dashboard, figureFacts(dashboard))).toEqual([]);
   });
 });

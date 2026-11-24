@@ -10,7 +10,7 @@ import { InsightsHttpClient, type ClinicInsightsSource } from './common/clients/
 import { createLogger } from './common/observability/logger.js';
 import { NoopPublisher, type NotificationPublisher } from './common/realtime/publisher.js';
 import { currentContext } from './common/http/request-context.js';
-import { systemClock, utcDateIso, type Clock } from './common/time.js';
+import { MINUTE_MS, parseDuration, systemClock, utcDateIso, type Clock } from './common/time.js';
 import { NoHumanCheck, TurnstileCheck } from './features/demo/turnstile.js';
 import { createDb, type Db } from './db/connection.js';
 import { AiUsageRepository } from './features/demo/ai-usage.repository.js';
@@ -237,6 +237,8 @@ type ServiceParts = {
   clients: ReturnType<typeof serviceClients>;
 };
 
+const TOKEN_LEEWAY_MS = MINUTE_MS;
+
 function createServices({
   config,
   repos,
@@ -260,6 +262,10 @@ function createServices({
     clock,
     invoices,
     outbox: repos.outbox,
+    ending: {
+      holdMs: config.demo.releaseHoldMs ?? parseDuration(config.jwt.accessTtl) + TOKEN_LEEWAY_MS,
+      sockets: publisher,
+    },
   });
   return {
     demo,

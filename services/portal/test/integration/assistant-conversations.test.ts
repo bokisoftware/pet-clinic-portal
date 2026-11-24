@@ -79,7 +79,10 @@ describe('assistant conversations API', () => {
       ['user', "How should I look after Max's ears?"],
       ['assistant', started.answer],
       ['user', 'Should I book a visit?'],
-      ['assistant', 'Scripted answer for: Should I book a visit?'],
+      [
+        'assistant',
+        "This demo has used all its AI requests, so the assistant can't answer. Message the clinic instead.",
+      ],
     ]);
     expect(rows[1]!.citations).toEqual([expect.objectContaining({ label: "Caring for your dog's ears" })]);
     expect(rows[3]!.suggestedAppointment).toEqual({ urgency: 'routine', durationMinutes: 30 });

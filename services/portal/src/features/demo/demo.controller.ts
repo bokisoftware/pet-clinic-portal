@@ -103,7 +103,8 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
         schema: {
           operationId: 'switchDemoRole',
           tags: ['demo'],
-          summary: "Switch between the sandbox's vet and its pet owner",
+          summary:
+            "Switch between the sandbox's vet, its pet owner and its manager acting as an administrator of the sandbox clinic only",
           ...secured,
           body: SwitchDemoRoleBody,
           response: { 200: AuthResponse, ...errorResponses(400, 401, 403) },
@@ -112,7 +113,7 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
       async (request, reply) => {
         const sessionId = demoSession(request);
         const userId = await deps.demo.userFor(sessionId, request.body.role);
-        return send(reply, 200, await deps.auth.issueDemo(userId, sessionId));
+        return send(reply, 200, await deps.auth.issueDemo(userId, sessionId, request.body.role === 'admin'));
       },
     );
 

@@ -17,7 +17,7 @@ describe('ReplyAgent', () => {
   it('names the vet and clinic and sends the thread and records to the model', async () => {
     const provider = new RecordingProvider();
     const draft = await new ReplyAgent(provider).draft(context);
-    expect(draft).toBe('Scripted response (reply-draft)');
+    expect(draft).toBe("Thanks for your message. I'll look into it and reply today.");
     expect(provider.requests[0]!.system).toContain('Dr. Ann James, a vet at North Paws');
     const sent = JSON.parse(provider.requests[0]!.messages[0]!.content) as { records: unknown[] };
     expect(sent.records).toHaveLength(1);

@@ -22,7 +22,7 @@ public sealed class TransactionalMail(IPortalDirectory directory, IMailSender se
             data.OwnerUserId,
             data.ClinicName,
             $"Appointment confirmed: {data.PetName}, {when}",
-            $"The appointment for {data.PetName} on {when} is confirmed.\n\nIf you cannot make it, cancel it in the portal so someone else can have the time.",
+            $"The appointment for {data.PetName} on {when} is confirmed.\n\nIf you cannot make it, cancel it in Pet Portal so someone else can have the time.",
             cancellationToken);
     }
 
@@ -34,7 +34,7 @@ public sealed class TransactionalMail(IPortalDirectory directory, IMailSender se
             data.OwnerUserId,
             data.ClinicName,
             $"Reminder: {data.PetName}, {when}",
-            $"This is a reminder of the appointment for {data.PetName} on {when}.\n\nPlease arrive a few minutes early. See you soon.",
+            $"{data.PetName} has an appointment on {when}.\n\nPlease arrive a few minutes early.",
             cancellationToken);
     }
 
@@ -46,7 +46,7 @@ public sealed class TransactionalMail(IPortalDirectory directory, IMailSender se
             data.OwnerUserId,
             null,
             $"Invoice {data.InvoiceNumber}: {amount}",
-            $"Invoice {data.InvoiceNumber} for {amount} is ready.\n\nYou can see the lines and pay it under Invoices in the portal.",
+            $"Invoice {data.InvoiceNumber} for {amount} is ready.\n\nYou can see the lines and pay it under Invoices in Pet Portal.",
             cancellationToken);
     }
 

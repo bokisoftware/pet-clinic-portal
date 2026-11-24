@@ -72,6 +72,7 @@ const EnvSchema = Type.Object({
   DEMO_IP_SALT: Type.String({ default: '' }),
   DEMO_TRUST_CF_IP: Type.Boolean({ default: false }),
   DEMO_REPLY_DELAY_MS: Type.Integer({ minimum: 0, default: 4000 }),
+  DEMO_RELEASE_HOLD_MS: Type.Optional(Type.Integer({ minimum: 0 })),
   DEMO_AI_SESSION_CALLS: Type.Integer({ minimum: 0, default: 40 }),
   DEMO_AI_IP_DAILY_CALLS: Type.Integer({ minimum: 0, default: 120 }),
   DEMO_AI_DAILY_CALLS: Type.Integer({ minimum: 0, default: 3000 }),
@@ -127,6 +128,7 @@ export type DemoConfig = {
   ipSalt: string;
   trustCfIp: boolean;
   replyDelayMs: number;
+  releaseHoldMs?: number | undefined;
   budgets: AiBudgets;
   turnstileSiteKey: string;
   turnstileSecret: string;
@@ -242,6 +244,7 @@ function demoConfig(env: Env): Config['demo'] {
     ipSalt: env.DEMO_IP_SALT || env.JWT_SECRET,
     trustCfIp: env.DEMO_TRUST_CF_IP,
     replyDelayMs: env.DEMO_REPLY_DELAY_MS,
+    releaseHoldMs: env.DEMO_RELEASE_HOLD_MS,
     budgets: {
       sessionCalls: env.DEMO_AI_SESSION_CALLS,
       ipDailyCalls: env.DEMO_AI_IP_DAILY_CALLS,

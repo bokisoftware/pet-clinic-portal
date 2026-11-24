@@ -108,6 +108,23 @@ describe('BriefingService', () => {
     );
   });
 
+  it('briefs a demo admin on its own clinic only', async () => {
+    const demoAdmin = { sub: 'demo', role: 'admin' as const, clinicId, demo: 'session' };
+    const briefings = service(invoices(null, null), new RecordingProvider());
+    expect((await briefings.forClinic(demoAdmin, clinicId)).clinicId).toBe(clinicId);
+    const other = (
+      await clinics.create({
+        slug: 'other',
+        name: 'Other',
+        address: '',
+        timezone: 'UTC',
+        openingHours: hours,
+      })
+    ).id;
+    await expect(briefings.forClinic(demoAdmin, other)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(briefings.forClinic(admin, other)).resolves.toMatchObject({ clinicId: other });
+  });
+
   it('does not keep a briefing built while a service was unreachable', async () => {
     const provider = new RecordingProvider();
     const briefings = service(invoices(null, null), provider);

@@ -1,5 +1,5 @@
 import { Type, type Static } from '@sinclair/typebox';
-import { UpstreamError } from '../../../common/http/errors.js';
+import { aiNotWritten, UpstreamError } from '../../../common/http/errors.js';
 import { completeJson } from '../../../common/ai/agent-call.js';
 import { isRecord } from '../../../common/ai/json.js';
 import { toPlainText } from '../../../common/ai/plain-text.js';
@@ -135,7 +135,7 @@ export class CampaignDraftAgent {
     );
     const draft = cleanDraft(raw, input.paths, input.audience);
     if (!draft.name || !draft.subject || !draft.body || !draft.ctaLabel || !draft.ctaPath)
-      throw new UpstreamError('The model returned an incomplete campaign draft');
+      throw new UpstreamError(aiNotWritten('The campaign draft'), { reason: 'draft is incomplete' });
     return draft;
   }
 }

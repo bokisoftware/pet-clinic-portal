@@ -32,13 +32,15 @@ export type SandboxActivity = {
 };
 
 export interface DemoRepo {
-  lease(ipGroup: string, now: Date, leaseMs: number): Promise<LeasedSandbox | null>;
+  lease(ipGroup: string, now: Date, leaseMs: number, holdMs: number): Promise<LeasedSandbox | null>;
   find(sessionId: string): Promise<DemoSessionView | undefined>;
-  touch(sessionId: string, now: Date, leaseMs: number): Promise<boolean>;
-  release(sessionId: string, now: Date): Promise<boolean>;
+  touch(sessionId: string, now: Date, leaseMs: number, holdMs: number): Promise<boolean>;
+  release(sessionId: string, now: Date, holdMs: number): Promise<boolean>;
+  isSandbox(clinicId: string): Promise<boolean>;
   sessionsSince(ipGroup: string, since: Date): Promise<number>;
   poolSize(): Promise<number>;
   setTutorial(sessionId: string, progress: TutorialProgress): Promise<void>;
+  addActivity(sessionId: string, key: string): Promise<void>;
   addAiCall(sessionId: string, ipGroup: string, day: string): Promise<void>;
   ipCalls(ipGroup: string, day: string): Promise<number>;
   dailySpend(day: string): Promise<DailySpend>;
@@ -48,7 +50,7 @@ export interface DemoRepo {
 export class DemoRepository implements DemoRepo {
   constructor(private readonly db: Db) {}
 
-  async lease(ipGroup: string, now: Date, leaseMs: number): Promise<LeasedSandbox | null> {
+  async lease(ipGroup: string, now: Date, leaseMs: number, holdMs: number): Promise<LeasedSandbox | null> {
     const until = new Date(now.getTime() + leaseMs);
     return this.db.transaction(async (tx) => {
       const picked = await tx.execute<{ clinic_id: string }>(sql`
@@ -66,7 +68,7 @@ export class DemoRepository implements DemoRepo {
       if (!session) return null;
       const [sandbox] = await tx
         .update(demoSandboxes)
-        .set({ sessionId: session.id, leasedUntil: until, lastLeasedAt: now })
+        .set({ sessionId: session.id, leasedUntil: new Date(until.getTime() + holdMs), lastLeasedAt: now })
         .where(eq(demoSandboxes.clinicId, clinicId))
         .returning();
       return sandbox ? { session, sandbox } : null;
@@ -88,31 +90,42 @@ export class DemoRepository implements DemoRepo {
     return row;
   }
 
-  async release(sessionId: string, now: Date): Promise<boolean> {
+  async release(sessionId: string, now: Date, holdMs: number): Promise<boolean> {
+    return this.endOrExtend(sessionId, now, now, holdMs);
+  }
+
+  async touch(sessionId: string, now: Date, leaseMs: number, holdMs: number): Promise<boolean> {
+    return this.endOrExtend(sessionId, now, new Date(now.getTime() + leaseMs), holdMs);
+  }
+
+  private async endOrExtend(sessionId: string, now: Date, until: Date, holdMs: number): Promise<boolean> {
     return this.db.transaction(async (tx) => {
-      const sandboxes = await tx
+      const sessions = await tx
+        .update(demoSessions)
+        .set({ expiresAt: until })
+        .where(
+          and(
+            eq(demoSessions.id, sessionId),
+            gt(demoSessions.expiresAt, now),
+            sql`exists (select 1 from ${demoSandboxes} where ${demoSandboxes.sessionId} = ${sessionId})`,
+          ),
+        )
+        .returning({ id: demoSessions.id });
+      if (sessions.length === 0) return false;
+      await tx
         .update(demoSandboxes)
-        .set({ leasedUntil: now })
-        .where(and(eq(demoSandboxes.sessionId, sessionId), gt(demoSandboxes.leasedUntil, now)))
-        .returning({ clinicId: demoSandboxes.clinicId });
-      if (sandboxes.length === 0) return false;
-      await tx.update(demoSessions).set({ expiresAt: now }).where(eq(demoSessions.id, sessionId));
+        .set({ leasedUntil: new Date(until.getTime() + holdMs) })
+        .where(eq(demoSandboxes.sessionId, sessionId));
       return true;
     });
   }
 
-  async touch(sessionId: string, now: Date, leaseMs: number): Promise<boolean> {
-    const until = new Date(now.getTime() + leaseMs);
-    return this.db.transaction(async (tx) => {
-      const sandboxes = await tx
-        .update(demoSandboxes)
-        .set({ leasedUntil: until })
-        .where(and(eq(demoSandboxes.sessionId, sessionId), gt(demoSandboxes.leasedUntil, now)))
-        .returning({ clinicId: demoSandboxes.clinicId });
-      if (sandboxes.length === 0) return false;
-      await tx.update(demoSessions).set({ expiresAt: until }).where(eq(demoSessions.id, sessionId));
-      return true;
-    });
+  async isSandbox(clinicId: string): Promise<boolean> {
+    const [row] = await this.db
+      .select({ clinicId: demoSandboxes.clinicId })
+      .from(demoSandboxes)
+      .where(eq(demoSandboxes.clinicId, clinicId));
+    return row !== undefined;
   }
 
   async sessionsSince(ipGroup: string, since: Date): Promise<number> {
@@ -130,6 +143,13 @@ export class DemoRepository implements DemoRepo {
 
   async setTutorial(sessionId: string, progress: TutorialProgress): Promise<void> {
     await this.db.update(demoSessions).set({ tutorial: progress }).where(eq(demoSessions.id, sessionId));
+  }
+
+  async addActivity(sessionId: string, key: string): Promise<void> {
+    await this.db
+      .update(demoSessions)
+      .set({ activity: sql`${demoSessions.activity} || jsonb_build_object(${key}::text, true)` })
+      .where(eq(demoSessions.id, sessionId));
   }
 
   async addAiCall(sessionId: string, ipGroup: string, day: string): Promise<void> {

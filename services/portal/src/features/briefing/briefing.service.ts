@@ -1,4 +1,4 @@
-import type { Actor } from '../../common/auth/actor.js';
+import { assertClinicScope, type Actor } from '../../common/auth/actor.js';
 import {
   BriefingAgent,
   type BriefingFact,
@@ -82,6 +82,7 @@ export class BriefingService {
 
   async forClinic(actor: Actor, clinicId: string, refresh = false): Promise<Briefing> {
     if (actor.role !== 'admin') throw new ForbiddenError('Administrators only');
+    assertClinicScope(actor, clinicId);
     const clinic = await this.deps.clinics.findById(clinicId);
     if (!clinic) throw new NotFoundError('Clinic not found');
     const key = `${clinic.id}:${utcDateIso(this.deps.clock.now())}`;
@@ -203,7 +204,7 @@ function retentionFacts(retention: RetentionFacts | null): BriefingFact[] {
   return [
     {
       id: 'lapsed_clients',
-      label: 'Clients last seen one to two years ago with nothing booked',
+      label: 'Owners last seen one to two years ago with nothing booked',
       value: `${retention.lapsedClients} of ${retention.activeClients + retention.lapsedClients}${
         retention.lapsedRate === null ? '' : ` (${percent(retention.lapsedRate)})`
       }`,

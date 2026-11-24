@@ -1,6 +1,6 @@
 import { CampaignDraftAgent, type CampaignDraft, type CampaignPath } from './agents/campaign-draft.agent.js';
 import type { ModelProvider } from '../../common/ai/provider.js';
-import type { Actor } from '../../common/auth/actor.js';
+import { assertClinicScope, type Actor } from '../../common/auth/actor.js';
 import { ForbiddenError, NotFoundError } from '../../common/http/errors.js';
 import { addDays, utcDateIso, type Clock } from '../../common/time.js';
 import type { AudienceFilter, CampaignAudienceRepo } from './campaign-audience.repository.js';
@@ -29,7 +29,7 @@ export function monthsBefore(date: Date, months: number): Date {
 export function ownerPortalPaths(clinicSlug: string): CampaignPath[] {
   const base = `/portal/${clinicSlug}`;
   return [
-    { label: 'Book a visit', path: `${base}/appointments/new` },
+    { label: 'Book appointment', path: `${base}/appointments/new` },
     { label: 'Pets', path: `${base}/pets` },
     { label: 'Appointments', path: `${base}/appointments` },
     { label: 'Invoices', path: `${base}/invoices` },
@@ -97,7 +97,7 @@ export class CampaignsService {
   }
 
   private async requireCampaignManager(actor: Actor, clinicId: string): Promise<void> {
-    if (actor.role === 'admin') return;
+    if (actor.role === 'admin') return assertClinicScope(actor, clinicId);
     if (actor.role === 'vet' && actor.clinicId === clinicId) {
       const user = await this.deps.users.findById(actor.sub);
       if (user?.isManager === true && user.isActive) return;

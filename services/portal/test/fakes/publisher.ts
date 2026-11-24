@@ -13,6 +13,12 @@ export class FakePublisher implements NotificationPublisher {
     this.disconnected.push(userId);
   }
 
+  endedDemos: string[] = [];
+
+  disconnectDemo(sessionId: string): void {
+    this.endedDemos.push(sessionId);
+  }
+
   of(event: NotificationEvent) {
     return this.calls.filter((c) => c.event === event);
   }

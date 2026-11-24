@@ -20,7 +20,8 @@ export function analyticsController(service: AnalyticsService): FastifyPluginAsy
           response: { 200: DashboardResponse, ...errorResponses(400, 401, 403) },
         },
       },
-      async (request) => service.dashboard(request.query.clinicId, request.query.period ?? '30d'),
+      async (request) =>
+        service.dashboard(request.user, request.query.clinicId, request.query.period ?? '30d'),
     );
 
     app.get(
@@ -39,6 +40,7 @@ export function analyticsController(service: AnalyticsService): FastifyPluginAsy
       },
       async (request) =>
         service.insights(
+          request.user,
           request.query.clinicId,
           request.query.period ?? '30d',
           request.query.refresh ?? false,

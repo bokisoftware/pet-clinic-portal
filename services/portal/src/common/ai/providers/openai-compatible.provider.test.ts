@@ -107,23 +107,36 @@ describe('OpenAiCompatibleProvider', () => {
       new OpenAiCompatibleProvider(local).complete({ system: 's', messages: [] }),
     ).rejects.toBeInstanceOf(UpstreamError);
     serve(503);
-    await expect(new OpenAiCompatibleProvider(local).complete({ system: 's', messages: [] })).rejects.toThrow(
-      'returned 503',
-    );
+    await expect(
+      new OpenAiCompatibleProvider(local).complete({ system: 's', messages: [] }),
+    ).rejects.toMatchObject({
+      message: 'The AI is not available right now. Try again in a minute.',
+      context: { status: 503 },
+    });
     serve({ choices: 'odd' });
-    await expect(new OpenAiCompatibleProvider(local).complete({ system: 's', messages: [] })).rejects.toThrow(
-      'unexpected',
-    );
+    await expect(
+      new OpenAiCompatibleProvider(local).complete({ system: 's', messages: [] }),
+    ).rejects.toMatchObject({
+      context: { reason: 'provider response does not match the schema' },
+    });
     serve(Object.assign(new Error('slow'), { name: 'TimeoutError' }));
-    await expect(new OpenAiCompatibleProvider(local).complete({ system: 's', messages: [] })).rejects.toThrow(
-      'too long',
-    );
+    await expect(
+      new OpenAiCompatibleProvider(local).complete({ system: 's', messages: [] }),
+    ).rejects.toMatchObject({
+      context: { reason: 'provider timed out' },
+    });
     serve(new Error('refused'));
-    await expect(new OpenAiCompatibleProvider(local).embed(['a'], 'query')).rejects.toThrow('unreachable');
+    await expect(new OpenAiCompatibleProvider(local).embed(['a'], 'query')).rejects.toMatchObject({
+      context: { reason: 'provider unreachable' },
+    });
     serve({ data: [{ index: 0, embedding: [1, 2] }] });
-    await expect(new OpenAiCompatibleProvider(local).embed(['a'], 'query')).rejects.toThrow('wrong size');
+    await expect(new OpenAiCompatibleProvider(local).embed(['a'], 'query')).rejects.toMatchObject({
+      context: { reason: 'embedding vectors have the wrong size' },
+    });
     serve({ data: [] });
-    await expect(new OpenAiCompatibleProvider(local).embed(['a'], 'query')).rejects.toThrow('wrong number');
+    await expect(new OpenAiCompatibleProvider(local).embed(['a'], 'query')).rejects.toMatchObject({
+      context: { reason: 'embedding count does not match the input' },
+    });
     expect(await new OpenAiCompatibleProvider(local).embed([], 'query')).toEqual([]);
     expect(await new OpenAiCompatibleProvider(local).rerank?.('q', [])).toEqual([]);
   });

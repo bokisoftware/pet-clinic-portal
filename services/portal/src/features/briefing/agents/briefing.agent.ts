@@ -1,5 +1,5 @@
 import { Type, type Static } from '@sinclair/typebox';
-import { UpstreamError } from '../../../common/http/errors.js';
+import { aiNotWritten, UpstreamError } from '../../../common/http/errors.js';
 import { completeJson } from '../../../common/ai/agent-call.js';
 import { toPlainText } from '../../../common/ai/plain-text.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
@@ -52,7 +52,7 @@ export class BriefingAgent {
     const items = groundedItems(raw, facts);
     const headline = toPlainText(raw.headline);
     if (!headline || items.length === 0)
-      throw new UpstreamError('The model returned a briefing without grounded points');
+      throw new UpstreamError(aiNotWritten('The briefing'), { reason: 'briefing without grounded points' });
     return { headline, items };
   }
 }

@@ -54,7 +54,8 @@ describe('AssistantAgent', () => {
       chunks: [{ articleId: 'a1' }],
     });
     expect(result).toEqual({
-      answer: 'Scripted answer for: Can I book a check?',
+      answer:
+        "This demo has used all its AI requests, so the assistant can't answer. Message the clinic instead.",
       citations: [{ articleId: 'a1' }],
       suggestBooking: true,
       urgency: 'routine',

@@ -559,7 +559,11 @@ export type DemoConfig = {
     leaseMinutes: number;
 };
 
-export const DemoRole = { VET: 'vet', OWNER: 'owner' } as const;
+export const DemoRole = {
+    VET: 'vet',
+    OWNER: 'owner',
+    ADMIN: 'admin'
+} as const;
 
 export type DemoRole = typeof DemoRole[keyof typeof DemoRole];
 

@@ -11,7 +11,7 @@ function triageOf(body: string) {
   if (/vomit|diarrh|limp|lump|worse|swollen|infect/i.test(body))
     return {
       urgency: 'soon',
-      reason: 'Symptoms described could worsen over days; examination advised.',
+      reason: 'Could get worse over a few days. Book an exam.',
       suggestedAction: 'book',
     };
   return {
@@ -22,18 +22,19 @@ function triageOf(body: string) {
 }
 
 const VET_SUGGESTIONS = [
-  'Thanks for letting us know; I have added a note to the record.',
+  'Thanks for letting me know.',
   'Could you send a photo so I can take a look?',
-  'Please book a visit through the portal so we can examine this.',
+  'Please book an appointment in the portal so we can examine this.',
 ];
 
 const OWNER_SUGGESTIONS = [
   'Thank you, that helps.',
-  'Should I book a visit?',
+  'Should I book an appointment?',
   'I can send a photo if that helps.',
 ];
 
 export const MESSAGING_SCRIPTS: ScriptBook = {
+  'reply-draft': () => ({ text: "Thanks for your message. I'll look into it and reply today." }),
   'inbox-triage': (input) => {
     const fromOwner = [...listOf(input['conversation'])]
       .reverse()

@@ -19,12 +19,26 @@ router = APIRouter(tags=["model"])
     responses=error_responses(401, 403, 503),
 )
 async def get_model_metadata(
-    _: Annotated[Principal, Depends(require_roles("vet", "admin"))],
+    principal: Annotated[Principal, Depends(require_roles("vet", "admin"))],
     runtime: RuntimeDep,
     connection: ConnectionDep,
 ) -> ModelResponse:
     trained = runtime.registry.model is not None
     run = await latest_model_run(connection)
+    features = list(run["features"]) if run else list(FEATURE_NAMES)
+    if principal.demo is not None:
+        return ModelResponse(
+            trained=trained,
+            trained_at=None,
+            rows=None,
+            holdout_rows=None,
+            auc=None,
+            positive_rate=None,
+            features=features,
+            fallback=None if trained else "clinic_base_rate",
+            global_prior=GLOBAL_NO_SHOW_PRIOR,
+            untrained_reason=None,
+        )
     insufficient = runtime.registry.last_insufficient
     return ModelResponse(
         trained=trained,
@@ -33,7 +47,7 @@ async def get_model_metadata(
         holdout_rows=run["holdout_rows"] if run else None,
         auc=run["auc"] if run else None,
         positive_rate=run["positive_rate"] if run else None,
-        features=list(run["features"]) if run else list(FEATURE_NAMES),
+        features=features,
         fallback=None if trained else "clinic_base_rate",
         global_prior=GLOBAL_NO_SHOW_PRIOR,
         untrained_reason=insufficient.reason if insufficient and not trained else None,

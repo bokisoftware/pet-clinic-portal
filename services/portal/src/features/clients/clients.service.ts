@@ -1,4 +1,4 @@
-import { type Actor, clinicFor } from '../../common/auth/actor.js';
+import { type Actor, clinicFor, forbidInDemo } from '../../common/auth/actor.js';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../common/http/errors.js';
 import { hashInviteToken, newInviteToken } from '../../common/auth/invite-token.js';
 import { DAY_MS, type Clock } from '../../common/time.js';
@@ -50,9 +50,10 @@ export class ClientsService {
   }
 
   async invite(actor: Actor, ownerId: string): Promise<ClientInvite> {
+    forbidInDemo(actor);
     const clinicId = vetClinic(actor);
     const client = await this.require(clinicId, ownerId);
-    if (client.portalActive) throw new ConflictError('This client already uses the portal');
+    if (client.portalActive) throw new ConflictError('This owner already uses the portal');
     const clinic = await this.clinics.findById(clinicId);
     if (!clinic) throw new NotFoundError('Clinic not found');
     const token = newInviteToken();
@@ -66,12 +67,12 @@ export class ClientsService {
 
   private async require(clinicId: string, ownerId: string): Promise<ClientView> {
     const client = await this.owners.findClient(clinicId, ownerId);
-    if (!client) throw new NotFoundError('Client not found');
+    if (!client) throw new NotFoundError('Owner not found');
     return client;
   }
 }
 
 function vetClinic(actor: Actor): string {
-  if (actor.role !== 'vet') throw new ForbiddenError('Only clinic staff manage clients');
+  if (actor.role !== 'vet') throw new ForbiddenError('Only clinic staff manage owners');
   return clinicFor(actor, undefined);
 }

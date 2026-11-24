@@ -156,11 +156,13 @@ With `OTEL_EXPORTER_OTLP_ENDPOINT` set, billing sends OTLP traces, metrics and l
 
 Bearer JWT from the api: HS256 with the UTF-8 bytes of `JWT_SECRET` (secrets shorter than 32
 bytes are zero-padded, which gives the same HMAC), no issuer or audience, 30 s clock skew.
-Claims `sub`, `role` (`owner`, `vet`, `admin`, `service`) and `clinicId`.
+Claims `sub`, `role` (`owner`, `vet`, `admin`, `service`), `clinicId` and `demo`.
 
 - Owners see their own invoices (`ownerUserId == sub`) and never drafts; they pay.
 - Vets see and manage every invoice of their clinic and edit its price list.
 - Admins and service tokens see everything, optionally filtered by `clinicId`.
+- A demo admin (admin token with a `demo` claim) sees only the token's `clinicId`; naming or opening
+  another clinic's data is a 404.
 
 An invoice the caller may not see is a 404.
 

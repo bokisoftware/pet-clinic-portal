@@ -98,6 +98,7 @@ top-level type, or a source file has a comment.
 | Caller | Campaign endpoints | Delivery click |
 |---|---|---|
 | admin | any clinic (`clinicId` required to create) | own deliveries |
+| demo admin (admin token with a `demo` claim) | the token's `clinicId` only; naming or opening another clinic's data is a 404 | own deliveries |
 | vet who manages the clinic (checked through the api's contact endpoint) | own clinic; another clinic's campaign is a 404 | own deliveries |
 | other vet, owner | 403 | own deliveries |
 | service token | 403 | 403 |

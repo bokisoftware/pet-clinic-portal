@@ -199,7 +199,7 @@ describe('campaign audience, contacts and AI drafts', () => {
       name: 'Vaccination reminder',
       subject: 'Time for a vaccination check',
       body: expect.stringContaining('\n\n'),
-      ctaLabel: 'Book a visit',
+      ctaLabel: 'Book appointment',
       ctaPath: `/portal/${seedClinic('northPaws').slug}/appointments/new`,
       audience: { vaccinationDue: true },
     });

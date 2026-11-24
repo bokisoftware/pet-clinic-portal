@@ -52,4 +52,14 @@ describe('AdministratorsService', () => {
     users.rows = users.rows.map((u) => (u.id === admin.sub ? { ...u, isActive: false } : u));
     await expect(service.revoke(admin, vetId)).rejects.toBeInstanceOf(ConflictError);
   });
+
+  it('shows a demo admin only itself and blocks every change to the list', async () => {
+    const demoAdmin: Actor = { sub: vetId, role: 'admin', clinicId: 'c1', demo: 'session' };
+    expect((await service.list(demoAdmin)).map((u) => u.id)).toEqual([vetId]);
+    await expect(service.grant(demoAdmin, 'ana@test.com')).rejects.toThrow(
+      new ForbiddenError('Not available in the demo.'),
+    );
+    await expect(service.revoke(demoAdmin, admin.sub)).rejects.toBeInstanceOf(ForbiddenError);
+    expect((await service.list(admin)).map((u) => u.displayName)).toEqual(['Root']);
+  });
 });

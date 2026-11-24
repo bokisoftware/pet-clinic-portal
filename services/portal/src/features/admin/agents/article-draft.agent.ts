@@ -17,7 +17,7 @@ export class ArticleDraftAgent {
         message: input.title,
         maxTokens: ARTICLE_DRAFT_MAX_TOKENS,
       },
-      'draft',
+      'article draft',
     );
   }
 }

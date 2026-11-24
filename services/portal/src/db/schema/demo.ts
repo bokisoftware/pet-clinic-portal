@@ -5,6 +5,7 @@ import { users } from './users.js';
 import type { TutorialState } from '../../common/vocabulary.js';
 
 export type TutorialProgress = Record<string, TutorialState>;
+export type DemoActivity = Record<string, true>;
 
 export const demoSandboxes = pgTable(
   'demo_sandboxes',
@@ -37,6 +38,7 @@ export const demoSessions = pgTable(
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
     aiCalls: integer('ai_calls').notNull().default(0),
     tutorial: jsonb('tutorial').$type<TutorialProgress>().notNull().default({}),
+    activity: jsonb('activity').$type<DemoActivity>().notNull().default({}),
   },
   (table) => [index('demo_sessions_ip_created_idx').on(table.ipGroup, table.createdAt)],
 );

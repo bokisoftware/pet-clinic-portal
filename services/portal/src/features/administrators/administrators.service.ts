@@ -1,4 +1,4 @@
-import type { Actor } from '../../common/auth/actor.js';
+import { forbidInDemo, isDemoAdmin, type Actor } from '../../common/auth/actor.js';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../common/http/errors.js';
 import { normalizeEmail } from '../../common/http/validation.js';
 import type { UsersRepo } from '../auth/users.repository.js';
@@ -11,11 +11,16 @@ export class AdministratorsService {
 
   async list(actor: Actor): Promise<AdministratorView[]> {
     requireAdmin(actor);
+    if (isDemoAdmin(actor)) {
+      const self = await this.users.findById(actor.sub);
+      return self ? [self] : [];
+    }
     return this.users.listAdministrators();
   }
 
   async grant(actor: Actor, email: string): Promise<AdministratorView> {
     requireAdmin(actor);
+    forbidInDemo(actor);
     const vet = await this.users.findVetByEmail(normalizeEmail(email));
     if (!vet || !vet.isActive)
       throw new ValidationError('No active vet with this email', [
@@ -29,6 +34,7 @@ export class AdministratorsService {
 
   async revoke(actor: Actor, userId: string): Promise<void> {
     requireAdmin(actor);
+    forbidInDemo(actor);
     const result = await this.users.setAdminKeepingOne(userId, false);
     if (result === 'last-admin') throw new ConflictError('The platform needs at least one administrator');
     if (!result) throw new NotFoundError('No vet with admin access found');

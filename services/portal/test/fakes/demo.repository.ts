@@ -33,7 +33,7 @@ export class FakeDemoRepository implements DemoRepo {
     });
   }
 
-  async lease(ipGroup: string, now: Date, leaseMs: number): Promise<LeasedSandbox | null> {
+  async lease(ipGroup: string, now: Date, leaseMs: number, holdMs: number): Promise<LeasedSandbox | null> {
     const free = this.sandboxes
       .filter((s) => s.leasedUntil === null || s.leasedUntil < now)
       .sort((a, b) => (a.lastLeasedAt?.getTime() ?? 0) - (b.lastLeasedAt?.getTime() ?? 0))[0];
@@ -48,9 +48,14 @@ export class FakeDemoRepository implements DemoRepo {
       expiresAt: until,
       aiCalls: 0,
       tutorial: {},
+      activity: {},
     };
     this.sessions.push(session);
-    Object.assign(free, { sessionId: session.id, leasedUntil: until, lastLeasedAt: now });
+    Object.assign(free, {
+      sessionId: session.id,
+      leasedUntil: new Date(until.getTime() + holdMs),
+      lastLeasedAt: now,
+    });
     return { session, sandbox: free };
   }
 
@@ -61,22 +66,25 @@ export class FakeDemoRepository implements DemoRepo {
     return { session, sandbox, clinicName: 'Sandbox', clinicSlug: 'demo-01' };
   }
 
-  async touch(sessionId: string, now: Date, leaseMs: number): Promise<boolean> {
+  async touch(sessionId: string, now: Date, leaseMs: number, holdMs: number): Promise<boolean> {
+    return this.endOrExtend(sessionId, now, new Date(now.getTime() + leaseMs), holdMs);
+  }
+
+  async release(sessionId: string, now: Date, holdMs: number): Promise<boolean> {
+    return this.endOrExtend(sessionId, now, now, holdMs);
+  }
+
+  private endOrExtend(sessionId: string, now: Date, until: Date, holdMs: number): boolean {
     const sandbox = this.sandboxes.find((s) => s.sessionId === sessionId);
     const session = this.sessions.find((s) => s.id === sessionId);
-    if (!sandbox || !session || sandbox.leasedUntil === null || sandbox.leasedUntil <= now) return false;
-    sandbox.leasedUntil = new Date(now.getTime() + leaseMs);
-    session.expiresAt = sandbox.leasedUntil;
+    if (!sandbox || !session || session.expiresAt <= now) return false;
+    session.expiresAt = until;
+    sandbox.leasedUntil = new Date(until.getTime() + holdMs);
     return true;
   }
 
-  async release(sessionId: string, now: Date): Promise<boolean> {
-    const sandbox = this.sandboxes.find((s) => s.sessionId === sessionId);
-    const session = this.sessions.find((s) => s.id === sessionId);
-    if (!sandbox || !session || sandbox.leasedUntil === null || sandbox.leasedUntil <= now) return false;
-    sandbox.leasedUntil = now;
-    session.expiresAt = now;
-    return true;
+  async isSandbox(clinicId: string): Promise<boolean> {
+    return this.sandboxes.some((s) => s.clinicId === clinicId);
   }
 
   async sessionsSince(ipGroup: string, since: Date): Promise<number> {
@@ -90,6 +98,11 @@ export class FakeDemoRepository implements DemoRepo {
   async setTutorial(sessionId: string, progress: TutorialProgress): Promise<void> {
     const session = this.sessions.find((s) => s.id === sessionId);
     if (session) session.tutorial = progress;
+  }
+
+  async addActivity(sessionId: string, key: string): Promise<void> {
+    const session = this.sessions.find((s) => s.id === sessionId);
+    if (session) session.activity = { ...session.activity, [key]: true };
   }
 
   async addAiCall(sessionId: string, ipGroup: string, day: string): Promise<void> {

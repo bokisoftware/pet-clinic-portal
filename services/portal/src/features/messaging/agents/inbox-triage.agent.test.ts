@@ -43,6 +43,6 @@ describe('InboxTriageAgent', () => {
       text: JSON.stringify({ urgency: 'maybe', reason: 'x', suggestedAction: 'reply' }),
       usage: { inputTokens: 1, outputTokens: 1 },
     });
-    await expect(new InboxTriageAgent(odd).run(input)).rejects.toThrow('expected shape');
+    await expect(new InboxTriageAgent(odd).run(input)).rejects.toThrow('could not be written');
   });
 });

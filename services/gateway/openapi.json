@@ -223,7 +223,7 @@
     "/api/v1/demo/switch": {
       "post": {
         "operationId": "switchDemoRole",
-        "summary": "Switch between the sandbox's vet and its pet owner",
+        "summary": "Switch between the sandbox's vet, its pet owner and its manager acting as an administrator of the sandbox clinic only",
         "tags": [
           "demo"
         ],
@@ -13907,7 +13907,8 @@
         "type": "string",
         "enum": [
           "vet",
-          "owner"
+          "owner",
+          "admin"
         ]
       },
       "DemoSession": {

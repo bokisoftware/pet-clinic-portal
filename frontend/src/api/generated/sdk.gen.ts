@@ -41,7 +41,7 @@ export const startDemo = <ThrowOnError extends boolean = true>(options: Options<
 });
 
 /**
- * Switch between the sandbox's vet and its pet owner
+ * Switch between the sandbox's vet, its pet owner and its manager acting as an administrator of the sandbox clinic only
  */
 export const switchDemoRole = <ThrowOnError extends boolean = true>(options: Options<SwitchDemoRoleData, ThrowOnError>): RequestResult<SwitchDemoRoleResponses, SwitchDemoRoleErrors, ThrowOnError> => (options.client ?? client).post<SwitchDemoRoleResponses, SwitchDemoRoleErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

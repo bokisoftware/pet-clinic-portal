@@ -92,6 +92,55 @@ describe('DemoService', () => {
     await expect(service.info(first.sessionId)).rejects.toBeInstanceOf(UnauthorizedError);
   });
 
+  describe('while old access tokens can still be used', () => {
+    const HOLD_MS = 15 * 60 * 1000;
+    let ended: string[];
+    let held: DemoService;
+
+    beforeEach(() => {
+      ended = [];
+      held = new DemoService({
+        repo,
+        config,
+        human,
+        clock,
+        ending: { holdMs: HOLD_MS, sockets: { disconnectDemo: (sessionId) => ended.push(sessionId) } },
+      });
+    });
+
+    it('keeps an ended sandbox out of the pool for the access-token lifetime and drops its sockets', async () => {
+      const first = await held.start('ip', 'g1', 't');
+      await held.start('ip', 'g2', 't');
+      await held.end(first.sessionId);
+      expect(ended).toEqual([first.sessionId]);
+      expect(await held.isOpen(first.sessionId)).toBe(false);
+      expect(await held.isLive(first.sessionId)).toBe(false);
+      await expect(held.start('ip', 'g3', 't')).rejects.toBeInstanceOf(BusyError);
+      clock.advance(HOLD_MS - 1000);
+      await expect(held.start('ip', 'g3', 't')).rejects.toBeInstanceOf(BusyError);
+      clock.advance(2000);
+      expect((await held.start('ip', 'g3', 't')).userId).toBe('vet-a');
+    });
+
+    it('holds an expired sandbox the same way and does not revive the old session', async () => {
+      const first = await held.start('ip', 'g1', 't');
+      await held.start('ip', 'g2', 't');
+      clock.advance(LEASE_MS + 1);
+      expect(await held.isOpen(first.sessionId)).toBe(false);
+      expect(await held.isLive(first.sessionId)).toBe(false);
+      expect(ended).toEqual([first.sessionId]);
+      await expect(held.start('ip', 'g3', 't')).rejects.toBeInstanceOf(BusyError);
+      clock.advance(HOLD_MS);
+      expect((await held.start('ip', 'g3', 't')).userId).toBe('vet-a');
+      expect(await held.isLive(first.sessionId)).toBe(false);
+    });
+
+    it('knows which clinics are demo sandboxes', async () => {
+      expect(await held.isSandboxClinic('clinic-a')).toBe(true);
+      expect(await held.isSandboxClinic('clinic-z')).toBe(false);
+    });
+  });
+
   it('remembers finished and skipped tours and restarts them', async () => {
     const { sessionId } = await service.start('ip', 'g', 't');
     expect(await service.saveTutorial(sessionId, 'vet', 'finished')).toEqual({ vet: 'finished' });
@@ -101,6 +150,32 @@ describe('DemoService', () => {
     });
     expect(await service.saveTutorial(sessionId, 'vet', null)).toEqual({ owner: 'skipped' });
     expect((await service.info(sessionId)).tutorial).toEqual({ owner: 'skipped' });
+  });
+
+  it('signs the admin role in as the sandbox manager and remembers the admin tour', async () => {
+    const { sessionId } = await service.start('ip', 'g', 't');
+    expect(await service.userFor(sessionId, 'admin')).toBe('vet-a');
+    expect(await service.saveTutorial(sessionId, 'admin', 'finished')).toEqual({ admin: 'finished' });
+  });
+
+  it('ticks admin steps off from the activity recorded for the session only', async () => {
+    const first = (await service.start('ip', 'g', 't')).sessionId;
+    const second = (await service.start('ip', 'g', 't')).sessionId;
+    expect(await service.scenarios(first)).toMatchObject({
+      'admin.briefing': false,
+      'admin.asked': false,
+      'admin.campaign.drafted': false,
+      'admin.team': false,
+      'admin.settings': false,
+    });
+    await service.mark(first, 'admin.briefing');
+    await service.mark(first, 'admin.asked');
+    expect(await service.scenarios(first)).toMatchObject({
+      'admin.briefing': true,
+      'admin.asked': true,
+      'admin.team': false,
+    });
+    expect(await service.scenarios(second)).toMatchObject({ 'admin.briefing': false });
   });
 
   it('reports its public settings and the next 03:00 UTC reset', () => {

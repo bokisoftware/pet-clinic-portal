@@ -85,6 +85,7 @@ async function registerPlugins(app: FastifyInstance, opts: BuildOptions): Promis
   await app.register(socketPlugin, {
     jwt: opts.config.jwt,
     fanoutDatabaseUrl: opts.realtimeFanout ? opts.config.databaseUrl : undefined,
+    demoOpen: (sessionId) => app.deps.services.demo.isOpen(sessionId),
   });
   await app.register(swagger, {
     openapi: {
@@ -205,6 +206,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     registerDemoGuard(app, {
       tokens: deps.tokens,
       isLive: (sessionId) => deps.services.demo.isLive(sessionId),
+      mark: (sessionId, key) => deps.services.demo.mark(sessionId, key),
       ipSalt: opts.config.demo.ipSalt,
       trustCloudflare: opts.config.demo.trustCfIp,
     });

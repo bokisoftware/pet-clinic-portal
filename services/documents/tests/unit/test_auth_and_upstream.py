@@ -6,12 +6,13 @@ import httpx
 import jwt
 import pytest
 
+from documents.api.access import ensure_editor, ensure_reader
 from documents.api.auth import SERVICE_SUBJECT, documents_service_token
 from documents.clients.models import ReportData
 from documents.clients.upstream import Upstream
 from petportal_service.auth import SERVICE_TOKEN_LIFETIME_SECONDS, Principal, decode_token
 from petportal_service.errors import ApiError
-from tests.factories import CLINIC_ID, JWT_SECRET, OWNER_USER_ID, billing_invoice, token
+from tests.factories import CLINIC_ID, JWT_SECRET, OTHER_CLINIC_ID, OWNER_USER_ID, billing_invoice, token
 
 
 def test_tokens_decode_into_principals_and_bad_ones_are_rejected() -> None:
@@ -25,6 +26,21 @@ def test_tokens_decode_into_principals_and_bad_ones_are_rejected() -> None:
         decode_token(token("vet", expires_in=-120), JWT_SECRET)
     with pytest.raises(ApiError, match="Invalid"):
         decode_token(token("vet", secret="another-secret-that-is-long-enough!!"), JWT_SECRET)
+
+
+def test_demo_admin_reads_its_clinic_and_gets_not_found_elsewhere() -> None:
+    demo_admin = decode_token(token("admin", demo="demo-session"), JWT_SECRET)
+    ensure_reader(demo_admin, CLINIC_ID)
+    with pytest.raises(ApiError) as hidden:
+        ensure_reader(demo_admin, OTHER_CLINIC_ID)
+    assert hidden.value.status == 404
+    with pytest.raises(ApiError) as refused:
+        ensure_editor(demo_admin, CLINIC_ID)
+    assert refused.value.status == 403
+    vet = decode_token(token("vet"), JWT_SECRET)
+    with pytest.raises(ApiError) as forbidden:
+        ensure_reader(vet, OTHER_CLINIC_ID)
+    assert forbidden.value.status == 403
 
 
 def test_service_tokens_carry_the_documents_subject() -> None:

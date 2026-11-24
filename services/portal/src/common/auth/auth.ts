@@ -8,6 +8,7 @@ import fp from 'fastify-plugin';
 import type { ActiveUsers } from '../limits/active-users.js';
 import type { JwtConfig } from '../config.js';
 import { ForbiddenError, UnauthorizedError } from '../http/errors.js';
+import { currentContext } from '../http/request-context.js';
 import { parseDuration } from '../time.js';
 import { USER_ROLES, type UserRole } from '../vocabulary.js';
 import { EnumOf } from '../schema.js';
@@ -22,7 +23,7 @@ const JwtUserSchema = Type.Object({
   role: EnumOf(USER_ROLES),
   clinicId: Type.Optional(Type.String()),
   ver: Type.Optional(Type.Integer({ minimum: 0 })),
-  demo: Type.Optional(Type.String()),
+  demo: Type.Optional(Type.String({ minLength: 1, pattern: '\\S' })),
 });
 
 declare module 'fastify' {
@@ -68,13 +69,31 @@ export const jwtPlugin = fp<JwtConfig>(
   { name: 'jwt-plugin' },
 );
 
+const ROLE_PLURAL: Record<Role, string> = { owner: 'pet owners', vet: 'vets', admin: 'admins' };
+
+export function bearerToken(header: string | undefined): string | undefined {
+  if (header === undefined || !/^Bearer\s/i.test(header)) return undefined;
+  const parts = header.split(' ');
+  return parts.length === 2 ? parts[1] : undefined;
+}
+
+async function verifyRequest(request: FastifyRequest): Promise<JwtUser> {
+  await request.jwtVerify();
+  const user = toJwtUser(request.user);
+  const context = currentContext();
+  if (context !== undefined && context.demoSessionId !== (user.demo ?? null))
+    throw new UnauthorizedError('Invalid token');
+  request.user = user;
+  return user;
+}
+
 export function requireRole(...roles: Role[]) {
   return async function requireRoleHandler(request: FastifyRequest): Promise<void> {
-    await request.jwtVerify();
+    await verifyRequest(request);
     if (!(await request.server.activeUsers.isActive(request.user.sub, request.user.ver ?? 0)))
       throw new UnauthorizedError('Account is not active');
     if (!roles.includes(request.user.role)) {
-      throw new ForbiddenError(`This action requires role ${roles.join(' or ')}`);
+      throw new ForbiddenError(`Only ${roles.map((role) => ROLE_PLURAL[role]).join(' or ')} can do this.`);
     }
   };
 }
@@ -84,7 +103,7 @@ export const requireAuth = requireRole('owner', 'vet', 'admin');
 export async function optionalViewer(request: FastifyRequest): Promise<JwtUser | undefined> {
   if (request.headers.authorization === undefined) return undefined;
   try {
-    await request.jwtVerify();
+    await verifyRequest(request);
   } catch {
     return undefined;
   }
@@ -189,7 +208,10 @@ export class TokenService {
         version: 'ver' in payload && typeof payload.ver === 'number' ? payload.ver : 0,
       };
       if ('act' in payload && isRole(payload.act)) claims.role = payload.act;
-      if ('demo' in payload && typeof payload.demo === 'string') claims.demo = payload.demo;
+      if ('demo' in payload) {
+        if (typeof payload.demo !== 'string' || payload.demo.trim() === '') return null;
+        claims.demo = payload.demo;
+      }
       return claims;
     }
     return null;

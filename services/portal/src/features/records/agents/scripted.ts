@@ -16,11 +16,11 @@ function explanationOf(kind: string, data: Record<string, unknown>, petName: str
     case 'lab':
       return labExplanation(data);
     case 'imaging':
-      return `This is a ${textOf(data['modality'], 'scan')} image of the ${textOf(data['region'], 'body')}. The findings describe what the vet saw on the image: ${textOf(data['findings'], 'see the record')}.`;
+      return `This is a ${textOf(data['modality'], 'scan')} image of the ${textOf(data['region'], 'body')}.${data['findings'] ? ` The vet noted: ${textOf(data['findings'])}.` : ''}`;
     case 'visit':
-      return `${textOf(data['diagnosis'], 'The finding')} is what the vet found at this visit for ${petName}. Any medicines listed are the ones usually given for it, at the dose and for the time the vet set.`;
+      return `${textOf(data['diagnosis'], 'The finding')} is what the vet found at this visit for ${petName}. The medicines on this record are the ones the vet prescribed, with the dose and how long to give them.`;
     default:
-      return 'This record is part of the medical file.';
+      return 'There is nothing more to explain for this record.';
   }
 }
 
@@ -42,7 +42,7 @@ export const RECORD_SCRIPTS: ScriptBook = {
     const pet = textOf(input['petName'], 'your pet');
     const diagnosis = textOf(input['diagnosis'], 'the findings');
     return {
-      text: `${pet} was seen today. The vet found ${diagnosis.toLowerCase()}. Follow the care plan from the visit and get in touch if anything changes.`,
+      text: `${pet} was seen today. The vet found ${diagnosis.toLowerCase()}. Call us if ${pet} gets worse.`,
     };
   },
   'notes-refine': (_input, request) => {

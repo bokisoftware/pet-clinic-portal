@@ -153,7 +153,9 @@ describe('AssistantService', () => {
 
   it('scope is always { ownerId, petId }: retrieval includes the pet’s records and the clinic’s plus global knowledge articles filtered by species; the response includes citations { recordId? articleId? }[]', async () => {
     const reply = await service.ask(mia, maxId, 'How do I care for his ears?');
-    expect(reply.answer).toBe('Scripted answer for: How do I care for his ears?');
+    expect(reply.answer).toBe(
+      "This demo has used all its AI requests, so the assistant can't answer. Message the clinic instead.",
+    );
     expect(reply.citations).toEqual([{ articleId: expect.any(String), label: 'Dog ears' }]);
     const ctx = JSON.parse(provider.requests[0]!.messages[0]!.content) as {
       chunks: { title: string }[];

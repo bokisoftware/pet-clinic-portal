@@ -1,3 +1,4 @@
+import { DEMO_BLOCKED, forbidInDemo, type Actor } from '../../common/auth/actor.js';
 import type { JwtUser, Role, TokenService } from '../../common/auth/auth.js';
 import {
   ConflictError,
@@ -44,6 +45,7 @@ export type ActivationInput = Static<typeof ActivateBody>;
 
 export interface DemoSessions {
   isLive(sessionId: string): Promise<boolean>;
+  isSandboxClinic(clinicId: string): Promise<boolean>;
 }
 
 export type AuthOptions = { demoSessions?: DemoSessions };
@@ -113,7 +115,7 @@ export class AuthService {
 
   async register(input: RegisterInput): Promise<AuthResult> {
     const clinic = await this.deps.clinics.findBySlug(input.clinicSlug);
-    if (!clinic || !clinic.isActive) {
+    if (!clinic || !clinic.isActive || (await this.isSandbox(clinic.id))) {
       throw new ValidationError('Unknown clinic', [
         { path: 'clinicSlug', message: 'No active clinic with this slug' },
       ]);
@@ -192,7 +194,12 @@ export class AuthService {
   async activate(input: ActivationInput): Promise<AuthResult> {
     const user = await this.deps.users.findByInviteTokenHash(hashInviteToken(input.token));
     const expiresAt = user?.inviteExpiresAt?.getTime() ?? 0;
-    if (!user || !user.isActive || expiresAt <= this.deps.clock.now().getTime())
+    if (
+      !user ||
+      !user.isActive ||
+      expiresAt <= this.deps.clock.now().getTime() ||
+      (user.clinicId !== null && (await this.isSandbox(user.clinicId)))
+    )
       throw new ValidationError('This invite link is no longer valid; ask the clinic for a new one', [
         { path: 'token', message: 'Invalid or expired' },
       ]);
@@ -230,7 +237,13 @@ export class AuthService {
     return this.me(updated.id, activeRole, demo);
   }
 
-  async changePassword(userId: string, change: PasswordChange, activeRole?: Role): Promise<AuthResult> {
+  async changePassword(
+    userId: string,
+    change: PasswordChange,
+    activeRole?: Role,
+    demo?: string,
+  ): Promise<AuthResult> {
+    if (demo !== undefined) throw new ForbiddenError(DEMO_BLOCKED);
     const user = await this.activeUser(userId);
     if (!(await verifyPassword(change.currentPassword, user.passwordHash)))
       throw new ValidationError('Invalid password', [{ path: 'currentPassword', message: 'Incorrect' }]);
@@ -300,13 +313,16 @@ export class AuthService {
     return this.issue(user, await this.slugFor(user), claims.role, claims.demo);
   }
 
-  async issueDemo(userId: string, sessionId: string): Promise<AuthResult> {
+  async issueDemo(userId: string, sessionId: string, asAdmin = false): Promise<AuthResult> {
     const user = await this.activeUser(userId);
-    return this.issue(user, await this.slugFor(user), undefined, sessionId);
+    if (asAdmin && !canActAsDemoAdmin(user))
+      throw new ForbiddenError('This demo account cannot open the admin console');
+    return this.issue(user, await this.slugFor(user), asAdmin ? 'admin' : undefined, sessionId);
   }
 
-  async switchRole(userId: string, role: Role): Promise<AuthResult> {
-    const user = await this.activeUser(userId);
+  async switchRole(actor: Actor, role: Role): Promise<AuthResult> {
+    forbidInDemo(actor);
+    const user = await this.activeUser(actor.sub);
     if (!rolesOf(user).includes(role)) throw new ForbiddenError('This account does not have that role');
     return this.issue(user, await this.slugFor(user), role);
   }
@@ -314,7 +330,7 @@ export class AuthService {
   async me(userId: string, activeRole?: Role, demo?: string): Promise<MeView> {
     const user = await this.activeUser(userId);
     return toMeView(user, {
-      role: activeRoleOf(user, activeRole),
+      role: activeRoleOf(user, activeRole, demo),
       clinicSlug: await this.slugFor(user),
       phone: await this.phoneFor(user),
       demo: demo !== undefined,
@@ -325,6 +341,10 @@ export class AuthService {
     if (user.role !== 'owner' || user.clinicId === null) return null;
     const owner = await this.deps.owners.findByUserId(user.clinicId, user.id);
     return owner?.phone ?? null;
+  }
+
+  private async isSandbox(clinicId: string): Promise<boolean> {
+    return (await this.options.demoSessions?.isSandboxClinic(clinicId)) === true;
   }
 
   private async slugFor(user: User): Promise<string | null> {
@@ -339,9 +359,11 @@ export class AuthService {
     requested?: Role,
     demo?: string,
   ): Promise<AuthResult> {
-    const role = activeRoleOf(user, requested);
+    if (demo === undefined && user.clinicId !== null && (await this.isSandbox(user.clinicId)))
+      throw new UnauthorizedError('This account only works inside the demo');
+    const role = activeRoleOf(user, requested, demo);
     const base: JwtUser =
-      user.clinicId === null || role === 'admin'
+      user.clinicId === null || (role === 'admin' && demo === undefined)
         ? { sub: user.id, role, ver: user.tokenVersion }
         : { sub: user.id, role, clinicId: user.clinicId, ver: user.tokenVersion };
     const claims: JwtUser = demo === undefined ? base : { ...base, demo };
@@ -382,7 +404,12 @@ function mergePreferences(current: UserPreferences, patch: PreferencesPatch): Us
   return next;
 }
 
-function activeRoleOf(user: User, requested: Role | undefined): Role {
+function canActAsDemoAdmin(user: User): boolean {
+  return user.role === 'vet' && user.isManager && user.clinicId !== null;
+}
+
+function activeRoleOf(user: User, requested: Role | undefined, demo?: string): Role {
+  if (requested === 'admin' && demo !== undefined) return canActAsDemoAdmin(user) ? 'admin' : user.role;
   return requested && rolesOf(user).includes(requested) ? requested : user.role;
 }
 
@@ -393,7 +420,7 @@ function toMeView(user: User, { role, clinicSlug, phone, demo }: MeContext): MeV
     id: user.id,
     email: user.email,
     role,
-    roles: rolesOf(user),
+    roles: demo ? [role] : rolesOf(user),
     displayName: user.displayName,
     clinicId: user.clinicId,
     clinicSlug,

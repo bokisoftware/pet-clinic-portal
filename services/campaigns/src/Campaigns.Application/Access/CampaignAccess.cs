@@ -15,7 +15,7 @@ public sealed class CampaignAccess(IPortalDirectory directory)
         ArgumentNullException.ThrowIfNull(caller);
         if (caller.Role == CallerRole.Admin)
         {
-            return requestedClinicId;
+            return caller.DemoSession is null ? requestedClinicId : DemoClinic(caller, requestedClinicId);
         }
 
         var clinicId = await ManagedClinicAsync(caller, cancellationToken);
@@ -32,7 +32,9 @@ public sealed class CampaignAccess(IPortalDirectory directory)
         ArgumentNullException.ThrowIfNull(caller);
         if (caller.Role == CallerRole.Admin)
         {
-            return requestedClinicId ?? throw new DomainValidationException("clinicId", "Administrators choose the clinic.");
+            return caller.DemoSession is null
+                ? requestedClinicId ?? throw new DomainValidationException("clinicId", "Administrators choose the clinic.")
+                : DemoClinic(caller, requestedClinicId);
         }
 
         var clinicId = await ManagedClinicAsync(caller, cancellationToken);
@@ -50,6 +52,11 @@ public sealed class CampaignAccess(IPortalDirectory directory)
         ArgumentNullException.ThrowIfNull(campaign);
         if (caller.Role == CallerRole.Admin)
         {
+            if (caller.DemoSession is not null && campaign.ClinicId != DemoClinic(caller, null))
+            {
+                throw new ResourceNotFoundException($"Campaign {campaign.Id} was not found.");
+            }
+
             return;
         }
 
@@ -68,6 +75,17 @@ public sealed class CampaignAccess(IPortalDirectory directory)
         }
 
         return contact;
+    }
+
+    private static Guid DemoClinic(Caller caller, Guid? requestedClinicId)
+    {
+        var clinicId = caller.ClinicId ?? throw new AccessDeniedException(NoCampaigns);
+        if (requestedClinicId is { } requested && requested != clinicId)
+        {
+            throw new ResourceNotFoundException($"Clinic {requested} was not found.");
+        }
+
+        return clinicId;
     }
 
     private async Task<Guid> ManagedClinicAsync(Caller caller, CancellationToken cancellationToken)

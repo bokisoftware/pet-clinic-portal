@@ -1,5 +1,5 @@
 import { Type } from '@sinclair/typebox';
-import { UpstreamError } from '../../../common/http/errors.js';
+import { aiNotWritten, UpstreamError } from '../../../common/http/errors.js';
 import { answerJson } from '../../../common/ai/agent-call.js';
 import { toPlainText } from '../../../common/ai/plain-text.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
@@ -34,7 +34,7 @@ export class RecordExplainAgent {
       { schema: ModelExplanation, what: 'an explanation' },
     );
     const text = toPlainText(raw.text).slice(0, MAX_TEXT);
-    if (!text) throw new UpstreamError('The model returned an empty explanation');
+    if (!text) throw new UpstreamError(aiNotWritten('The explanation'), { reason: 'empty explanation' });
     return { text, fallback };
   }
 }

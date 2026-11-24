@@ -1,5 +1,5 @@
 import { Type, type Static } from '@sinclair/typebox';
-import { UpstreamError } from '../../../common/http/errors.js';
+import { aiNotWritten, UpstreamError } from '../../../common/http/errors.js';
 import { answerJson } from '../../../common/ai/agent-call.js';
 import { toPlainText } from '../../../common/ai/plain-text.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
@@ -94,7 +94,7 @@ export class DashboardInsightsAgent {
     );
     const findings = groundedFindings(raw, request.figures, request.periodLabel);
     if (findings.length === 0)
-      throw new UpstreamError('The model returned an analysis without grounded findings');
+      throw new UpstreamError(aiNotWritten('The analysis'), { reason: 'analysis without grounded findings' });
     return { findings, followUps: cleanFollowUps(raw.followUps), fallback };
   }
 }

@@ -392,7 +392,11 @@ export const fakeDemoConfig = (options?: Options): DemoConfig => {
 
 export const fakeDemoRole = (options?: Options): DemoRole => {
     const f = options?.faker ?? faker;
-    return f.helpers.arrayElement(['vet', 'owner']);
+    return f.helpers.arrayElement([
+        'vet',
+        'owner',
+        'admin'
+    ]);
 };
 
 export const fakeDraftCampaignBody = (options?: Options): DraftCampaignBody => {

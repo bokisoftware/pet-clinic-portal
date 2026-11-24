@@ -11,7 +11,7 @@ import {
 } from './campaign-draft.agent.js';
 
 const paths = [
-  { label: 'Book a visit', path: '/portal/north-paws/appointments/new' },
+  { label: 'Book appointment', path: '/portal/north-paws/appointments/new' },
   { label: 'Pets', path: '/portal/north-paws/pets' },
   { label: 'Invoices', path: '/portal/north-paws/invoices' },
 ];
@@ -51,7 +51,7 @@ describe('CampaignDraftAgent', () => {
       name: 'Vaccination reminder',
       subject: 'Time for a vaccination check',
       body: expect.stringContaining('\n\n'),
-      ctaLabel: 'Book a visit',
+      ctaLabel: 'Book appointment',
       ctaPath: '/portal/north-paws/appointments/new',
       audience: { vaccinationDue: true },
     });
@@ -63,7 +63,7 @@ describe('CampaignDraftAgent', () => {
       goal: 'summer newsletter',
     });
     expect(draft.ctaPath).toBe('/portal/north-paws/pets');
-    expect(draft.name).toBe('Clinic news');
+    expect(draft.name).toBe('Summer newsletter');
     expect(draft.audience).toEqual({});
   });
 

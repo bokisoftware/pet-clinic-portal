@@ -52,6 +52,7 @@ services:
       DEMO_MODE: "true"
       DEMO_SESSIONS_PER_IP_HOUR: "1000"
       DEMO_REPLY_DELAY_MS: "300"
+      DEMO_RELEASE_HOLD_MS: "0"
     expose: ["3000"]
     depends_on:
       db-test: { condition: service_healthy }

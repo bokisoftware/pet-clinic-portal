@@ -26,6 +26,8 @@ optional `clinicId`, 30 s leeway). Errors are RFC 9457 problem details (`applica
 
 A pet or appointment outside the caller's reach is 404 (or omitted); a clinic outside the caller's
 reach is 403; a role that cannot use the endpoint is 403.
+A demo admin (admin token with a `demo` claim) reaches only the token's `clinicId`: another clinic is
+404, other clinics' appointments are omitted.
 
 ## Events
 

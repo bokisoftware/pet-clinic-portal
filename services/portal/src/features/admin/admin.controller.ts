@@ -52,7 +52,7 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
           response: { 200: AdminClinicListResponse, ...errorResponses(401, 403) },
         },
       },
-      async () => service.listClinics(),
+      async (request) => service.listClinics(request.user),
     );
 
     app.get(
@@ -67,7 +67,7 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
           response: { 200: ArticleListResponse, ...errorResponses(401, 403) },
         },
       },
-      async () => (await service.listArticles()).map(toArticle),
+      async (request) => (await service.listArticles(request.user)).map(toArticle),
     );
 
     app.post(
@@ -83,7 +83,8 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
           response: { 201: ArticleResponse, ...errorResponses(400, 401, 403, 502) },
         },
       },
-      async (request, reply) => reply.status(201).send(toArticle(await service.createArticle(request.body))),
+      async (request, reply) =>
+        reply.status(201).send(toArticle(await service.createArticle(request.user, request.body))),
     );
 
     app.post(
@@ -117,7 +118,8 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
           response: { 200: AskAdminResponse, ...errorResponses(400, 401, 403, 502) },
         },
       },
-      async (request) => toAnswer(await service.ask(request.body.question, request.body.clinicId)),
+      async (request) =>
+        toAnswer(await service.ask(request.user, request.body.question, request.body.clinicId)),
     );
 
     app.patch(
@@ -134,7 +136,8 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
           response: { 200: ArticleResponse, ...errorResponses(400, 401, 403, 404, 502) },
         },
       },
-      async (request) => toArticle(await service.updateArticle(request.params.id, request.body)),
+      async (request) =>
+        toArticle(await service.updateArticle(request.user, request.params.id, request.body)),
     );
   };
 }

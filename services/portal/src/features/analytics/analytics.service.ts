@@ -1,3 +1,4 @@
+import { adminScope, isDemoAdmin, type Actor } from '../../common/auth/actor.js';
 import {
   DashboardInsightsAgent,
   type FigureFacts,
@@ -507,7 +508,15 @@ export class AnalyticsService {
     this.agent = new DashboardInsightsAgent(deps.provider);
   }
 
-  async dashboard(clinicId: string | undefined, period: AnalyticsPeriod): Promise<Dashboard> {
+  async dashboard(actor: Actor, clinicId: string | undefined, period: AnalyticsPeriod): Promise<Dashboard> {
+    return this.buildDashboard(adminScope(actor, clinicId), period, !isDemoAdmin(actor));
+  }
+
+  private async buildDashboard(
+    clinicId: string | undefined,
+    period: AnalyticsPeriod,
+    platformFigures: boolean,
+  ): Promise<Dashboard> {
     const clinic = clinicId ? await this.requireClinic(clinicId) : null;
     const now = this.deps.clock.now();
     const days = periodDays(utcDateIso(now), period);
@@ -534,7 +543,9 @@ export class AnalyticsService {
       previousFrom: days.previousFrom,
       previousTo: days.previousTo,
       generatedAt: now,
-      kpis: buildKpis(rows, days, revenue, clinic !== null),
+      kpis: buildKpis(rows, days, revenue, clinic !== null).filter(
+        (item) => platformFigures || item.id !== 'ai_requests',
+      ),
       appointmentsByWeek: weeks,
       noShowTrend: noShowTrend(weeks),
       newPatients: newPatientBuckets(rows.firstVisitsByDay, days, period),
@@ -544,14 +555,21 @@ export class AnalyticsService {
     };
   }
 
-  async insights(clinicId: string | undefined, period: AnalyticsPeriod, refresh = false): Promise<Insights> {
+  async insights(
+    actor: Actor,
+    requestedClinicId: string | undefined,
+    period: AnalyticsPeriod,
+    refresh = false,
+  ): Promise<Insights> {
+    const clinicId = adminScope(actor, requestedClinicId);
     const clinic = clinicId ? await this.requireClinic(clinicId) : null;
     const day = utcDateIso(this.deps.clock.now());
-    const key = `${clinic?.id ?? 'all'}:${period}:${day}`;
+    const platformFigures = !isDemoAdmin(actor);
+    const key = `${platformFigures ? 'platform' : 'clinic'}:${clinic?.id ?? 'all'}:${period}:${day}`;
     const cached = this.cache.get(key);
     if (cached && !refresh) return cached;
     for (const old of this.cache.keys()) if (!old.endsWith(`:${day}`)) this.cache.delete(old);
-    const pending = this.analyse(clinic?.id, clinic?.name ?? null, period).then(
+    const pending = this.analyse(clinic?.id, clinic?.name ?? null, period, platformFigures).then(
       ({ insights, keep }) => {
         if (!keep) this.cache.delete(key);
         return insights;
@@ -569,8 +587,9 @@ export class AnalyticsService {
     clinicId: string | undefined,
     clinicName: string | null,
     period: AnalyticsPeriod,
+    platformFigures: boolean,
   ): Promise<{ insights: Insights; keep: boolean }> {
-    const dashboard = await this.dashboard(clinicId, period);
+    const dashboard = await this.buildDashboard(clinicId, period, platformFigures);
     const figures = figureFacts(dashboard);
     const rules = ruleFindings(dashboard, figures);
     const base = { clinicId: dashboard.clinicId, period, generatedAt: this.deps.clock.now() };

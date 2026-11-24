@@ -13,6 +13,12 @@ public static class InvoiceVisibility
             return requestedClinicId is { } requested ? invoices.Where(invoice => invoice.ClinicId == requested) : invoices;
         }
 
+        if (caller.IsDemoAdmin)
+        {
+            var demoClinic = DemoClinic(caller, requestedClinicId);
+            return invoices.Where(invoice => invoice.ClinicId == demoClinic);
+        }
+
         return caller.Role switch
         {
             CallerRole.Owner => invoices.Where(invoice =>
@@ -50,6 +56,22 @@ public static class InvoiceVisibility
             return requestedClinicId;
         }
 
+        if (caller.IsDemoAdmin)
+        {
+            return DemoClinic(caller, requestedClinicId);
+        }
+
         return caller.Role == CallerRole.Vet ? caller.ClinicId : null;
+    }
+
+    private static Guid DemoClinic(Caller caller, Guid? requestedClinicId)
+    {
+        var clinicId = caller.ClinicId ?? throw new ResourceNotFoundException("The clinic was not found.");
+        if (requestedClinicId is { } requested && requested != clinicId)
+        {
+            throw new ResourceNotFoundException($"Clinic {requested} was not found.");
+        }
+
+        return clinicId;
     }
 }

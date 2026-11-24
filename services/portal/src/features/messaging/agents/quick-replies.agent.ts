@@ -21,7 +21,7 @@ const VIEWER = {
 
 const RULES = {
   owner:
-    'The owner is not a clinician: suggest simple follow-ups such as a thank-you, a clarifying question, an offer to send a photo or to book a visit.',
+    'The owner is not a clinician: suggest simple follow-ups such as a thank-you, a clarifying question, an offer to send a photo or to book an appointment.',
   vet: 'The vet speaks for the clinic: keep the tone professional and use only facts that appear in the conversation or the records. Never invent results, doses, diagnoses or appointment times; when an examination is needed, suggest booking a visit, and when it sounds urgent, suggest calling the clinic.',
 };
 
@@ -49,7 +49,7 @@ export class QuickRepliesAgent {
         maxTokens: QUICK_REPLIES_MAX_TOKENS,
         timeoutMs: this.timeoutMs,
       },
-      { schema: QuickRepliesOutput, what: 'quick replies' },
+      { schema: QuickRepliesOutput, what: 'quick replies', subject: 'Quick replies' },
     );
     const seen = new Set<string>();
     const suggestions: string[] = [];

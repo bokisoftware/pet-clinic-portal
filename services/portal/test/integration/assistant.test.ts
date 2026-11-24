@@ -28,7 +28,9 @@ describe('assistant API', () => {
   it('200: scripted answer grounded in the seed, citing the north-paws ears article; booking suggested on "book"', async () => {
     const res = await ask('miaWalker', seedPet('max').id);
     expect(res.statusCode).toBe(200);
-    expect(res.json().answer).toBe("Scripted answer for: How should I look after Max's ears?");
+    expect(res.json().answer).toBe(
+      "This demo has used all its AI requests, so the assistant can't answer. Message the clinic instead.",
+    );
     expect(res.json().citations).toEqual([
       { articleId: manifest().knowledgeArticles['dogEars'], label: "Caring for your dog's ears" },
     ]);

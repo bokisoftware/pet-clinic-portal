@@ -1,5 +1,6 @@
 import { NO_INVOICES, type InvoiceSource } from '../../common/clients/billing-client.js';
 import type { DemoConfig } from '../../common/config.js';
+import { DEMO_ACTIVITY } from './demo-guard.js';
 import {
   BusyError,
   DemoSessionEndedError,
@@ -28,6 +29,14 @@ export const SANDBOX_EVENTS_LIMIT = 30;
 const TRACE_ID = /^00-([0-9a-f]{32})-[0-9a-f]{16}-[0-9a-f]{2}$/;
 
 const NO_OUTBOX: ClinicOutboxRepo = { recentForClinic: async () => [] };
+
+export interface DemoSockets {
+  disconnectDemo(sessionId: string): void;
+}
+
+export type DemoEnding = { holdMs: number; sockets: DemoSockets };
+
+const NO_ENDING: DemoEnding = { holdMs: 0, sockets: { disconnectDemo: () => {} } };
 
 export type DemoRole = (typeof DEMO_ROLES)[number];
 export type DemoPublicConfig = Static<typeof DemoConfigResponse>;
@@ -63,16 +72,19 @@ export type DemoDeps = {
   clock: Clock;
   invoices?: InvoiceSource;
   outbox?: ClinicOutboxRepo;
+  ending?: DemoEnding;
 };
 
 export class DemoService {
   private readonly invoices: InvoiceSource;
   private readonly outbox: ClinicOutboxRepo;
+  private readonly ending: DemoEnding;
   private readonly liveChecks = new Map<string, { live: boolean; at: number }>();
 
   constructor(private readonly deps: DemoDeps) {
     this.invoices = deps.invoices ?? NO_INVOICES;
     this.outbox = deps.outbox ?? NO_OUTBOX;
+    this.ending = deps.ending ?? NO_ENDING;
   }
 
   async events(sessionId: string): Promise<SandboxEvent[]> {
@@ -87,7 +99,9 @@ export class DemoService {
     const activity = await this.deps.repo.activity(view.sandbox.clinicId, view.sandbox.ownerUserId, since);
     const invoices = activity.bookedPetId ? await this.invoices.recentForPet(activity.bookedPetId) : [];
     const after = (at: string | null) => at !== null && Date.parse(at) >= since.getTime();
+    const tracked = Object.values(DEMO_ACTIVITY).flatMap((routes) => Object.values(routes));
     return {
+      ...Object.fromEntries(tracked.map((key) => [key, view.session.activity[key] === true])),
       'visit.booked': activity.bookedPetId !== null,
       'visit.confirmed': activity.confirmed,
       'visit.completed': activity.completed,
@@ -109,7 +123,7 @@ export class DemoService {
   }
 
   async start(ip: string, ipGroup: string, humanToken: string | undefined): Promise<DemoStart> {
-    if (!this.deps.config.enabled) throw new ForbiddenError('The demo mode is off on this server');
+    if (!this.deps.config.enabled) throw new ForbiddenError('The demo is not available right now.');
     if (!(await this.deps.human.verify(humanToken, ip)))
       throw new ForbiddenError('The human check did not pass. Reload the page and try again.');
     const now = this.deps.clock.now();
@@ -118,31 +132,46 @@ export class DemoService {
       this.deps.config.sessionsPerIpHour
     )
       throw new RateLimitError('Too many demo sessions from your network this hour. Try again later.');
-    const leased = await this.deps.repo.lease(ipGroup, now, this.deps.config.leaseMs);
+    const leased = await this.deps.repo.lease(ipGroup, now, this.deps.config.leaseMs, this.ending.holdMs);
     if (!leased)
-      throw new BusyError('The demo is busy: every sandbox clinic is in use. Try again in a few minutes.');
+      throw new BusyError('The demo is busy: every demo clinic is in use. Try again in a few minutes.');
     this.liveChecks.set(leased.session.id, { live: true, at: now.getTime() });
     return { sessionId: leased.session.id, userId: leased.sandbox.vetUserId };
   }
 
   async end(sessionId: string): Promise<void> {
-    await this.deps.repo.release(sessionId, this.deps.clock.now());
+    await this.deps.repo.release(sessionId, this.deps.clock.now(), this.ending.holdMs);
     this.liveChecks.delete(sessionId);
+    this.ending.sockets.disconnectDemo(sessionId);
   }
 
   async isLive(sessionId: string): Promise<boolean> {
     const now = this.deps.clock.now();
     const cached = this.liveChecks.get(sessionId);
     if (cached && now.getTime() - cached.at < LIVE_CHECK_MS) return cached.live;
-    const live = await this.deps.repo.touch(sessionId, now, this.deps.config.leaseMs);
+    const live = await this.deps.repo.touch(sessionId, now, this.deps.config.leaseMs, this.ending.holdMs);
     if (this.liveChecks.size > MAX_CACHED_SESSIONS) this.liveChecks.clear();
     this.liveChecks.set(sessionId, { live, at: now.getTime() });
+    if (!live) this.ending.sockets.disconnectDemo(sessionId);
     return live;
+  }
+
+  async isOpen(sessionId: string): Promise<boolean> {
+    const view = await this.deps.repo.find(sessionId);
+    return view !== undefined && this.isCurrent(view, sessionId);
+  }
+
+  async isSandboxClinic(clinicId: string): Promise<boolean> {
+    return this.deps.repo.isSandbox(clinicId);
   }
 
   async userFor(sessionId: string, role: DemoRole): Promise<string> {
     const view = await this.live(sessionId);
-    return role === 'vet' ? view.sandbox.vetUserId : view.sandbox.ownerUserId;
+    return role === 'owner' ? view.sandbox.ownerUserId : view.sandbox.vetUserId;
+  }
+
+  async mark(sessionId: string, key: string): Promise<void> {
+    await this.deps.repo.addActivity(sessionId, key);
   }
 
   async info(sessionId: string): Promise<DemoSessionInfo> {
@@ -171,9 +200,12 @@ export class DemoService {
 
   private async live(sessionId: string): Promise<DemoSessionView> {
     const view = await this.deps.repo.find(sessionId);
-    if (!view || view.sandbox.sessionId !== sessionId || view.session.expiresAt <= this.deps.clock.now())
-      throw new DemoSessionEndedError();
+    if (!view || !this.isCurrent(view, sessionId)) throw new DemoSessionEndedError();
     return view;
+  }
+
+  private isCurrent(view: DemoSessionView, sessionId: string): boolean {
+    return view.sandbox.sessionId === sessionId && view.session.expiresAt > this.deps.clock.now();
   }
 }
 

@@ -134,8 +134,11 @@ describe('DashboardInsightsAgent', () => {
   });
 
   it('rejects an unexpected shape and an analysis with nothing grounded', async () => {
-    await expect(new DashboardInsightsAgent(replying({ points: [] })).analyse(request)).rejects.toThrow(
-      'unexpected shape',
+    await expect(new DashboardInsightsAgent(replying({ points: [] })).analyse(request)).rejects.toMatchObject(
+      {
+        message: 'The analysis could not be written. Try again.',
+        context: { reason: 'analysis does not match the schema' },
+      },
     );
     await expect(
       new DashboardInsightsAgent(
@@ -143,9 +146,11 @@ describe('DashboardInsightsAgent', () => {
           findings: [{ headline: 'Made up', text: 'Up 40%.', figure: 'appointments', tone: 'good' }],
         }),
       ).analyse(request),
-    ).rejects.toThrow('without grounded findings');
+    ).rejects.toMatchObject({ context: { reason: 'analysis without grounded findings' } });
     const provider = new RecordingProvider();
     provider.complete = async () => ({ text: 'not json', usage: { inputTokens: 1, outputTokens: 1 } });
-    await expect(new DashboardInsightsAgent(provider).analyse(request)).rejects.toThrow('unexpected shape');
+    await expect(new DashboardInsightsAgent(provider).analyse(request)).rejects.toMatchObject({
+      context: { reason: 'analysis does not match the schema' },
+    });
   });
 });

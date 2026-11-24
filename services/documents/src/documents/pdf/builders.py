@@ -64,14 +64,14 @@ class TemplateSpec:
 BUILT_IN: Final[dict[TemplateKind, TemplateSpec]] = {
     "visit_report": TemplateSpec(
         name="Standard visit report",
-        intro="Thank you for bringing {{ pet.name }} to {{ clinic.name }}. This is a summary of the visit.",
-        closing="If anything changes or you have questions, message us in the portal.\n\n{{ vet.name }}",
+        intro="Thank you for bringing {{ pet.name }} in today.",
+        closing="If anything changes or you have questions, message us in Pet Portal.\n\n{{ vet.name }}",
         sections=SECTIONS["visit_report"],
     ),
     "invoice": TemplateSpec(
         name="Standard invoice",
         intro="",
-        closing="Thank you for trusting {{ clinic.name }} with {{ pet.name }}.",
+        closing="Questions about this invoice? Message us in Pet Portal.",
         sections=SECTIONS["invoice"],
     ),
 }

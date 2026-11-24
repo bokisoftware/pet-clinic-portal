@@ -1,6 +1,6 @@
 import { Type, type Static } from '@sinclair/typebox';
 import type { ModelRecord } from '../../../common/record-data.js';
-import { UpstreamError } from '../../../common/http/errors.js';
+import { aiNotWritten, UpstreamError } from '../../../common/http/errors.js';
 import { completeJson } from '../../../common/ai/agent-call.js';
 import { toPlainText } from '../../../common/ai/plain-text.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
@@ -102,10 +102,12 @@ export class HomeCareAgent {
         maxTokens: HOME_CARE_MAX_TOKENS,
         timeoutMs: HOME_CARE_TIMEOUT_MS,
       },
-      { schema: ModelHomeCare, what: 'home-care instructions' },
+      { schema: ModelHomeCare, what: 'home-care instructions', subject: 'Home-care instructions' },
     );
     if (!clean(raw.found) || !clean(raw.comeBack))
-      throw new UpstreamError('The model returned empty home-care instructions');
+      throw new UpstreamError(aiNotWritten('Home-care instructions'), {
+        reason: 'empty home-care instructions',
+      });
     return homeCareText(raw, input);
   }
 }

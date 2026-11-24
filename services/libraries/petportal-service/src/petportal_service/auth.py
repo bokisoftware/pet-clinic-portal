@@ -21,6 +21,7 @@ class TokenClaims(BaseModel):
     sub: str
     role: Role
     clinic_id: UUID | None = Field(default=None, alias="clinicId")
+    demo: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,6 +29,11 @@ class Principal:
     sub: str
     role: Role
     clinic_id: UUID | None
+    demo: str | None = None
+
+    @property
+    def is_demo_admin(self) -> bool:
+        return self.role == "admin" and self.demo is not None
 
     def is_vet_of(self, clinic_id: UUID) -> bool:
         return self.role == "vet" and self.clinic_id is not None and self.clinic_id == clinic_id
@@ -36,6 +42,8 @@ class Principal:
         return self.role == "owner" and self.sub == str(owner_user_id)
 
     def can_read_clinic(self, clinic_id: UUID) -> bool:
+        if self.is_demo_admin:
+            return self.clinic_id == clinic_id
         return self.role == "admin" or self.is_vet_of(clinic_id)
 
     def can_see(self, clinic_id: UUID, owner_user_id: UUID) -> bool:
@@ -56,7 +64,14 @@ def decode_token(token: str, secret: str) -> Principal:
         raise unauthorized("Token expired") from error
     except (jwt.InvalidTokenError, ValidationError) as error:
         raise unauthorized("Invalid token") from error
-    return Principal(sub=claims.sub, role=claims.role, clinic_id=claims.clinic_id)
+    demo = claims.demo
+    if "demo" in payload and payload["demo"] is None:
+        raise unauthorized("Invalid token")
+    if demo is not None and not demo.strip():
+        raise unauthorized("Invalid token")
+    if claims.role == "admin" and demo is not None and claims.clinic_id is None:
+        raise forbidden("A demo admin token needs a clinicId")
+    return Principal(sub=claims.sub, role=claims.role, clinic_id=claims.clinic_id, demo=demo)
 
 
 def service_token(secret: str, now: int, subject: str, lifetime: int = SERVICE_TOKEN_LIFETIME_SECONDS) -> str:

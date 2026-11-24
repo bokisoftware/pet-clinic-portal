@@ -35,7 +35,7 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
           response: { 201: ClinicResponse, ...errorResponses(400, 401, 403, 409) },
         },
       },
-      async (request, reply) => reply.status(201).send(await service.create(request.body)),
+      async (request, reply) => reply.status(201).send(await service.create(request.body, request.user)),
     );
 
     app.get(

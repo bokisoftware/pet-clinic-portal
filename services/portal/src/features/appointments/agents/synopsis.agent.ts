@@ -1,5 +1,5 @@
 import type { ModelRecord } from '../../../common/record-data.js';
-import { UpstreamError } from '../../../common/http/errors.js';
+import { aiNotWritten, UpstreamError } from '../../../common/http/errors.js';
 import { completeText } from '../../../common/ai/agent-call.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
 import { withDateFacts } from '../../../common/ai/record-facts.js';
@@ -73,7 +73,7 @@ export class SynopsisAgent {
       .filter(keepSynopsisLine)
       .map((line) => line.charAt(0).toUpperCase() + line.slice(1))
       .slice(0, MAX_SYNOPSIS_LINES);
-    if (lines.length === 0) throw new UpstreamError('The model returned an empty synopsis');
+    if (lines.length === 0) throw new UpstreamError(aiNotWritten('The summary'), { reason: 'empty summary' });
     return lines;
   }
 }

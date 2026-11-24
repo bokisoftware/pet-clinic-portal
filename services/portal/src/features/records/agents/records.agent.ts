@@ -46,7 +46,7 @@ const MAX_MEDICATIONS = 20;
 
 function toDraft(raw: ModelVisitDraft, today: string): VisitDraft {
   const diagnosis = raw.diagnosis.trim().slice(0, 500);
-  if (!diagnosis) throw new UpstreamError('The model did not find a diagnosis in the notes');
+  if (!diagnosis) throw new UpstreamError('No diagnosis found in the notes. Add it and try again.');
   const medications = raw.medications
     .map((medication) => ({
       name: medication.name.trim().slice(0, 120),

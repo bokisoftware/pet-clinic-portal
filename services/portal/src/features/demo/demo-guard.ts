@@ -1,13 +1,15 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import type { TokenService } from '../../common/auth/auth.js';
+import { DEMO_BLOCKED } from '../../common/auth/actor.js';
+import { bearerToken, type Role, type TokenService } from '../../common/auth/auth.js';
 import { clientIp } from '../../common/http/client-ip.js';
-import { DemoSessionEndedError, ForbiddenError } from '../../common/http/errors.js';
+import { DemoSessionEndedError, errorMessage, ForbiddenError } from '../../common/http/errors.js';
 import { ipGroup } from '../../common/http/ip-group.js';
 import { currentContext, runInContext } from '../../common/http/request-context.js';
 
 export type DemoGuardOptions = {
   tokens: TokenService;
   isLive: (sessionId: string) => Promise<boolean>;
+  mark?: (sessionId: string, key: string) => Promise<void>;
   ipSalt: string;
   trustCloudflare: boolean;
 };
@@ -20,12 +22,21 @@ const BLOCKED_FOR_DEMO = new Set([
   'POST /api/v1/clinics',
   'POST /api/v1/clinics/:id/deactivate',
   'POST /api/v1/clinics/:id/staff/:userId/deactivate',
+  'POST /api/v1/admin/administrators',
+  'DELETE /api/v1/admin/administrators/:id',
+  'POST /api/v1/admin/knowledge',
+  'PATCH /api/v1/admin/knowledge/:id',
 ]);
 
-function bearer(request: FastifyRequest): string | undefined {
-  const header = request.headers.authorization;
-  return header?.startsWith('Bearer ') ? header.slice(7) : undefined;
-}
+export const DEMO_ACTIVITY: Partial<Record<Role, Record<string, string>>> = {
+  admin: {
+    'GET /api/v1/admin/clinics/:id/briefing': 'admin.briefing',
+    'POST /api/v1/admin/ask': 'admin.asked',
+    'POST /api/v1/campaigns/draft': 'admin.campaign.drafted',
+    'GET /api/v1/clinics/:id/team': 'admin.team',
+    'PATCH /api/v1/clinics/:id': 'admin.settings',
+  },
+};
 
 function changesManagers(request: FastifyRequest): boolean {
   const body = request.body;
@@ -38,13 +49,21 @@ function changesManagers(request: FastifyRequest): boolean {
   );
 }
 
+function routeKey(request: FastifyRequest): string {
+  return `${request.method} ${request.routeOptions.url}`;
+}
+
 export function registerDemoGuard(app: FastifyInstance, options: DemoGuardOptions): void {
+  const demoCallers = new WeakMap<FastifyRequest, { sessionId: string; role: Role }>();
+
   app.addHook('onRequest', (request, _reply, done) => {
     let demoSessionId: string | null = null;
-    const token = bearer(request);
+    const token = bearerToken(request.headers.authorization);
     if (token !== undefined)
       try {
-        demoSessionId = options.tokens.verifyAccess(token).demo ?? null;
+        const user = options.tokens.verifyAccess(token);
+        demoSessionId = user.demo ?? null;
+        if (demoSessionId !== null) demoCallers.set(request, { sessionId: demoSessionId, role: user.role });
       } catch {
         demoSessionId = null;
       }
@@ -56,12 +75,23 @@ export function registerDemoGuard(app: FastifyInstance, options: DemoGuardOption
     const sessionId = currentContext()?.demoSessionId;
     if (!sessionId) return;
     if (!(await options.isLive(sessionId))) throw new DemoSessionEndedError();
-    if (BLOCKED_FOR_DEMO.has(`${request.method} ${request.routeOptions.url}`) || changesManagers(request))
-      throw new ForbiddenError('This is switched off in the demo so the sandbox keeps working for you.');
+    if (BLOCKED_FOR_DEMO.has(routeKey(request)) || changesManagers(request))
+      throw new ForbiddenError(DEMO_BLOCKED);
   });
 
   app.addHook('onSend', async (_request, reply, payload) => {
     if (currentContext()?.aiFallback) reply.header(AI_FALLBACK_HEADER, 'budget');
     return payload;
+  });
+
+  app.addHook('onResponse', async (request, reply) => {
+    const mark = options.mark;
+    const caller = demoCallers.get(request);
+    if (!mark || caller === undefined || reply.statusCode >= 300) return;
+    const key = DEMO_ACTIVITY[caller.role]?.[routeKey(request)];
+    if (key === undefined) return;
+    await mark(caller.sessionId, key).catch((error: unknown) => {
+      request.log.warn({ err: errorMessage(error), key }, 'demo activity not recorded');
+    });
   });
 }

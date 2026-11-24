@@ -1,3 +1,4 @@
+import logging
 from typing import Annotated, Final
 
 from fastapi import APIRouter, Depends, File, UploadFile
@@ -21,6 +22,9 @@ from petportal_service.errors import ApiError, error_responses
 from petportal_service.upload_limit import size_label, too_large_message
 
 EXTRACT_PATH: Final = "/records/extract"
+EXTRACT_FAILED: Final = "Couldn't read records from this document. Try again, or add them by hand."
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["records"])
 
@@ -68,7 +72,8 @@ async def extract_records(
     try:
         result = await extraction.extract_records(runtime.llm, text)
     except LlmError as error:
-        raise ApiError(502, str(error)) from error
+        logger.warning("records extraction failed", extra={"error": str(error)})
+        raise ApiError(502, EXTRACT_FAILED) from error
     return ExtractResponse.model_validate(
         {
             "records": result.records,

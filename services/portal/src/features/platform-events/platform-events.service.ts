@@ -148,7 +148,7 @@ export class PlatformEventsService {
       recipientUserId: data.ownerUserId,
       kind: 'insight.weight_anomaly',
       title: `${pet.name}'s weight changed`,
-      body: `${data.latestKg} kg is ${Math.abs(data.deltaPct).toFixed(1)}% ${direction} the usual trend. A check-up can rule out a problem.`,
+      body: `${data.latestKg} kg is ${Math.abs(data.deltaPct).toFixed(1)}% ${direction} the usual trend.`,
       data: { petId: data.petId },
     };
   }
@@ -164,7 +164,7 @@ export class PlatformEventsService {
       recipientUserId: data.vetUserId,
       kind: 'insight.no_show_risk',
       title: 'Likely no-show',
-      body: `${formatWhen(appointment.startsAt, clinic.timezone)}: ${Math.round(data.probability * 100)}% chance the patient does not come. A reminder call helps.`,
+      body: `${formatWhen(appointment.startsAt, clinic.timezone)}: ${Math.round(data.probability * 100)}% chance the patient does not come.`,
       data: { appointmentId: data.appointmentId },
     };
   }

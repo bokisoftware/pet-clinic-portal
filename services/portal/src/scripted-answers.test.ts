@@ -15,7 +15,8 @@ describe('scripted answers', () => {
       messages: [{ role: 'user', content: JSON.stringify(ctx) }],
     });
     expect(c.json).toMatchObject({
-      answer: 'Scripted answer for: Should I book a visit for his ears?',
+      answer:
+        "This demo has used all its AI requests, so the assistant can't answer. Message the clinic instead.",
       citations: [{ articleId: 'a1' }],
       suggestBooking: true,
     });
@@ -117,7 +118,7 @@ describe('scripted answers', () => {
       ],
       tools,
     });
-    expect(second.text).toBe('Based on the data: {"count":8}');
+    expect(second.text).toBe('8 appointments.');
   });
 
   it('scripts home care from the recorded medicines, diagnosis and follow-up', async () => {

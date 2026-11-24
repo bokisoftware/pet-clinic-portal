@@ -37,7 +37,7 @@ describe('admin analytics API and sources', () => {
         result: { count: northCount },
       },
     ]);
-    expect(res.json().answer).toBe(`Based on the data: {"count":${northCount}}`);
+    expect(res.json().answer).toBe(`${northCount} ${northCount === 1 ? 'appointment' : 'appointments'}.`);
     expect(
       (
         await app.inject({

@@ -26,7 +26,9 @@ export const APPOINTMENT_SCRIPTS: ScriptBook = {
   },
   'patient-synopsis': (_input, request) => {
     const records = listOf(parseJson(lastUserMessage(request)));
-    return { text: `${records.length} records on file.\nNo red flags in the scripted history.` };
+    return {
+      text: `${records.length} ${records.length === 1 ? 'record' : 'records'} on file.\nNothing urgent in them.`,
+    };
   },
   'home-care': (input) => {
     const pet = textOf(input['petName'], 'your pet');
@@ -57,7 +59,7 @@ export const APPOINTMENT_SCRIPTS: ScriptBook = {
     const records = recordsOf(input['records']);
     const lines: string[] = [];
     if (/blood|surgery|dental|sedat|neuter|spay/i.test(reason))
-      lines.push('No food from midnight before the visit; water is fine.');
+      lines.push('No food from midnight before the appointment; water is fine.');
     if (records.some((record) => record['kind'] === 'medication' || record['kind'] === 'visit'))
       lines.push('Bring the medicines your pet is on, or a list with the doses.');
     if (/vaccin|booster/i.test(reason) || records.some((record) => record['kind'] === 'vaccination'))
@@ -68,7 +70,7 @@ export const APPOINTMENT_SCRIPTS: ScriptBook = {
         : 'Bring your dog on a short lead and skip a long walk just before.',
     );
     if (input['firstVisit'] === true)
-      lines.push('Arrive ten minutes early for the first visit so we can set up the file.');
+      lines.push('Arrive ten minutes early for the first appointment so we can set up the file.');
     lines.push('Write down anything you noticed at home so nothing is forgotten.');
     return jsonReply({ lines: lines.slice(0, 5) });
   },

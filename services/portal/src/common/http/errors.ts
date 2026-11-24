@@ -19,6 +19,12 @@ export type ProblemBody = {
   errors?: FieldError[];
 };
 
+export const AI_UNAVAILABLE = 'The AI is not available right now. Try again in a minute.';
+
+export function aiNotWritten(thing: string): string {
+  return `${thing} could not be written. Try again.`;
+}
+
 export class AppError extends Error {
   constructor(
     public readonly code: string,
@@ -37,7 +43,7 @@ export class NotFoundError extends AppError {
   }
 }
 export class ValidationError extends AppError {
-  constructor(message = 'Validation failed', fieldErrors: FieldError[] = []) {
+  constructor(message = 'Check the fields and try again.', fieldErrors: FieldError[] = []) {
     super('VALIDATION_ERROR', message, 400, fieldErrors);
   }
 }
@@ -62,18 +68,18 @@ export class DemoSessionEndedError extends UnauthorizedError {
   }
 }
 export class RateLimitError extends AppError {
-  constructor(message = 'Rate limit exceeded') {
+  constructor(message = 'Too many tries. Wait a minute and try again.') {
     super('RATE_LIMITED', message, 429);
   }
 }
 export class BusyError extends AppError {
-  constructor(message = 'Busy, try again shortly') {
+  constructor(message = 'Too busy right now. Try again in a minute.') {
     super('BUSY', message, 503);
   }
 }
 export class UpstreamError extends AppError {
   constructor(
-    message = 'Upstream service failed',
+    message = 'This is not available right now. Try again in a minute.',
     public readonly context: Record<string, unknown> = {},
   ) {
     super('UPSTREAM_ERROR', message, 502);
@@ -188,7 +194,11 @@ function respond(
   }
   request.log.error({ err }, 'Unhandled error');
   report(err, serverErrorContext(request, 500));
-  sendProblem(reply, { status: 500, code: 'INTERNAL_ERROR', detail: 'Internal server error' });
+  sendProblem(reply, {
+    status: 500,
+    code: 'INTERNAL_ERROR',
+    detail: 'This could not be finished. Try again.',
+  });
 }
 
 function isConstraintViolation(err: unknown): boolean {

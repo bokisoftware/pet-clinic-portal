@@ -44,8 +44,8 @@ export class PetsService {
     const clinicId = clinicFor(actor, undefined);
     const owner = await this.owners.findById(clinicId, ownerId);
     if (!owner)
-      throw new ValidationError('Unknown client', [
-        { path: 'ownerId', message: 'Not a client of this clinic' },
+      throw new ValidationError('Unknown owner', [
+        { path: 'ownerId', message: 'Not an owner at this clinic' },
       ]);
     const pet = await this.createFor(owner, input);
     const row = await this.pets.findPatient(clinicId, pet.id);

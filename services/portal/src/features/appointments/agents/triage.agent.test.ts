@@ -25,7 +25,7 @@ describe('TriageAgent', () => {
     await expect(new TriageAgent(failing).run(input)).rejects.toThrow('boom');
     const odd = new RecordingProvider();
     odd.complete = async () => ({ text: '{"urgency":"maybe"}', usage: { inputTokens: 1, outputTokens: 1 } });
-    await expect(new TriageAgent(odd).run(input)).rejects.toThrow('expected shape');
+    await expect(new TriageAgent(odd).run(input)).rejects.toThrow('could not be written');
   });
 
   it('tells the model the species and age', async () => {

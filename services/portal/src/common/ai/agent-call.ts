@@ -1,6 +1,6 @@
 import type { Static, TSchema } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
-import { UpstreamError } from '../http/errors.js';
+import { aiNotWritten, UpstreamError } from '../http/errors.js';
 import { parseJson } from './json.js';
 import { toPlainText } from './plain-text.js';
 import { interpolate, loadPrompt } from './prompt.js';
@@ -21,7 +21,16 @@ export type JsonAnswer<T extends TSchema> = {
   schema: T;
   sent?: TSchema;
   what: string;
+  subject?: string;
 };
+
+function nounOf(what: string): string {
+  return what.replace(/^an? /, '');
+}
+
+function subjectOf(what: string): string {
+  return `The ${nounOf(what)}`;
+}
 
 function requestOf(call: AgentCall): CompleteRequest {
   const request: CompleteRequest = {
@@ -41,7 +50,9 @@ export async function answerJson<T extends TSchema>(
   const completion = await provider.complete({ ...requestOf(call), json: answer.sent ?? answer.schema });
   const raw: unknown = completion.json ?? parseJson(completion.text);
   if (!Value.Check(answer.schema, raw))
-    throw new UpstreamError(`The model returned ${answer.what} in an unexpected shape`);
+    throw new UpstreamError(aiNotWritten(answer.subject ?? subjectOf(answer.what)), {
+      reason: `${nounOf(answer.what)} does not match the schema`,
+    });
   return { value: raw, fallback: completion.fallback === true };
 }
 
@@ -56,6 +67,6 @@ export async function completeJson<T extends TSchema>(
 export async function completeText(provider: ModelProvider, call: AgentCall, what: string): Promise<string> {
   const completion = await provider.complete(requestOf(call));
   const text = toPlainText(completion.text);
-  if (!text) throw new UpstreamError(`The model returned an empty ${what}`);
+  if (!text) throw new UpstreamError(aiNotWritten(subjectOf(what)), { reason: `empty ${what}` });
   return text;
 }

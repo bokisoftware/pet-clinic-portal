@@ -75,7 +75,7 @@ describe('createErrorHandler', () => {
       reported.map((entry) => [errorMessage(entry.error), entry.context.route, entry.context.status]),
     ).toEqual([
       ['boom', '/crash/:id', 500],
-      ['Upstream service failed', '/upstream', 502],
+      ['This is not available right now. Try again in a minute.', '/upstream', 502],
     ]);
     expect(reported[0]?.context.method).toBe('GET');
     await app.close();

@@ -13,12 +13,19 @@ public static class TestTokens
 
     public static string Admin() => Create(Guid.NewGuid(), "admin", null);
 
-    public static string Create(Guid userId, string role, Guid? clinicId, string secret = BillingServiceFixture.JwtSecret)
+    public static string DemoAdmin(TestClinic clinic) => Create(clinic.VetUserId, "admin", clinic.ClinicId, demo: "demo-session");
+
+    public static string Create(Guid userId, string role, Guid? clinicId, string secret = BillingServiceFixture.JwtSecret, string? demo = null)
     {
         var claims = new List<Claim> { new("sub", userId.ToString()), new("role", role) };
         if (clinicId is { } clinic)
         {
             claims.Add(new Claim("clinicId", clinic.ToString()));
+        }
+
+        if (demo is not null)
+        {
+            claims.Add(new Claim("demo", demo));
         }
 
         return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor

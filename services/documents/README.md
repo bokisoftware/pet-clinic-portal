@@ -23,6 +23,8 @@ preview, `invoices/{id}.pdf` and `appointments/{id}/report.pdf`. `GET /health` a
 `GET /api/documents/health` need no auth. OpenAPI docs are served at `/api/documents/docs`.
 Who may read or change a clinic's documents is decided in `src/documents/api/access.py`; the
 routes keep HTTP concerns and hand uploads, reads and deletes to `src/documents/files/storage.py`.
+A demo admin (admin token with a `demo` claim) reads only the token's `clinicId`; another clinic's
+documents are 404, and it changes nothing.
 
 **Limits:** previews decode at most 40 million pixels (JPEGs decode at a reduced scale first); a
 larger image or DICOM is stored without a preview. Template intro and closing are Jinja snippets in a
