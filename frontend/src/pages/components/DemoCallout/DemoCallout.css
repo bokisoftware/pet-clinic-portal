@@ -12,12 +12,7 @@
 
   .row {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 8px 16px;
-
-    > * {
-      white-space: nowrap;
-    }
+    gap: 16px;
   }
 }

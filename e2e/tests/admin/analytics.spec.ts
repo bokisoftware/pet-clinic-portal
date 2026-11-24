@@ -13,7 +13,7 @@ test.describe('admin analytics', () => {
     await page.getByTestId('analytics-question-input').fill('How many appointments does this clinic have?');
     await page.getByTestId('analytics-ask-button').click();
     const entry = page.getByTestId('analytics-entry').first();
-    await expect(entry.getByTestId('analytics-answer')).toContainText('Based on the data:');
+    await expect(entry.getByTestId('analytics-answer')).toContainText(/\d+ appointments?\./);
     await expect(entry).toContainText(clinic('southTails').name);
     const toolCall = entry.getByTestId('analytics-tool-call');
     await expect(toolCall).toBeHidden();

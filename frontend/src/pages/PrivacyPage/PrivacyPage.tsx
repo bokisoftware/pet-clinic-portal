@@ -12,7 +12,7 @@ export function PrivacyPage() {
   const config = useQuery({ ...getDemoConfigOptions(), staleTime: Infinity, retry: 1 });
   const humanCheck = Boolean(config.data?.turnstileSiteKey);
   return (
-    <PublicPage className="privacy-page" testId="privacy-page" layout="document">
+    <PublicPage className="privacy-page" testId="privacy-page" width="md" layout="document">
       <Typography variant="h4" component="h1">
         Privacy
       </Typography>

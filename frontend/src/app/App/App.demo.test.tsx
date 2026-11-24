@@ -21,7 +21,7 @@ describe('App in demo mode', () => {
     render(<App />);
     expect(await screen.findByTestId('clinic-login-page')).toBeInTheDocument();
     const callout = await screen.findByTestId('demo-callout');
-    within(callout).getByTestId('open-demo-button').click();
+    within(callout).getByTestId('try-demo-button').click();
     expect(await screen.findByTestId('demo-start-page')).toBeInTheDocument();
     expect(screen.getByTestId('how-demo-works-link')).toHaveAttribute('href', '/demo/how-it-works');
     screen.getByTestId('start-demo-button').click();

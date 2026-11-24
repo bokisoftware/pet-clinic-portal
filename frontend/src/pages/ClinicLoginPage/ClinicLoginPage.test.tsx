@@ -58,7 +58,7 @@ describe('staff and admin login pages', () => {
     expect(screen.getByTestId('signup-link')).toHaveAttribute('href', '/signup');
   });
 
-  it('logs an admin in with the typed credentials and opens the clinic list', async () => {
+  it('logs an admin in through a demo account and opens the clinic list', async () => {
     let body: unknown;
     server.use(
       handleLogIn(async ({ request }) => {

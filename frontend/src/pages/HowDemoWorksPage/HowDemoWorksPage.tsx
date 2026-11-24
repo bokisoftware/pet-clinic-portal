@@ -11,7 +11,7 @@ import { PUBLIC } from '../../app/paths';
 
 export function HowDemoWorksPage() {
   return (
-    <PublicPage className="how-demo-works-page" testId="how-demo-works-page" layout="document">
+    <PublicPage className="how-demo-works-page" testId="how-demo-works-page" width="sm" layout="document">
       <Typography variant="h4" component="h1">
         How the demo works
       </Typography>
@@ -46,7 +46,7 @@ export function HowDemoWorksPage() {
       </section>
       <Stack direction="row" className="actions">
         <Button component={RouterLink} to={PUBLIC.demo} variant="contained" data-testid="how-start-demo">
-          Open the demo
+          Start the demo
         </Button>
         <Link component={RouterLink} to={PUBLIC.privacy} className="privacy">
           Privacy

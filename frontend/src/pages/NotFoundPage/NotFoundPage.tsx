@@ -1,14 +1,14 @@
 import './NotFoundPage.css';
+import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import { Link } from 'react-router';
 import { PUBLIC } from '../../app/paths';
 
-import { PublicPage } from '../../components/layout/PublicPage/PublicPage';
 export function NotFoundPage() {
   return (
-    <PublicPage className="not-found-page" testId="not-found-page">
-      <Typography className="title" variant="h4" component="h1">
+    <Container className="not-found-page" maxWidth="sm" data-testid="not-found-page">
+      <Typography variant="h4" component="h1">
         Not found
       </Typography>
       <Button
@@ -20,6 +20,6 @@ export function NotFoundPage() {
       >
         Home
       </Button>
-    </PublicPage>
+    </Container>
   );
 }

@@ -1,39 +1,6 @@
 import { createTheme } from '@mui/material/styles';
 import { colorVariables, colors, shadows, tint } from './colors';
 
-const LIST_ROOM = 280;
-
-const SNAP_DELAY_MS = 80;
-
-function snapListToWholeOption() {
-  const listbox = document.querySelector('.MuiAutocomplete-popper .MuiAutocomplete-listbox');
-  if (!(listbox instanceof HTMLElement)) return;
-  const options = Array.from(listbox.querySelectorAll<HTMLElement>('[role="option"]'));
-  const cut = options.find(
-    (option) =>
-      option.offsetTop < listbox.scrollTop && option.offsetTop + option.offsetHeight > listbox.scrollTop,
-  );
-  if (cut) listbox.scrollTop = cut.offsetTop + cut.offsetHeight;
-}
-
-function roomForMenu(target: EventTarget | null) {
-  if (!(target instanceof Element)) return;
-  const field = target.closest('.MuiFormControl-root, .MuiInputBase-root');
-  if (!field) return;
-  const below = window.innerHeight - field.getBoundingClientRect().bottom;
-  if (below < LIST_ROOM) field.scrollIntoView({ block: 'start' });
-}
-
-function roomForList(target: EventTarget | null) {
-  if (!(target instanceof Element)) return;
-  const field = target.closest('.MuiAutocomplete-root');
-  if (!field) return;
-  const below = window.innerHeight - field.getBoundingClientRect().bottom;
-  if (below < LIST_ROOM) field.scrollIntoView({ block: 'start' });
-  window.setTimeout(snapListToWholeOption, SNAP_DELAY_MS);
-  window.setTimeout(snapListToWholeOption, SNAP_DELAY_MS * 4);
-}
-
 export const theme = createTheme({
   cssVariables: { colorSchemeSelector: 'class' },
   palette: {
@@ -134,6 +101,7 @@ export const theme = createTheme({
           '&.Mui-selected, &.Mui-selected:hover': {
             backgroundColor: 'var(--mui-palette-background-paper)',
             color: 'var(--mui-palette-text-primary)',
+            fontWeight: 600,
             boxShadow: shadows.segment,
           },
         },
@@ -238,17 +206,7 @@ export const theme = createTheme({
       },
     },
     MuiFormHelperText: { styleOverrides: { root: { fontSize: 13, marginLeft: 2 } } },
-    MuiSelect: {
-      defaultProps: {
-        onOpen: (event) => roomForMenu(event.target),
-        MenuProps: {
-          anchorOrigin: { vertical: 'bottom', horizontal: 'left' },
-          transformOrigin: { vertical: 'top', horizontal: 'left' },
-          slotProps: { paper: { className: 'select-menu-paper' } },
-        },
-      },
-      styleOverrides: { filled: { paddingTop: 23, paddingBottom: 7 } },
-    },
+    MuiSelect: { styleOverrides: { filled: { paddingTop: 23, paddingBottom: 7 } } },
     MuiNativeSelect: {
       styleOverrides: { select: { '&:focus': { backgroundColor: 'transparent' } } },
     },
@@ -257,39 +215,6 @@ export const theme = createTheme({
     },
     MuiPopover: {
       styleOverrides: { paper: { borderRadius: 10, boxShadow: shadows.menu } },
-    },
-    MuiAutocomplete: {
-      defaultProps: {
-        onOpen: (event) => roomForList(event.target),
-        slotProps: {
-          popper: {
-            modifiers: [
-              { name: 'offset', options: { offset: [0, 6] } },
-              { name: 'preventOverflow', options: { padding: 8 } },
-            ],
-          },
-        },
-      },
-      styleOverrides: {
-        paper: {
-          borderRadius: 10,
-          border: '1px solid var(--mui-palette-divider)',
-          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)',
-        },
-        inputRoot: {
-          '&.MuiFilledInput-root': { paddingTop: 16, paddingBottom: 0, paddingLeft: 8 },
-          '&.MuiFilledInput-root .MuiAutocomplete-input': { padding: '7px 4px' },
-          '& .MuiAutocomplete-endAdornment': { right: 7 },
-        },
-        listbox: { maxHeight: 'min(40vh, var(--popper-room, 40vh))' },
-        option: { fontSize: 14, minHeight: 36 },
-      },
-    },
-    MuiFormControlLabel: {
-      styleOverrides: {
-        root: { marginLeft: 0, '& > .MuiSwitch-root': { marginLeft: 0 } },
-        labelPlacementStart: { marginRight: 0, '& > .MuiSwitch-root': { marginLeft: 8, marginRight: 0 } },
-      },
     },
     MuiMenuItem: {
       styleOverrides: { root: { fontSize: 14, minHeight: 36, borderRadius: 6, margin: '0 6px' } },

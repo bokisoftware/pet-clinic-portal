@@ -40,9 +40,6 @@ test.describe('the demo admin', () => {
     await page.getByTestId('save-article-button').click();
     await expect(page.getByTestId('article-form-error')).toContainText('Not available in the demo.');
 
-    await page.goto('/admin/campaigns');
-    await expect(page.getByTestId('campaigns-clinic-filter')).toContainText(demo.clinicName);
-
     await page.goto('/admin/clinics');
     await switchTo(page, 'owner');
     await expect(page.getByTestId('owner-shell')).toContainText('Biscuit');

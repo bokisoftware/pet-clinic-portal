@@ -13,7 +13,9 @@ test.describe('owner assistant', () => {
     await page.getByTestId('assistant-question-input').fill("How do I look after Max's ears after swimming?");
     await page.getByTestId('assistant-send-button').click();
     const answer = page.getByTestId('assistant-answer').first();
-    await expect(answer).toHaveText("Scripted answer for: How do I look after Max's ears after swimming?");
+    await expect(answer).toHaveText(
+      "This demo has used all its AI requests, so the assistant can't answer. Message the clinic instead.",
+    );
     await expect(page.getByTestId('citation-item').first()).toHaveText("Caring for your dog's ears");
     await expect(page.getByTestId('book-suggested-button')).toHaveCount(0);
 

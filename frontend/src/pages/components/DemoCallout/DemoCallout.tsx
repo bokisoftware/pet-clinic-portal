@@ -3,6 +3,7 @@ import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
+import RocketIcon from '@mui/icons-material/RocketLaunchOutlined';
 import { Link as RouterLink } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { getDemoConfigOptions } from '../../../api/generated/@tanstack/react-query.gen';
@@ -14,11 +15,11 @@ export function DemoCallout() {
   return (
     <Paper variant="outlined" className="demo-callout" data-testid="demo-callout">
       <Typography variant="subtitle2" component="p" className="title">
-        Explore the demo
+        New here? Try the demo
       </Typography>
       <Typography variant="body2" className="body">
-        A made-up clinic you can look around as the vet, the pet owner or the admin. Nothing you do there
-        touches real data.
+        Your own private clinic with patients and a year of history, no sign-up. Switch between the vet and
+        the pet owner at any time.
       </Typography>
       <div className="row">
         <Button
@@ -26,12 +27,13 @@ export function DemoCallout() {
           to={PUBLIC.demo}
           variant="contained"
           size="small"
-          data-testid="open-demo-button"
+          startIcon={<RocketIcon />}
+          data-testid="try-demo-button"
         >
-          Open the demo
+          Try the demo
         </Button>
         <Link component={RouterLink} to={PUBLIC.demoHow} variant="body2" data-testid="how-demo-works-link">
-          How the demo works
+          How it works
         </Link>
       </div>
     </Paper>

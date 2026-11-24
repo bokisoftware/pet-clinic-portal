@@ -46,7 +46,7 @@ export function SignupPage() {
   }
 
   return (
-    <PublicPage className="signup-page" testId="signup-page">
+    <PublicPage className="signup-page" testId="signup-page" width="sm">
       <Typography variant="h4" component="h1">
         Create your clinic
       </Typography>
