@@ -7,10 +7,6 @@
     border-radius: 0;
   }
 
-  li:last-child > .row {
-    border-bottom: 0;
-  }
-
   .body {
     flex: 1 1 auto;
     min-width: 0;

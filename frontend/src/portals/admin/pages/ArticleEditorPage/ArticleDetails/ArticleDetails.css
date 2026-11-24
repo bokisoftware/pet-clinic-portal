@@ -6,6 +6,7 @@
 
   .publish {
     justify-content: space-between;
+    margin: 0;
   }
 
   .meta {
@@ -22,9 +23,5 @@
 
   .meta-label {
     color: var(--mui-palette-text-secondary);
-  }
-
-  @media (width <= 719px) {
-    padding: 16px;
   }
 }

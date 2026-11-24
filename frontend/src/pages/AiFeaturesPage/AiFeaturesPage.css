@@ -38,12 +38,6 @@
 
   .where {
     color: var(--mui-palette-text-secondary);
-
-    .kebab {
-      display: inline-block;
-      width: 6px;
-      text-indent: -4px;
-    }
   }
 
   .body {

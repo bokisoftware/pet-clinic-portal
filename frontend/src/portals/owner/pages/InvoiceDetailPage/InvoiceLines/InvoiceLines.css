@@ -3,14 +3,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .MuiTableCell-root:first-child {
-    padding-left: 20px;
-  }
-
-  .MuiTableCell-root:last-child {
-    padding-right: 20px;
-  }
-
   .description {
     min-width: 180px;
   }
@@ -28,16 +20,6 @@
   }
 
   @media (width <= 719px) {
-    .MuiTableCell-root:first-child {
-      padding-left: 16px;
-    }
-
-    .MuiTableCell-root:last-child {
-      padding-right: 16px;
-    }
-  }
-
-  @media (width <= 719px), (height <= 499px) and (width <= 1099px) {
     .qty,
     .price {
       display: none;

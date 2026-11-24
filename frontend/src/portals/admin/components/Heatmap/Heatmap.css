@@ -4,15 +4,14 @@
 
   .scroll {
     overflow-x: auto;
-    margin: -3px;
-    padding: 3px 3px 7px;
+    padding-bottom: 4px;
   }
 
   .grid {
     display: grid;
-    grid-template-columns: 30px repeat(var(--columns, 1), minmax(16px, 1fr));
+    grid-template-columns: 40px repeat(var(--columns, 1), minmax(22px, 1fr));
     gap: 2px;
-    min-width: calc(30px + var(--columns, 1) * 18px);
+    min-width: calc(40px + var(--columns, 1) * 24px);
   }
 
   .row {

@@ -1,25 +1,18 @@
-.app-shell:has(.assistant-page) .shell-footer {
-  display: none;
-}
-
 .assistant-page {
   display: flex;
   flex-direction: column;
   width: 100%;
+  max-width: 880px;
   height: calc(100dvh - var(--demo-banner-height, 0px) - 48px);
-  min-height: 420px;
-  margin-bottom: -24px;
-
-  & > * {
-    flex: none;
-  }
+  min-height: 480px;
+  margin-inline: auto;
 
   .page-header {
     flex: none;
   }
 
   .assistant-body {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     align-items: stretch;
     gap: 16px;
     min-height: 0;
@@ -43,10 +36,9 @@
     align-self: flex-start;
   }
 
-  @media (width <= 719px), (height <= 499px) and (width <= 1099px) {
-    height: calc(100dvh - var(--topbar-height) - var(--demo-banner-height, 0px) - 16px);
-    min-height: 0;
-    margin-bottom: -32px;
+  @media (width <= 719px) {
+    height: calc(100dvh - var(--topbar-height) - var(--demo-banner-height, 0px) - 48px);
+    min-height: 400px;
 
     .assistant-body {
       flex-direction: column;

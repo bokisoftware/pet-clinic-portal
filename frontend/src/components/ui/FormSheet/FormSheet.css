@@ -1,8 +1,4 @@
 .form-sheet {
-  .MuiDialog-paper:focus {
-    outline: none;
-  }
-
   .sheet-form {
     display: flex;
     flex-direction: column;
@@ -12,10 +8,6 @@
 
   .actions {
     padding: 8px 24px 20px;
-  }
-
-  &:not(.phone) .MuiDialogContent-root {
-    border-block: 1px solid var(--mui-palette-divider);
   }
 
   &.phone {

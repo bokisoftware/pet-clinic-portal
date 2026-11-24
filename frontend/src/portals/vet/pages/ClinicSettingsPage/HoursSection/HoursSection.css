@@ -27,10 +27,7 @@
       grid-template-columns: 1fr auto;
       gap: 4px 12px;
       padding: 6px 0;
-    }
-
-    .day + .day {
-      border-top: 1px solid var(--mui-palette-divider);
+      border-bottom: 1px solid var(--mui-palette-divider);
     }
 
     .span,
@@ -41,15 +38,6 @@
     .span {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
-      gap: 6px;
-    }
-
-    .span input {
-      padding-inline: 10px 6px;
-    }
-
-    .span input::-webkit-calendar-picker-indicator {
-      margin-inline-start: 2px;
     }
   }
 }

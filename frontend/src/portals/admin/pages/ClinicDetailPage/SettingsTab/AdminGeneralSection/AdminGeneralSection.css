@@ -4,12 +4,8 @@
   gap: 16px;
 
   .MuiInputAdornment-positionStart {
-    margin-right: 0;
+    margin-right: 2px;
     color: var(--mui-palette-text-secondary);
-  }
-
-  .slug input {
-    padding-left: 0;
   }
 
   @media (width <= 719px) {

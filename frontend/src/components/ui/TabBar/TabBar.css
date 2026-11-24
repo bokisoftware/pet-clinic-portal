@@ -1,86 +1,23 @@
 .tab-bar {
-  --tab-fade: 32px;
-  --tab-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z'/%3E%3C/svg%3E");
-
-  position: relative;
-  box-shadow: inset 0 -1px 0 var(--mui-palette-divider);
-
-  .MuiTabs-list {
-    gap: 28px;
-  }
+  margin: 0 -8px;
 
   .MuiTab-root {
-    min-width: 0;
-    padding-inline: 0;
-    transition: opacity 120ms ease;
+    padding-inline: 12px;
   }
 
-  .MuiTab-root[data-clipped] {
-    opacity: 0;
-    pointer-events: none;
+  .MuiTabScrollButton-root {
+    width: 28px;
   }
 
-  .MuiTab-root[data-clipped]:focus-visible {
-    opacity: 1;
+  .MuiTabScrollButton-root[aria-disabled='true'],
+  .MuiTabScrollButton-root:disabled {
+    width: 0;
   }
 
-  &.more-before::before,
-  &.more-after::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 1px;
-    z-index: 1;
-    width: var(--tab-fade);
-    background: var(--mui-palette-text-secondary);
-    mask: var(--tab-chevron) center / 18px 18px no-repeat;
-    pointer-events: none;
-  }
-
-  &.more-before::before {
-    left: 0;
-    transform: scaleX(-1);
-  }
-
-  &.more-after::after {
-    right: 0;
-  }
-
-  .MuiTabs-indicator {
-    border-radius: 2px 2px 0 0;
-  }
-
-  &.more-after .MuiTabs-scroller {
-    mask-image: linear-gradient(to right, #000 calc(100% - var(--tab-fade)), transparent);
-  }
-
-  &.more-before .MuiTabs-scroller {
-    mask-image: linear-gradient(to left, #000 calc(100% - var(--tab-fade)), transparent);
-  }
-
-  &.more-before.more-after .MuiTabs-scroller {
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      #000 var(--tab-fade),
-      #000 calc(100% - var(--tab-fade)),
-      transparent
-    );
-  }
-
-  @media (width <= 719px), (height <= 499px) and (width <= 1099px) {
-    .MuiTabs-list {
-      gap: 24px;
+  @media (width <= 719px) {
+    .MuiTab-root {
+      min-width: 0;
+      padding-inline: 8px;
     }
   }
-
-  @media (width <= 399px) {
-    .MuiTabs-list {
-      gap: 16px;
-    }
-  }
-}
-
-.object-header > .tab-bar {
-  margin-bottom: 8px;
 }

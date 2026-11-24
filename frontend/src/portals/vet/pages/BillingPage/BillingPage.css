@@ -1,10 +1,6 @@
 .billing-page {
   gap: 16px;
 
-  > .page-header {
-    margin-bottom: 4px;
-  }
-
   .overview {
     align-items: stretch;
     gap: 16px;
@@ -33,16 +29,6 @@
 
   .status-filter {
     min-width: 170px;
-  }
-
-  .table-scroll {
-    .MuiTableCell-root:first-child {
-      padding-left: 20px;
-    }
-
-    .MuiTableCell-root:last-child {
-      padding-right: 20px;
-    }
   }
 
   .number {
@@ -75,14 +61,7 @@
     }
 
     .muted {
-      min-width: 0;
       color: var(--mui-palette-text-secondary);
-    }
-  }
-
-  @media (width >= 720px) {
-    .invoice-card {
-      padding-inline: 24px;
     }
   }
 }

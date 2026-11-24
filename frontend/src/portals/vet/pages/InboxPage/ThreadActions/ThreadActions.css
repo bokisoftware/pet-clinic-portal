@@ -1,15 +1,8 @@
 .thread-actions-assignee {
-  flex: 0 1 auto;
-  min-width: 0;
+  min-width: 170px;
 
-  .MuiInputBase-root {
-    height: 36px;
-
-    .MuiSelect-select {
-      min-width: 120px;
-      padding-top: 0;
-      padding-bottom: 0;
-      line-height: 36px;
-    }
+  @media (width <= 719px) {
+    min-width: 0;
+    max-width: 150px;
   }
 }

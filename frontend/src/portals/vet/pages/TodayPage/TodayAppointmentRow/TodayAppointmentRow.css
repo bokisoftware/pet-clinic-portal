@@ -43,24 +43,8 @@
       min-width: 0;
     }
 
-    &.with-action {
-      flex-wrap: wrap;
-
-      .row {
-        padding-right: 12px;
-        padding-bottom: 4px;
-      }
-
-      .aside {
-        display: none;
-      }
-
-      .MuiListItemSecondaryAction-root {
-        position: static;
-        flex-basis: 100%;
-        padding: 0 12px 10px;
-        transform: none;
-      }
+    &.with-action .aside {
+      display: none;
     }
   }
 }

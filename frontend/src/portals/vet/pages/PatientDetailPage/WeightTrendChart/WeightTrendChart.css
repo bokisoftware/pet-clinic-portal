@@ -1,6 +1,5 @@
 .weight-trend-chart {
   gap: 8px;
-  container-type: inline-size;
 
   .plot {
     position: relative;

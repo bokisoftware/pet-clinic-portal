@@ -3,51 +3,9 @@
     margin-bottom: 16px;
   }
 
-  @media (width >= 720px) {
-    .object-header .names {
-      container-type: inline-size;
-    }
-
-    .object-header .facts {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    @container (width >= 820px) {
-      .object-header .facts {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-      }
-    }
-  }
-
   @media (width <= 719px) {
-    .object-header .fact:last-child {
-      grid-column: 1 / -1;
-    }
-
-    .object-header .actions {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-
-      > .MuiIconButton-root {
-        grid-column: 3;
-      }
-    }
-  }
-
-  @media (width <= 419px) {
-    .object-header .facts {
-      grid-auto-flow: row dense;
-    }
-
-    .object-header .breed-fact,
-    .object-header .age-fact {
-      grid-column: 1 / -1;
-    }
-  }
-
-  @media (width < 360px) {
-    .object-header .actions .MuiButton-startIcon {
-      display: none;
+    .object-header .identity .names {
+      flex: 1 1 0;
     }
   }
 }

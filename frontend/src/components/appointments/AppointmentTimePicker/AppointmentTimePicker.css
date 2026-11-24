@@ -20,7 +20,7 @@
     width: 120px;
   }
 
-  @media (width <= 719px), (height <= 499px) and (width <= 1099px) {
+  @media (width <= 719px) {
     .day {
       flex: 1 1 100%;
     }
