@@ -132,7 +132,6 @@ before it rebuilds the sandboxes. Links in the email point at `PUBLIC_BASE_URL` 
 | `DEMO_AI_DAILY_USD` | 2 | dollars per day for everyone, from `ai_usage` |
 | `DEMO_REPLY_DELAY_MS` | 4000 | delay before the sandbox vet answers an owner message |
 | `DEMO_RELEASE_HOLD_MS` | access-token lifetime + 1 min | how long an ended demo keeps its clinic out of the pool, so tokens from that visit expire before the next visitor gets it (0 only in test stacks) |
-| `DEMO_RELEASE_HOLD_MS` | access-token lifetime + 1 min | how long an ended demo keeps its clinic out of the pool, so tokens from that visit expire before the next visitor gets it (0 only in test stacks) |
 | `Campaigns__DemoCampaignLimit` | 5 | campaigns a demo session can schedule or send (campaigns service; the sixth send is a 429) |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` | empty | Cloudflare Turnstile on the start button; off when empty |
 | `DEMO_TRUST_CF_IP` | false | read the visitor's address from `CF-Connecting-IP` behind Cloudflare |
