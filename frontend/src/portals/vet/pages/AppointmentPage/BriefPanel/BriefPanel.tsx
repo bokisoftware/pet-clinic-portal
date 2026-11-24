@@ -22,7 +22,7 @@ import {
 import type { Props } from './BriefPanel.types';
 import { signed } from './BriefPanel.helpers';
 
-import { DotList } from '../../../../../components/DotList/DotList';
+import { DotList } from '../../../../../components/ui/DotList/DotList';
 export function BriefPanel({ appointment }: Props) {
   const path = { id: appointment.id };
   const brief = useQuery(getAppointmentBriefOptions({ path }));

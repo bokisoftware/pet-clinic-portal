@@ -9,7 +9,7 @@ import { PetAvatar } from '../../../../../components/pets/PetAvatar';
 import { describeAge, speciesLabel } from '../../../../../lib/pets';
 import type { Props } from './PetPicker.types';
 
-import { DotList } from '../../../../../components/DotList/DotList';
+import { DotList } from '../../../../../components/ui/DotList/DotList';
 export function PetPicker({ pets, value, onChange }: Props) {
   return (
     <Stack className="pet-picker" role="radiogroup" aria-label="Pet" data-testid="pet-picker">

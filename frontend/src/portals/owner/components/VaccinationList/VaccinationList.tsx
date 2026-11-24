@@ -13,7 +13,7 @@ import type { Props } from './VaccinationList.types';
 import { STATE_LABEL, STATE_TONE } from './VaccinationList.constants';
 import { ownerPath } from '../../../../app/paths';
 
-import { DotList } from '../../../../components/DotList/DotList';
+import { DotList } from '../../../../components/ui/DotList/DotList';
 export function VaccinationList({ vaccinations, pets, bookable = false }: Props) {
   const { clinicSlug = '' } = useParams();
   const petsById = new Map((pets ?? []).map((pet) => [pet.id, pet]));

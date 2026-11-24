@@ -9,7 +9,7 @@ import { describeAge, sexLabel, speciesLabel } from '../../../../lib/pets';
 import type { Props } from './PetCard.types';
 import { ownerPath } from '../../../../app/paths';
 
-import { DotList } from '../../../../components/DotList/DotList';
+import { DotList } from '../../../../components/ui/DotList/DotList';
 export function PetCard({ pet }: Props) {
   const { clinicSlug = '' } = useParams();
   const facts = [sexLabel(pet.sex), describeAge(pet.birthDate)].filter(Boolean).join(' · ');

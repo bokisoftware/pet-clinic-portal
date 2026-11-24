@@ -13,7 +13,7 @@ import { RecordNotes } from '../../../../components/records/RecordNotes';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import type { Props } from './PetRecordList.types';
 
-import { DotList } from '../../../../components/DotList/DotList';
+import { DotList } from '../../../../components/ui/DotList/DotList';
 export function PetRecordList({ records, emptyMessage }: Props) {
   const [explaining, setExplaining] = useState<string | null>(null);
   if (records.length === 0) {

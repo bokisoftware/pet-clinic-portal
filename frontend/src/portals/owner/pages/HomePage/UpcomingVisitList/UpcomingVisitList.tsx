@@ -9,7 +9,7 @@ import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../li
 import type { Props } from './UpcomingVisitList.types';
 import { part } from './UpcomingVisitList.helpers';
 
-import { DotList } from '../../../../../components/DotList/DotList';
+import { DotList } from '../../../../../components/ui/DotList/DotList';
 export function UpcomingVisitList({ appointments, timeZone }: Props) {
   return (
     <List className="upcoming-visit-list" disablePadding>

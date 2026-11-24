@@ -21,7 +21,7 @@ import {
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { ownerPath } from '../../../../app/paths';
 
-import { DotList } from '../../../../components/DotList/DotList';
+import { DotList } from '../../../../components/ui/DotList/DotList';
 export function InvoiceDetailPage() {
   const { clinicSlug = '', invoiceId: invoiceParam = '' } = useParams();
   const invoiceId = toUuid(invoiceParam);

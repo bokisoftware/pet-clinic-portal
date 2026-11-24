@@ -11,7 +11,7 @@ import { useClinicTimeZone } from '../../../../../lib/useClinicTimeZone';
 import type { Props } from './AppointmentCard.types';
 import { vetPath } from '../../../../../app/paths';
 
-import { DotList } from '../../../../../components/DotList/DotList';
+import { DotList } from '../../../../../components/ui/DotList/DotList';
 export function AppointmentCard({ appointment }: Props) {
   const timeZone = useClinicTimeZone();
   return (
