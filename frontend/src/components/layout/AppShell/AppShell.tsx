@@ -1,5 +1,5 @@
 import './AppShell.css';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Drawer from '@mui/material/Drawer';
@@ -21,16 +21,16 @@ import { regionalKey } from '../../../lib/regional';
 import { usePhone } from '../../../lib/usePhone';
 import type { Props } from './AppShell.types';
 import { RAIL_QUERY } from './AppShell.constants';
-import { useAccountActions } from './AppShell.hooks';
+import { useAccountActions, useTourMenu } from './AppShell.hooks';
 
 export function AppShell({ title, portal, nav, clinic }: Props) {
   const phone = usePhone();
   const rail = useMediaQuery(RAIL_QUERY, { noSsr: true });
   const [menuOpen, setMenuOpen] = useState(false);
-  const closeMenu = () => setMenuOpen(false);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
   const tour = usePortalTour(portal);
-  const touring = tour.index !== null;
-  const drawerOpen = menuOpen || (phone && tour.step?.inMenu === true);
+  const tourMenu = useTourMenu(phone, menuOpen, closeMenu);
+  const drawerOpen = menuOpen || (tour.running && tourMenu.wanted);
   const actions = useAccountActions(closeMenu);
 
   const brand = (
@@ -87,15 +87,16 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
         data-testid="switch-role-error"
       />
 
-      <PortalTour tour={tour} phone={phone} />
+      <PortalTour tour={tour} onMenu={tourMenu.show} />
 
       {phone && (
         <Drawer
           anchor="left"
           open={drawerOpen}
           onClose={closeMenu}
-          disableEnforceFocus={touring}
-          disableEscapeKeyDown={touring}
+          disableEnforceFocus={tour.running}
+          disableEscapeKeyDown={tour.running}
+          slotProps={{ transition: { onEntered: tourMenu.entered, onExited: tourMenu.exited } }}
           classes={{ paper: clsx('app-shell-drawer', portal) }}
         >
           <Stack direction="row" className="shell-sidebar-head">

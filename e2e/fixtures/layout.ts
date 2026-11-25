@@ -22,7 +22,7 @@ function scan(): LayoutFinding[] {
   const CONTAINER =
     '.MuiPaper-root, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="tooltip"]';
   const SKIP =
-    'svg, svg *, script, style, noscript, .tour-dim, .tour-spotlight, .tour-arrow, .MuiBackdrop-root';
+    'svg, svg *, script, style, noscript, .react-joyride__overlay, .react-joyride__arrow, .MuiBackdrop-root';
   const SLACK = 1;
   const FREE_SPACE = 24;
   const screen = { width: window.innerWidth, height: window.innerHeight };
@@ -116,7 +116,7 @@ function scan(): LayoutFinding[] {
         });
     }
   }
-  const spotlight = document.querySelector('.tour-spotlight');
+  const spotlight = document.querySelector('.tour-ring');
   if (spotlight) {
     const ring = spotlight.getBoundingClientRect();
     const by = Math.max(-ring.left, -ring.top, ring.right - screen.width, ring.bottom - screen.height);

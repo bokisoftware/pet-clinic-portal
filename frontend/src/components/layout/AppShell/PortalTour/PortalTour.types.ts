@@ -1,14 +1,15 @@
 import type { TourStep } from '../../../../lib/tours.types';
 
-export type ChosenStep = { key: string; index: number | null };
+export type ChosenTour = { key: string; open: boolean; run: number };
+
+export type ShowMenu = (open: boolean) => Promise<void>;
 
 export type PortalTourState = {
   steps: TourStep[];
-  index: number | null;
-  step: TourStep | undefined;
-  show: (index: number) => void;
+  running: boolean;
+  run: number;
   finish: () => void;
-  skip: () => void;
+  leave: () => void;
 };
 
-export type Props = { tour: PortalTourState; phone: boolean };
+export type Props = { tour: PortalTourState; onMenu: ShowMenu };

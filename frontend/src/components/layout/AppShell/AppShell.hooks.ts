@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { errorMessage } from '../../../api/problems';
 import { type StaffRole } from '../../../api/generated';
 import { useAuth } from '../../../auth/useAuth';
 import { homeFor, loginFor } from '../../../auth/store';
+import type { ShowMenu } from './PortalTour/PortalTour.types';
 
 export function useAccountActions(beforeLeaving: () => void) {
   const { user, logout, switchRole } = useAuth();
@@ -47,4 +48,39 @@ export function useAccountActions(beforeLeaving: () => void) {
     onLogout,
     onSwitch,
   };
+}
+
+export function useTourMenu(phone: boolean, menuOpen: boolean, closeMenu: () => void) {
+  const [wanted, setWanted] = useState(false);
+  const wantedNow = useRef(false);
+  const moving = useRef<(() => void) | null>(null);
+
+  const settled = useCallback(() => {
+    moving.current?.();
+    moving.current = null;
+  }, []);
+
+  const entered = useCallback(
+    (paper: HTMLElement) => {
+      const running = paper.getAnimations?.() ?? [];
+      void Promise.allSettled(running.map((animation) => animation.finished)).then(settled);
+    },
+    [settled],
+  );
+
+  const show = useCallback<ShowMenu>(
+    (open) =>
+      new Promise<void>((resolve) => {
+        settled();
+        const openNow = menuOpen || wantedNow.current;
+        wantedNow.current = open;
+        setWanted(open);
+        closeMenu();
+        if (!phone || openNow === open) resolve();
+        else moving.current = resolve;
+      }),
+    [phone, menuOpen, closeMenu, settled],
+  );
+
+  return { wanted, show, entered, exited: settled };
 }

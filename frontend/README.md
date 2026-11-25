@@ -1,6 +1,6 @@
 # web
 
-React 19, MUI 7, TanStack Query, React Router and react-hook-form, served as static files behind the gateway in production.
+React 19, MUI 7, TanStack Query, React Router, react-hook-form and react-joyride for the portal tour, served as static files behind the gateway in production.
 
 **The contract is generated (ADRs 0028 and 0029).** Hey API reads the merged OpenAPI document of
 all five backends (`services/gateway/openapi.json`) and writes `src/api/generated/`: the types with enums as runtime objects, the SDK, TanStack Query options, keys and

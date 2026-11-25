@@ -1,3 +1,11 @@
-.portal-tour {
-  display: contents;
+[class~='react-joyride__spotlight'] {
+  path {
+    fill: rgb(var(--color-dusk-channel) / 45%);
+  }
+
+  .tour-ring {
+    fill: none;
+    stroke: rgb(var(--mui-palette-primary-mainChannel) / 70%);
+    stroke-width: 2px;
+  }
 }

@@ -26,7 +26,7 @@ show how the seams are cut and tested, not because the load demands them.
 | Area | Start with |
 |---|---|
 | TypeScript api | `services/portal/src/app.ts` (wiring), `services/portal/src/features/appointments/appointments.service.ts`, `services/portal/src/db/migrations/0006_event_triggers.sql` (outbox triggers) |
-| React | `frontend/src/components/AppShell/AppShell.tsx`, `frontend/src/components/Tour/Tour.tsx`, `frontend/src/portals/vet/pages/TodayPage/TodayPage.tsx` |
+| React | `frontend/src/components/AppShell/AppShell.tsx`, `frontend/src/components/layout/AppShell/PortalTour/PortalTour.tsx`, `frontend/src/portals/vet/pages/TodayPage/TodayPage.tsx` |
 | Web contract | `services/gateway/merge-openapi.sh`, `frontend/openapi-ts.config.ts`, `frontend/src/api/clientConfig.ts`, `frontend/src/api/queryClient.ts`, `frontend/src/lib/bodyResolver.ts`, ADRs 0028 and 0029 |
 | .NET billing | `services/billing/src/Billing.Application/Appointments/AppointmentBillingHandler.cs`, `.../Scheduling/InvoiceScheduler.cs`, [docs/services-structure.md](docs/services-structure.md) |
 | .NET campaigns | `services/campaigns/src/Campaigns.Application/Campaigns/CampaignDispatcher.cs`, `.../Tracking/TrackingService.cs`, ADR 0026 |

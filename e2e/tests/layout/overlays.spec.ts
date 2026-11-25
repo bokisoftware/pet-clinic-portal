@@ -17,7 +17,7 @@ async function ringArrived(page: Page): Promise<void> {
   await page
     .waitForFunction(
       () => {
-        const ring = document.querySelector('.tour-spotlight')?.getBoundingClientRect();
+        const ring = document.querySelector('.tour-ring')?.getBoundingClientRect();
         return !ring || (ring.left >= -1 && ring.top >= -1 && ring.right <= innerWidth + 1);
       },
       null,

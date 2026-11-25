@@ -1,20 +1,32 @@
 import './PortalTour.css';
-import { Tour } from './Tour';
+import { useMemo } from 'react';
+import { EVENTS, Joyride, STATUS, type EventData } from 'react-joyride';
+import { TOUR_OPTIONS, TOUR_STYLES } from './PortalTour.constants';
+import { joyrideSteps } from './PortalTour.helpers';
 import type { Props } from './PortalTour.types';
+import { TourCard } from './TourCard';
 
-export function PortalTour({ tour, phone }: Props) {
-  if (tour.index === null) return null;
+export function PortalTour({ tour, onMenu }: Props) {
+  const steps = useMemo(() => joyrideSteps(tour.steps, onMenu), [tour.steps, onMenu]);
+  if (!tour.running) return null;
+
+  function onEvent(event: EventData) {
+    if (event.type !== EVENTS.TOUR_END) return;
+    void onMenu(false);
+    if (event.status === STATUS.SKIPPED) tour.leave();
+    else tour.finish();
+  }
+
   return (
-    <div className="portal-tour">
-      <Tour
-        key={tour.index}
-        steps={tour.steps}
-        index={tour.index}
-        onIndex={tour.show}
-        onFinish={tour.finish}
-        onSkip={tour.skip}
-        docked={phone}
-      />
-    </div>
+    <Joyride
+      key={tour.run}
+      run
+      continuous
+      steps={steps}
+      tooltipComponent={TourCard}
+      options={TOUR_OPTIONS}
+      styles={TOUR_STYLES}
+      onEvent={onEvent}
+    />
   );
 }

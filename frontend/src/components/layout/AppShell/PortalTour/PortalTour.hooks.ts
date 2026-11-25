@@ -7,8 +7,8 @@ import {
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { useAuth } from '../../../../auth/useAuth';
 import { onTourRequest, stepsFor } from '../../../../lib/tours';
-import { currentStep } from './PortalTour.helpers';
-import type { ChosenStep, PortalTourState } from './PortalTour.types';
+import { isRunning } from './PortalTour.helpers';
+import type { ChosenTour, PortalTourState } from './PortalTour.types';
 
 export function usePortalTour(portal: Portal): PortalTourState {
   const { user } = useAuth();
@@ -18,17 +18,21 @@ export function usePortalTour(portal: Portal): PortalTourState {
   const manager = user?.role === 'vet' && user.isManager;
   const steps = useMemo(() => stepsFor(portal, demo, manager), [portal, demo, manager]);
   const key = `${portal}:${user?.id ?? ''}`;
-  const [chosen, setChosen] = useState<ChosenStep | null>(null);
+  const [chosen, setChosen] = useState<ChosenTour | null>(null);
   const unseen = demo && user !== null && session.data !== undefined && !session.data.tutorial[portal];
-  const index = currentStep(chosen, key, unseen);
+  const running = isRunning(chosen, key, unseen);
 
   useEffect(
-    () => onTourRequest((requested) => requested === portal && setChosen({ key, index: 0 })),
+    () =>
+      onTourRequest(
+        (requested) =>
+          requested === portal && setChosen((last) => ({ key, open: true, run: (last?.run ?? 0) + 1 })),
+      ),
     [portal, key],
   );
 
   async function close(state: TutorialState) {
-    setChosen({ key, index: null });
+    setChosen((last) => ({ key, open: false, run: last?.run ?? 0 }));
     if (!demo) return;
     await saveDemoTutorial({ path: { portal }, body: { state } }).catch(() => undefined);
     void queryClient.invalidateQueries({ queryKey: getDemoSessionQueryKey() });
@@ -36,10 +40,9 @@ export function usePortalTour(portal: Portal): PortalTourState {
 
   return {
     steps,
-    index,
-    step: index === null ? undefined : steps[index],
-    show: (next) => setChosen({ key, index: next }),
+    running,
+    run: chosen?.run ?? 0,
     finish: () => void close('finished'),
-    skip: () => void close('skipped'),
+    leave: () => void close('skipped'),
   };
 }
