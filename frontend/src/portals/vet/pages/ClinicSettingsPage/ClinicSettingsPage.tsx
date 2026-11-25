@@ -12,6 +12,8 @@ import { SaveBar } from '../../../../components/ui/SaveBar';
 import { GeneralSection } from './GeneralSection';
 import { HoursSection } from './HoursSection';
 import { PasswordSection } from '../../../../components/account/PasswordSection';
+import { AiSettingsSection } from '../../../../components/account/AiSettingsSection';
+import { ThemeSection } from '../../../../components/account/ThemeSection';
 import { TutorialSection } from '../../../../components/account/TutorialSection';
 import { RegionalSection } from '../../../../components/account/RegionalSection';
 import { PricesSection } from './PricesSection';
@@ -96,7 +98,9 @@ export function ClinicSettingsPage() {
                       }}
                     />
                   )}
+                  <AiSettingsSection />
                   {user && <RegionalSection preferences={user.preferences} />}
+                  <ThemeSection />
                   {!user?.demo && <PasswordSection />}
                   <TutorialSection portal="vet" />
                 </Stack>

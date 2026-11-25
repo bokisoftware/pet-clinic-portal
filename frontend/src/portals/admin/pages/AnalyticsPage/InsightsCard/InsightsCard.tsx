@@ -1,3 +1,4 @@
+import { AiBadge } from '../../../../../components/ai/AiBadge';
 import './InsightsCard.css';
 import Button from '@mui/material/Button';
 import Paper from '@mui/material/Paper';
@@ -27,7 +28,7 @@ export function InsightsCard({
     <Paper variant="outlined" component="section" className="insights-card" data-testid="analytics-insights">
       <Stack direction="row" className="head">
         <Typography variant="h6" component="h2" className="title">
-          AI analysis
+          What changed <AiBadge feature="analytics_insights" />
         </Typography>
         <Button
           size="small"

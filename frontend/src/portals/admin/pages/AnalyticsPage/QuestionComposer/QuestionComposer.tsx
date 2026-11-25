@@ -1,3 +1,4 @@
+import { AiBadge } from '../../../../../components/ai/AiBadge';
 import './QuestionComposer.css';
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import Button from '@mui/material/Button';
@@ -27,7 +28,7 @@ export function QuestionComposer({ busy, onAsk }: Props) {
   return (
     <Paper variant="outlined" component="section" className="question-composer">
       <Typography variant="h6" component="h2" className="title">
-        Ask a question
+        Ask a question <AiBadge feature="data_questions" />
       </Typography>
       <form
         className="row"

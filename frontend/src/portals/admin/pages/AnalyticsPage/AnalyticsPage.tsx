@@ -1,3 +1,4 @@
+import { useAiFeature } from '../../../../lib/useAiFeature';
 import './AnalyticsPage.css';
 import { useRef, useState } from 'react';
 import Alert from '@mui/material/Alert';
@@ -51,9 +52,11 @@ export function AnalyticsPage() {
     placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000,
   });
+  const insightsOn = useAiFeature('analytics_insights');
+  const questionsOn = useAiFeature('data_questions');
   const insights = useQuery({
     ...getAnalyticsInsightsOptions(scope),
-    enabled: scopeReady,
+    enabled: scopeReady && insightsOn,
     staleTime: 10 * 60 * 1000,
     retry: false,
     meta: MANUAL_REFRESH,
@@ -121,34 +124,38 @@ export function AnalyticsPage() {
         onRetry={() => void dashboard.refetch()}
         highlight={highlight}
         insights={
-          <InsightsCard
-            insights={insights.data}
-            loading={!scopeReady || insights.isPending}
-            error={insights.isError}
-            regenerating={regenerate.isPending}
-            regenerateFailed={regenerate.isError}
-            onRetry={() => void insights.refetch()}
-            onRegenerate={() => regenerate.mutate()}
-            highlight={highlight}
-            onSelect={selectFigure}
-            onAsk={askFollowUp}
-            askDisabled={ask.isPending}
-          />
+          insightsOn && (
+            <InsightsCard
+              insights={insights.data}
+              loading={!scopeReady || insights.isPending}
+              error={insights.isError}
+              regenerating={regenerate.isPending}
+              regenerateFailed={regenerate.isError}
+              onRetry={() => void insights.refetch()}
+              onRegenerate={() => regenerate.mutate()}
+              highlight={highlight}
+              onSelect={selectFigure}
+              onAsk={askFollowUp}
+              askDisabled={ask.isPending}
+            />
+          )
         }
       />
-      <Box className="console-section" ref={consoleRef}>
-        <Stack className="console">
-          <QuestionComposer busy={ask.isPending} onAsk={askQuestion} />
-          {ask.isError && (
-            <Alert severity="error" onClose={ask.reset} data-testid="analytics-error">
-              {errorMessage(ask.error, 'The question could not be answered. Try again.')}
-            </Alert>
-          )}
-          {entries.map((entry) => (
-            <AnswerCard key={entry.id} entry={entry} clinicName={clinicName} />
-          ))}
-        </Stack>
-      </Box>
+      {questionsOn && (
+        <Box className="console-section" ref={consoleRef}>
+          <Stack className="console">
+            <QuestionComposer busy={ask.isPending} onAsk={askQuestion} />
+            {ask.isError && (
+              <Alert severity="error" onClose={ask.reset} data-testid="analytics-error">
+                {errorMessage(ask.error, 'The question could not be answered. Try again.')}
+              </Alert>
+            )}
+            {entries.map((entry) => (
+              <AnswerCard key={entry.id} entry={entry} clinicName={clinicName} />
+            ))}
+          </Stack>
+        </Box>
+      )}
     </section>
   );
 }

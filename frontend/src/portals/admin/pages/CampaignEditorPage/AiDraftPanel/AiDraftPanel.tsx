@@ -1,3 +1,4 @@
+import { AiBadge } from '../../../../../components/ai/AiBadge';
 import './AiDraftPanel.css';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
@@ -33,8 +34,9 @@ export function AiDraftPanel({ goal, onGoal, onDraft, drafting, error }: Props) 
           disabled={!goal.trim() || drafting}
           data-testid="campaign-draft-button"
         >
-          {drafting ? 'Drafting…' : 'Draft with AI'}
+          {drafting ? 'Drafting…' : 'Draft'}
         </Button>
+        <AiBadge feature="campaign_drafts" />
       </Stack>
       {error && (
         <Alert severity="error" data-testid="campaign-draft-error">

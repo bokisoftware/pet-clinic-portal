@@ -1,3 +1,4 @@
+import { useAiFeature } from '../../../../../../lib/useAiFeature';
 import './CampaignMain.css';
 import Alert from '@mui/material/Alert';
 import Stack from '@mui/material/Stack';
@@ -12,6 +13,7 @@ import type { EditorPartProps } from '../CampaignEditor.types';
 export function CampaignMain({ editor, flat }: EditorPartProps) {
   const { form, saving, draft, admin, isNew } = editor;
   const { values, errors } = form;
+  const draftsOn = useAiFeature('campaign_drafts');
   return (
     <Stack className="campaign-main">
       {saving.pageError && (
@@ -19,15 +21,17 @@ export function CampaignMain({ editor, flat }: EditorPartProps) {
           {saving.pageError}
         </Alert>
       )}
-      <EditorSection flat={flat} id="campaign-ai" title="Draft with AI">
-        <AiDraftPanel
-          goal={draft.goal}
-          onGoal={draft.setGoal}
-          onDraft={draft.requestDraft}
-          drafting={draft.drafting}
-          error={draft.error}
-        />
-      </EditorSection>
+      {draftsOn && (
+        <EditorSection flat={flat} id="campaign-ai" title="Draft it for me">
+          <AiDraftPanel
+            goal={draft.goal}
+            onGoal={draft.setGoal}
+            onDraft={draft.requestDraft}
+            drafting={draft.drafting}
+            error={draft.error}
+          />
+        </EditorSection>
+      )}
       <EditorSection flat={flat} id="campaign-audience" title="Audience">
         {admin && isNew && (
           <TextField

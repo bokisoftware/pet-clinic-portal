@@ -12,6 +12,7 @@ import { ClinicDetailPage } from './pages/ClinicDetailPage';
 import { ClinicsPage } from './pages/ClinicsPage';
 import { KnowledgePage } from './pages/KnowledgePage';
 import { OverviewPage } from './pages/OverviewPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { ADMIN } from '../../app/paths';
 
 export const adminRoutes: RouteObject[] = [
@@ -33,6 +34,7 @@ export const adminRoutes: RouteObject[] = [
           { path: ADMIN.campaign, Component: CampaignDetailPage },
           { path: ADMIN.editCampaign, Component: CampaignEditorPage },
           { path: ADMIN.administrators, Component: AdministratorsPage },
+          { path: ADMIN.settings, Component: SettingsPage },
         ],
       },
     ],

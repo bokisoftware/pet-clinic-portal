@@ -1,3 +1,4 @@
+import { AiBadge } from '../../../../components/ai/AiBadge';
 import './PrepDialog.css';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
@@ -33,7 +34,9 @@ export function PrepDialog({ appointment, timeZone, onClose }: Props) {
       maxWidth="xs"
       data-testid="prep-dialog"
     >
-      <DialogTitle>How to prepare</DialogTitle>
+      <DialogTitle className="title">
+        How to prepare <AiBadge feature="visit_prep" />
+      </DialogTitle>
       <DialogContent className="content">
         {appointment && (
           <Typography variant="body2" className="when">

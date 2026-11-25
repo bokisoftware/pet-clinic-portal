@@ -1,9 +1,9 @@
+import { AiBadge } from '../../../../components/ai/AiBadge';
 import './ThreadHeader.css';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { Link as RouterLink } from 'react-router';
 import { StatusDot } from '../../../ui/StatusDot';
 import { urgencyTone } from '../../../../lib/status';
@@ -38,7 +38,7 @@ export function ThreadHeader({ conversation, showTriage, subtitle, back, actions
       </Stack>
       {triage && (
         <Stack direction="row" className="triage" data-testid="conversation-triage">
-          <AutoAwesomeIcon className="ai-mark" fontSize="inherit" />
+          <AiBadge feature="message_triage" />
           <StatusDot label={triage.urgency} tone={urgencyTone(triage.urgency)} testId="triage-urgency" />
           <Typography variant="body2" className="reason">
             {triage.reason}

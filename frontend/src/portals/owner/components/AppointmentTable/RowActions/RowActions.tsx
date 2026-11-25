@@ -1,3 +1,5 @@
+import { AiBadge } from '../../../../../components/ai/AiBadge';
+import { useAiFeature } from '../../../../../lib/useAiFeature';
 import './RowActions.css';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
@@ -8,7 +10,8 @@ export function RowActions({ appointment, now, onCancel, onPrepare }: Props) {
   const upcoming =
     (appointment.status === 'requested' || appointment.status === 'confirmed') &&
     Date.parse(appointment.startsAt) > now;
-  const prepare = onPrepare && upcoming;
+  const prepOn = useAiFeature('visit_prep');
+  const prepare = onPrepare && upcoming && prepOn;
   const cancel = canOwnerCancel(appointment, now);
   if (!prepare && !cancel) return null;
   return (
@@ -23,6 +26,7 @@ export function RowActions({ appointment, now, onCancel, onPrepare }: Props) {
           How to prepare
         </Button>
       )}
+      {prepare && <AiBadge feature="visit_prep" />}
       {cancel && (
         <Button
           size="small"

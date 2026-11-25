@@ -61,6 +61,7 @@ export const ADMIN = {
   campaign: 'campaigns/:campaignId',
   editCampaign: 'campaigns/:campaignId/edit',
   administrators: 'administrators',
+  settings: 'settings',
 } as const;
 
 function withSearch(path: string, search: Search = {}): string {
@@ -131,6 +132,7 @@ export const adminPath = {
   analytics: () => admin(ADMIN.analytics),
   campaigns: () => admin(ADMIN.campaigns),
   administrators: () => admin(ADMIN.administrators),
+  settings: () => admin(ADMIN.settings),
 };
 
 export function appOrigin(): string {

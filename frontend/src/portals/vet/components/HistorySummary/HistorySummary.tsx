@@ -1,3 +1,4 @@
+import { AiBadge } from '../../../../components/ai/AiBadge';
 import './HistorySummary.css';
 import Typography from '@mui/material/Typography';
 import Skeleton from '@mui/material/Skeleton';
@@ -11,6 +12,7 @@ export function HistorySummary({ lines, isPending, isError, onRetry, className }
       <Typography className="label" variant="caption">
         History
       </Typography>
+      <AiBadge feature="patient_summary" className="mark" />
       {isPending && (
         <div aria-label="Loading the summary">
           <Skeleton variant="text" width="90%" />

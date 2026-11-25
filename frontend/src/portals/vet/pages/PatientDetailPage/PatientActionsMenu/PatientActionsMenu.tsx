@@ -1,3 +1,4 @@
+import { useAiFeature } from '../../../../../lib/useAiFeature';
 import './PatientActionsMenu.css';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
@@ -9,6 +10,8 @@ import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
 import type { Props } from './PatientActionsMenu.types';
 
 export function PatientActionsMenu({ anchor, owner, onClose, onImport, onMessage, onInvite }: Props) {
+  const importOn = useAiFeature('records_import');
+
   function choose(action: () => void) {
     onClose();
     action();
@@ -23,12 +26,14 @@ export function PatientActionsMenu({ anchor, owner, onClose, onImport, onMessage
       anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
       transformOrigin={{ vertical: 'top', horizontal: 'right' }}
     >
-      <MenuItem onClick={() => choose(onImport)} data-testid="import-records-button">
-        <ListItemIcon>
-          <UploadFileIcon fontSize="small" />
-        </ListItemIcon>
-        <ListItemText>Import records from PDF</ListItemText>
-      </MenuItem>
+      {importOn && (
+        <MenuItem onClick={() => choose(onImport)} data-testid="import-records-button">
+          <ListItemIcon>
+            <UploadFileIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Import records from PDF</ListItemText>
+        </MenuItem>
+      )}
       <MenuItem onClick={() => choose(onMessage)} data-testid="message-owner-button">
         <ListItemIcon>
           <MessageIcon fontSize="small" />

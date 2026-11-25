@@ -1,3 +1,5 @@
+import { AiBadge } from '../../../../../components/ai/AiBadge';
+import { useAiFeature } from '../../../../../lib/useAiFeature';
 import './ArticleBodyEditor.css';
 import { useState } from 'react';
 import Alert from '@mui/material/Alert';
@@ -26,6 +28,7 @@ export function ArticleBodyEditor({
   const [mode, setMode] = useState<Mode>('write');
   const blocks = bodyBlocks(value);
 
+  const draftsOn = useAiFeature('article_drafts');
   return (
     <Stack className="article-body-editor">
       <Stack direction="row" className="toolbar">
@@ -43,15 +46,20 @@ export function ArticleBodyEditor({
             Preview
           </ToggleButton>
         </ToggleButtonGroup>
-        <Button
-          variant="outlined"
-          size="small"
-          disabled={!canDraft || drafting}
-          onClick={onDraft}
-          data-testid="draft-article-button"
-        >
-          {drafting ? 'Drafting…' : 'Draft with AI'}
-        </Button>
+        {draftsOn && (
+          <>
+            <Button
+              variant="outlined"
+              size="small"
+              disabled={!canDraft || drafting}
+              onClick={onDraft}
+              data-testid="draft-article-button"
+            >
+              {drafting ? 'Drafting…' : 'Draft from the title'}
+            </Button>
+            <AiBadge feature="article_drafts" />
+          </>
+        )}
       </Stack>
       {draftError && (
         <Alert severity="error" data-testid="draft-article-error">

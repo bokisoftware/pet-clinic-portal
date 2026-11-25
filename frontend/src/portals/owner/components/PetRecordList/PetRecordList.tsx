@@ -1,3 +1,5 @@
+import { AiBadge } from '../../../../components/ai/AiBadge';
+import { useAiFeature } from '../../../../lib/useAiFeature';
 import './PetRecordList.css';
 import { useState } from 'react';
 import Button from '@mui/material/Button';
@@ -16,6 +18,7 @@ import type { Props } from './PetRecordList.types';
 import { DotList } from '../../../../components/ui/DotList/DotList';
 export function PetRecordList({ records, emptyMessage }: Props) {
   const [explaining, setExplaining] = useState<string | null>(null);
+  const explainOn = useAiFeature('record_explanations');
   if (records.length === 0) {
     return <EmptyState message={emptyMessage} testId="record-timeline-empty" />;
   }
@@ -32,15 +35,18 @@ export function PetRecordList({ records, emptyMessage }: Props) {
               <DotList items={[RECORD_KIND_LABEL[record.kind], formatDate(record.occurredAt)]} />
             </Typography>
             <RecordNotes record={record} />
-            {record.explainable && !record.summary && explaining !== record.id && (
-              <Button
-                size="small"
-                className="explain"
-                onClick={() => setExplaining(record.id)}
-                data-testid="explain-record-button"
-              >
-                Explain
-              </Button>
+            {explainOn && record.explainable && !record.summary && explaining !== record.id && (
+              <span className="explain-row">
+                <Button
+                  size="small"
+                  className="explain"
+                  onClick={() => setExplaining(record.id)}
+                  data-testid="explain-record-button"
+                >
+                  Explain
+                </Button>
+                <AiBadge feature="record_explanations" />
+              </span>
             )}
             {explaining === record.id && (
               <RecordExplainPanel record={record} onClose={() => setExplaining(null)} />

@@ -1,3 +1,4 @@
+import { AiBadge } from '../../../../components/ai/AiBadge';
 import './RecordExplainPanel.css';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
@@ -30,7 +31,7 @@ export function RecordExplainPanel({ record, onClose }: Props) {
     >
       <Stack direction="row" className="head">
         <Typography variant="subtitle2" className="title">
-          In plain words
+          In plain words <AiBadge feature="record_explanations" />
         </Typography>
         <IconButton size="small" aria-label="Close explanation" onClick={onClose} data-testid="explain-close">
           <CloseIcon fontSize="small" />

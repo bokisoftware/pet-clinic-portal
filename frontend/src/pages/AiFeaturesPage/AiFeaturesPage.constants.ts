@@ -1,4 +1,4 @@
-import type { AiFeatureRole, AiFeature } from './AiFeaturesPage.types';
+import type { AiFeatureRole, AiFeature, Explainer } from './AiFeaturesPage.types';
 
 export const ROLE_LABEL: Record<AiFeatureRole, string> = {
   owner: 'Pet owner',
@@ -107,9 +107,42 @@ export const AI_FEATURES: readonly AiFeature[] = [
 ];
 
 export const MODEL_NOTES: string[] = [
-  'The api talks either to a local llama.cpp server or to OpenRouter, whichever the stack is configured for.',
+  'The app talks either to a model running on its own server or to a hosted one, whichever it is set up for.',
   'Each demo session has a budget of AI requests; the bar at the top counts them down.',
   'When the budget is spent or the model fails, the feature answers with canned text and says so.',
-  'Every prompt is a file next to the agent that uses it, one file per agent.',
   'Dictation runs in the browser and uses no model at all.',
+];
+
+export const EXPLAINERS: Explainer[] = [
+  {
+    id: 'how',
+    title: 'How an AI feature works',
+    points: [
+      'Every AI feature carries a small AI mark. Press it to see what the feature does.',
+      'When you use one, the app sends the model only what that task needs: the notes you typed, one message thread, or the records of one pet.',
+      'The model writes a draft, a summary or an answer. Nothing it writes is saved or sent on its own: a vet checks a note before saving it, and a reply is sent only when someone presses Send.',
+      'Answers that rest on records or articles show their sources, so you can check them.',
+      'If the model is unavailable, the feature says so and you carry on without it.',
+    ],
+  },
+  {
+    id: 'data',
+    title: 'Your data is not used to train models',
+    points: [
+      'Pet Portal does not train any model on your records, messages or questions.',
+      'When the app runs its own model, nothing leaves the server.',
+      'When it uses a hosted model, requests go only to providers that do not train on them and do not keep them after answering (zero data retention). The app asks for both on every request.',
+      'Likely no-shows and weight alerts are statistics computed from the clinic’s own appointments and weights, inside the app.',
+    ],
+  },
+  {
+    id: 'control',
+    title: 'Turning AI features off',
+    points: [
+      'In the clinic portal, a clinic manager switches each feature on or off for the whole clinic under Settings, AI features.',
+      'In the pet owner portal, each pet owner does the same for their own account under Account, AI features.',
+      'In the admin console, each admin does it under Settings.',
+      'A feature that is off disappears from the screen, and the server refuses it too.',
+    ],
+  },
 ];

@@ -1,0 +1,32 @@
+.ai-settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .hint,
+  .about {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .features {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .feature {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--mui-palette-divider);
+  }
+
+  .text {
+    min-width: 0;
+    gap: 2px;
+  }
+}

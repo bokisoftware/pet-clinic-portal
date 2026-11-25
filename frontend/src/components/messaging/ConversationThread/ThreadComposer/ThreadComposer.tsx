@@ -1,3 +1,5 @@
+import { AiBadge } from '../../../../components/ai/AiBadge';
+import { useAiFeature } from '../../../../lib/useAiFeature';
 import './ThreadComposer.css';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import Alert from '@mui/material/Alert';
@@ -25,6 +27,8 @@ export function ThreadComposer({ conversation, suggestReplies, canSendPhotos, ca
   const reply = useMutation(sendMessageMutation());
   const photo = useMutation(sendImageMutation());
   const draft = useMutation({ ...draftConversationReplyMutation(), meta: NO_REFRESH });
+  const draftsOn = useAiFeature('reply_drafts');
+  const suggestionsOn = useAiFeature(canDraft ? 'reply_drafts' : 'quick_replies');
   const photoInput = useRef<HTMLInputElement | null>(null);
   const [body, setBody] = useState('');
   const sending = reply.isPending || photo.isPending;
@@ -65,7 +69,13 @@ export function ThreadComposer({ conversation, suggestReplies, canSendPhotos, ca
   return (
     <Stack className="thread-composer">
       <DemoWarning what="messages stay in this clinic" />
-      {suggestReplies && <QuickReplies conversationId={id} onPick={setBody} />}
+      {suggestReplies && suggestionsOn && (
+        <QuickReplies
+          conversationId={id}
+          feature={canDraft ? 'reply_drafts' : 'quick_replies'}
+          onPick={setBody}
+        />
+      )}
       {error && (
         <Alert severity="error" onClose={dismiss} data-testid="composer-error">
           {error}
@@ -105,16 +115,17 @@ export function ThreadComposer({ conversation, suggestReplies, canSendPhotos, ca
             </Button>
           </>
         )}
-        {canDraft && (
+        {canDraft && draftsOn && (
           <Button
             startIcon={<AutoAwesomeIcon />}
             onClick={requestDraft}
             disabled={draft.isPending}
             data-testid="draft-reply-button"
           >
-            {draft.isPending ? 'Drafting' : 'Draft reply with AI'}
+            {draft.isPending ? 'Drafting' : 'Draft reply'}
           </Button>
         )}
+        {canDraft && <AiBadge feature="reply_drafts" />}
         <Button
           variant="contained"
           endIcon={<SendIcon />}

@@ -1,3 +1,5 @@
+import { AiBadge } from '../../../../../components/ai/AiBadge';
+import { useAiFeature } from '../../../../../lib/useAiFeature';
 import './VisitNotesEditor.css';
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
@@ -69,6 +71,7 @@ export function VisitNotesEditor({ appointment }: Props) {
   }
 
   const canDraft = notes.trim().length > 0 && !structure.isPending;
+  const aiOn = useAiFeature('visit_notes');
 
   return (
     <Paper
@@ -104,24 +107,29 @@ export function VisitNotesEditor({ appointment }: Props) {
       )}
       <div className="row">
         <DictationButton dictation={dictation} />
-        <Button
-          disabled={!notes.trim() || refining}
-          onClick={() => {
-            setRefining(true);
-            refine.start(notes);
-          }}
-          data-testid="refine-with-ai-button"
-        >
-          Refine with AI
-        </Button>
-        <Button
-          variant="outlined"
-          disabled={!canDraft}
-          onClick={draftFromNotes}
-          data-testid="draft-from-notes-button"
-        >
-          {structure.isPending ? 'Drafting…' : 'Draft from notes'}
-        </Button>
+        {aiOn && (
+          <>
+            <Button
+              disabled={!notes.trim() || refining}
+              onClick={() => {
+                setRefining(true);
+                refine.start(notes);
+              }}
+              data-testid="refine-with-ai-button"
+            >
+              Refine notes
+            </Button>
+            <Button
+              variant="outlined"
+              disabled={!canDraft}
+              onClick={draftFromNotes}
+              data-testid="draft-from-notes-button"
+            >
+              {structure.isPending ? 'Drafting…' : 'Draft from notes'}
+            </Button>
+            <AiBadge feature="visit_notes" />
+          </>
+        )}
         {!draft && (
           <Button onClick={() => setDraft(EMPTY_DRAFT)} data-testid="write-visit-button">
             Write it myself

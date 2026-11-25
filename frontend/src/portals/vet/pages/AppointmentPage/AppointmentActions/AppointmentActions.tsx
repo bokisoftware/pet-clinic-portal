@@ -1,3 +1,5 @@
+import { AiBadge } from '../../../../../components/ai/AiBadge';
+import { useAiFeature } from '../../../../../lib/useAiFeature';
 import './AppointmentActions.css';
 import { useState } from 'react';
 import Button from '@mui/material/Button';
@@ -19,6 +21,7 @@ export function AppointmentActions({ appointment, isAssigned, actions, onHomeCar
   const { status } = appointment;
   const open = status === 'requested' || status === 'confirmed';
 
+  const homeCareOn = useAiFeature('home_care');
   return (
     <>
       <Button
@@ -38,14 +41,19 @@ export function AppointmentActions({ appointment, isAssigned, actions, onHomeCar
             pdf={getVisitReportPdfOptions({ path: { appointment_id: appointment.id } })}
             testId="visit-report-button"
           />
-          <Button
-            variant="outlined"
-            startIcon={<AutoAwesomeIcon />}
-            onClick={onHomeCare}
-            data-testid="home-care-button"
-          >
-            Write home-care instructions
-          </Button>
+          {homeCareOn && (
+            <>
+              <Button
+                variant="outlined"
+                startIcon={<AutoAwesomeIcon />}
+                onClick={onHomeCare}
+                data-testid="home-care-button"
+              >
+                Write home-care instructions
+              </Button>
+              <AiBadge feature="home_care" />
+            </>
+          )}
         </>
       )}
       {open && (

@@ -1,3 +1,5 @@
+import { AiBadge } from '../../../../../components/ai/AiBadge';
+import { useAiFeature } from '../../../../../lib/useAiFeature';
 import './BriefPanel.css';
 import { QueryView } from '../../../../../components/ui/QueryView';
 import Box from '@mui/material/Box';
@@ -26,8 +28,10 @@ import { DotList } from '../../../../../components/ui/DotList/DotList';
 export function BriefPanel({ appointment }: Props) {
   const path = { id: appointment.id };
   const brief = useQuery(getAppointmentBriefOptions({ path }));
+  const summaryOn = useAiFeature('patient_summary');
   const synopsis = useQuery({
     ...getAppointmentSynopsisOptions({ path }),
+    enabled: summaryOn,
     staleTime: 5 * 60 * 1000,
     retry: 1,
   });
@@ -36,18 +40,24 @@ export function BriefPanel({ appointment }: Props) {
     <Box className="brief-panel" data-testid="brief-panel">
       <Stack className="main">
         {appointment.triageNote && (
-          <DetailPanel title="Triage" testId="appointment-triage-note">
+          <DetailPanel
+            title="Triage"
+            action={<AiBadge feature="booking_triage" />}
+            testId="appointment-triage-note"
+          >
             <Typography variant="body1" className="triage" data-testid="brief-triage">
               {appointment.triageNote}
             </Typography>
           </DetailPanel>
         )}
-        <HistorySummary
-          lines={synopsis.data?.lines}
-          isPending={synopsis.isPending}
-          isError={synopsis.isError}
-          onRetry={() => void synopsis.refetch()}
-        />
+        {summaryOn && (
+          <HistorySummary
+            lines={synopsis.data?.lines}
+            isPending={synopsis.isPending}
+            isError={synopsis.isError}
+            onRetry={() => void synopsis.refetch()}
+          />
+        )}
         <DetailPanel title="Last records" className="records">
           <QueryView
             query={brief}

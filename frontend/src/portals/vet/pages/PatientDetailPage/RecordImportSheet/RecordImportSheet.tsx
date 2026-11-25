@@ -1,3 +1,4 @@
+import { AiBadge } from '../../../../../components/ai/AiBadge';
 import './RecordImportSheet.css';
 import { useState, type FormEvent } from 'react';
 import Alert from '@mui/material/Alert';
@@ -93,6 +94,7 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
       testId="record-import-sheet"
     >
       <Stack className="body">
+        <AiBadge feature="records_import" />
         <DemoWarning what="the records are written by AI" />
         <FilePicker
           file={file}

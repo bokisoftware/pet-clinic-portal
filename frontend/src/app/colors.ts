@@ -24,6 +24,42 @@ export const colors = {
   night: '#111111',
 };
 
+import type { AccentId } from './colors.types';
+
+export const darkColors = {
+  canvas: '#101214',
+  paper: '#191c20',
+  ink: '#eceef1',
+  inkMuted: '#a7adb6',
+  inkFaint: '#6b727c',
+  hairline: '#2a2f36',
+  mist: '#22262c',
+  steel: '#4b525c',
+  green: '#5fbf8a',
+  amber: '#e0a94a',
+  red: '#ef7d70',
+  blue: '#6ea8e6',
+  apricot: '#e3a46a',
+  onAccent: '#0b0f12',
+};
+
+export const ACCENTS = {
+  teal: { label: 'Teal', main: '#1f6b62', light: '#4e9a90', dark: '#154f49', bright: '#62bdb1' },
+  ocean: { label: 'Ocean', main: '#1d5f96', light: '#4c8cc1', dark: '#14466f', bright: '#6fb0e6' },
+  indigo: { label: 'Indigo', main: '#3f4fa8', light: '#6c7bcb', dark: '#2d3a80', bright: '#93a0ee' },
+  violet: { label: 'Violet', main: '#6a3fa0', light: '#946bc5', dark: '#4e2d78', bright: '#b995ea' },
+  plum: { label: 'Plum', main: '#8a3577', light: '#b3619f', dark: '#662558', bright: '#dd8bc9' },
+  rose: { label: 'Rose', main: '#a8344f', light: '#cc6079', dark: '#7d2439', bright: '#f08ba1' },
+  brick: { label: 'Brick', main: '#a2452a', light: '#c97355', dark: '#78311c', bright: '#ee9778' },
+  amber: { label: 'Amber', main: '#8a5a0c', light: '#b98530', dark: '#664106', bright: '#e3b057' },
+  forest: { label: 'Forest', main: '#2f6b35', light: '#5a9860', dark: '#214e26', bright: '#7cc783' },
+  graphite: { label: 'Graphite', main: '#3d4651', light: '#68727f', dark: '#2a313a', bright: '#aab4c0' },
+} as const;
+
+export const ACCENT_IDS = Object.keys(ACCENTS).filter((id): id is AccentId => id in ACCENTS);
+
+export const DEFAULT_ACCENT: AccentId = 'teal';
+
 export function channels(hex: string): string {
   const value = Number.parseInt(hex.slice(1), 16);
   return [(value >> 16) & 255, (value >> 8) & 255, value & 255].join(' ');
@@ -46,4 +82,15 @@ export const colorVariables = {
   '--color-black-channel': channels(colors.black),
   '--color-slate-channel': channels(colors.slate),
   '--color-dusk-channel': channels(colors.dusk),
+  '--color-mist': colors.mist,
+  '--color-steel': colors.steel,
+  '--color-segment-hover': tint(colors.white, 0.55),
+};
+
+export const darkColorVariables = {
+  '--color-mist': darkColors.mist,
+  '--color-steel': darkColors.steel,
+  '--color-segment-hover': tint(colors.white, 0.06),
+  '--color-slate-channel': channels(colors.black),
+  '--color-dusk-channel': channels(colors.black),
 };

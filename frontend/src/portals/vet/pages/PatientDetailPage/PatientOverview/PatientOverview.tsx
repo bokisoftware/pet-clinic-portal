@@ -1,3 +1,5 @@
+import { AiBadge } from '../../../../../components/ai/AiBadge';
+import { useAiFeature } from '../../../../../lib/useAiFeature';
 import './PatientOverview.css';
 import { QueryView } from '../../../../../components/ui/QueryView';
 import { useNow } from '../../../../../lib/useNow';
@@ -29,9 +31,10 @@ import { vaccinationLabel, isUpcoming } from './PatientOverview.helpers';
 import { vetPath } from '../../../../../app/paths';
 
 export function PatientOverview({ petId, records, appointments, timeZone }: Props) {
+  const summaryOn = useAiFeature('patient_summary');
   const synopsis = useQuery({
     ...getPatientSynopsisOptions({ path: { id: petId } }),
-    enabled: petId !== '',
+    enabled: petId !== '' && summaryOn,
     staleTime: 5 * 60 * 1000,
     retry: 1,
   });
@@ -51,14 +54,21 @@ export function PatientOverview({ petId, records, appointments, timeZone }: Prop
 
   return (
     <Box className="patient-overview" data-testid="patient-overview">
-      <HistorySummary
-        className="history"
-        lines={synopsis.data?.lines}
-        isPending={synopsis.isPending}
-        isError={synopsis.isError}
-        onRetry={() => void synopsis.refetch()}
-      />
-      <DetailPanel title="Weight" testId="patient-weight" className="weight">
+      {summaryOn && (
+        <HistorySummary
+          className="history"
+          lines={synopsis.data?.lines}
+          isPending={synopsis.isPending}
+          isError={synopsis.isError}
+          onRetry={() => void synopsis.refetch()}
+        />
+      )}
+      <DetailPanel
+        title="Weight"
+        action={<AiBadge feature="weight_alerts" />}
+        testId="patient-weight"
+        className="weight"
+      >
         <QueryView
           query={trend}
           loading="Loading weight"

@@ -1,1 +1,3 @@
-export type Props = { conversationId: string; onPick: (text: string) => void };
+import type { AiFeature } from '../../../../api/generated';
+
+export type Props = { conversationId: string; feature: AiFeature; onPick: (text: string) => void };

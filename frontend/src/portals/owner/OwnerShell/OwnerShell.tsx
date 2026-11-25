@@ -1,3 +1,4 @@
+import { useAiFeature } from '../../../lib/useAiFeature';
 import './OwnerShell.css';
 import { useParams } from 'react-router';
 import HomeIcon from '@mui/icons-material/HomeOutlined';
@@ -23,6 +24,7 @@ export function OwnerShell() {
     enabled: clinicSlug !== '',
   });
   const unread = useQuery(getUnreadConversationCountOptions());
+  const assistantOn = useAiFeature('assistant');
   useConversationUpdates();
   return (
     <div className="owner-shell">
@@ -52,12 +54,16 @@ export function OwnerShell() {
             testId: 'nav-invoices',
             icon: <ReceiptIcon />,
           },
-          {
-            to: ownerPath.assistant(clinicSlug),
-            label: 'Assistant',
-            testId: 'nav-assistant',
-            icon: <AssistantIcon />,
-          },
+          ...(assistantOn
+            ? [
+                {
+                  to: ownerPath.assistant(clinicSlug),
+                  label: 'Assistant',
+                  testId: 'nav-assistant',
+                  icon: <AssistantIcon />,
+                },
+              ]
+            : []),
           {
             to: ownerPath.account(clinicSlug),
             label: 'Account',

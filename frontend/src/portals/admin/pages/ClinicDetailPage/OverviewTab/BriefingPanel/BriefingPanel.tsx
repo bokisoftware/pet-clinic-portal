@@ -1,3 +1,4 @@
+import { AiBadge } from '../../../../../../components/ai/AiBadge';
 import './BriefingPanel.css';
 import Button from '@mui/material/Button';
 import List from '@mui/material/List';
@@ -39,7 +40,7 @@ export function BriefingPanel({ clinicId }: Props) {
     <Paper variant="outlined" component="section" className="briefing-panel" data-testid="briefing-panel">
       <Stack direction="row" className="head">
         <Typography variant="h6" component="h2" className="title">
-          This week
+          This week <AiBadge feature="briefing" />
         </Typography>
         <Button
           size="small"

@@ -1,3 +1,4 @@
+import { useAiFeature } from '../../../../lib/useAiFeature';
 import './SchedulePage.css';
 import { QueryView } from '../../../../components/ui/QueryView';
 import { useNow } from '../../../../lib/useNow';
@@ -64,11 +65,13 @@ export function SchedulePage() {
   const visible = (appointments.data ?? []).filter((appointment) =>
     range.days.includes(dateIsoIn(appointment.startsAt, timeZone)),
   );
+  const risksOn = useAiFeature('no_show_risk');
   const risks = useQuery(
     appointmentRisksQuery(
       visible
         .filter((appointment) => isOpen(appointment) && Date.parse(appointment.startsAt) > now)
         .map((appointment) => appointment.id),
+      risksOn,
     ),
   );
 

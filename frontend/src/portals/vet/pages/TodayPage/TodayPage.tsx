@@ -1,3 +1,5 @@
+import { AiBadge } from '../../../../components/ai/AiBadge';
+import { useAiFeature } from '../../../../lib/useAiFeature';
 import './TodayPage.css';
 import { QueryView } from '../../../../components/ui/QueryView';
 import { useNow } from '../../../../lib/useNow';
@@ -55,7 +57,13 @@ export function TodayPage() {
       Date.parse(appointment.startsAt) > now &&
       (appointment.status === 'requested' || appointment.status === 'confirmed'),
   );
-  const risks = useQuery(appointmentRisksQuery(upcoming.map((appointment) => appointment.id)));
+  const risksOn = useAiFeature('no_show_risk');
+  const risks = useQuery(
+    appointmentRisksQuery(
+      upcoming.map((appointment) => appointment.id),
+      risksOn,
+    ),
+  );
   const risky = riskiest(upcoming, risks.data);
   const title = dateTimeFormat({
     weekday: 'long',
@@ -128,28 +136,34 @@ export function TodayPage() {
           </SettingsSection>
         </Stack>
         <Stack className="side">
-          <SettingsSection id="no-shows" title="Likely no-shows">
-            {risky.length === 0 ? (
-              <EmptyState message="None this week" />
-            ) : (
-              <List disablePadding className="list" data-testid="risk-list">
-                {risky.map(({ appointment, risk }) => (
-                  <TodayAppointmentRow
-                    key={appointment.id}
-                    appointment={appointment}
-                    timeZone={timeZone}
-                    withDate
-                    aside={
-                      <StatusDot
-                        label={`${Math.round(risk.probability * 100)}%`}
-                        tone={risk.level === 'high' ? 'error' : 'warning'}
-                      />
-                    }
-                  />
-                ))}
-              </List>
-            )}
-          </SettingsSection>
+          {risksOn && (
+            <SettingsSection
+              id="no-shows"
+              title="Likely no-shows"
+              actions={<AiBadge feature="no_show_risk" />}
+            >
+              {risky.length === 0 ? (
+                <EmptyState message="None this week" />
+              ) : (
+                <List disablePadding className="list" data-testid="risk-list">
+                  {risky.map(({ appointment, risk }) => (
+                    <TodayAppointmentRow
+                      key={appointment.id}
+                      appointment={appointment}
+                      timeZone={timeZone}
+                      withDate
+                      aside={
+                        <StatusDot
+                          label={`${Math.round(risk.probability * 100)}%`}
+                          tone={risk.level === 'high' ? 'error' : 'warning'}
+                        />
+                      }
+                    />
+                  ))}
+                </List>
+              )}
+            </SettingsSection>
+          )}
           <SettingsSection id="drafts" title="Invoices to issue">
             <DraftInvoices />
           </SettingsSection>

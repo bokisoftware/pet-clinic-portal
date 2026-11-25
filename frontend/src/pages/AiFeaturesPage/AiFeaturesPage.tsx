@@ -6,7 +6,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink } from 'react-router';
 import { PublicPage } from '../../components/layout/PublicPage';
-import { ROLE_LABEL, AI_FEATURES, MODEL_NOTES } from './AiFeaturesPage.constants';
+import { ROLE_LABEL, AI_FEATURES, EXPLAINERS, MODEL_NOTES } from './AiFeaturesPage.constants';
 import { PUBLIC } from '../../app/paths';
 
 export function AiFeaturesPage() {
@@ -16,7 +16,26 @@ export function AiFeaturesPage() {
         AI in this app
       </Typography>
       <Typography variant="body1" className="lead">
-        Where each AI feature lives and who sees it.
+        How the AI features work, what happens to your data, how to turn them off, and where each one lives.
+      </Typography>
+      {EXPLAINERS.map((explainer) => (
+        <section key={explainer.id} className="section" data-testid={`ai-explainer-${explainer.id}`}>
+          <Typography variant="h6" component="h2">
+            {explainer.title}
+          </Typography>
+          <ul className="list">
+            {explainer.points.map((point) => (
+              <li key={point}>
+                <Typography variant="body1" className="body">
+                  {point}
+                </Typography>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <Typography variant="h6" component="h2">
+        Every AI feature
       </Typography>
       <ul className="features" aria-label="AI features">
         {AI_FEATURES.map((feature) => (
@@ -38,7 +57,7 @@ export function AiFeaturesPage() {
       </ul>
       <section className="section">
         <Typography variant="h6" component="h2">
-          Which model runs where
+          In the demo
         </Typography>
         <ul className="list">
           {MODEL_NOTES.map((note) => (

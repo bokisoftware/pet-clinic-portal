@@ -1,3 +1,4 @@
+import { AiBadge } from '../../../../components/ai/AiBadge';
 import './QuickReplies.css';
 import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
@@ -6,7 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { suggestQuickRepliesOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './QuickReplies.types';
 
-export function QuickReplies({ conversationId, onPick }: Props) {
+export function QuickReplies({ conversationId, feature, onPick }: Props) {
   const { data } = useQuery({
     ...suggestQuickRepliesOptions({ path: { id: conversationId } }),
     staleTime: Infinity,
@@ -19,6 +20,7 @@ export function QuickReplies({ conversationId, onPick }: Props) {
       <Typography variant="caption" className="label">
         Suggested
       </Typography>
+      <AiBadge feature={feature} />
       {suggestions.map((text) => (
         <Chip
           key={text}

@@ -5,6 +5,7 @@ import KnowledgeIcon from '@mui/icons-material/MenuBookOutlined';
 import AnalyticsIcon from '@mui/icons-material/InsightsOutlined';
 import CampaignsIcon from '@mui/icons-material/CampaignOutlined';
 import AdministratorsIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
+import SettingsIcon from '@mui/icons-material/SettingsOutlined';
 import { AppShell } from '../../../components/layout/AppShell';
 import { adminPath } from '../../../app/paths';
 
@@ -26,6 +27,7 @@ export function AdminShell() {
             testId: 'nav-administrators',
             icon: <AdministratorsIcon />,
           },
+          { to: adminPath.settings(), label: 'Settings', testId: 'nav-settings', icon: <SettingsIcon /> },
         ]}
       />
     </div>

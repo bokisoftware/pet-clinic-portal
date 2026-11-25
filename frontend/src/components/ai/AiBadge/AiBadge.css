@@ -1,0 +1,56 @@
+.ai-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid rgb(var(--mui-palette-primary-mainChannel) / 35%);
+  border-radius: 999px;
+  background: rgb(var(--mui-palette-primary-mainChannel) / 10%);
+  color: var(--mui-palette-primary-main);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+  cursor: pointer;
+
+  &:hover {
+    background: rgb(var(--mui-palette-primary-mainChannel) / 18%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mui-palette-primary-main);
+    outline-offset: 2px;
+  }
+}
+
+.ai-badge-tip {
+  max-width: 280px;
+  padding: 10px 12px;
+
+  .ai-badge-text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .what {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    font-size: 13px;
+    font-weight: 600;
+
+    a {
+      color: inherit;
+      text-decoration: underline;
+    }
+  }
+}

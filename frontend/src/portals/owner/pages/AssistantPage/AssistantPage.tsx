@@ -1,3 +1,5 @@
+import { AiBadge } from '../../../../components/ai/AiBadge';
+import { useAiFeature } from '../../../../lib/useAiFeature';
 import './AssistantPage.css';
 import { QueryView } from '../../../../components/ui/QueryView';
 import { useState } from 'react';
@@ -24,6 +26,7 @@ import { type AssistantConversation } from '../../../../api/generated';
 import { ownerPath } from '../../../../app/paths';
 
 export function AssistantPage() {
+  const assistantOn = useAiFeature('assistant');
   const { clinicSlug = '', conversationId: rawConversationId } = useParams();
   const navigate = useNavigate();
   const phone = usePhone();
@@ -61,6 +64,14 @@ export function AssistantPage() {
     />
   );
 
+  if (!assistantOn)
+    return (
+      <Box component="section" className="assistant-page" data-testid="assistant-page">
+        <PageHeader title="Assistant" />
+        <EmptyState message="The assistant is turned off. You can turn it on again in Account, under AI features." />
+      </Box>
+    );
+
   return (
     <Box component="section" className="assistant-page" data-testid="assistant-page">
       <PageHeader
@@ -78,6 +89,7 @@ export function AssistantPage() {
           )
         }
       >
+        <AiBadge feature="assistant" />
         {chosen && (
           <AssistantPetPicker
             pets={pets.data ?? []}

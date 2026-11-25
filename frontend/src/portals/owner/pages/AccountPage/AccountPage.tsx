@@ -8,6 +8,8 @@ import { TutorialSection } from '../../../../components/account/TutorialSection'
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { SaveBar } from '../../../../components/ui/SaveBar';
 import { PasswordSection } from '../../../../components/account/PasswordSection';
+import { AiSettingsSection } from '../../../../components/account/AiSettingsSection';
+import { ThemeSection } from '../../../../components/account/ThemeSection';
 import { AccountProfileSection } from './AccountProfileSection';
 import { useClinicTimeZone } from '../../../../lib/useClinicTimeZone';
 import { useQuery } from '@tanstack/react-query';
@@ -28,6 +30,8 @@ export function AccountPage() {
               {user && (
                 <RegionalSection preferences={user.preferences} defaultTimeZone={clinicTimeZone ?? 'UTC'} />
               )}
+              <ThemeSection />
+              <AiSettingsSection />
               {!user?.demo && <PasswordSection />}
               <TutorialSection portal="owner" />
             </Stack>
