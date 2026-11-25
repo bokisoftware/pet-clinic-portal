@@ -230,9 +230,7 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
     expect(await app.deps.services.demo.rebuildUsed()).toBe(1);
 
     expect(await counts()).toEqual({ ...before, off: '[]' });
-    const left = await app.deps.db.execute(
-      sql`select 1 from conversations where subject = 'From a visitor'`,
-    );
+    const left = await app.deps.db.execute(sql`select 1 from conversations where subject = 'From a visitor'`);
     expect(left.rows).toHaveLength(0);
     const [sandbox] = (
       await app.deps.db.execute<{ dirty: boolean; session_id: string | null }>(

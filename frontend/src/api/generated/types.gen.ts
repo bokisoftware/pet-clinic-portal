@@ -164,16 +164,17 @@ export type AnalyticsInsights = {
 };
 
 /**
- * The last 30 days, 90 days or 12 months, ending yesterday (UTC); compared with the same span before
+ * The last 30 days, 90 days or 12 months, ending yesterday (UTC), or custom with from and to; compared with the same span before
  */
 export const AnalyticsPeriod = {
     '30D': '30d',
     '90D': '90d',
-    '12M': '12m'
+    '12M': '12m',
+    CUSTOM: 'custom'
 } as const;
 
 /**
- * The last 30 days, 90 days or 12 months, ending yesterday (UTC); compared with the same span before
+ * The last 30 days, 90 days or 12 months, ending yesterday (UTC), or custom with from and to; compared with the same span before
  */
 export type AnalyticsPeriod = typeof AnalyticsPeriod[keyof typeof AnalyticsPeriod];
 
@@ -6090,9 +6091,11 @@ export type GetAnalyticsDashboardData = {
          */
         clinicId?: string;
         /**
-         * The last 30 days, 90 days or 12 months, ending yesterday (UTC); compared with the same span before
+         * The last 30 days, 90 days or 12 months, ending yesterday (UTC), or custom with from and to; compared with the same span before
          */
         period?: AnalyticsPeriod;
+        from?: string;
+        to?: string;
     };
     url: '/api/v1/admin/analytics/dashboard';
 };
@@ -6132,9 +6135,11 @@ export type GetAnalyticsInsightsData = {
          */
         clinicId?: string;
         /**
-         * The last 30 days, 90 days or 12 months, ending yesterday (UTC); compared with the same span before
+         * The last 30 days, 90 days or 12 months, ending yesterday (UTC), or custom with from and to; compared with the same span before
          */
         period?: AnalyticsPeriod;
+        from?: string;
+        to?: string;
         refresh?: boolean;
     };
     url: '/api/v1/admin/analytics/insights';

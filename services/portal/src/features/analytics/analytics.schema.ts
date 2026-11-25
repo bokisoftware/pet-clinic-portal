@@ -3,12 +3,12 @@ import { AdminClinicId, DateOnly, DateTimeOut, Id, Nullable, StringEnum } from '
 import { SpeciesSchema } from '../pets/pets.schema.js';
 import { TONES } from '../../common/vocabulary.js';
 
-export const ANALYTICS_PERIODS = ['30d', '90d', '12m'] as const;
+export const ANALYTICS_PERIODS = ['30d', '90d', '12m', 'custom'] as const;
 export const KPI_UNITS = ['count', 'rate', 'money'] as const;
 const Period = StringEnum(ANALYTICS_PERIODS, {
   title: 'AnalyticsPeriod',
   description:
-    'The last 30 days, 90 days or 12 months, ending yesterday (UTC); compared with the same span before',
+    'The last 30 days, 90 days or 12 months, ending yesterday (UTC), or custom with from and to; compared with the same span before',
 });
 
 const KpiId = StringEnum(
@@ -32,6 +32,8 @@ const Weekday = Type.Integer({ minimum: 1, maximum: 7 });
 export const AnalyticsQuery = Type.Object({
   clinicId: AdminClinicId,
   period: Type.Optional(Period),
+  from: Type.Optional(DateOnly),
+  to: Type.Optional(DateOnly),
 });
 
 export const InsightsQuery = Type.Composite([

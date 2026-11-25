@@ -3,7 +3,12 @@ import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { requireRole } from '../../common/auth/auth.js';
 import { AnalyticsQuery, DashboardResponse, InsightsQuery, InsightsResponse } from './analytics.schema.js';
 import { errorResponses, secured } from '../../common/schema.js';
-import type { AnalyticsService } from './analytics.service.js';
+import type { AnalyticsRange, AnalyticsService } from './analytics.service.js';
+
+function rangeOf(query: { period?: AnalyticsRange['period']; from?: string; to?: string }): AnalyticsRange {
+  const custom = query.period === 'custom' || (query.period === undefined && query.from !== undefined);
+  return custom ? { period: 'custom', from: query.from, to: query.to } : { period: query.period ?? '30d' };
+}
 
 export function analyticsController(service: AnalyticsService): FastifyPluginAsyncTypebox {
   return async (app) => {
@@ -21,8 +26,7 @@ export function analyticsController(service: AnalyticsService): FastifyPluginAsy
           response: { 200: DashboardResponse, ...errorResponses(400, 401, 403) },
         },
       },
-      async (request) =>
-        service.dashboard(request.user, request.query.clinicId, request.query.period ?? '30d'),
+      async (request) => service.dashboard(request.user, request.query.clinicId, rangeOf(request.query)),
     );
 
     app.get(
@@ -44,7 +48,7 @@ export function analyticsController(service: AnalyticsService): FastifyPluginAsy
         service.insights(
           request.user,
           request.query.clinicId,
-          request.query.period ?? '30d',
+          rangeOf(request.query),
           request.query.refresh ?? false,
         ),
     );

@@ -25,12 +25,43 @@ import type { ANALYTICS_PERIODS, DashboardResponse, InsightsResponse } from './a
 import type { Static } from '@sinclair/typebox';
 
 export type AnalyticsPeriod = (typeof ANALYTICS_PERIODS)[number];
-export const PERIOD_DAYS: Record<AnalyticsPeriod, number> = { '30d': 30, '90d': 90, '12m': 365 };
-const PERIOD_LABEL: Record<AnalyticsPeriod, string> = {
+export type PresetPeriod = Exclude<AnalyticsPeriod, 'custom'>;
+export type AnalyticsRange = { period: AnalyticsPeriod; from?: string | undefined; to?: string | undefined };
+export const PERIOD_DAYS: Record<PresetPeriod, number> = { '30d': 30, '90d': 90, '12m': 365 };
+const PERIOD_LABEL: Record<PresetPeriod, string> = {
   '30d': '30 days',
   '90d': '90 days',
   '12m': '12 months',
 };
+export const MAX_CUSTOM_DAYS = 731;
+const MONTHLY_FROM_DAYS = 180;
+
+export function rangeLabel(period: AnalyticsPeriod, from: string, to: string): string {
+  if (period !== 'custom') return PERIOD_LABEL[period];
+  return `${String(daysBetween(from, to) + 1)} days`;
+}
+
+function badRange(path: string, message: string): ValidationError {
+  return new ValidationError('Invalid date range', [{ path, message }]);
+}
+
+export function rangeDays(today: string, range: AnalyticsRange): PeriodDays {
+  if (range.period !== 'custom') return periodDays(today, range.period);
+  const { from, to } = range;
+  if (!from) throw badRange('from', 'Required for a custom period');
+  if (!to) throw badRange('to', 'Required for a custom period');
+  if (from > to) throw badRange('from', 'Must not be after the end date');
+  if (to >= today) throw badRange('to', 'Must be before today');
+  const days = daysBetween(from, to) + 1;
+  if (days > MAX_CUSTOM_DAYS) throw badRange('from', 'At most two years');
+  return {
+    from,
+    to,
+    end: addDaysIso(to, 1),
+    previousFrom: addDaysIso(from, -days),
+    previousTo: addDaysIso(from, -1),
+  };
+}
 
 export type KpiId = Kpi['id'];
 export type ChartId =
@@ -81,7 +112,7 @@ const UP_IS_GOOD: Record<KpiId, boolean | null> = {
   ai_requests: null,
 };
 
-export function periodDays(today: string, period: AnalyticsPeriod): PeriodDays {
+export function periodDays(today: string, period: PresetPeriod): PeriodDays {
   const days = PERIOD_DAYS[period];
   const from = addDaysIso(today, -days);
   return {
@@ -186,17 +217,13 @@ export function fullMonths(days: PeriodDays): { start: string; end: string }[] {
   }
 }
 
-export function newPatientBuckets(
-  rows: DailyCount[],
-  days: PeriodDays,
-  period: AnalyticsPeriod,
-): Dashboard['newPatients'] {
-  const ranges =
-    period === '12m'
-      ? fullMonths(days)
-      : weekStarts(days).map((start) => ({ start, end: addDaysIso(start, 6) }));
+export function newPatientBuckets(rows: DailyCount[], days: PeriodDays): Dashboard['newPatients'] {
+  const monthly = daysBetween(days.from, days.end) > MONTHLY_FROM_DAYS;
+  const ranges = monthly
+    ? fullMonths(days)
+    : weekStarts(days).map((start) => ({ start, end: addDaysIso(start, 6) }));
   return {
-    unit: period === '12m' ? 'month' : 'week',
+    unit: monthly ? 'month' : 'week',
     buckets: ranges.map((range) => ({
       ...range,
       count: sumDays(rows, range.start, addDaysIso(range.end, 1)),
@@ -419,7 +446,7 @@ const CHART_LABEL: Record<ChartId, string> = {
 };
 
 export function figureFacts(dashboard: Dashboard): FigureFacts[] {
-  const periodLabel = PERIOD_LABEL[dashboard.period];
+  const periodLabel = rangeLabel(dashboard.period, dashboard.from, dashboard.to);
   const charts: [ChartId, string | null][] = [
     ['appointments_by_week', weekFacts(dashboard.appointmentsByWeek)],
     ['no_show_trend', noShowTrendFacts(dashboard.noShowTrend)],
@@ -475,9 +502,9 @@ export function ruleFindings(dashboard: Dashboard, figures: FigureFacts[]): Insi
   return [...fromKpis, ...fromCharts];
 }
 
-export function ruleFollowUps(period: AnalyticsPeriod): string[] {
+export function ruleFollowUps(periodLabel: string): string[] {
   return [
-    `Which vet saw the most appointments in the last ${PERIOD_LABEL[period]}?`,
+    `Which vet saw the most appointments in the last ${periodLabel}?`,
     'What is the no-show rate this year?',
   ];
 }
@@ -498,6 +525,10 @@ export type AnalyticsDeps = {
   log?: WarnLogger;
 };
 
+function spanKey(range: AnalyticsRange): string {
+  return range.period === 'custom' ? `${range.from ?? ''}..${range.to ?? ''}` : range.period;
+}
+
 export class AnalyticsService {
   private readonly log: WarnLogger;
   private readonly agent: DashboardInsightsAgent;
@@ -508,18 +539,18 @@ export class AnalyticsService {
     this.agent = new DashboardInsightsAgent(deps.provider);
   }
 
-  async dashboard(actor: Actor, clinicId: string | undefined, period: AnalyticsPeriod): Promise<Dashboard> {
-    return this.buildDashboard(adminScope(actor, clinicId), period, !isDemoAdmin(actor));
+  async dashboard(actor: Actor, clinicId: string | undefined, range: AnalyticsRange): Promise<Dashboard> {
+    return this.buildDashboard(adminScope(actor, clinicId), range, !isDemoAdmin(actor));
   }
 
   private async buildDashboard(
     clinicId: string | undefined,
-    period: AnalyticsPeriod,
+    range: AnalyticsRange,
     platformFigures: boolean,
   ): Promise<Dashboard> {
     const clinic = clinicId ? await this.requireClinic(clinicId) : null;
     const now = this.deps.clock.now();
-    const days = periodDays(utcDateIso(now), period);
+    const days = rangeDays(utcDateIso(now), range);
     const at = (day: string) => new Date(`${day}T00:00:00Z`);
     const [rows, revenue] = await Promise.all([
       this.deps.analytics.dashboardForAdmin(
@@ -537,7 +568,7 @@ export class AnalyticsService {
     return {
       clinicId: clinic?.id ?? null,
       clinicName: clinic?.name ?? null,
-      period,
+      period: range.period,
       from: days.from,
       to: days.to,
       previousFrom: days.previousFrom,
@@ -548,7 +579,7 @@ export class AnalyticsService {
       ),
       appointmentsByWeek: weeks,
       noShowTrend: noShowTrend(weeks),
-      newPatients: newPatientBuckets(rows.firstVisitsByDay, days, period),
+      newPatients: newPatientBuckets(rows.firstVisitsByDay, days),
       visitReasons: reasonMix(rows.reasons, rows.reasonTotal),
       speciesMix: speciesMix(rows.species),
       busiestTimes: busiestTimes(rows.slots),
@@ -558,18 +589,19 @@ export class AnalyticsService {
   async insights(
     actor: Actor,
     requestedClinicId: string | undefined,
-    period: AnalyticsPeriod,
+    range: AnalyticsRange,
     refresh = false,
   ): Promise<Insights> {
     const clinicId = adminScope(actor, requestedClinicId);
     const clinic = clinicId ? await this.requireClinic(clinicId) : null;
     const day = utcDateIso(this.deps.clock.now());
     const platformFigures = !isDemoAdmin(actor);
-    const key = `${platformFigures ? 'platform' : 'clinic'}:${clinic?.id ?? 'all'}:${period}:${day}`;
+    const span = spanKey(range);
+    const key = `${platformFigures ? 'platform' : 'clinic'}:${clinic?.id ?? 'all'}:${span}:${day}`;
     const cached = this.cache.get(key);
     if (cached && !refresh) return cached;
     for (const old of this.cache.keys()) if (!old.endsWith(`:${day}`)) this.cache.delete(old);
-    const pending = this.analyse(clinic?.id, clinic?.name ?? null, period, platformFigures).then(
+    const pending = this.analyse(clinic?.id, clinic?.name ?? null, range, platformFigures).then(
       ({ insights, keep }) => {
         if (!keep) this.cache.delete(key);
         return insights;
@@ -586,22 +618,23 @@ export class AnalyticsService {
   private async analyse(
     clinicId: string | undefined,
     clinicName: string | null,
-    period: AnalyticsPeriod,
+    range: AnalyticsRange,
     platformFigures: boolean,
   ): Promise<{ insights: Insights; keep: boolean }> {
-    const dashboard = await this.buildDashboard(clinicId, period, platformFigures);
+    const dashboard = await this.buildDashboard(clinicId, range, platformFigures);
+    const periodLabel = rangeLabel(dashboard.period, dashboard.from, dashboard.to);
     const figures = figureFacts(dashboard);
     const rules = ruleFindings(dashboard, figures);
-    const base = { clinicId: dashboard.clinicId, period, generatedAt: this.deps.clock.now() };
+    const base = { clinicId: dashboard.clinicId, period: range.period, generatedAt: this.deps.clock.now() };
     if (figures.length === 0)
       return {
-        insights: { ...base, writtenBy: 'rules', findings: [], followUps: ruleFollowUps(period) },
+        insights: { ...base, writtenBy: 'rules', findings: [], followUps: ruleFollowUps(periodLabel) },
         keep: true,
       };
     try {
       const draft = await this.agent.analyse({
         scope: clinicName ?? 'all clinics',
-        periodLabel: PERIOD_LABEL[period],
+        periodLabel,
         figures,
       });
       return {
@@ -609,7 +642,7 @@ export class AnalyticsService {
           ...base,
           writtenBy: 'model',
           findings: topUp(draft.findings, rules),
-          followUps: draft.followUps.length ? draft.followUps : ruleFollowUps(period),
+          followUps: draft.followUps.length ? draft.followUps : ruleFollowUps(periodLabel),
         },
         keep: !draft.fallback,
       };
@@ -623,7 +656,7 @@ export class AnalyticsService {
           ...base,
           writtenBy: 'rules',
           findings: rules.slice(0, RULE_FINDINGS),
-          followUps: ruleFollowUps(period),
+          followUps: ruleFollowUps(periodLabel),
         },
         keep: false,
       };

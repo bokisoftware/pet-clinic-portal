@@ -96,12 +96,13 @@ export const zAllergyRecordBody = z.object({
 });
 
 /**
- * The last 30 days, 90 days or 12 months, ending yesterday (UTC); compared with the same span before
+ * The last 30 days, 90 days or 12 months, ending yesterday (UTC), or custom with from and to; compared with the same span before
  */
 export const zAnalyticsPeriod = z.enum([
     '30d',
     '90d',
-    '12m'
+    '12m',
+    'custom'
 ]);
 
 export const zAppointmentNotificationData = z.object({
@@ -3045,7 +3046,9 @@ export const zUpdateKnowledgeArticleResponse = zKnowledgeArticle;
 
 export const zGetAnalyticsDashboardQuery = z.object({
     clinicId: z.uuid().optional(),
-    period: zAnalyticsPeriod.optional()
+    period: zAnalyticsPeriod.optional(),
+    from: z.iso.date().optional(),
+    to: z.iso.date().optional()
 });
 
 /**
@@ -3056,6 +3059,8 @@ export const zGetAnalyticsDashboardResponse = zAnalyticsDashboard;
 export const zGetAnalyticsInsightsQuery = z.object({
     clinicId: z.uuid().optional(),
     period: zAnalyticsPeriod.optional(),
+    from: z.iso.date().optional(),
+    to: z.iso.date().optional(),
     refresh: z.boolean().optional()
 });
 

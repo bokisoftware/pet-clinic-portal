@@ -495,12 +495,13 @@
         }
       },
       "AnalyticsPeriod": {
-        "description": "The last 30 days, 90 days or 12 months, ending yesterday (UTC); compared with the same span before",
+        "description": "The last 30 days, 90 days or 12 months, ending yesterday (UTC), or custom with from and to; compared with the same span before",
         "type": "string",
         "enum": [
           "30d",
           "90d",
-          "12m"
+          "12m",
+          "custom"
         ]
       },
       "Appointment": {
@@ -11927,7 +11928,25 @@
             "in": "query",
             "name": "period",
             "required": false,
-            "description": "The last 30 days, 90 days or 12 months, ending yesterday (UTC); compared with the same span before"
+            "description": "The last 30 days, 90 days or 12 months, ending yesterday (UTC), or custom with from and to; compared with the same span before"
+          },
+          {
+            "schema": {
+              "format": "date",
+              "type": "string"
+            },
+            "in": "query",
+            "name": "from",
+            "required": false
+          },
+          {
+            "schema": {
+              "format": "date",
+              "type": "string"
+            },
+            "in": "query",
+            "name": "to",
+            "required": false
           }
         ],
         "security": [
@@ -12004,7 +12023,25 @@
             "in": "query",
             "name": "period",
             "required": false,
-            "description": "The last 30 days, 90 days or 12 months, ending yesterday (UTC); compared with the same span before"
+            "description": "The last 30 days, 90 days or 12 months, ending yesterday (UTC), or custom with from and to; compared with the same span before"
+          },
+          {
+            "schema": {
+              "format": "date",
+              "type": "string"
+            },
+            "in": "query",
+            "name": "from",
+            "required": false
+          },
+          {
+            "schema": {
+              "format": "date",
+              "type": "string"
+            },
+            "in": "query",
+            "name": "to",
+            "required": false
           },
           {
             "schema": {

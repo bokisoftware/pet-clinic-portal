@@ -150,7 +150,8 @@ export const fakeAnalyticsPeriod = (options?: Options): AnalyticsPeriod => {
     return f.helpers.arrayElement([
         '30d',
         '90d',
-        '12m'
+        '12m',
+        'custom'
     ]);
 };
 
@@ -4420,7 +4421,9 @@ export const fakeGetAnalyticsDashboardRequest = (options?: Options): Omit<GetAna
     return {
         query: {
             ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { clinicId: f.string.uuid() },
-            ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { period: fakeAnalyticsPeriod(options) }
+            ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { period: fakeAnalyticsPeriod(options) },
+            ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { from: f.date.recent().toISOString().slice(0, 10) },
+            ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { to: f.date.recent().toISOString().slice(0, 10) }
         }
     };
 };
@@ -4439,6 +4442,8 @@ export const fakeGetAnalyticsInsightsRequest = (options?: Options): Omit<GetAnal
         query: {
             ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { clinicId: f.string.uuid() },
             ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { period: fakeAnalyticsPeriod(options) },
+            ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { from: f.date.recent().toISOString().slice(0, 10) },
+            ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { to: f.date.recent().toISOString().slice(0, 10) },
             ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { refresh: f.datatype.boolean() }
         }
     };
