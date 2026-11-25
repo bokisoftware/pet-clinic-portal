@@ -1,0 +1,25 @@
+[class~='react-joyride__spotlight'] {
+  path {
+    fill: rgb(var(--color-dusk-channel) / 45%);
+  }
+
+  .tour-ring {
+    fill: none;
+    stroke: rgb(var(--mui-palette-primary-mainChannel) / 70%);
+    stroke-width: 2px;
+  }
+}
+
+.guide-dock {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+
+  @media (width <= 719px) {
+    top: calc(var(--topbar-height) + var(--demo-banner-height, 0px) + 8px);
+    bottom: auto;
+  }
+}

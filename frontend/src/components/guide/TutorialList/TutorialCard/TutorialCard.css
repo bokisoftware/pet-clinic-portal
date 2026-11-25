@@ -1,0 +1,66 @@
+.tutorial-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--mui-palette-divider);
+  border-radius: 12px;
+  background: var(--mui-palette-background-paper);
+
+  .meta {
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .toggle {
+    margin-right: -8px;
+  }
+
+  .top {
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .text {
+    min-width: 0;
+  }
+
+  .title {
+    font-weight: 600;
+  }
+
+  .summary,
+  .progress {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .progress.finished {
+    color: var(--mui-palette-success-main);
+    font-weight: 600;
+  }
+
+  .step {
+    gap: 4px;
+    margin: 0 -8px;
+    padding: 4px 8px;
+    border-radius: 8px;
+  }
+
+  .icon {
+    min-width: 32px;
+  }
+
+  .number {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--mui-palette-action-selected);
+    color: var(--mui-palette-text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+  }
+}

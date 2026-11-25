@@ -1,0 +1,11 @@
+.tour-task {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--mui-palette-text-secondary);
+
+  &.done {
+    color: var(--mui-palette-success-main);
+    font-weight: 600;
+  }
+}

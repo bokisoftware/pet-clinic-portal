@@ -1,1 +1,0 @@
-export { PortalTour } from './PortalTour';

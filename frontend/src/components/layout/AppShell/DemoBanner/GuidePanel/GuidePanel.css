@@ -1,0 +1,19 @@
+.guide-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+  width: min(420px, 100vw);
+  padding: 16px 20px 24px;
+  background: var(--mui-palette-background-default);
+
+  .head {
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .intro,
+  .links {
+    color: var(--mui-palette-text-secondary);
+  }
+}

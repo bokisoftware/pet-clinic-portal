@@ -4,7 +4,7 @@ import { errorMessage } from '../../../api/problems';
 import { type StaffRole } from '../../../api/generated';
 import { useAuth } from '../../../auth/useAuth';
 import { homeFor, loginFor } from '../../../auth/store';
-import type { ShowMenu } from './PortalTour/PortalTour.types';
+import type { ShowMenu } from './GuideRunner/GuideRunner.types';
 
 export function useAccountActions(beforeLeaving: () => void) {
   const { user, logout, switchRole } = useAuth();

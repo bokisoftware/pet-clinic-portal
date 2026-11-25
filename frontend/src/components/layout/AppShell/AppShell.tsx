@@ -1,5 +1,5 @@
 import './AppShell.css';
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useSyncExternalStore } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Drawer from '@mui/material/Drawer';
@@ -12,11 +12,11 @@ import { Outlet } from 'react-router';
 import clsx from 'clsx';
 import { DemoBanner } from './DemoBanner';
 import { NotificationBell } from './NotificationBell';
-import { PortalTour } from './PortalTour';
-import { usePortalTour } from './PortalTour/PortalTour.hooks';
+import { GuideRunner } from './GuideRunner';
 import { ShellAccount } from './ShellAccount';
 import { ShellFooter } from './ShellFooter';
 import { ShellNav } from './ShellNav';
+import { guideRun, subscribeGuide } from '../../../lib/guide.store';
 import { regionalKey } from '../../../lib/regional';
 import { usePhone } from '../../../lib/usePhone';
 import type { Props } from './AppShell.types';
@@ -28,9 +28,9 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
   const rail = useMediaQuery(RAIL_QUERY, { noSsr: true });
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
-  const tour = usePortalTour(portal);
+  const touring = useSyncExternalStore(subscribeGuide, guideRun, guideRun) !== null;
   const tourMenu = useTourMenu(phone, menuOpen, closeMenu);
-  const drawerOpen = menuOpen || (tour.running && tourMenu.wanted);
+  const drawerOpen = menuOpen || (touring && tourMenu.wanted);
   const actions = useAccountActions(closeMenu);
 
   const brand = (
@@ -87,15 +87,15 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
         data-testid="switch-role-error"
       />
 
-      <PortalTour tour={tour} onMenu={tourMenu.show} />
+      <GuideRunner portal={portal} onMenu={tourMenu.show} />
 
       {phone && (
         <Drawer
           anchor="left"
           open={drawerOpen}
           onClose={closeMenu}
-          disableEnforceFocus={tour.running}
-          disableEscapeKeyDown={tour.running}
+          disableEnforceFocus={touring}
+          disableEscapeKeyDown={touring}
           slotProps={{ transition: { onEntered: tourMenu.entered, onExited: tourMenu.exited } }}
           classes={{ paper: clsx('app-shell-drawer', portal) }}
         >

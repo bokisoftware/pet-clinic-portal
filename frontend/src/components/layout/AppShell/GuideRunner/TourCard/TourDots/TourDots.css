@@ -1,0 +1,39 @@
+.tour-dots {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 2px;
+
+  .tour-dot {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+
+    &::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--mui-palette-divider);
+    }
+
+    &:hover::before {
+      background: var(--mui-palette-text-secondary);
+    }
+
+    &.current::before {
+      width: 16px;
+      border-radius: 4px;
+      background: var(--mui-palette-primary-main);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--mui-palette-primary-main);
+      border-radius: 6px;
+    }
+  }
+}

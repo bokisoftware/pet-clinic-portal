@@ -2,4 +2,13 @@
   .MuiListItemIcon-root {
     min-width: 36px;
   }
+
+  .note {
+    display: block;
+    max-width: 240px;
+    padding: 8px 16px 4px;
+    border-top: 1px solid var(--mui-palette-divider);
+    margin-top: 4px;
+    color: var(--mui-palette-text-secondary);
+  }
 }

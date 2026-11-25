@@ -5,18 +5,16 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import SwapIcon from '@mui/icons-material/SwapHorizOutlined';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
-import HelpIcon from '@mui/icons-material/HelpOutlineOutlined';
+import GuideIcon from '@mui/icons-material/ExploreOutlined';
 import { useLocation, useNavigate } from 'react-router';
 import { homeFor } from '../../../../auth/store';
 import { useAuth } from '../../../../auth/useAuth';
 import { markRoute } from '../../../../lib/scenarios';
-import { EventsPanel } from './EventsPanel';
-import { ScenariosPanel } from './ScenariosPanel';
+import { GuidePanel } from './GuidePanel';
 import { usePhone } from '../../../../lib/usePhone';
-import type { DemoRole, Portal } from '../../../../api/generated';
+import type { DemoRole } from '../../../../api/generated';
 import { roleLabel } from './DemoBanner.constants';
 import { useDemoSession, usePublishedHeight } from './DemoBanner.hooks';
-import { HelpMenu } from './HelpMenu';
 import { RoleMenu } from './RoleMenu';
 import { aiLabel } from './DemoBanner.helpers';
 
@@ -27,9 +25,7 @@ export function DemoBanner() {
   const session = useDemoSession(demo);
   const [switching, setSwitching] = useState(false);
   const [switchFailed, setSwitchFailed] = useState(false);
-  const [scenarios, setScenarios] = useState(false);
-  const [events, setEvents] = useState(false);
-  const [help, setHelp] = useState<HTMLElement | null>(null);
+  const [guide, setGuide] = useState(false);
   const [roles, setRoles] = useState<HTMLElement | null>(null);
   const { pathname } = useLocation();
   const phone = usePhone();
@@ -42,7 +38,6 @@ export function DemoBanner() {
 
   if (!user?.demo) return null;
 
-  const portal: Portal = user.role;
   const current: DemoRole = user.role;
   const ai = switchFailed ? 'Switching failed. Try again.' : aiLabel(session.data);
 
@@ -82,12 +77,12 @@ export function DemoBanner() {
       <Stack direction="row" className="actions">
         <Button
           size="small"
-          startIcon={<HelpIcon />}
-          onClick={(event) => setHelp(event.currentTarget)}
-          aria-haspopup="menu"
-          data-testid="scenarios-button"
+          startIcon={<GuideIcon />}
+          onClick={() => setGuide(true)}
+          aria-haspopup="dialog"
+          data-testid="demo-guide-button"
         >
-          Help
+          Guide
         </Button>
         <Button
           variant="outlined"
@@ -110,15 +105,7 @@ export function DemoBanner() {
         onClose={() => setRoles(null)}
         onChoose={(role) => void onSwitch(role)}
       />
-      <HelpMenu
-        anchor={help}
-        portal={portal}
-        onClose={() => setHelp(null)}
-        onScenarios={() => setScenarios(true)}
-        onEvents={() => setEvents(true)}
-      />
-      <ScenariosPanel open={scenarios} onClose={() => setScenarios(false)} />
-      <EventsPanel open={events} onClose={() => setEvents(false)} />
+      <GuidePanel open={guide} onClose={() => setGuide(false)} />
     </Stack>
   );
 }

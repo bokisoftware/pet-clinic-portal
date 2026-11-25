@@ -28,7 +28,7 @@ export function DemoStartPage() {
 
   const siteKey = config.data?.turnstileSiteKey ?? null;
   const resetHour = String(config.data?.resetHourUtc ?? 3).padStart(2, '0');
-  const leaseHours = Math.round((config.data?.leaseMinutes ?? 120) / 60);
+  const leaseMinutes = config.data?.leaseMinutes ?? 10;
 
   async function start() {
     setBusy(true);
@@ -48,8 +48,12 @@ export function DemoStartPage() {
       body: 'It has two vets, five pet owners and a year of visits, records and invoices. There is no account to create, and nobody else sees what you change.',
     },
     {
-      title: `Open for ${leaseHours} hours`,
-      body: `The clinic closes ${leaseHours} hours after your last click, and every clinic is rebuilt each night at ${resetHour}:00 UTC.`,
+      title: `Yours while you use it`,
+      body: `The clinic closes after ${leaseMinutes} minutes without a click and is wiped back to its starting data. Every clinic is also rebuilt each night at ${resetHour}:00 UTC.`,
+    },
+    {
+      title: 'One browser, every role',
+      body: 'Switch roles in the top bar instead of opening the demo again. A second browser or device gets a different clinic, so the two would never see each other.',
     },
     {
       title: 'Fictional data',
@@ -62,6 +66,28 @@ export function DemoStartPage() {
       <Typography className="title" variant="h4" component="h1">
         Open the demo
       </Typography>
+      <Typography variant="body1" className="lead" data-testid="demo-lead">
+        One click opens a practice clinic. Play the vet, the pet owner and the admin in this browser: the
+        switch in the top bar changes who you are.
+      </Typography>
+      {siteKey && <TurnstileWidget siteKey={siteKey} onToken={setToken} />}
+      {error && (
+        <Alert severity="error" data-testid="demo-start-error">
+          {error}
+        </Alert>
+      )}
+      <Stack className="actions">
+        <Button
+          variant="contained"
+          size="large"
+          className="start"
+          onClick={() => void start()}
+          disabled={busy || (siteKey !== null && token === null)}
+          data-testid="start-demo-button"
+        >
+          {busy ? 'Opening the clinic' : 'Open the demo'}
+        </Button>
+      </Stack>
 
       <section className="section" aria-labelledby="demo-steps-title">
         <ol className="steps" data-testid="demo-steps">
@@ -103,41 +129,23 @@ export function DemoStartPage() {
         </ul>
       </section>
 
-      {siteKey && <TurnstileWidget siteKey={siteKey} onToken={setToken} />}
-      {error && (
-        <Alert severity="error" data-testid="demo-start-error">
-          {error}
-        </Alert>
-      )}
-      <Stack className="actions">
-        <Button
-          variant="contained"
-          size="large"
-          className="start"
-          onClick={() => void start()}
-          disabled={busy || (siteKey !== null && token === null)}
-          data-testid="start-demo-button"
-        >
-          {busy ? 'Opening the clinic' : 'Open the demo'}
-        </Button>
-        <Typography variant="body2" className="hint">
-          <Link component={RouterLink} to={PUBLIC.demoAi} data-testid="demo-ai-link">
-            What the AI does
-          </Link>
-          {' · '}
-          <Link component={RouterLink} to={PUBLIC.demoHow} data-testid="how-demo-works-link">
-            How the demo works
-          </Link>
-          {' · '}
-          <Link component={RouterLink} to={PUBLIC.privacy} data-testid="privacy-link">
-            Privacy
-          </Link>
-          {' · '}
-          <Link component={RouterLink} to={PUBLIC.clinicLogin} data-testid="demo-back-to-login">
-            Log in instead
-          </Link>
-        </Typography>
-      </Stack>
+      <Typography variant="body2" className="hint">
+        <Link component={RouterLink} to={PUBLIC.demoAi} data-testid="demo-ai-link">
+          What the AI does
+        </Link>
+        {' · '}
+        <Link component={RouterLink} to={PUBLIC.demoHow} data-testid="how-demo-works-link">
+          How the demo works
+        </Link>
+        {' · '}
+        <Link component={RouterLink} to={PUBLIC.privacy} data-testid="privacy-link">
+          Privacy
+        </Link>
+        {' · '}
+        <Link component={RouterLink} to={PUBLIC.clinicLogin} data-testid="demo-back-to-login">
+          Log in instead
+        </Link>
+      </Typography>
     </PublicPage>
   );
 }

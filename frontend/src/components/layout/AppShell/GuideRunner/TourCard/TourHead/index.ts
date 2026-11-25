@@ -1,0 +1,1 @@
+export { TourHead } from './TourHead';
