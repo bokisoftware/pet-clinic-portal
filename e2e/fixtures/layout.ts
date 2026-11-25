@@ -116,6 +116,12 @@ function scan(): LayoutFinding[] {
         });
     }
   }
+  const spotlight = document.querySelector('.tour-spotlight');
+  if (spotlight) {
+    const ring = spotlight.getBoundingClientRect();
+    const by = Math.max(-ring.left, -ring.top, ring.right - screen.width, ring.bottom - screen.height);
+    if (by > SLACK) findings.push({ kind: 'outside-screen', element: 'tour ring', container: 'screen', by });
+  }
   return findings;
 }
 

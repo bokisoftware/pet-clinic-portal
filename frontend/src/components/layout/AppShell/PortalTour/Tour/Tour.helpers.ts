@@ -41,6 +41,16 @@ export function dimBands(box: Box | null): Band[] {
   ];
 }
 
+export function sameBox(one: Box | null, other: Box | null): boolean {
+  if (one === null || other === null) return one === other;
+  return (
+    one.top === other.top &&
+    one.left === other.left &&
+    one.width === other.width &&
+    one.height === other.height
+  );
+}
+
 export function boxOf(element: Element | null): Box | null {
   if (!element) return null;
   const rect = element.getBoundingClientRect();

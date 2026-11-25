@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Box } from './Tour.types';
-import { FIND_ATTEMPTS, FIND_INTERVAL_MS } from './Tour.constants';
-import { boxOf } from './Tour.helpers';
+import { FIND_ATTEMPTS, FIND_INTERVAL_MS, SETTLED_FRAMES } from './Tour.constants';
+import { boxOf, sameBox } from './Tour.helpers';
 
 export function useTourTarget(selector: string | null | undefined) {
   const [anchor, setAnchor] = useState<Element | null>(null);
@@ -26,11 +26,33 @@ export function useTourTarget(selector: string | null | undefined) {
   useEffect(() => {
     if (!anchor) return;
     const follow = () => setBox(boxOf(anchor));
+    let frame = 0;
+    let still = 0;
+    let last = boxOf(anchor);
+    const settle = () => {
+      const now = boxOf(anchor);
+      if (sameBox(now, last)) still += 1;
+      else {
+        still = 0;
+        last = now;
+        setBox(now);
+      }
+      if (still < SETTLED_FRAMES) frame = window.requestAnimationFrame(settle);
+    };
+    const resettle = () => {
+      window.cancelAnimationFrame(frame);
+      still = 0;
+      frame = window.requestAnimationFrame(settle);
+    };
+    resettle();
     window.addEventListener('resize', follow);
     window.addEventListener('scroll', follow, true);
+    document.addEventListener('transitionend', resettle, true);
     return () => {
+      window.cancelAnimationFrame(frame);
       window.removeEventListener('resize', follow);
       window.removeEventListener('scroll', follow, true);
+      document.removeEventListener('transitionend', resettle, true);
     };
   }, [anchor]);
 
