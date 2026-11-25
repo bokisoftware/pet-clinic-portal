@@ -42,13 +42,13 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'insights',
-    title: 'Weight changes and likely no\u2011shows',
-    summary: "See a weight change flagged on Biscuit's chart and Pepper marked as a likely no\u2011show.",
+    title: 'Weight changes and likely no-shows',
+    summary: "See a weight change flagged on Biscuit's chart and Pepper marked as a likely no-show.",
     steps: [
       { key: 'insights.weight', label: "Look at Biscuit's weight chart", role: 'vet', path: 'patients' },
       {
         key: 'insights.noshow',
-        label: 'Find Pepper under likely no\u2011shows on Today',
+        label: 'Find Pepper under likely no-shows on Today',
         role: 'vet',
         path: 'today',
       },

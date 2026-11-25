@@ -2,10 +2,10 @@ import type { NewOwner } from '../../schema/owners.js';
 import { must, type Manifest } from '../manifest.js';
 
 const PHONES: Record<string, string> = {
-  miaWalker: '+49 30 23125 417',
-  samRiversNorth: '+49 30 23125 682',
-  noahReed: '+1 212 555 0148',
-  samRiversSouth: '+1 212 555 0172',
+  miaWalker: '+49 30 1234 5601',
+  samRiversNorth: '+49 30 1234 5602',
+  noahReed: '+1 212 555 0103',
+  samRiversSouth: '+1 212 555 0104',
 };
 
 export function ownerRows(manifest: Manifest): NewOwner[] {
