@@ -16,7 +16,6 @@ function demoConfig(): Config['demo'] {
     enabled: true,
     leaseMs: 2 * 60 * 60 * 1000,
     sessionsPerIpHour: 50,
-    replyDelayMs: 0,
     budgets: { sessionCalls: 2, ipDailyCalls: 50, dailyCalls: 1000, dailyUsd: 100 },
   };
 }
@@ -137,6 +136,8 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
     await app.deps.db.execute(
       sql`update demo_sandboxes set leased_until = now() - interval '1 second' where clinic_id = ${seedClinic('northPaws').id}`,
     );
+    expect((await start()).res.statusCode).toBe(503);
+    expect(await app.deps.services.demo.rebuildUsed()).toBe(1);
     const again = await start();
     expect(again.res.statusCode).toBe(201);
     expect(again.auth.user.clinicSlug).toBe(first.auth.user.clinicSlug);
@@ -182,10 +183,81 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
     expect(refresh.statusCode).toBe(401);
     expect((await start()).res.statusCode).toBe(503);
     await app.deps.db.execute(sql`update demo_sandboxes set leased_until = now() - interval '1 second'`);
+    expect(await app.deps.services.demo.rebuildUsed()).toBe(2);
     expect((await start()).auth.user.clinicSlug).toBe('north-paws');
     expect(
       (await app.inject({ method: 'GET', url: '/api/v1/me', headers: bearer(first.auth) })).statusCode,
     ).toBe(401);
+  });
+
+  it('rebuilds a used sandbox from the seed: what the visitor wrote is gone, what was seeded is back', async () => {
+    const counts = async () =>
+      (
+        await app.deps.db.execute<{ pets: number; messages: number; appointments: number; off: string }>(sql`
+          select
+            (select count(*)::int from pets where clinic_id = ${seedClinic('northPaws').id}) as pets,
+            (select count(*)::int from messages where clinic_id = ${seedClinic('northPaws').id}) as messages,
+            (select count(*)::int from appointments where clinic_id = ${seedClinic('northPaws').id}) as appointments,
+            (select ai_off::text from clinics where id = ${seedClinic('northPaws').id}) as off`)
+      ).rows[0];
+    await app.deps.db.execute(sql`update demo_sandboxes set dirty = true`);
+    expect(await app.deps.services.demo.rebuildUsed()).toBe(2);
+    const before = await counts();
+    const { auth } = await start();
+    const owner = (
+      await app.inject({
+        method: 'POST',
+        url: '/api/v1/demo/switch',
+        headers: bearer(auth),
+        payload: { role: 'owner' },
+      })
+    ).json<Auth>();
+    const wrote = await app.inject({
+      method: 'POST',
+      url: '/api/v1/conversations',
+      headers: bearer(owner),
+      payload: { subject: 'From a visitor', body: 'Only this visitor should ever see this.' },
+    });
+    expect(wrote.statusCode).toBe(201);
+    await app.deps.db.execute(
+      sql`update clinics set ai_off = '["visit_notes"]'::jsonb where id = ${seedClinic('northPaws').id}`,
+    );
+    expect((await counts())?.messages).toBe((before?.messages ?? 0) + 1);
+
+    expect(await app.deps.services.demo.rebuildUsed()).toBe(0);
+    await app.inject({ method: 'POST', url: '/api/v1/demo/end', headers: bearer(auth) });
+    await app.deps.db.execute(sql`update demo_sandboxes set leased_until = now() - interval '1 second'`);
+    expect(await app.deps.services.demo.rebuildUsed()).toBe(1);
+
+    expect(await counts()).toEqual({ ...before, off: '[]' });
+    const left = await app.deps.db.execute(
+      sql`select 1 from conversations where subject = 'From a visitor'`,
+    );
+    expect(left.rows).toHaveLength(0);
+    const [sandbox] = (
+      await app.deps.db.execute<{ dirty: boolean; session_id: string | null }>(
+        sql`select dirty, session_id from demo_sandboxes where clinic_id = ${seedClinic('northPaws').id}`,
+      )
+    ).rows;
+    expect(sandbox).toEqual({ dirty: false, session_id: null });
+  });
+
+  it('keeps a session alive on real requests but not on background polling', async () => {
+    const { auth } = await start();
+    const expiry = async () =>
+      (
+        await app.deps.db.execute<{ at: string }>(
+          sql`select expires_at::text as at from demo_sessions order by created_at desc limit 1`,
+        )
+      ).rows[0]?.at;
+    await app.deps.db.execute(sql`update demo_sessions set expires_at = now() + interval '1 minute'`);
+    app.deps.services.demo['liveChecks'].clear();
+    const short = await expiry();
+    await app.inject({ method: 'GET', url: '/api/v1/demo/session', headers: bearer(auth) });
+    await app.inject({ method: 'GET', url: '/api/v1/notifications/unread-count', headers: bearer(auth) });
+    expect(await expiry()).toBe(short);
+    await app.inject({ method: 'GET', url: '/api/v1/me', headers: bearer(auth) });
+    expect(await expiry()).not.toBe(short);
   });
 
   it('refreshes a live demo session with the demo flag kept', async () => {
@@ -332,40 +404,6 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
     expect(session.json()).toMatchObject({ aiCallsLeft: 0, aiExhausted: true });
   });
 
-  it('answers an owner message in the sandbox with a reply from its vet after a delay', async () => {
-    const { auth } = await start();
-    const owner = (
-      await app.inject({
-        method: 'POST',
-        url: '/api/v1/demo/switch',
-        headers: bearer(auth),
-        payload: { role: 'owner' },
-      })
-    ).json<Auth>();
-    const thread = '00000000-0000-4000-8000-000900000001';
-    const sent = await app.inject({
-      method: 'POST',
-      url: `/api/v1/conversations/${thread}/messages`,
-      headers: bearer(owner),
-      payload: { body: 'Is it fine to give Max his drops after dinner?' },
-    });
-    expect(sent.statusCode).toBe(201);
-    let fromClinic = 0;
-    for (let attempt = 0; attempt < 50 && fromClinic === 0; attempt++) {
-      await new Promise((resolve) => setTimeout(resolve, 100));
-      const detail = await app.inject({
-        method: 'GET',
-        url: `/api/v1/conversations/${thread}`,
-        headers: bearer(owner),
-      });
-      const messages = detail.json<{ messages: { author: { fromClinic: boolean }; body: string }[] }>()
-        .messages;
-      const last = messages.at(-1);
-      fromClinic = last?.author.fromClinic === true && last.body.length > 0 ? 1 : 0;
-    }
-    expect(fromClinic).toBe(1);
-  });
-
   it('ticks scenario steps off from the sandbox data', async () => {
     const { auth } = await start();
     const before = await app.inject({ method: 'GET', url: '/api/v1/demo/scenarios', headers: bearer(auth) });
@@ -390,60 +428,6 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
     });
     const after = await app.inject({ method: 'GET', url: '/api/v1/demo/scenarios', headers: bearer(owner) });
     expect(after.json()).toMatchObject({ 'messages.owner': true });
-  });
-  it('lists only the visitor sandbox outbox events, newest first, without payload text', async () => {
-    const north = (await start()).auth;
-    const south = (await start()).auth;
-    const traceId = '4bf92f3577b34da6a3ce929d0e0e4736';
-    const enqueue = (clinicKey: 'northPaws' | 'southTails', type: string, comment = '') =>
-      app.deps.db.execute(
-        sql.raw(
-          `select petportal_enqueue_event('petportal.test', '${type}', 'subject', now(), ` +
-            `jsonb_build_object('clinicId', '${seedClinic(clinicKey).id}', 'note', 'Private note text')) ${comment}`,
-        ),
-      );
-    await enqueue('northPaws', 'petportal.test.north_published.v1');
-    await app.deps.db.execute(
-      sql`update outbox_events set published_at = now() where envelope ->> 'type' = 'petportal.test.north_published.v1'`,
-    );
-    await enqueue(
-      'northPaws',
-      'petportal.test.north_pending.v1',
-      `/*traceparent='00-${traceId}-00f067aa0ba902b7-01'*/`,
-    );
-    await enqueue('southTails', 'petportal.test.south.v1');
-
-    type Events = { items: { type: string; topic: string; status: string; traceId: string | null }[] };
-    const list = async (auth: Auth) => {
-      const res = await app.inject({ method: 'GET', url: '/api/v1/demo/events', headers: bearer(auth) });
-      expect(res.statusCode).toBe(200);
-      expect(res.body).not.toContain('Private note text');
-      return res.json<Events>().items;
-    };
-    const northItems = await list(north);
-    expect(northItems.slice(0, 2)).toEqual([
-      expect.objectContaining({ type: 'petportal.test.north_pending.v1', status: 'pending', traceId }),
-      expect.objectContaining({
-        type: 'petportal.test.north_published.v1',
-        topic: 'petportal.test',
-        status: 'published',
-        traceId: null,
-      }),
-    ]);
-    expect(northItems.map((item) => item.type)).not.toContain('petportal.test.south.v1');
-    const southItems = await list(south);
-    expect(southItems[0]?.type).toBe('petportal.test.south.v1');
-    expect(southItems.map((item) => item.type).filter((type) => type.includes('north'))).toEqual([]);
-
-    const staff = await app.inject({
-      method: 'GET',
-      url: '/api/v1/demo/events',
-      headers: {
-        authorization: `Bearer ${app.deps.tokens.signAccess({ sub: seedUser('benCarter').id, role: 'vet', clinicId: seedClinic('northPaws').id })}`,
-      },
-    });
-    expect(staff.statusCode).toBe(403);
-    expect((await app.inject({ method: 'GET', url: '/api/v1/demo/events' })).statusCode).toBe(401);
   });
 });
 

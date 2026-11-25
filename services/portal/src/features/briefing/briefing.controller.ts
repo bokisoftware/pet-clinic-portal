@@ -1,3 +1,4 @@
+import '../../common/ai/features.js';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { requireRole } from '../../common/auth/auth.js';
 import { BriefingQuery, BriefingResponse } from './briefing.schema.js';
@@ -10,6 +11,7 @@ export function briefingController(service: BriefingService): FastifyPluginAsync
       '/clinics/:id/briefing',
       {
         preHandler: requireRole('admin'),
+        config: { ai: 'briefing' },
         schema: {
           operationId: 'getClinicBriefing',
           tags: ['admin'],

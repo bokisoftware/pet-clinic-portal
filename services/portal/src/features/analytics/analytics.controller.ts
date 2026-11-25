@@ -1,3 +1,4 @@
+import '../../common/ai/features.js';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { requireRole } from '../../common/auth/auth.js';
 import { AnalyticsQuery, DashboardResponse, InsightsQuery, InsightsResponse } from './analytics.schema.js';
@@ -28,6 +29,7 @@ export function analyticsController(service: AnalyticsService): FastifyPluginAsy
       '/insights',
       {
         preHandler: requireRole('admin'),
+        config: { ai: 'analytics_insights' },
         schema: {
           operationId: 'getAnalyticsInsights',
           tags: ['admin'],

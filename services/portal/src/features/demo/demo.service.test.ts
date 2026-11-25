@@ -4,8 +4,7 @@ import { FakeDemoRepository } from '../../../test/fakes/demo.repository.js';
 import type { DemoConfig } from '../../common/config.js';
 import { BusyError, ForbiddenError, RateLimitError, UnauthorizedError } from '../../common/http/errors.js';
 import type { HumanCheck } from './turnstile.js';
-import type { OutboxSummary } from '../platform-events/outbox.repository.js';
-import { DemoService, nextReset, SANDBOX_EVENTS_LIMIT } from './demo.service.js';
+import { DemoService, nextReset } from './demo.service.js';
 
 const LEASE_MS = 2 * 60 * 60 * 1000;
 const config: DemoConfig = {
@@ -14,7 +13,6 @@ const config: DemoConfig = {
   sessionsPerIpHour: 2,
   ipSalt: 'salt',
   trustCfIp: false,
-  replyDelayMs: 0,
   budgets: { sessionCalls: 5, ipDailyCalls: 10, dailyCalls: 100, dailyUsd: 1 },
   turnstileSiteKey: '',
   turnstileSecret: '',
@@ -33,14 +31,24 @@ describe('DemoService', () => {
   let clock: FakeClock;
   let human: ScriptedHumanCheck;
   let service: DemoService;
+  let rebuilt: string[];
 
   beforeEach(() => {
+    rebuilt = [];
     repo = new FakeDemoRepository();
     repo.addSandbox('clinic-a', 'vet-a', 'owner-a');
     repo.addSandbox('clinic-b', 'vet-b', 'owner-b');
     clock = new FakeClock(new Date('2026-11-01T10:00:00.000Z'));
     human = new ScriptedHumanCheck();
-    service = new DemoService({ repo, config, human, clock });
+    service = new DemoService({
+      repo,
+      config,
+      human,
+      clock,
+      rebuild: async (clinicId) => {
+        rebuilt.push(clinicId);
+      },
+    });
   });
 
   it('leases a free sandbox and signs the visitor in as its vet', async () => {
@@ -87,9 +95,18 @@ describe('DemoService', () => {
     const first = await service.start('ip', 'g1', 't');
     await service.start('ip', 'g2', 't');
     clock.advance(LEASE_MS + 1);
+    await expect(service.start('ip', 'g3', 't')).rejects.toBeInstanceOf(BusyError);
+    expect(await service.rebuildUsed()).toBe(2);
+    expect(rebuilt).toEqual(['clinic-a', 'clinic-b']);
     const next = await service.start('ip', 'g3', 't');
     expect(next.userId).toBe('vet-a');
     await expect(service.info(first.sessionId)).rejects.toBeInstanceOf(UnauthorizedError);
+  });
+
+  it('never rebuilds a clinic that is still in use', async () => {
+    await service.start('ip', 'g1', 't');
+    expect(await service.rebuildUsed()).toBe(0);
+    expect(rebuilt).toEqual([]);
   });
 
   describe('while old access tokens can still be used', () => {
@@ -105,6 +122,7 @@ describe('DemoService', () => {
         human,
         clock,
         ending: { holdMs: HOLD_MS, sockets: { disconnectDemo: (sessionId) => ended.push(sessionId) } },
+        rebuild: async () => undefined,
       });
     });
 
@@ -119,6 +137,7 @@ describe('DemoService', () => {
       clock.advance(HOLD_MS - 1000);
       await expect(held.start('ip', 'g3', 't')).rejects.toBeInstanceOf(BusyError);
       clock.advance(2000);
+      await held.rebuildUsed();
       expect((await held.start('ip', 'g3', 't')).userId).toBe('vet-a');
     });
 
@@ -131,6 +150,7 @@ describe('DemoService', () => {
       expect(ended).toEqual([first.sessionId]);
       await expect(held.start('ip', 'g3', 't')).rejects.toBeInstanceOf(BusyError);
       clock.advance(HOLD_MS);
+      await held.rebuildUsed();
       expect((await held.start('ip', 'g3', 't')).userId).toBe('vet-a');
       expect(await held.isLive(first.sessionId)).toBe(false);
     });
@@ -230,43 +250,5 @@ describe('DemoService', () => {
       'visit.invoiced': true,
       'visit.paid': true,
     });
-  });
-  it('lists the outbox events of the session sandbox only, with delivery state and trace id', async () => {
-    const asked: { clinicId: string; limit: number }[] = [];
-    const at = new Date('2026-11-01T09:00:00.000Z');
-    const row = (id: string, over: Partial<OutboxSummary>): OutboxSummary => ({
-      id,
-      type: 'petportal.pet.updated.v1',
-      topic: 'petportal.pets',
-      createdAt: at,
-      publishedAt: null,
-      deadAt: null,
-      traceparent: null,
-      ...over,
-    });
-    const outbox = {
-      recentForClinic: async (clinicId: string, limit: number) => {
-        asked.push({ clinicId, limit });
-        return [
-          row('e1', {
-            publishedAt: at,
-            traceparent: '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01',
-          }),
-          row('e2', {}),
-          row('e3', { deadAt: at, traceparent: 'garbage' }),
-        ];
-      },
-    };
-    const withEvents = new DemoService({ repo, config, human, clock, outbox });
-    const started = await withEvents.start('ip', 'g', 't');
-    const events = await withEvents.events(started.sessionId);
-    expect(asked).toEqual([{ clinicId: 'clinic-a', limit: SANDBOX_EVENTS_LIMIT }]);
-    expect(events.map((event) => [event.id, event.status, event.traceId])).toEqual([
-      ['e1', 'published', '4bf92f3577b34da6a3ce929d0e0e4736'],
-      ['e2', 'pending', null],
-      ['e3', 'failed', null],
-    ]);
-    clock.advance(LEASE_MS + 1);
-    await expect(withEvents.events(started.sessionId)).rejects.toBeInstanceOf(UnauthorizedError);
   });
 });

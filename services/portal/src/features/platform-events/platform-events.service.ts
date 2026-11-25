@@ -142,6 +142,8 @@ export class PlatformEventsService {
     if (!matches(WeightAnomaly, data)) return 'invalid';
     const pet = await this.ownedPet(data.clinicId, data.petId, data.ownerUserId);
     if (!pet) return 'ignored';
+    const clinic = await this.deps.clinics.findById(data.clinicId);
+    if (clinic?.aiOff.includes('weight_alerts')) return 'ignored';
     const direction = data.deltaPct > 0 ? 'above' : 'below';
     return {
       clinicId: data.clinicId,
@@ -158,7 +160,7 @@ export class PlatformEventsService {
     const appointment = await this.deps.appointments.findById(data.clinicId, data.appointmentId);
     if (!appointment || appointment.vetUserId !== data.vetUserId) return 'ignored';
     const clinic = await this.deps.clinics.findById(data.clinicId);
-    if (!clinic) return 'ignored';
+    if (!clinic || clinic.aiOff.includes('no_show_risk')) return 'ignored';
     return {
       clinicId: data.clinicId,
       recipientUserId: data.vetUserId,

@@ -1,4 +1,15 @@
-import { date, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  date,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { idColumn } from './_shared.js';
 import { clinics } from './clinics.js';
 import { users } from './users.js';
@@ -22,6 +33,7 @@ export const demoSandboxes = pgTable(
     sessionId: uuid('session_id'),
     leasedUntil: timestamp('leased_until', { withTimezone: true }),
     lastLeasedAt: timestamp('last_leased_at', { withTimezone: true }),
+    dirty: boolean('dirty').notNull().default(false),
   },
   (table) => [index('demo_sandboxes_last_leased_idx').on(table.lastLeasedAt)],
 );

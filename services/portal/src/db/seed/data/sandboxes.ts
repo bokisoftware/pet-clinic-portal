@@ -11,6 +11,7 @@ export function sandboxPoolRows(data: SandboxData): DemoSandbox[] {
     sessionId: null,
     leasedUntil: null,
     lastLeasedAt: null,
+    dirty: false,
   }));
 }
 

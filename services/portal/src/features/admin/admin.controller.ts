@@ -1,3 +1,4 @@
+import '../../common/ai/features.js';
 import type { Static } from '@sinclair/typebox';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { Value } from '@sinclair/typebox/value';
@@ -91,6 +92,7 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
       '/knowledge/draft',
       {
         preHandler: requireRole('admin'),
+        config: { ai: 'article_drafts' },
         schema: {
           operationId: 'draftKnowledgeArticle',
           tags: ['admin'],
@@ -109,6 +111,7 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
       '/ask',
       {
         preHandler: requireRole('admin'),
+        config: { ai: 'data_questions' },
         schema: {
           operationId: 'askClinicData',
           tags: ['admin'],

@@ -97,7 +97,8 @@ export class AppointmentsService {
       status: byStaff ? 'confirmed' : 'requested',
       reason: booking.reason,
     });
-    await this.triageBooking(clinicId, created.id, booking);
+    if (!booking.clinic.aiOff.includes('booking_triage'))
+      await this.triageBooking(clinicId, created.id, booking);
     const view = await this.view(clinicId, created.id);
     await this.notifyBooked(view, booking, byStaff ? actor.sub : null);
     return view;

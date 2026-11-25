@@ -4,7 +4,6 @@ import { USER_ROLES } from '../../common/vocabulary.js';
 import { TUTORIAL_STATES, type UserRole } from '../../common/vocabulary.js';
 
 export const DEMO_ROLES = ['vet', 'owner', 'admin'] as const satisfies readonly UserRole[];
-export const SANDBOX_EVENT_STATUSES = ['published', 'pending', 'failed'] as const;
 export const DemoConfigResponse = Type.Object(
   {
     enabled: Type.Boolean(),
@@ -58,20 +57,3 @@ export const SaveTutorialBody = Type.Object(
 export const ScenarioProgressResponse = Type.Record(Type.String(), Type.Boolean(), {
   title: 'ScenarioProgress',
 });
-
-export const SandboxEvent = Type.Object(
-  {
-    id: Type.String({ format: 'uuid' }),
-    type: Type.String(),
-    topic: Type.String(),
-    createdAt: DateTimeOut,
-    status: StringEnum(SANDBOX_EVENT_STATUSES, { title: 'SandboxEventStatus' }),
-    traceId: Nullable(Type.String()),
-  },
-  { title: 'SandboxEvent' },
-);
-
-export const SandboxEventsResponse = Type.Object(
-  { items: Type.Array(SandboxEvent) },
-  { title: 'SandboxEventList' },
-);

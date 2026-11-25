@@ -16,7 +16,12 @@ import { clinics } from './clinics.js';
 import { USER_ROLES, type DateOrder, type HourCycle } from '../../common/vocabulary.js';
 
 export type { DateOrder, HourCycle, UserRole } from '../../common/vocabulary.js';
-export type UserPreferences = { timeZone?: string; dateOrder?: DateOrder; hourCycle?: HourCycle };
+export type UserPreferences = {
+  timeZone?: string;
+  dateOrder?: DateOrder;
+  hourCycle?: HourCycle;
+  aiOff?: string[];
+};
 
 export const userRole = pgEnum('user_role', USER_ROLES);
 

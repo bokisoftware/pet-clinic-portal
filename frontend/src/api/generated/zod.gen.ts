@@ -24,6 +24,46 @@ export const zAdministrator = z.object({
     clinicId: z.uuid().nullable()
 });
 
+/**
+ * One AI feature that can be switched on or off
+ */
+export const zAiFeature = z.enum([
+    'visit_notes',
+    'records_import',
+    'patient_summary',
+    'reply_drafts',
+    'message_triage',
+    'booking_triage',
+    'home_care',
+    'campaign_drafts',
+    'no_show_risk',
+    'weight_alerts',
+    'assistant',
+    'record_explanations',
+    'visit_prep',
+    'quick_replies',
+    'briefing',
+    'analytics_insights',
+    'data_questions',
+    'article_drafts'
+]);
+
+export const zAiFeatureSetting = z.object({
+    key: zAiFeature,
+    on: z.boolean()
+});
+
+/**
+ * clinic: one setting for every vet of the clinic; personal: only this account
+ */
+export const zAiSettingsScope = z.enum(['clinic', 'personal']);
+
+export const zAiSettings = z.object({
+    scope: zAiSettingsScope,
+    canChange: z.boolean(),
+    features: z.array(zAiFeatureSetting)
+});
+
 export const zAllergySeverity = z.enum([
     'mild',
     'moderate',
@@ -825,25 +865,6 @@ export const zMe = z.object({
     demo: z.boolean()
 });
 
-export const zSandboxEventStatus = z.enum([
-    'published',
-    'pending',
-    'failed'
-]);
-
-export const zSandboxEvent = z.object({
-    id: z.uuid(),
-    type: z.string(),
-    topic: z.string(),
-    createdAt: z.iso.datetime(),
-    status: zSandboxEventStatus,
-    traceId: z.string().nullable()
-});
-
-export const zSandboxEventList = z.object({
-    items: z.array(zSandboxEvent)
-});
-
 export const zScenarioProgress = z.record(z.string(), z.boolean());
 
 export const zSendMessageBody = z.object({
@@ -1006,6 +1027,10 @@ export const zUnreadConversationCount = z.object({
 
 export const zUnreadNotificationCount = z.object({
     count: z.int().gte(0)
+});
+
+export const zUpdateAiSettingsBody = z.object({
+    off: z.array(zAiFeature).max(18)
 });
 
 export const zUpdateClinicBody = z.object({
@@ -2250,11 +2275,6 @@ export const zGetDemoSessionResponse = zDemoSession;
  */
 export const zGetDemoScenarioProgressResponse = zScenarioProgress;
 
-/**
- * Default Response
- */
-export const zListDemoEventsResponse = zSandboxEventList;
-
 export const zSaveDemoTutorialBody2 = zSaveDemoTutorialBody;
 
 export const zSaveDemoTutorialPath = z.object({
@@ -2934,6 +2954,18 @@ export const zMarkNotificationReadPath = z.object({
  * Default Response
  */
 export const zMarkNotificationReadResponse = zNotification;
+
+/**
+ * Default Response
+ */
+export const zGetAiSettingsResponse = zAiSettings;
+
+export const zUpdateAiSettingsBody2 = zUpdateAiSettingsBody;
+
+/**
+ * Default Response
+ */
+export const zUpdateAiSettingsResponse = zAiSettings;
 
 /**
  * Default Response

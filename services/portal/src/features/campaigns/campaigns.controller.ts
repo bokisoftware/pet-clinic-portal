@@ -1,3 +1,4 @@
+import '../../common/ai/features.js';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { requireRole } from '../../common/auth/auth.js';
 import { CampaignDraftBody, CampaignDraftResponse } from './campaigns.schema.js';
@@ -10,6 +11,7 @@ export function campaignsController(service: CampaignsService): FastifyPluginAsy
       '/draft',
       {
         preHandler: requireRole('admin', 'vet'),
+        config: { ai: 'campaign_drafts' },
         schema: {
           operationId: 'draftCampaign',
           tags: ['campaigns'],

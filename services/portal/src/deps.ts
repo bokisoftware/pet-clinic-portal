@@ -54,6 +54,7 @@ import {
 import { RecordsRepository, type RecordsRepo } from './features/records/records.repository.js';
 import { UsersRepository, type UsersRepo } from './features/auth/users.repository.js';
 import { type SchedulerDeps } from './jobs/scheduler.js';
+import { rebuildSandbox } from './db/seed/rebuild.js';
 import { AdminService } from './features/admin/admin.service.js';
 import { AnalyticsService } from './features/analytics/analytics.service.js';
 import { AdministratorsService } from './features/administrators/administrators.service.js';
@@ -66,9 +67,10 @@ import { BriefingService } from './features/briefing/briefing.service.js';
 import { CampaignsService } from './features/campaigns/campaigns.service.js';
 import { ClientsService } from './features/clients/clients.service.js';
 import { ClinicsService } from './features/clinics/clinics.service.js';
+import { AiSettingsService } from './features/ai-settings/ai-settings.service.js';
 import { DemoService } from './features/demo/demo.service.js';
 import { MedicationsService } from './features/medications/medications.service.js';
-import { MessagingService, type DemoReplies } from './features/messaging/messaging.service.js';
+import { MessagingService } from './features/messaging/messaging.service.js';
 import { NotificationsService } from './features/notifications/notifications.service.js';
 import { PetPhotosService } from './features/pets/pet-photos.service.js';
 import { PetsService } from './features/pets/pets.service.js';
@@ -100,6 +102,7 @@ export type Repos = {
 
 export type Services = {
   demo: DemoService;
+  aiSettings: AiSettingsService;
   aiBudget: AiBudgetService;
   auth: AuthService;
   clinics: ClinicsService;
@@ -214,16 +217,6 @@ function serviceClients(config: Config, tokens: TokenService, overrides: DepOver
   };
 }
 
-function demoRepliesOf(config: Config): DemoReplies | null {
-  if (!config.demo.enabled) return null;
-  return {
-    delayMs: config.demo.replyDelayMs,
-    schedule: (run, delayMs) => {
-      setTimeout(run, delayMs).unref();
-    },
-  };
-}
-
 type ServiceParts = {
   config: Config;
   repos: Repos;
@@ -233,6 +226,7 @@ type ServiceParts = {
   tokens: TokenService;
   aiBudget: AiBudgetService;
   clients: ReturnType<typeof serviceClients>;
+  db: Db;
 };
 
 const TOKEN_LEEWAY_MS = MINUTE_MS;
@@ -246,6 +240,7 @@ function createServices({
   tokens,
   aiBudget,
   clients,
+  db,
 }: ServiceParts): Services {
   const log = (name: string) => createLogger(config, name);
   const notifications = new NotificationsService(repos.notifications, publisher, clock, log('notifications'));
@@ -259,15 +254,17 @@ function createServices({
       : new NoHumanCheck(),
     clock,
     invoices,
-    outbox: repos.outbox,
     ending: {
       holdMs: config.demo.releaseHoldMs ?? parseDuration(config.jwt.accessTtl) + TOKEN_LEEWAY_MS,
       sockets: publisher,
     },
+    rebuild: (clinicId, now) => rebuildSandbox(db, clinicId, now),
   });
+  const aiSettings = new AiSettingsService({ users: repos.users, clinics: repos.clinics });
   return {
     demo,
     aiBudget,
+    aiSettings,
     auth: new AuthService({ ...shared, tokens, options: { demoSessions: demo } }),
     clinics: new ClinicsService(shared),
     clients: new ClientsService(repos.owners, repos.users, repos.clinics, clock),
@@ -276,7 +273,6 @@ function createServices({
     messaging: new MessagingService({
       ...shared,
       publisher,
-      demoReplies: demoRepliesOf(config),
       log: log('messaging'),
     }),
     pets: new PetsService(repos.pets, repos.owners, repos.appointments, clock),
@@ -315,7 +311,17 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
     ...(overrides.provider ? { given: overrides.provider } : {}),
   });
   const clients = serviceClients(config, tokens, overrides);
-  const services = createServices({ config, repos, clock, publisher, provider, tokens, aiBudget, clients });
+  const services = createServices({
+    config,
+    repos,
+    clock,
+    publisher,
+    provider,
+    tokens,
+    aiBudget,
+    clients,
+    db,
+  });
   return { db, closeDb: close, clock, publisher, provider, tokens, repos, services };
 }
 
@@ -327,5 +333,6 @@ export function schedulerDeps(deps: Deps): SchedulerDeps {
     rateLimits: deps.repos.rateLimits,
     notifications: deps.services.notifications,
     clock: deps.clock,
+    sandboxes: deps.services.demo,
   };
 }

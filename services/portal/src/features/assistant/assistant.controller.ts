@@ -1,3 +1,4 @@
+import '../../common/ai/features.js';
 import type { Static } from '@sinclair/typebox';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { requireRole } from '../../common/auth/auth.js';
@@ -44,6 +45,7 @@ export function assistantController(service: AssistantService): FastifyPluginAsy
       '/pets/:id/assistant',
       {
         preHandler: requireRole('owner'),
+        config: { ai: 'assistant' },
         schema: {
           operationId: 'askAssistant',
           tags: ['assistant'],

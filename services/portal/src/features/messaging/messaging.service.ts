@@ -41,9 +41,7 @@ export type ConversationDetail = {
 };
 export type ImageUpload = { data: Buffer };
 export type AttachmentFile = { contentType: string; byteSize: number; data: Buffer };
-export type DemoReplies = { delayMs: number; schedule: (run: () => void, delayMs: number) => void };
 
-const SCRIPTED_REPLY = "Thanks, I've read it. I'll reply properly today.";
 export type StartConversationInput = Static<typeof StartConversationBody>;
 export type ConversationPatch = Static<typeof UpdateConversationBody>;
 export type InboxFilters = { status?: ConversationStatus; mine?: boolean; unread?: boolean };
@@ -71,19 +69,16 @@ export type MessagingDeps = {
   publisher: NotificationPublisher;
   provider: ModelProvider;
   clock: Clock;
-  demoReplies?: DemoReplies | null;
   log?: WarnLogger;
 };
 
 export class MessagingService {
-  private readonly demoReplies: DemoReplies | null;
   private readonly log: WarnLogger;
   private readonly agent: ReplyAgent;
   private readonly triageAgent: InboxTriageAgent;
   private readonly quickRepliesAgent: QuickRepliesAgent;
 
   constructor(private readonly deps: MessagingDeps) {
-    this.demoReplies = deps.demoReplies ?? null;
     this.log = deps.log ?? silentLogger;
     this.agent = new ReplyAgent(deps.provider);
     this.triageAgent = new InboxTriageAgent(deps.provider);
@@ -149,7 +144,6 @@ export class MessagingService {
     const detail = await this.get(actor, created.id);
     await this.announce(scope.clinicId, detail.conversation, actor, body);
     this.scheduleTriage(actor, detail.conversation);
-    this.scheduleDemoReply(actor, detail.conversation);
     return detail;
   }
 
@@ -169,7 +163,6 @@ export class MessagingService {
     await this.deps.conversations.markRead(id, actor.sub, now);
     await this.announce(scope.clinicId, conversation, actor, text);
     this.scheduleTriage(actor, conversation);
-    this.scheduleDemoReply(actor, conversation);
     return this.deps.conversations.messages(scope.clinicId, id);
   }
 
@@ -211,9 +204,15 @@ export class MessagingService {
 
   private scheduleTriage(author: Actor, conversation: ConversationView): void {
     if (author.role !== 'owner') return;
-    void this.triage(conversation).catch((error: unknown) =>
+    void this.triageIfOn(conversation).catch((error: unknown) =>
       this.log.warn({ err: errorMessage(error) }, 'inbox triage failed'),
     );
+  }
+
+  private async triageIfOn(conversation: ConversationView): Promise<void> {
+    const clinic = await this.deps.clinics.findById(conversation.conversation.clinicId);
+    if (clinic?.aiOff.includes('message_triage')) return;
+    await this.triage(conversation);
   }
 
   private async triage(conversation: ConversationView): Promise<void> {
@@ -230,32 +229,6 @@ export class MessagingService {
     const { conversation, messages } = await this.get(actor, id);
     const context = await this.threadContext(conversation, messages.slice(-TRIAGE_MESSAGES), TRIAGE_RECORDS);
     return this.quickRepliesAgent.run({ viewer: actor.role === 'owner' ? 'owner' : 'vet', ...context });
-  }
-
-  private scheduleDemoReply(author: Actor, conversation: ConversationView): void {
-    if (!this.demoReplies || author.role !== 'owner' || !author.demo) return;
-    const replies = this.demoReplies;
-    replies.schedule(() => {
-      void this.demoReply(conversation).catch((error: unknown) =>
-        this.log.warn({ err: errorMessage(error) }, 'demo reply failed'),
-      );
-    }, replies.delayMs);
-  }
-
-  private async demoReply(conversation: ConversationView): Promise<void> {
-    const clinicId = conversation.conversation.clinicId;
-    const vetId =
-      conversation.conversation.assignedVetUserId ?? (await this.deps.users.listActiveVets(clinicId))[0]?.id;
-    if (!vetId) return;
-    const vet: Actor = { sub: vetId, role: 'vet', clinicId };
-    let text = '';
-    try {
-      text = (await this.draftReply(vet, conversation.conversation.id)).trim();
-    } catch (error) {
-      this.log.warn({ err: errorMessage(error) }, 'demo reply fell back to the scripted text');
-      text = '';
-    }
-    await this.reply(vet, conversation.conversation.id, text || SCRIPTED_REPLY);
   }
 
   async markRead(actor: Actor, id: string): Promise<void> {

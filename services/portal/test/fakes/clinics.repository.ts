@@ -14,6 +14,7 @@ export function materializeClinic(row: NewClinic): Clinic {
     timezone: row.timezone,
     openingHours: row.openingHours,
     isActive: row.isActive ?? true,
+    aiOff: row.aiOff ?? [],
     createdAt: row.createdAt ?? base.createdAt,
     updatedAt: row.updatedAt ?? base.updatedAt,
   };

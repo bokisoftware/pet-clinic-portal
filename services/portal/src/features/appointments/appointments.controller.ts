@@ -1,3 +1,4 @@
+import '../../common/ai/features.js';
 import type { Static } from '@sinclair/typebox';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { requireAuth, requireRole } from '../../common/auth/auth.js';
@@ -76,6 +77,7 @@ export function appointmentsController(
       '/:id/synopsis',
       {
         preHandler: requireRole('vet'),
+        config: { ai: 'patient_summary' },
         schema: {
           operationId: 'getAppointmentSynopsis',
           tags: ['appointments'],
@@ -93,6 +95,7 @@ export function appointmentsController(
       '/:id/home-care/draft',
       {
         preHandler: requireRole('vet'),
+        config: { ai: 'home_care' },
         schema: {
           operationId: 'draftHomeCare',
           tags: ['appointments'],
@@ -110,6 +113,7 @@ export function appointmentsController(
       '/:id/prep',
       {
         preHandler: requireRole('owner', 'vet'),
+        config: { ai: { owner: 'visit_prep' } },
         schema: {
           operationId: 'getAppointmentPrep',
           tags: ['appointments'],

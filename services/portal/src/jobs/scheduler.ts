@@ -18,6 +18,7 @@ export type SchedulerDeps = {
   rateLimits: RateLimitsRepo;
   notifications: NotificationsService;
   clock: Clock;
+  sandboxes?: { rebuildUsed(): Promise<number> };
 };
 
 export type JobLogger = Pick<Logger, 'info' | 'error'>;
@@ -27,6 +28,7 @@ export const JOB_NAMES = [
   'appointment-reminders',
   'event-retention',
   'rate-limit-retention',
+  'sandbox-rebuild',
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
@@ -38,6 +40,7 @@ export const JOB_SCHEDULES: Record<JobName, string> = {
   'appointment-reminders': '*/15 * * * *',
   'event-retention': '30 3 * * *',
   'rate-limit-retention': '*/10 * * * *',
+  'sandbox-rebuild': '* * * * *',
 };
 
 export async function runJob(name: JobName, deps: SchedulerDeps, config: Config) {
@@ -52,6 +55,10 @@ export async function runJob(name: JobName, deps: SchedulerDeps, config: Config)
       new Date(deps.clock.now().getTime() - RATE_LIMIT_RETENTION_MS),
     );
     return { created: 0, candidates: removed };
+  }
+  if (name === 'sandbox-rebuild') {
+    const rebuilt = (await deps.sandboxes?.rebuildUsed()) ?? 0;
+    return { created: rebuilt, candidates: rebuilt };
   }
   if (name === 'vaccination-reminders') {
     return runVaccinationReminders({

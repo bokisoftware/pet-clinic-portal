@@ -37,6 +37,59 @@ export type Administrator = {
     clinicId: string | null;
 };
 
+/**
+ * One AI feature that can be switched on or off
+ */
+export const AiFeature = {
+    VISIT_NOTES: 'visit_notes',
+    RECORDS_IMPORT: 'records_import',
+    PATIENT_SUMMARY: 'patient_summary',
+    REPLY_DRAFTS: 'reply_drafts',
+    MESSAGE_TRIAGE: 'message_triage',
+    BOOKING_TRIAGE: 'booking_triage',
+    HOME_CARE: 'home_care',
+    CAMPAIGN_DRAFTS: 'campaign_drafts',
+    NO_SHOW_RISK: 'no_show_risk',
+    WEIGHT_ALERTS: 'weight_alerts',
+    ASSISTANT: 'assistant',
+    RECORD_EXPLANATIONS: 'record_explanations',
+    VISIT_PREP: 'visit_prep',
+    QUICK_REPLIES: 'quick_replies',
+    BRIEFING: 'briefing',
+    ANALYTICS_INSIGHTS: 'analytics_insights',
+    DATA_QUESTIONS: 'data_questions',
+    ARTICLE_DRAFTS: 'article_drafts'
+} as const;
+
+/**
+ * One AI feature that can be switched on or off
+ */
+export type AiFeature = typeof AiFeature[keyof typeof AiFeature];
+
+export type AiFeatureSetting = {
+    key: AiFeature;
+    on: boolean;
+};
+
+export type AiSettings = {
+    scope: AiSettingsScope;
+    /**
+     * False for a vet who is not a clinic manager
+     */
+    canChange: boolean;
+    features: Array<AiFeatureSetting>;
+};
+
+/**
+ * clinic: one setting for every vet of the clinic; personal: only this account
+ */
+export const AiSettingsScope = { CLINIC: 'clinic', PERSONAL: 'personal' } as const;
+
+/**
+ * clinic: one setting for every vet of the clinic; personal: only this account
+ */
+export type AiSettingsScope = typeof AiSettingsScope[keyof typeof AiSettingsScope];
+
 export type AllergyData = {
     substance: string;
     reaction?: string;
@@ -1150,27 +1203,6 @@ export const Role = {
 
 export type Role = typeof Role[keyof typeof Role];
 
-export type SandboxEvent = {
-    id: string;
-    type: string;
-    topic: string;
-    createdAt: string;
-    status: SandboxEventStatus;
-    traceId: string | null;
-};
-
-export type SandboxEventList = {
-    items: Array<SandboxEvent>;
-};
-
-export const SandboxEventStatus = {
-    PUBLISHED: 'published',
-    PENDING: 'pending',
-    FAILED: 'failed'
-} as const;
-
-export type SandboxEventStatus = typeof SandboxEventStatus[keyof typeof SandboxEventStatus];
-
 export type SaveDemoTutorialBody = {
     state: TutorialState | null;
 };
@@ -1310,6 +1342,10 @@ export type UnreadConversationCount = {
 
 export type UnreadNotificationCount = {
     count: number;
+};
+
+export type UpdateAiSettingsBody = {
+    off: Array<AiFeature>;
 };
 
 export type UpdateClinicBody = {
@@ -3009,35 +3045,6 @@ export type GetDemoScenarioProgressResponses = {
 };
 
 export type GetDemoScenarioProgressResponse = GetDemoScenarioProgressResponses[keyof GetDemoScenarioProgressResponses];
-
-export type ListDemoEventsData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/v1/demo/events';
-};
-
-export type ListDemoEventsErrors = {
-    /**
-     * Problem
-     */
-    401: ProblemDetails;
-    /**
-     * Problem
-     */
-    403: ProblemDetails;
-};
-
-export type ListDemoEventsError = ListDemoEventsErrors[keyof ListDemoEventsErrors];
-
-export type ListDemoEventsResponses = {
-    /**
-     * Default Response
-     */
-    200: SandboxEventList;
-};
-
-export type ListDemoEventsResponse = ListDemoEventsResponses[keyof ListDemoEventsResponses];
 
 export type SaveDemoTutorialData = {
     body: SaveDemoTutorialBody;
@@ -5661,6 +5668,64 @@ export type MarkNotificationReadResponses = {
 };
 
 export type MarkNotificationReadResponse = MarkNotificationReadResponses[keyof MarkNotificationReadResponses];
+
+export type GetAiSettingsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/ai/settings';
+};
+
+export type GetAiSettingsErrors = {
+    /**
+     * Problem
+     */
+    401: ProblemDetails;
+};
+
+export type GetAiSettingsError = GetAiSettingsErrors[keyof GetAiSettingsErrors];
+
+export type GetAiSettingsResponses = {
+    /**
+     * Default Response
+     */
+    200: AiSettings;
+};
+
+export type GetAiSettingsResponse = GetAiSettingsResponses[keyof GetAiSettingsResponses];
+
+export type UpdateAiSettingsData = {
+    body: UpdateAiSettingsBody;
+    path?: never;
+    query?: never;
+    url: '/api/v1/ai/settings';
+};
+
+export type UpdateAiSettingsErrors = {
+    /**
+     * Problem
+     */
+    400: ProblemDetails;
+    /**
+     * Problem
+     */
+    401: ProblemDetails;
+    /**
+     * Problem
+     */
+    403: ProblemDetails;
+};
+
+export type UpdateAiSettingsError = UpdateAiSettingsErrors[keyof UpdateAiSettingsErrors];
+
+export type UpdateAiSettingsResponses = {
+    /**
+     * Default Response
+     */
+    200: AiSettings;
+};
+
+export type UpdateAiSettingsResponse = UpdateAiSettingsResponses[keyof UpdateAiSettingsResponses];
 
 export type ListAdministratorsData = {
     body?: never;

@@ -70,7 +70,7 @@ export type SeedOptions = { bulk: boolean };
 
 type Hashes = { password: string; sandboxPassword: string };
 
-type SeedPlan = { now: Date; bulk: boolean; hashes: Hashes };
+export type SeedPlan = { now: Date; bulk: boolean; hashes: Hashes };
 
 type BaseRows = Pick<
   SeedRows,
@@ -79,7 +79,7 @@ type BaseRows = Pick<
   timezoneOf: (clinicId: string) => string;
 };
 
-type SeedRows = {
+export type SeedRows = {
   clinics: schema.NewClinic[];
   users: schema.NewUser[];
   owners: schema.NewOwner[];
@@ -156,7 +156,7 @@ function threadRows(
   };
 }
 
-function seedRows(manifest: Manifest, plan: SeedPlan): SeedRows {
+export function seedRows(manifest: Manifest, plan: SeedPlan): SeedRows {
   const { now, bulk } = plan;
   const generated = loadGenerated();
   const base = baseRows(manifest, generated, plan);

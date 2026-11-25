@@ -100,7 +100,6 @@ describe('MessagingService', () => {
       publisher,
       provider,
       clock,
-      demoReplies: null,
       log,
     });
   });

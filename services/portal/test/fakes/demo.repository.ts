@@ -30,12 +30,24 @@ export class FakeDemoRepository implements DemoRepo {
       sessionId: null,
       leasedUntil: null,
       lastLeasedAt: null,
+      dirty: false,
     });
+  }
+
+  async used(now: Date): Promise<string[]> {
+    return this.sandboxes
+      .filter((s) => s.dirty && (s.leasedUntil === null || s.leasedUntil < now))
+      .map((s) => s.clinicId);
+  }
+
+  async markRebuilt(clinicId: string): Promise<void> {
+    const sandbox = this.sandboxes.find((s) => s.clinicId === clinicId);
+    if (sandbox) Object.assign(sandbox, { dirty: false, sessionId: null, leasedUntil: null });
   }
 
   async lease(ipGroup: string, now: Date, leaseMs: number, holdMs: number): Promise<LeasedSandbox | null> {
     const free = this.sandboxes
-      .filter((s) => s.leasedUntil === null || s.leasedUntil < now)
+      .filter((s) => !s.dirty && (s.leasedUntil === null || s.leasedUntil < now))
       .sort((a, b) => (a.lastLeasedAt?.getTime() ?? 0) - (b.lastLeasedAt?.getTime() ?? 0))[0];
     if (!free) return null;
     this.counter += 1;
@@ -55,6 +67,7 @@ export class FakeDemoRepository implements DemoRepo {
       sessionId: session.id,
       leasedUntil: new Date(until.getTime() + holdMs),
       lastLeasedAt: now,
+      dirty: true,
     });
     return { session, sandbox: free };
   }

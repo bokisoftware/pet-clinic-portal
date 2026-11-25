@@ -276,7 +276,11 @@ describe('AuthService', () => {
         clock: new FakeClock(),
         rateLimits: new FakeRateLimitsRepository(),
         options: {
-          demoSessions: { isLive: async () => true, isSandboxClinic: async (id: string) => id === clinicA },
+          demoSessions: {
+            isLive: async () => true,
+            isOpen: async () => true,
+            isSandboxClinic: async (id: string) => id === clinicA,
+          },
         },
       });
     const addSandboxVet = async (isManager: boolean) =>

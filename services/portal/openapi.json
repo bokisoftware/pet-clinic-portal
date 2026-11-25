@@ -142,6 +142,76 @@
           }
         }
       },
+      "AiFeature": {
+        "description": "One AI feature that can be switched on or off",
+        "type": "string",
+        "enum": [
+          "visit_notes",
+          "records_import",
+          "patient_summary",
+          "reply_drafts",
+          "message_triage",
+          "booking_triage",
+          "home_care",
+          "campaign_drafts",
+          "no_show_risk",
+          "weight_alerts",
+          "assistant",
+          "record_explanations",
+          "visit_prep",
+          "quick_replies",
+          "briefing",
+          "analytics_insights",
+          "data_questions",
+          "article_drafts"
+        ]
+      },
+      "AiFeatureSetting": {
+        "type": "object",
+        "required": [
+          "key",
+          "on"
+        ],
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/AiFeature"
+          },
+          "on": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AiSettings": {
+        "type": "object",
+        "required": [
+          "scope",
+          "canChange",
+          "features"
+        ],
+        "properties": {
+          "scope": {
+            "$ref": "#/components/schemas/AiSettingsScope"
+          },
+          "canChange": {
+            "description": "False for a vet who is not a clinic manager",
+            "type": "boolean"
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiFeatureSetting"
+            }
+          }
+        }
+      },
+      "AiSettingsScope": {
+        "description": "clinic: one setting for every vet of the clinic; personal: only this account",
+        "type": "string",
+        "enum": [
+          "clinic",
+          "personal"
+        ]
+      },
       "AllergyData": {
         "type": "object",
         "required": [
@@ -4233,68 +4303,6 @@
           "admin"
         ]
       },
-      "SandboxEvent": {
-        "type": "object",
-        "required": [
-          "id",
-          "type",
-          "topic",
-          "createdAt",
-          "status",
-          "traceId"
-        ],
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "type": {
-            "type": "string"
-          },
-          "topic": {
-            "type": "string"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "status": {
-            "$ref": "#/components/schemas/SandboxEventStatus"
-          },
-          "traceId": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        }
-      },
-      "SandboxEventList": {
-        "type": "object",
-        "required": [
-          "items"
-        ],
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SandboxEvent"
-            }
-          }
-        }
-      },
-      "SandboxEventStatus": {
-        "type": "string",
-        "enum": [
-          "published",
-          "pending",
-          "failed"
-        ]
-      },
       "SaveDemoTutorialBody": {
         "type": "object",
         "required": [
@@ -4724,6 +4732,23 @@
           "count": {
             "minimum": 0,
             "type": "integer"
+          }
+        }
+      },
+      "UpdateAiSettingsBody": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "off"
+        ],
+        "properties": {
+          "off": {
+            "maxItems": 18,
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiFeature"
+            }
           }
         }
       },
@@ -5768,52 +5793,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ScenarioProgress"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Problem",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Problem",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/demo/events": {
-      "get": {
-        "operationId": "listDemoEvents",
-        "summary": "The sandbox clinic's most recent outbox events: type, topic, time, delivery state and trace id",
-        "tags": [
-          "demo"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Default Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SandboxEventList"
                 }
               }
             }
@@ -11112,6 +11091,106 @@
             }
           },
           "404": {
+            "description": "Problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ai/settings": {
+      "get": {
+        "operationId": "getAiSettings",
+        "summary": "The AI features of my portal and whether each is on: per clinic for vets, per account for pet owners and admins",
+        "tags": [
+          "ai"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateAiSettings",
+        "summary": "Switch AI features off or on; a vet must be a clinic manager and changes them for the whole clinic",
+        "tags": [
+          "ai"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAiSettingsBody"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
             "description": "Problem",
             "content": {
               "application/problem+json": {

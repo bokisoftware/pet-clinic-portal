@@ -1,23 +1,9 @@
-import { and, asc, desc, inArray, isNull, lt, sql } from 'drizzle-orm';
+import { and, asc, inArray, isNull, lt, sql } from 'drizzle-orm';
 import { errorMessage } from '../../common/http/errors.js';
 import type { Db } from '../../db/connection.js';
 import { consumedEvents, outboxEvents, type OutboxEvent } from '../../db/schema/outbox.js';
 
 export type PendingBatchResult = { published: number };
-
-export type OutboxSummary = {
-  id: string;
-  type: string;
-  topic: string;
-  createdAt: Date;
-  publishedAt: Date | null;
-  deadAt: Date | null;
-  traceparent: string | null;
-};
-
-export interface ClinicOutboxRepo {
-  recentForClinic(clinicId: string, limit: number): Promise<OutboxSummary[]>;
-}
 
 export interface OutboxRepo {
   publishPending(
@@ -40,7 +26,7 @@ const MAX_ERROR_LENGTH = 2000;
 
 const pending = and(isNull(outboxEvents.publishedAt), isNull(outboxEvents.deadAt));
 
-export class OutboxRepository implements OutboxRepo, ConsumedEventsRepo, ClinicOutboxRepo {
+export class OutboxRepository implements OutboxRepo, ConsumedEventsRepo {
   constructor(private readonly db: Db) {}
 
   async publishPending(
@@ -126,23 +112,6 @@ export class OutboxRepository implements OutboxRepo, ConsumedEventsRepo, ClinicO
       .where(lt(consumedEvents.consumedAt, before))
       .returning({ id: consumedEvents.id });
     return { published: published.length, consumed: consumed.length };
-  }
-
-  async recentForClinic(clinicId: string, limit: number): Promise<OutboxSummary[]> {
-    return this.db
-      .select({
-        id: outboxEvents.id,
-        type: sql<string>`${outboxEvents.envelope} ->> 'type'`,
-        topic: outboxEvents.topic,
-        createdAt: outboxEvents.createdAt,
-        publishedAt: outboxEvents.publishedAt,
-        deadAt: outboxEvents.deadAt,
-        traceparent: outboxEvents.traceparent,
-      })
-      .from(outboxEvents)
-      .where(sql`(${outboxEvents.envelope} -> 'data' ->> 'clinicId') = ${clinicId}`)
-      .orderBy(desc(outboxEvents.sequence))
-      .limit(limit);
   }
 
   async markConsumed(id: string, type: string): Promise<boolean> {

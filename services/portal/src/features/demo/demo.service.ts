@@ -10,31 +10,22 @@ import {
 import { DAY_MS, HOUR_MS, MINUTE_MS, type Clock } from '../../common/time.js';
 import type { HumanCheck } from './turnstile.js';
 import type { DemoRepo, DemoSessionView } from './demo.repository.js';
-import type { ClinicOutboxRepo, OutboxSummary } from '../platform-events/outbox.repository.js';
 import type { TutorialProgress } from '../../db/schema/demo.js';
-import type {
-  DEMO_ROLES,
-  SANDBOX_EVENT_STATUSES,
-  DemoConfigResponse,
-  DemoSessionResponse,
-  SandboxEvent as SandboxEventSchema,
-} from './demo.schema.js';
+import type { DEMO_ROLES, DemoConfigResponse, DemoSessionResponse } from './demo.schema.js';
 import type { TutorialState } from '../../common/vocabulary.js';
 import type { Static } from '@sinclair/typebox';
 
 export const RESET_HOUR_UTC = 3;
 const LIVE_CHECK_MS = MINUTE_MS;
 const MAX_CACHED_SESSIONS = 5000;
-export const SANDBOX_EVENTS_LIMIT = 30;
-const TRACE_ID = /^00-([0-9a-f]{32})-[0-9a-f]{16}-[0-9a-f]{2}$/;
-
-const NO_OUTBOX: ClinicOutboxRepo = { recentForClinic: async () => [] };
 
 export interface DemoSockets {
   disconnectDemo(sessionId: string): void;
 }
 
 export type DemoEnding = { holdMs: number; sockets: DemoSockets };
+
+export type SandboxRebuilder = (clinicId: string, now: Date) => Promise<unknown>;
 
 const NO_ENDING: DemoEnding = { holdMs: 0, sockets: { disconnectDemo: () => {} } };
 
@@ -44,21 +35,6 @@ export type DemoStart = { sessionId: string; userId: string };
 export type DemoSessionInfo = Omit<Static<typeof DemoSessionResponse>, 'aiCallsLeft' | 'aiExhausted'>;
 
 export type ScenarioProgress = Record<string, boolean>;
-
-export type SandboxEventStatus = (typeof SANDBOX_EVENT_STATUSES)[number];
-export type SandboxEvent = Static<typeof SandboxEventSchema>;
-
-function toSandboxEvent(event: OutboxSummary): SandboxEvent {
-  const status = sandboxStatus(event);
-  return {
-    id: event.id,
-    type: event.type,
-    topic: event.topic,
-    createdAt: event.createdAt,
-    status,
-    traceId: TRACE_ID.exec(event.traceparent ?? '')?.[1] ?? null,
-  };
-}
 
 export function nextReset(now: Date): Date {
   const reset = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), RESET_HOUR_UTC));
@@ -71,26 +47,18 @@ export type DemoDeps = {
   human: HumanCheck;
   clock: Clock;
   invoices?: InvoiceSource;
-  outbox?: ClinicOutboxRepo;
   ending?: DemoEnding;
+  rebuild?: SandboxRebuilder;
 };
 
 export class DemoService {
   private readonly invoices: InvoiceSource;
-  private readonly outbox: ClinicOutboxRepo;
   private readonly ending: DemoEnding;
   private readonly liveChecks = new Map<string, { live: boolean; at: number }>();
 
   constructor(private readonly deps: DemoDeps) {
     this.invoices = deps.invoices ?? NO_INVOICES;
-    this.outbox = deps.outbox ?? NO_OUTBOX;
     this.ending = deps.ending ?? NO_ENDING;
-  }
-
-  async events(sessionId: string): Promise<SandboxEvent[]> {
-    const view = await this.live(sessionId);
-    const events = await this.outbox.recentForClinic(view.sandbox.clinicId, SANDBOX_EVENTS_LIMIT);
-    return events.map(toSandboxEvent);
   }
 
   async scenarios(sessionId: string): Promise<ScenarioProgress> {
@@ -156,6 +124,18 @@ export class DemoService {
     return live;
   }
 
+  async rebuildUsed(): Promise<number> {
+    const rebuild = this.deps.rebuild;
+    if (!rebuild) return 0;
+    const now = this.deps.clock.now();
+    const used = await this.deps.repo.used(now);
+    for (const clinicId of used) {
+      await rebuild(clinicId, now);
+      await this.deps.repo.markRebuilt(clinicId);
+    }
+    return used.length;
+  }
+
   async isOpen(sessionId: string): Promise<boolean> {
     const view = await this.deps.repo.find(sessionId);
     return view !== undefined && this.isCurrent(view, sessionId);
@@ -207,9 +187,4 @@ export class DemoService {
   private isCurrent(view: DemoSessionView, sessionId: string): boolean {
     return view.sandbox.sessionId === sessionId && view.session.expiresAt > this.deps.clock.now();
   }
-}
-
-function sandboxStatus(event: OutboxSummary): SandboxEventStatus {
-  if (event.publishedAt !== null) return 'published';
-  return event.deadAt !== null ? 'failed' : 'pending';
 }

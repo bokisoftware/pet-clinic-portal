@@ -176,7 +176,11 @@ describe('ClientsService', () => {
       clock,
       rateLimits: new FakeRateLimitsRepository(),
       options: {
-        demoSessions: { isLive: async () => true, isSandboxClinic: async (id: string) => id === clinicA },
+        demoSessions: {
+          isLive: async () => true,
+          isOpen: async () => true,
+          isSandboxClinic: async (id: string) => id === clinicA,
+        },
       },
     });
     await expect(sandboxAuth.activate({ token, password: 'Passw0rd!' })).rejects.toBeInstanceOf(

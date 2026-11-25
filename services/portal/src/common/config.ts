@@ -65,11 +65,10 @@ const EnvSchema = Type.Object({
   VACCINATION_REMINDER_DAYS: Type.Integer({ minimum: 1, default: 10 }),
   APPOINTMENT_REMINDER_HOURS: Type.Integer({ minimum: 1, default: 24 }),
   DEMO_MODE: Type.Boolean({ default: false }),
-  DEMO_LEASE_MINUTES: Type.Integer({ minimum: 5, default: 120 }),
+  DEMO_LEASE_MINUTES: Type.Integer({ minimum: 2, default: 10 }),
   DEMO_SESSIONS_PER_IP_HOUR: Type.Integer({ minimum: 1, default: 6 }),
   DEMO_IP_SALT: Type.String({ default: '' }),
   DEMO_TRUST_CF_IP: Type.Boolean({ default: false }),
-  DEMO_REPLY_DELAY_MS: Type.Integer({ minimum: 0, default: 4000 }),
   DEMO_RELEASE_HOLD_MS: Type.Optional(Type.Integer({ minimum: 0 })),
   DEMO_AI_SESSION_CALLS: Type.Integer({ minimum: 0, default: 40 }),
   DEMO_AI_IP_DAILY_CALLS: Type.Integer({ minimum: 0, default: 120 }),
@@ -125,7 +124,6 @@ export type DemoConfig = {
   sessionsPerIpHour: number;
   ipSalt: string;
   trustCfIp: boolean;
-  replyDelayMs: number;
   releaseHoldMs?: number | undefined;
   budgets: AiBudgets;
   turnstileSiteKey: string;
@@ -238,7 +236,6 @@ function demoConfig(env: Env): Config['demo'] {
     sessionsPerIpHour: env.DEMO_SESSIONS_PER_IP_HOUR,
     ipSalt: env.DEMO_IP_SALT || env.JWT_SECRET,
     trustCfIp: env.DEMO_TRUST_CF_IP,
-    replyDelayMs: env.DEMO_REPLY_DELAY_MS,
     releaseHoldMs: env.DEMO_RELEASE_HOLD_MS,
     budgets: {
       sessionCalls: env.DEMO_AI_SESSION_CALLS,

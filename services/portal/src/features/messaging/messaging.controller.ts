@@ -1,3 +1,4 @@
+import '../../common/ai/features.js';
 import type { Static } from '@sinclair/typebox';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import type { Actor } from '../../common/auth/actor.js';
@@ -247,6 +248,7 @@ export function conversationsController(service: MessagingService): FastifyPlugi
       '/:id/draft-reply',
       {
         preHandler: requireRole('vet'),
+        config: { ai: 'reply_drafts' },
         schema: {
           operationId: 'draftConversationReply',
           tags: ['messages'],
@@ -264,6 +266,7 @@ export function conversationsController(service: MessagingService): FastifyPlugi
       '/:id/quick-replies',
       {
         preHandler: requireRole('owner', 'vet'),
+        config: { ai: { vet: 'reply_drafts', owner: 'quick_replies' } },
         schema: {
           operationId: 'suggestQuickReplies',
           tags: ['messages'],

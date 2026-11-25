@@ -33,6 +33,8 @@ import { internalController } from './features/internal/internal.controller.js';
 import { medicationsController } from './features/medications/medications.controller.js';
 import { metaController } from './features/meta/meta.controller.js';
 import { notificationsController } from './features/notifications/notifications.controller.js';
+import { aiSettingsController } from './features/ai-settings/ai-settings.controller.js';
+import { registerAiGate } from './features/ai-settings/ai-gate.js';
 import { patientsController } from './features/pets/patients.controller.js';
 import { petsController } from './features/pets/pets.controller.js';
 import { recordsController } from './features/records/records.controller.js';
@@ -148,6 +150,7 @@ async function registerControllers(
     [recordsController(services.records), '/api/v1'],
     [appointmentsController(services.appointments, services.visits), '/api/v1/appointments'],
     [notificationsController(services.notifications), '/api/v1/notifications'],
+    [aiSettingsController(services.aiSettings), '/api/v1/ai/settings'],
     [administratorsController(services.administrators), '/api/v1/admin/administrators'],
     [briefingController(services.briefing), '/api/v1/admin'],
     [adminController(services.admin), '/api/v1/admin'],
@@ -205,10 +208,12 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     registerDemoGuard(app, {
       tokens: deps.tokens,
       isLive: (sessionId) => deps.services.demo.isLive(sessionId),
+      isOpen: (sessionId) => deps.services.demo.isOpen(sessionId),
       mark: (sessionId, key) => deps.services.demo.mark(sessionId, key),
       ipSalt: opts.config.demo.ipSalt,
       trustCloudflare: opts.config.demo.trustCfIp,
     });
+  registerAiGate(app, { tokens: deps.tokens, settings: deps.services.aiSettings });
   await registerControllers(app, deps, opts.config);
   startBackgroundWork(app, deps, opts.config);
   return app;

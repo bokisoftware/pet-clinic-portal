@@ -15,6 +15,7 @@ export const clinics = pgTable(
     timezone: text('timezone').notNull(),
     openingHours: jsonb('opening_hours').$type<OpeningHours>().notNull(),
     isActive: boolean('is_active').notNull().default(true),
+    aiOff: jsonb('ai_off').$type<string[]>().notNull().default([]),
     ...timestamps,
   },
   (table) => [uniqueIndex('clinics_name_lower_unique').on(sql`lower(${table.name})`)],

@@ -1,4 +1,4 @@
-import { and, count, eq, gt, sql } from 'drizzle-orm';
+import { and, count, eq, gt, isNull, lt, or, sql } from 'drizzle-orm';
 import { DAY_MS } from '../../common/time.js';
 import type { Db } from '../../db/connection.js';
 import { aiUsage } from '../../db/schema/ai-usage.js';
@@ -37,6 +37,8 @@ export interface DemoRepo {
   touch(sessionId: string, now: Date, leaseMs: number, holdMs: number): Promise<boolean>;
   release(sessionId: string, now: Date, holdMs: number): Promise<boolean>;
   isSandbox(clinicId: string): Promise<boolean>;
+  used(now: Date): Promise<string[]>;
+  markRebuilt(clinicId: string): Promise<void>;
   sessionsSince(ipGroup: string, since: Date): Promise<number>;
   poolSize(): Promise<number>;
   setTutorial(sessionId: string, progress: TutorialProgress): Promise<void>;
@@ -55,7 +57,7 @@ export class DemoRepository implements DemoRepo {
     return this.db.transaction(async (tx) => {
       const picked = await tx.execute<{ clinic_id: string }>(sql`
         select clinic_id from demo_sandboxes
-        where leased_until is null or leased_until < ${now}
+        where (leased_until is null or leased_until < ${now}) and not dirty
         order by last_leased_at asc nulls first, clinic_id
         limit 1
         for update skip locked`);
@@ -68,7 +70,12 @@ export class DemoRepository implements DemoRepo {
       if (!session) return null;
       const [sandbox] = await tx
         .update(demoSandboxes)
-        .set({ sessionId: session.id, leasedUntil: new Date(until.getTime() + holdMs), lastLeasedAt: now })
+        .set({
+          sessionId: session.id,
+          leasedUntil: new Date(until.getTime() + holdMs),
+          lastLeasedAt: now,
+          dirty: true,
+        })
         .where(eq(demoSandboxes.clinicId, clinicId))
         .returning();
       return sandbox ? { session, sandbox } : null;
@@ -118,6 +125,26 @@ export class DemoRepository implements DemoRepo {
         .where(eq(demoSandboxes.sessionId, sessionId));
       return true;
     });
+  }
+
+  async used(now: Date): Promise<string[]> {
+    const rows = await this.db
+      .select({ clinicId: demoSandboxes.clinicId })
+      .from(demoSandboxes)
+      .where(
+        and(
+          eq(demoSandboxes.dirty, true),
+          or(isNull(demoSandboxes.leasedUntil), lt(demoSandboxes.leasedUntil, now)),
+        ),
+      );
+    return rows.map((row) => row.clinicId);
+  }
+
+  async markRebuilt(clinicId: string): Promise<void> {
+    await this.db
+      .update(demoSandboxes)
+      .set({ dirty: false, sessionId: null, leasedUntil: null })
+      .where(eq(demoSandboxes.clinicId, clinicId));
   }
 
   async isSandbox(clinicId: string): Promise<boolean> {

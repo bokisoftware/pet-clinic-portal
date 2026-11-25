@@ -45,6 +45,7 @@ export type ActivationInput = Static<typeof ActivateBody>;
 
 export interface DemoSessions {
   isLive(sessionId: string): Promise<boolean>;
+  isOpen(sessionId: string): Promise<boolean>;
   isSandboxClinic(clinicId: string): Promise<boolean>;
 }
 
@@ -308,7 +309,7 @@ export class AuthService {
     const user = await this.deps.users.findById(claims.sub);
     if (!user || !user.isActive) throw new UnauthorizedError('Account is not active');
     if (user.tokenVersion !== claims.version) throw new UnauthorizedError('This session has ended');
-    if (claims.demo !== undefined && !(await this.options.demoSessions?.isLive(claims.demo)))
+    if (claims.demo !== undefined && !(await this.options.demoSessions?.isOpen(claims.demo)))
       throw new DemoSessionEndedError();
     return this.issue(user, await this.slugFor(user), claims.role, claims.demo);
   }

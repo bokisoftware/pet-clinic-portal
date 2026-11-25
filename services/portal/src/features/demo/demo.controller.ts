@@ -15,7 +15,6 @@ import { errorResponses, secured } from '../../common/schema.js';
 import {
   DemoConfigResponse,
   DemoSessionResponse,
-  SandboxEventsResponse,
   SaveTutorialBody,
   ScenarioProgressResponse,
   StartDemoBody,
@@ -154,22 +153,6 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
         },
       },
       async (request) => deps.demo.scenarios(demoSession(request)),
-    );
-
-    app.get(
-      '/events',
-      {
-        preHandler: requireAuth,
-        schema: {
-          operationId: 'listDemoEvents',
-          tags: ['demo'],
-          summary:
-            "The sandbox clinic's most recent outbox events: type, topic, time, delivery state and trace id",
-          ...secured,
-          response: { 200: SandboxEventsResponse, ...errorResponses(401, 403) },
-        },
-      },
-      async (request) => ({ items: await deps.demo.events(demoSession(request)) }),
     );
 
     app.put(

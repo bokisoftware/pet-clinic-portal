@@ -1,3 +1,4 @@
+import '../../common/ai/features.js';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { requireAuth, requireRole } from '../../common/auth/auth.js';
 import { errorResponses, IdParams, secured } from '../../common/schema.js';
@@ -62,6 +63,7 @@ export function recordsController(service: RecordsService): FastifyPluginAsyncTy
       '/pets/:id/visit-notes/structure',
       {
         preHandler: requireRole('vet'),
+        config: { ai: 'visit_notes' },
         schema: {
           operationId: 'structureVisitNotes',
           tags: ['records'],
@@ -79,6 +81,7 @@ export function recordsController(service: RecordsService): FastifyPluginAsyncTy
       '/pets/:id/notes/refine',
       {
         preHandler: requireRole('vet'),
+        config: { ai: 'visit_notes' },
         schema: {
           operationId: 'refineNotes',
           tags: ['records'],
@@ -104,6 +107,7 @@ export function recordsController(service: RecordsService): FastifyPluginAsyncTy
       '/pets/:id/records/:recordId/explanation',
       {
         preHandler: requireAuth,
+        config: { ai: { owner: 'record_explanations' } },
         schema: {
           operationId: 'getRecordExplanation',
           tags: ['records'],

@@ -9,6 +9,7 @@ import { currentContext, runInContext } from '../../common/http/request-context.
 export type DemoGuardOptions = {
   tokens: TokenService;
   isLive: (sessionId: string) => Promise<boolean>;
+  isOpen?: (sessionId: string) => Promise<boolean>;
   mark?: (sessionId: string, key: string) => Promise<void>;
   ipSalt: string;
   trustCloudflare: boolean;
@@ -26,6 +27,13 @@ const BLOCKED_FOR_DEMO = new Set([
   'DELETE /api/v1/admin/administrators/:id',
   'POST /api/v1/admin/knowledge',
   'PATCH /api/v1/admin/knowledge/:id',
+]);
+
+const BACKGROUND_REQUESTS = new Set([
+  'GET /api/v1/demo/session',
+  'GET /api/v1/demo/scenarios',
+  'GET /api/v1/notifications/unread-count',
+  'GET /api/v1/conversations/unread-count',
 ]);
 
 export const DEMO_ACTIVITY: Partial<Record<Role, Record<string, string>>> = {
@@ -74,7 +82,9 @@ export function registerDemoGuard(app: FastifyInstance, options: DemoGuardOption
   app.addHook('preHandler', async (request) => {
     const sessionId = currentContext()?.demoSessionId;
     if (!sessionId) return;
-    if (!(await options.isLive(sessionId))) throw new DemoSessionEndedError();
+    const background = options.isOpen !== undefined && BACKGROUND_REQUESTS.has(routeKey(request));
+    const live = background ? await options.isOpen?.(sessionId) : await options.isLive(sessionId);
+    if (!live) throw new DemoSessionEndedError();
     if (BLOCKED_FOR_DEMO.has(routeKey(request)) || changesManagers(request))
       throw new ForbiddenError(DEMO_BLOCKED);
   });

@@ -1,3 +1,4 @@
+import '../../common/ai/features.js';
 import type { Static } from '@sinclair/typebox';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { requireRole } from '../../common/auth/auth.js';
@@ -42,6 +43,7 @@ export function patientsController(
       '/:id/synopsis',
       {
         preHandler: requireRole('vet'),
+        config: { ai: 'patient_summary' },
         schema: {
           operationId: 'getPatientSynopsis',
           tags: ['patients'],
