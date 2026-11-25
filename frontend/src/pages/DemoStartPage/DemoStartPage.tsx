@@ -44,12 +44,12 @@ export function DemoStartPage() {
 
   const facts = [
     {
-      title: 'A clinic of your own',
-      body: 'You get access to two vets, five pet owners and a year of visits, records and invoices. Nobody else sees what you change.',
+      title: 'A practice clinic, only for this visit',
+      body: 'It has two vets, five pet owners and a year of visits, records and invoices. There is no account to create, and nobody else sees what you change.',
     },
     {
-      title: `Yours for ${leaseHours} hours`,
-      body: `The clinic stays yours until ${leaseHours} hours after your last click and resets every night at ${resetHour}:00 UTC.`,
+      title: `Open for ${leaseHours} hours`,
+      body: `The clinic closes ${leaseHours} hours after your last click, and every clinic is rebuilt each night at ${resetHour}:00 UTC.`,
     },
     {
       title: 'Fictional data',
@@ -60,7 +60,7 @@ export function DemoStartPage() {
   return (
     <PublicPage className="demo-start-page" testId="demo-start-page" width="md" layout="document">
       <Typography className="title" variant="h4" component="h1">
-        Try the demo
+        Open the demo
       </Typography>
 
       <section className="section" aria-labelledby="demo-steps-title">
@@ -118,7 +118,7 @@ export function DemoStartPage() {
           disabled={busy || (siteKey !== null && token === null)}
           data-testid="start-demo-button"
         >
-          {busy ? 'Preparing your clinic' : 'Start the demo'}
+          {busy ? 'Opening the clinic' : 'Open the demo'}
         </Button>
         <Typography variant="body2" className="hint">
           <Link component={RouterLink} to={PUBLIC.demoAi} data-testid="demo-ai-link">

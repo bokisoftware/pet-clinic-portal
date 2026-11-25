@@ -149,6 +149,7 @@ export class MessagingService {
     const detail = await this.get(actor, created.id);
     await this.announce(scope.clinicId, detail.conversation, actor, body);
     this.scheduleTriage(actor, detail.conversation);
+    this.scheduleDemoReply(actor, detail.conversation);
     return detail;
   }
 
@@ -345,28 +346,36 @@ export class MessagingService {
     return new Set([conversation.ownerUserId, ...vets.map((vet) => vet.id)]);
   }
 
+  private async recipients(clinicId: string, conversation: ConversationView, author: Actor) {
+    if (author.role !== 'owner') return [conversation.ownerUserId];
+    const assigned = conversation.conversation.assignedVetUserId;
+    if (assigned) return [assigned];
+    return (await this.deps.users.listActiveVets(clinicId)).map((vet) => vet.id);
+  }
+
   private async announce(clinicId: string, conversation: ConversationView, author: Actor, body: string) {
     for (const userId of await this.audience(clinicId, conversation))
       this.deps.publisher.publish(userId, 'message:new', { conversationId: conversation.conversation.id });
-    const recipient =
-      author.role === 'owner' ? conversation.conversation.assignedVetUserId : conversation.ownerUserId;
-    if (!recipient || recipient === author.sub) return;
     const clinic = author.role === 'vet' ? await this.deps.clinics.findById(clinicId) : undefined;
-    await this.deps.notifications.notify({
-      clinicId,
-      recipientUserId: recipient,
-      kind: 'message.received',
-      ...messageReceivedText({
-        fromOwner: author.role === 'owner',
-        ownerName: conversation.ownerDisplayName,
-        subject: conversation.conversation.subject,
-        clinicName: clinic?.name,
-        preview: messagePreview(body),
-      }),
-      data: {
-        conversationId: conversation.conversation.id,
-        ...(conversation.conversation.petId ? { petId: conversation.conversation.petId } : {}),
-      },
+    const text = messageReceivedText({
+      fromOwner: author.role === 'owner',
+      ownerName: conversation.ownerDisplayName,
+      subject: conversation.conversation.subject,
+      clinicName: clinic?.name,
+      preview: messagePreview(body),
     });
+    for (const recipientUserId of await this.recipients(clinicId, conversation, author)) {
+      if (recipientUserId === author.sub) continue;
+      await this.deps.notifications.notify({
+        clinicId,
+        recipientUserId,
+        kind: 'message.received',
+        ...text,
+        data: {
+          conversationId: conversation.conversation.id,
+          ...(conversation.conversation.petId ? { petId: conversation.conversation.petId } : {}),
+        },
+      });
+    }
   }
 }

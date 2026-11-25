@@ -3,7 +3,7 @@
 
 import { http, type HttpHandler, HttpResponse, type HttpResponseResolver, type RequestHandlerOptions as RequestHandlerOptions2 } from 'msw';
 
-import type { ActivateAccountData, ActivateAccountResponses, AddAdministratorData, AddAdministratorResponses, AddClientData, AddClientResponses, AddInvoiceLineData, AddInvoiceLineResponses, ArchivePetResponses, AskAssistantData, AskAssistantResponses, AskClinicDataData, AskClinicDataResponses, CancelAppointmentData, CancelAppointmentResponses, CancelCampaignResponses, ChangePasswordData, ChangePasswordResponses, ClientOptions, CompleteAppointmentResponses, ConfirmAppointmentResponses, CreateAppointmentData, CreateAppointmentResponses, CreateCampaignData, CreateCampaignResponses, CreateClientInviteResponses, CreateClinicData, CreateClinicResponses, CreateKnowledgeArticleData, CreateKnowledgeArticleResponses, CreatePatientData, CreatePatientResponses, CreatePetData, CreatePetResponses, CreateRecordData, CreateRecordResponses, CreateStaffMemberData, CreateStaffMemberResponses, CreateTemplateData, CreateTemplateResponses, DeactivateClinicResponses, DeactivateStaffMemberResponses, DeleteAssistantConversationResponses, DeleteFileResponses, DeleteLetterheadLogoResponses, DeleteTemplateResponses, DraftCampaignData, DraftCampaignResponses, DraftConversationReplyResponses, DraftHomeCareResponses, DraftKnowledgeArticleData, DraftKnowledgeArticleResponses, EndDemoResponses, ExtractRecordsData, ExtractRecordsResponses, GetAnalyticsDashboardResponses, GetAnalyticsInsightsResponses, GetAppointmentBriefResponses, GetAppointmentPrepResponses, GetAppointmentResponses, GetAppointmentSynopsisResponses, GetAssistantConversationResponses, GetAvailabilityResponses, GetCampaignResponses, GetCampaignStatsResponses, GetClinicBriefingResponses, GetClinicForecastResponses, GetClinicNoShowStatsResponses, GetClinicResponses, GetClinicRetentionResponses, GetClinicWeeklyAnomaliesResponses, GetConversationResponses, GetDemoConfigResponses, GetDemoScenarioProgressResponses, GetDemoSessionResponses, GetFileContentResponses, GetFilePreviewResponses, GetFileThumbnailResponses, GetInvoicePdfResponses, GetInvoiceResponses, GetLetterheadLogoResponses, GetLetterheadResponses, GetMeResponses, GetMessageAttachmentResponses, GetMetaResponses, GetModelMetadataResponses, GetPatientPhotoResponses, GetPatientResponses, GetPatientSynopsisResponses, GetPetPhotoResponses, GetPetResponses, GetPetWeightTrendResponses, GetPriceListResponses, GetRecordExplanationResponses, GetRecordResponses, GetRevenueSummaryResponses, GetUnreadConversationCountResponses, GetUnreadNotificationCountResponses, GetVisitReportPdfResponses, IssueInvoiceResponses, ListAdministratorsResponses, ListAllClinicsResponses, ListAppointmentFilesResponses, ListAppointmentRisksResponses, ListAppointmentsResponses, ListAssistantConversationsResponses, ListCampaignsResponses, ListClientsResponses, ListClinicStaffResponses, ListClinicTeamResponses, ListConversationsResponses, ListDemoAccountsResponses, ListDemoEventsResponses, ListInvoicesResponses, ListKnowledgeArticlesResponses, ListNotificationsResponses, ListPatientsResponses, ListPetFilesResponses, ListPetInvoicesResponses, ListPetRecordsResponses, ListPetsResponses, ListTemplatesResponses, LogInData, LogInResponses, LogOutResponses, MarkAllNotificationsReadResponses, MarkAppointmentNoShowResponses, MarkConversationReadResponses, MarkNotificationReadResponses, PayInvoiceData, PayInvoiceResponses, PreviewAudienceResponses, PreviewCampaignAudienceResponses, PreviewTemplatePdfResponses, RecordDeliveryClickData, RecordDeliveryClickResponses, RefineNotesData, RefineNotesResponses, RefreshSessionResponses, RegisterOwnerData, RegisterOwnerResponses, RemoveAdministratorResponses, RemoveInvoiceLineResponses, RemovePetPhotoResponses, ReplaceLetterheadLogoData, ReplaceLetterheadLogoResponses, ReplacePatientPhotoData, ReplacePatientPhotoResponses, ReplacePetPhotoData, ReplacePetPhotoResponses, ReplacePriceListData, ReplacePriceListResponses, SaveDemoTutorialData, SaveDemoTutorialResponses, SaveLetterheadData, SaveLetterheadResponses, SearchMedicationsResponses, SendCampaignData, SendCampaignResponses, SendCampaignTestResponses, SendImageData, SendImageResponses, SendMessageData, SendMessageResponses, SignUpClinicData, SignUpClinicResponses, StartConversationData, StartConversationResponses, StartDemoData, StartDemoResponses, StructureVisitNotesData, StructureVisitNotesResponses, SuggestQuickRepliesResponses, SwitchDemoRoleData, SwitchDemoRoleResponses, SwitchRoleData, SwitchRoleResponses, UpdateCampaignData, UpdateCampaignResponses, UpdateClinicData, UpdateClinicResponses, UpdateConversationData, UpdateConversationResponses, UpdateKnowledgeArticleData, UpdateKnowledgeArticleResponses, UpdateMeData, UpdateMeResponses, UpdatePetData, UpdatePetResponses, UpdateStaffMemberData, UpdateStaffMemberResponses, UpdateTemplateData, UpdateTemplateResponses, UploadFileData, UploadFileResponses, VoidInvoiceResponses } from './types.gen';
+import type { ActivateAccountData, ActivateAccountResponses, AddAdministratorData, AddAdministratorResponses, AddClientData, AddClientResponses, AddInvoiceLineData, AddInvoiceLineResponses, ArchivePetResponses, AskAssistantData, AskAssistantResponses, AskClinicDataData, AskClinicDataResponses, CancelAppointmentData, CancelAppointmentResponses, CancelCampaignResponses, ChangePasswordData, ChangePasswordResponses, ClientOptions, CompleteAppointmentResponses, ConfirmAppointmentResponses, CreateAppointmentData, CreateAppointmentResponses, CreateCampaignData, CreateCampaignResponses, CreateClientInviteResponses, CreateClinicData, CreateClinicResponses, CreateKnowledgeArticleData, CreateKnowledgeArticleResponses, CreatePatientData, CreatePatientResponses, CreatePetData, CreatePetResponses, CreateRecordData, CreateRecordResponses, CreateStaffMemberData, CreateStaffMemberResponses, CreateTemplateData, CreateTemplateResponses, DeactivateClinicResponses, DeactivateStaffMemberResponses, DeleteAssistantConversationResponses, DeleteFileResponses, DeleteLetterheadLogoResponses, DeleteTemplateResponses, DraftCampaignData, DraftCampaignResponses, DraftConversationReplyResponses, DraftHomeCareResponses, DraftKnowledgeArticleData, DraftKnowledgeArticleResponses, EndDemoResponses, ExtractRecordsData, ExtractRecordsResponses, GetAnalyticsDashboardResponses, GetAnalyticsInsightsResponses, GetAppointmentBriefResponses, GetAppointmentPrepResponses, GetAppointmentResponses, GetAppointmentSynopsisResponses, GetAssistantConversationResponses, GetAvailabilityResponses, GetCampaignResponses, GetCampaignStatsResponses, GetClinicBriefingResponses, GetClinicForecastResponses, GetClinicNoShowStatsResponses, GetClinicResponses, GetClinicRetentionResponses, GetClinicWeeklyAnomaliesResponses, GetConversationResponses, GetDemoConfigResponses, GetDemoScenarioProgressResponses, GetDemoSessionResponses, GetFileContentResponses, GetFilePreviewResponses, GetFileThumbnailResponses, GetInvoicePdfResponses, GetInvoiceResponses, GetLetterheadLogoResponses, GetLetterheadResponses, GetMeResponses, GetMessageAttachmentResponses, GetMetaResponses, GetModelMetadataResponses, GetPatientPhotoResponses, GetPatientResponses, GetPatientSynopsisResponses, GetPetPhotoResponses, GetPetResponses, GetPetWeightTrendResponses, GetPriceListResponses, GetRecordExplanationResponses, GetRecordResponses, GetRevenueSummaryResponses, GetUnreadConversationCountResponses, GetUnreadNotificationCountResponses, GetVisitReportPdfResponses, IssueInvoiceResponses, ListAdministratorsResponses, ListAllClinicsResponses, ListAppointmentFilesResponses, ListAppointmentRisksResponses, ListAppointmentsResponses, ListAssistantConversationsResponses, ListCampaignsResponses, ListClientsResponses, ListClinicStaffResponses, ListClinicTeamResponses, ListConversationsResponses, ListDemoEventsResponses, ListInvoicesResponses, ListKnowledgeArticlesResponses, ListNotificationsResponses, ListPatientsResponses, ListPetFilesResponses, ListPetInvoicesResponses, ListPetRecordsResponses, ListPetsResponses, ListTemplatesResponses, LogInData, LogInResponses, LogOutResponses, MarkAllNotificationsReadResponses, MarkAppointmentNoShowResponses, MarkConversationReadResponses, MarkNotificationReadResponses, PayInvoiceData, PayInvoiceResponses, PreviewAudienceResponses, PreviewCampaignAudienceResponses, PreviewTemplatePdfResponses, RecordDeliveryClickData, RecordDeliveryClickResponses, RefineNotesData, RefineNotesResponses, RefreshSessionResponses, RegisterOwnerData, RegisterOwnerResponses, RemoveAdministratorResponses, RemoveInvoiceLineResponses, RemovePetPhotoResponses, ReplaceLetterheadLogoData, ReplaceLetterheadLogoResponses, ReplacePatientPhotoData, ReplacePatientPhotoResponses, ReplacePetPhotoData, ReplacePetPhotoResponses, ReplacePriceListData, ReplacePriceListResponses, SaveDemoTutorialData, SaveDemoTutorialResponses, SaveLetterheadData, SaveLetterheadResponses, SearchMedicationsResponses, SendCampaignData, SendCampaignResponses, SendCampaignTestResponses, SendImageData, SendImageResponses, SendMessageData, SendMessageResponses, SignUpClinicData, SignUpClinicResponses, StartConversationData, StartConversationResponses, StartDemoData, StartDemoResponses, StructureVisitNotesData, StructureVisitNotesResponses, SuggestQuickRepliesResponses, SwitchDemoRoleData, SwitchDemoRoleResponses, SwitchRoleData, SwitchRoleResponses, UpdateCampaignData, UpdateCampaignResponses, UpdateClinicData, UpdateClinicResponses, UpdateConversationData, UpdateConversationResponses, UpdateKnowledgeArticleData, UpdateKnowledgeArticleResponses, UpdateMeData, UpdateMeResponses, UpdatePetData, UpdatePetResponses, UpdateStaffMemberData, UpdateStaffMemberResponses, UpdateTemplateData, UpdateTemplateResponses, UploadFileData, UploadFileResponses, VoidInvoiceResponses } from './types.gen';
 
 export type RequestHandlerOptions = RequestHandlerOptions2 & {
     baseUrl?: ClientOptions['baseUrl'];
@@ -20,33 +20,6 @@ export type HandleGetDemoConfigResponse = {
  */
 export function handleGetDemoConfig(response?: HandleGetDemoConfigResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
     return http.get<never, never>(`${options?.baseUrl ?? '*'}/api/v1/demo/config`, info => {
-        if (typeof response === 'function') {
-            return response(info);
-        }
-        const body = response?.body;
-        if (body !== undefined) {
-            return HttpResponse.json(body, { status: response?.status ?? 200 });
-        }
-        if (options?.responseFallback === 'passthrough') {
-            return;
-        }
-        return new Response('Not Implemented', {
-            status: 501,
-            statusText: 'Not Implemented'
-        });
-    }, options);
-}
-
-export type HandleListDemoAccountsResponse = {
-    body: ListDemoAccountsResponses[200];
-    status?: 200;
-};
-
-/**
- * Handler for the `GET /api/v1/demo/accounts` operation.
- */
-export function handleListDemoAccounts(response?: HandleListDemoAccountsResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
-    return http.get<never, never>(`${options?.baseUrl ?? '*'}/api/v1/demo/accounts`, info => {
         if (typeof response === 'function') {
             return response(info);
         }
@@ -4335,10 +4308,6 @@ export type MswHandlerFactories = {
      */
     getDemoConfig: typeof handleGetDemoConfig;
     /**
-     * Handler for the `GET /api/v1/demo/accounts` operation.
-     */
-    listDemoAccounts: typeof handleListDemoAccounts;
-    /**
      * Handler for the `POST /api/v1/demo/start` operation.
      */
     startDemo: typeof handleStartDemo;
@@ -4932,7 +4901,6 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
     }
     const pick: CreateMswHandlersResult['pick'] = {
         getDemoConfig: wrap(handleGetDemoConfig),
-        listDemoAccounts: wrap(handleListDemoAccounts),
         startDemo: wrap(handleStartDemo),
         switchDemoRole: wrap(handleSwitchDemoRole),
         endDemo: wrap(handleEndDemo),
@@ -5167,7 +5135,6 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
             invoke(pick.uploadFile, overrides.uploadFile),
             invoke(pick.previewTemplatePdf, overrides.previewTemplatePdf),
             invoke(pick.getDemoConfig, overrides.getDemoConfig),
-            invoke(pick.listDemoAccounts, overrides.listDemoAccounts),
             invoke(pick.startDemo, overrides.startDemo),
             invoke(pick.switchDemoRole, overrides.switchDemoRole),
             invoke(pick.endDemo, overrides.endDemo),

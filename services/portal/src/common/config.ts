@@ -65,8 +65,6 @@ const EnvSchema = Type.Object({
   VACCINATION_REMINDER_DAYS: Type.Integer({ minimum: 1, default: 10 }),
   APPOINTMENT_REMINDER_HOURS: Type.Integer({ minimum: 1, default: 24 }),
   DEMO_MODE: Type.Boolean({ default: false }),
-  DEMO_ACCOUNTS: Type.Boolean({ default: true }),
-  DEMO_ADMIN_ACCOUNT: Type.Boolean({ default: false }),
   DEMO_LEASE_MINUTES: Type.Integer({ minimum: 5, default: 120 }),
   DEMO_SESSIONS_PER_IP_HOUR: Type.Integer({ minimum: 1, default: 6 }),
   DEMO_IP_SALT: Type.String({ default: '' }),
@@ -134,8 +132,6 @@ export type DemoConfig = {
   turnstileSecret: string;
 };
 
-export type DemoAccountsConfig = { enabled: boolean; admin: boolean };
-
 export type ErrorTrackingConfig = { dsn: string | null; environment: string; release: string };
 
 export type Config = {
@@ -155,7 +151,6 @@ export type Config = {
   vaccinationReminderDays: number;
   appointmentReminderHours: number;
   demo: DemoConfig;
-  demoAccounts: DemoAccountsConfig;
   errorTracking: ErrorTrackingConfig;
 };
 
@@ -282,7 +277,6 @@ export function parseConfig(source: Record<string, string | undefined>): Config 
     vaccinationReminderDays: env.VACCINATION_REMINDER_DAYS,
     appointmentReminderHours: env.APPOINTMENT_REMINDER_HOURS,
     demo: demoConfig(env),
-    demoAccounts: { enabled: env.DEMO_ACCOUNTS, admin: env.DEMO_ADMIN_ACCOUNT },
     errorTracking: {
       dsn: env.SENTRY_DSN || null,
       environment: env.SENTRY_ENVIRONMENT || env.NODE_ENV,

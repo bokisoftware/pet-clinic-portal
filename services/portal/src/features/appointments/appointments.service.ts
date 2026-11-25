@@ -175,12 +175,15 @@ export class AppointmentsService {
       reason: booking.reason,
     };
     if (bookedByVetId === null) {
-      await this.notify(
-        view,
-        view.appointment.vetUserId,
-        'appointment.requested',
-        requestedText(visit, view.ownerDisplayName),
-      );
+      const vets = await this.deps.users.listActiveVets(view.appointment.clinicId);
+      const managers = vets.filter((vet) => vet.isManager).map((vet) => vet.id);
+      for (const recipient of new Set([view.appointment.vetUserId, ...managers]))
+        await this.notify(
+          view,
+          recipient,
+          'appointment.requested',
+          requestedText(visit, view.ownerDisplayName),
+        );
       return;
     }
     await this.notify(

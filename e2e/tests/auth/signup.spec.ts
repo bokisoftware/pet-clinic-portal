@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('public sign-up and demo accounts', () => {
+test.describe('public sign-up', () => {
   test('a new clinic signs up, lands on Today and manages its settings', async ({ page }) => {
     const stamp = Date.now();
     await page.goto('/');
@@ -35,18 +35,5 @@ test.describe('public sign-up and demo accounts', () => {
     await page.getByTestId('signup-button').click();
     await expect(page.getByText('Already in use')).toBeVisible();
     await expect(page).toHaveURL('/signup');
-  });
-
-  test('a demo account logs in with one click on the staff and owner portals', async ({ page }) => {
-    await page.goto('/');
-    await page.getByTestId('demo-account-button').click();
-    await page.getByTestId('demo-account-option').filter({ hasText: 'Dr. Ben Carter' }).click();
-    await expect(page).toHaveURL('/clinic/today');
-    await page.getByTestId('logout-button').click();
-
-    await page.goto('/portal/north-paws');
-    await page.getByTestId('demo-account-button').click();
-    await page.getByTestId('demo-account-option').filter({ hasText: 'Mia Walker' }).click();
-    await expect(page).toHaveURL('/portal/north-paws/home');
   });
 });

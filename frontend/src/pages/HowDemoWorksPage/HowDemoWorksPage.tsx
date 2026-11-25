@@ -46,7 +46,7 @@ export function HowDemoWorksPage() {
       </section>
       <Stack direction="row" className="actions">
         <Button component={RouterLink} to={PUBLIC.demo} variant="contained" data-testid="how-start-demo">
-          Start the demo
+          Open the demo
         </Button>
         <Link component={RouterLink} to={PUBLIC.privacy} className="privacy">
           Privacy

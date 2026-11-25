@@ -128,27 +128,6 @@
         }
       }
     },
-    "/api/v1/demo/accounts": {
-      "get": {
-        "operationId": "listDemoAccounts",
-        "summary": "The seeded accounts the login pages offer; an empty list when demo accounts are off",
-        "tags": [
-          "demo"
-        ],
-        "responses": {
-          "200": {
-            "description": "The seeded accounts the login pages offer; empty when demo accounts are switched off",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DemoAccountList"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/demo/start": {
       "post": {
         "operationId": "startDemo",
@@ -13809,69 +13788,6 @@
             "type": "integer"
           }
         }
-      },
-      "DemoAccount": {
-        "type": "object",
-        "required": [
-          "portal",
-          "clinicSlug",
-          "label",
-          "detail",
-          "email",
-          "password"
-        ],
-        "properties": {
-          "portal": {
-            "$ref": "#/components/schemas/DemoAccountPortal"
-          },
-          "clinicSlug": {
-            "anyOf": [
-              {
-                "description": "The clinic whose owner portal offers it; null for staff and admin",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "label": {
-            "type": "string"
-          },
-          "detail": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string"
-          },
-          "password": {
-            "type": "string"
-          }
-        }
-      },
-      "DemoAccountList": {
-        "description": "The seeded accounts the login pages offer; empty when demo accounts are switched off",
-        "type": "object",
-        "required": [
-          "accounts"
-        ],
-        "properties": {
-          "accounts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DemoAccount"
-            }
-          }
-        }
-      },
-      "DemoAccountPortal": {
-        "description": "The login page that offers the account: staff (/), admin (/admin/login) or owner",
-        "type": "string",
-        "enum": [
-          "staff",
-          "admin",
-          "owner"
-        ]
       },
       "DemoConfig": {
         "type": "object",

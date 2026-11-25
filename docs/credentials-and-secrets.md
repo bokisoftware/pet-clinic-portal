@@ -41,7 +41,7 @@ clinics; anyone who reads the README can log in with them (see the
 
 The generated vets and owners of the four large clinics (`tools/seedgen`) use the same password.
 The users of the 10 demo sandboxes get a random password at every seed that nobody knows, so a
-sandbox can only be reached through "Try the demo".
+sandbox can only be reached through "Open the demo".
 
 ## Databases
 

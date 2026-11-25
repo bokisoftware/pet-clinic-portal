@@ -54,12 +54,7 @@ export function OwnerLoginPage() {
                 This clinic is no longer active.
               </Alert>
             )}
-            <LoginForm
-              onSubmit={onSubmit}
-              disabled={!loadedClinic.isActive}
-              demoPortal="owner"
-              clinicSlug={clinicSlug}
-            />
+            <LoginForm onSubmit={onSubmit} disabled={!loadedClinic.isActive} />
             {loadedClinic.isActive && (
               <Typography className="hint" variant="body2">
                 <Link component={RouterLink} to={ownerPath.register(clinicSlug)} data-testid="register-link">

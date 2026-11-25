@@ -5,7 +5,6 @@ import { TUTORIAL_STATES, type UserRole } from '../../common/vocabulary.js';
 
 export const DEMO_ROLES = ['vet', 'owner', 'admin'] as const satisfies readonly UserRole[];
 export const SANDBOX_EVENT_STATUSES = ['published', 'pending', 'failed'] as const;
-export const DEMO_ACCOUNT_PORTALS = ['staff', 'admin', 'owner'] as const;
 export const DemoConfigResponse = Type.Object(
   {
     enabled: Type.Boolean(),
@@ -75,29 +74,4 @@ export const SandboxEvent = Type.Object(
 export const SandboxEventsResponse = Type.Object(
   { items: Type.Array(SandboxEvent) },
   { title: 'SandboxEventList' },
-);
-
-export const DemoAccountSchema = Type.Object(
-  {
-    portal: StringEnum(DEMO_ACCOUNT_PORTALS, {
-      title: 'DemoAccountPortal',
-      description: 'The login page that offers the account: staff (/), admin (/admin/login) or owner',
-    }),
-    clinicSlug: Nullable(
-      Type.String({ description: 'The clinic whose owner portal offers it; null for staff and admin' }),
-    ),
-    label: Type.String(),
-    detail: Type.String(),
-    email: Type.String(),
-    password: Type.String(),
-  },
-  { title: 'DemoAccount' },
-);
-
-export const DemoAccountListResponse = Type.Object(
-  { accounts: Type.Array(DemoAccountSchema) },
-  {
-    title: 'DemoAccountList',
-    description: 'The seeded accounts the login pages offer; empty when demo accounts are switched off',
-  },
 );

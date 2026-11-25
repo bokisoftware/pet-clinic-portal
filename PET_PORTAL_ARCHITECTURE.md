@@ -696,7 +696,7 @@ Rows 7 and 9 are the same email at two clinics: two accounts, two different pets
 
 The fixed seed alone (without the bulk data) leaves these unread counts: #2 → 1, #4 → 1, #6 → 1, #8 → 1, everyone else → 0.
 
-The demo is entered through "Try the demo" (`/demo`), which leases a sandbox (section 7, Demo).
+The demo is entered through "Open the demo" (`/demo`), which leases a sandbox (section 7, Demo).
 
 ### 16.4 Fixed seed contents
 

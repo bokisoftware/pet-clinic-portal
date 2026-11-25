@@ -22,6 +22,7 @@ describe('MessagingService', () => {
   let provider: RecordingProvider;
   let log: ReturnType<typeof recordingLogger>;
   let service: MessagingService;
+  let notifications: ReturnType<typeof fakeNotifications>;
   let mia: Actor;
   let vetA: Actor;
   let vetB: Actor;
@@ -87,6 +88,7 @@ describe('MessagingService', () => {
         birthDate: '2019-01-01',
       })
     ).id;
+    notifications = fakeNotifications(clock);
     service = new MessagingService({
       conversations,
       owners,
@@ -94,7 +96,7 @@ describe('MessagingService', () => {
       users,
       clinics,
       records,
-      notifications: fakeNotifications(clock).service,
+      notifications: notifications.service,
       publisher,
       provider,
       clock,
@@ -117,6 +119,15 @@ describe('MessagingService', () => {
     const triageRequest = provider.requests.find((r) => r.system.includes('agent: inbox-triage'));
     expect(triageRequest?.system).toContain('Species: dog.');
     expect(JSON.parse(triageRequest!.messages[0]!.content)).toMatchObject({ pet: { name: 'Max' } });
+  });
+
+  it('notifies every vet of a new owner thread, and only the owner of a vet reply', async () => {
+    const started = await service.start(mia, { subject: 'Max', body: 'Annual check-up?', petId: maxId });
+    expect(notifications.repo.rows.map((n) => [n.recipientUserId, n.kind])).toEqual([
+      [vetA.sub, 'message.received'],
+    ]);
+    await service.reply(vetA, started.conversation.conversation.id, 'Yes, book any slot.');
+    expect(notifications.repo.rows.map((n) => n.recipientUserId)).toEqual([vetA.sub, mia.sub]);
   });
 
   it('does not triage a vet reply and logs a failed triage instead of failing the message', async () => {

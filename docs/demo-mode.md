@@ -4,7 +4,7 @@ Demo mode is the normal stack with three switches in the root `.env`:
 
 ```sh
 AI=openrouter          # or local: hosted models need OPENROUTER_API_KEY (ADR 0022)
-DEMO=1                 # sandbox clinics, Try the demo, banner, budgets (ADR 0023)
+DEMO=1                 # sandbox clinics, Open the demo, banner, budgets (ADR 0023)
 TELEMETRY=1            # collector, Tempo, Loki, Prometheus, Grafana (ADR 0025)
 ```
 
@@ -17,7 +17,7 @@ make reset             # rebuild every database and Kafka, seed the 10 sandboxes
 make serve
 ```
 
-Open http://localhost:7400 and press **Try the demo** on the login, sign-up or register page (or
+Open http://localhost:7400 and press **Open the demo** on the login, sign-up or register page (or
 go to `/demo`); `/demo/how-it-works` explains the demo. Logging in and signing up work as usual next
 to it. `make up` works too, on http://localhost:7401.
 

@@ -1,6 +1,6 @@
 import { setupServer } from 'msw/node';
 import type { DemoConfig, Meta } from '../api/generated';
-import { handleGetDemoConfig, handleGetMeta, handleListDemoAccounts } from '../api/generated/msw.gen';
+import { handleGetDemoConfig, handleGetMeta } from '../api/generated/msw.gen';
 
 export const demoOff: DemoConfig = {
   enabled: false,
@@ -15,8 +15,4 @@ export const meta: Meta = {
   defaultAppointmentDuration: 30,
 };
 
-export const server = setupServer(
-  handleGetDemoConfig({ body: demoOff }),
-  handleGetMeta({ body: meta }),
-  handleListDemoAccounts({ body: { accounts: [] } }),
-);
+export const server = setupServer(handleGetDemoConfig({ body: demoOff }), handleGetMeta({ body: meta }));

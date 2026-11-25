@@ -3,7 +3,7 @@ import type { Section } from './HowDemoWorksPage.types';
 export const SECTIONS: Section[] = [
   {
     title: 'Your own temporary test clinic',
-    body: 'You get a private clinic with two vets, five pet owners and a year of visits, records and invoices. Nobody else sees what you change. Start as Dr. Mary Johnson, the vet. Switch to Susan Davis, who owns Biscuit and Miso, from the bar at the top, and back again.',
+    body: 'You get a practice clinic with two vets, five pet owners and a year of visits, records and invoices. Nobody else sees what you change. Start as Dr. Mary Johnson, the vet. From the bar at the top, switch to Susan Davis, who owns Biscuit and Miso, or to the admin console for your clinic, and back again.',
   },
   {
     title: 'Help on the way',

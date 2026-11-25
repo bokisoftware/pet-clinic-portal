@@ -66,7 +66,6 @@ import { BriefingService } from './features/briefing/briefing.service.js';
 import { CampaignsService } from './features/campaigns/campaigns.service.js';
 import { ClientsService } from './features/clients/clients.service.js';
 import { ClinicsService } from './features/clinics/clinics.service.js';
-import { DemoAccountsService } from './features/demo/demo-accounts.service.js';
 import { DemoService } from './features/demo/demo.service.js';
 import { MedicationsService } from './features/medications/medications.service.js';
 import { MessagingService, type DemoReplies } from './features/messaging/messaging.service.js';
@@ -101,7 +100,6 @@ export type Repos = {
 
 export type Services = {
   demo: DemoService;
-  demoAccounts: DemoAccountsService;
   aiBudget: AiBudgetService;
   auth: AuthService;
   clinics: ClinicsService;
@@ -269,7 +267,6 @@ function createServices({
   });
   return {
     demo,
-    demoAccounts: new DemoAccountsService(config.demoAccounts),
     aiBudget,
     auth: new AuthService({ ...shared, tokens, options: { demoSessions: demo } }),
     clinics: new ClinicsService(shared),

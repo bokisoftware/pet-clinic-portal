@@ -42,14 +42,12 @@ services:
     environment:
       NODE_ENV: development
       LOG_LEVEL: debug
-      DEMO_ADMIN_ACCOUNT: "true"
 
   api-dev:
     <<: *api-dev-volumes
     environment:
       NODE_ENV: development
       LOG_LEVEL: debug
-      DEMO_ADMIN_ACCOUNT: "true"
     ports:
       - "${BIND_ADDR:-127.0.0.1}:${API_DEV_PORT:-7402}:3000"
       - "127.0.0.1:${INSPECT_PORT:-7403}:9229"

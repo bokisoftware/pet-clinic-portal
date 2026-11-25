@@ -13,7 +13,6 @@ import { ipGroup } from '../../common/http/ip-group.js';
 import { AuthResponse, LogoutResponse } from '../auth/auth.schema.js';
 import { errorResponses, secured } from '../../common/schema.js';
 import {
-  DemoAccountListResponse,
   DemoConfigResponse,
   DemoSessionResponse,
   SandboxEventsResponse,
@@ -26,12 +25,10 @@ import {
 } from './demo.schema.js';
 import type { AiBudgetService } from './ai-budget.service.js';
 import type { AuthResult, AuthService } from '../auth/auth.service.js';
-import type { DemoAccountsService } from './demo-accounts.service.js';
 import type { DemoService } from './demo.service.js';
 
 export type DemoControllerDeps = {
   demo: DemoService;
-  accounts: DemoAccountsService;
   budget: AiBudgetService;
   auth: AuthService;
   tokens: TokenService;
@@ -63,19 +60,6 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
         },
       },
       async () => deps.demo.publicConfig(),
-    );
-
-    app.get(
-      '/accounts',
-      {
-        schema: {
-          operationId: 'listDemoAccounts',
-          tags: ['demo'],
-          summary: 'The seeded accounts the login pages offer; an empty list when demo accounts are off',
-          response: { 200: DemoAccountListResponse },
-        },
-      },
-      async () => ({ accounts: deps.accounts.list() }),
     );
 
     app.post(

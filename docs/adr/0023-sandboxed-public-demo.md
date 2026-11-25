@@ -41,7 +41,7 @@ small machine.
 - **A released sandbox stays out of the pool** until access tokens from that visit have expired
   (`DEMO_RELEASE_HOLD_MS`, by default the access-token lifetime plus a minute), and its sockets are
   dropped, so an old token cannot reach the next visitor's data.
-- **Demo mode** (`DEMO_MODE=true`) adds "Try the demo" to the login and sign-up pages as the
+- **Demo mode** (`DEMO_MODE=true`) adds "Open the demo" to the login and sign-up pages as the
   quickest way in; sign-up and password login stay available. Sandbox users get a random password
   at every seed, so a sandbox is reached only through a lease. A guard blocks password and role
   changes, clinic creation and deactivation, staff deactivation, manager changes, administrator

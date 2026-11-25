@@ -193,6 +193,23 @@ describe('AppointmentsService', () => {
       ).resolves.toBeTruthy();
     });
 
+    it('an owner request is announced to the chosen vet and to the clinic managers, once each', async () => {
+      const manager = await users.create({
+        clinicId: clinicA,
+        email: 'manager@x',
+        passwordHash: 'h',
+        role: 'vet',
+        displayName: 'Manager',
+        isManager: true,
+      });
+      await book({ vetUserId: vetA2.sub });
+      await book({ startsAt: '2026-06-15T09:00:00.000Z', vetUserId: manager.id });
+      const requested = notifications.repo.rows
+        .filter((n) => n.kind === 'appointment.requested')
+        .map((n) => n.recipientUserId);
+      expect(requested).toEqual([vetA2.sub, manager.id, manager.id]);
+    });
+
     it('a vet books any patient of the clinic as confirmed, with no lead time, and tells the owner and the assigned vet', async () => {
       clock.set(new Date('2026-06-15T07:50:00.000Z'));
       const v = await book({ vetUserId: vetA2.sub }, vetA);

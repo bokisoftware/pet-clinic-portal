@@ -15,11 +15,11 @@ export function DemoCallout() {
   return (
     <Paper variant="outlined" className="demo-callout" data-testid="demo-callout">
       <Typography variant="subtitle2" component="p" className="title">
-        New here? Try the demo
+        See it without an account
       </Typography>
       <Typography variant="body2" className="body">
-        Your own private clinic with patients and a year of history, no sign-up. Switch between the vet and
-        the pet owner at any time.
+        One click opens a practice clinic with patients and a year of history. Look around as the vet, the pet
+        owner or the admin. There is nothing to fill in.
       </Typography>
       <div className="row">
         <Button
@@ -30,7 +30,7 @@ export function DemoCallout() {
           startIcon={<RocketIcon />}
           data-testid="try-demo-button"
         >
-          Try the demo
+          Open the demo
         </Button>
         <Link component={RouterLink} to={PUBLIC.demoHow} variant="body2" data-testid="how-demo-works-link">
           How it works

@@ -522,36 +522,6 @@ export type DeactivateStaffMemberResult = {
     cancelledAppointments: number;
 };
 
-export type DemoAccount = {
-    portal: DemoAccountPortal;
-    clinicSlug: string | null;
-    label: string;
-    detail: string;
-    email: string;
-    password: string;
-};
-
-/**
- * The seeded accounts the login pages offer; empty when demo accounts are switched off
- */
-export type DemoAccountList = {
-    accounts: Array<DemoAccount>;
-};
-
-/**
- * The login page that offers the account: staff (/), admin (/admin/login) or owner
- */
-export const DemoAccountPortal = {
-    STAFF: 'staff',
-    ADMIN: 'admin',
-    OWNER: 'owner'
-} as const;
-
-/**
- * The login page that offers the account: staff (/), admin (/admin/login) or owner
- */
-export type DemoAccountPortal = typeof DemoAccountPortal[keyof typeof DemoAccountPortal];
-
 export type DemoConfig = {
     enabled: boolean;
     turnstileSiteKey: string | null;
@@ -2882,22 +2852,6 @@ export type GetDemoConfigResponses = {
 };
 
 export type GetDemoConfigResponse = GetDemoConfigResponses[keyof GetDemoConfigResponses];
-
-export type ListDemoAccountsData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/v1/demo/accounts';
-};
-
-export type ListDemoAccountsResponses = {
-    /**
-     * The seeded accounts the login pages offer; empty when demo accounts are switched off
-     */
-    200: DemoAccountList;
-};
-
-export type ListDemoAccountsResponse = ListDemoAccountsResponses[keyof ListDemoAccountsResponses];
 
 export type StartDemoData = {
     body: StartDemoBody;

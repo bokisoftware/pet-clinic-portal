@@ -127,7 +127,6 @@ async function registerControllers(
     [
       demoController({
         demo: services.demo,
-        accounts: services.demoAccounts,
         budget: services.aiBudget,
         auth: services.auth,
         tokens,

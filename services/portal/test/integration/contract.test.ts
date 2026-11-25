@@ -68,30 +68,3 @@ describe('the contract the web app is generated from', () => {
     }
   });
 });
-
-describe('GET /demo/accounts', () => {
-  async function accounts(patch: { enabled: boolean; admin: boolean }) {
-    const app = await buildTestApp({}, { demoAccounts: patch });
-    try {
-      const res = await app.inject({ method: 'GET', url: '/api/v1/demo/accounts' });
-      expect(res.statusCode).toBe(200);
-      const body: { accounts: { email: string; portal: string; password: string }[] } = res.json();
-      return body.accounts;
-    } finally {
-      await app.close();
-    }
-  }
-
-  it('lists the seeded accounts with their password when demo accounts are on', async () => {
-    const list = await accounts({ enabled: true, admin: false });
-    expect(list.map((a) => a.portal)).not.toContain('admin');
-    expect(list).toContainEqual(
-      expect.objectContaining({ email: 'mia.walker@test.com', portal: 'owner', password: 'Passw0rd!' }),
-    );
-    expect((await accounts({ enabled: true, admin: true })).map((a) => a.email)).toContain('admin@test.com');
-  });
-
-  it('lists none when demo accounts are off', async () => {
-    expect(await accounts({ enabled: false, admin: true })).toEqual([]);
-  });
-});

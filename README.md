@@ -209,11 +209,8 @@ The next `make up` or `make serve` runs `make seed-campaigns` (three campaigns p
 one per sandbox, with opens, clicks and reads) and `make seed-documents` (lab results, X-ray
 reports and vaccination certificates for the fixed accounts' pets, rendered from their visits).
 `make seed-report` prints what each clinic, vet and fixed account then holds.
-The login pages have a "Try a demo account" button listing the accounts the api returns from
-`GET /api/v1/demo/accounts`: none when `DEMO_ACCOUNTS=false`, and the admin only with
-`DEMO_ADMIN_ACCOUNT=true`, which the dev stack sets. Every seeded password
-is `Passw0rd!`; sandbox users get a random password at every seed, so a sandbox is reached only
-through Try the demo.
+Every seeded password is `Passw0rd!`; sandbox users get a random password at every seed, so a
+sandbox is reached only through Open the demo.
 
 | Role | Log in at | Email |
 |---|---|---|
@@ -237,7 +234,7 @@ instead is refused, so knowing someone's email is not enough to see their pet's 
 ## Demo mode
 
 `DEMO=1` in the root `.env` turns on the public demo (ADR 0023). It is optional: sign-up and
-password login keep working, and the login, sign-up and register pages show a "Try the demo"
+password login keep working, and the login, sign-up and register pages show an "Open the demo"
 callout. `/demo` starts it and `/demo/how-it-works` explains it. Each visitor leases one of 10
 private sandbox clinics (Riverside Vets, Willow Lane Vets and so on) until two hours after their
 last request and plays the vet, the pet owner and the admin (scoped to that one clinic). A banner

@@ -230,31 +230,6 @@ export const zDayHours = z.object({
     close: z.string().regex(/^\d{2}:\d{2}$/)
 });
 
-/**
- * The login page that offers the account: staff (/), admin (/admin/login) or owner
- */
-export const zDemoAccountPortal = z.enum([
-    'staff',
-    'admin',
-    'owner'
-]);
-
-export const zDemoAccount = z.object({
-    portal: zDemoAccountPortal,
-    clinicSlug: z.string().nullable(),
-    label: z.string(),
-    detail: z.string(),
-    email: z.string(),
-    password: z.string()
-});
-
-/**
- * The seeded accounts the login pages offer; empty when demo accounts are switched off
- */
-export const zDemoAccountList = z.object({
-    accounts: z.array(zDemoAccount)
-});
-
 export const zDemoConfig = z.object({
     enabled: z.boolean(),
     turnstileSiteKey: z.string().nullable(),
@@ -2245,11 +2220,6 @@ export const zFileResponse = z.object({
  * Default Response
  */
 export const zGetDemoConfigResponse = zDemoConfig;
-
-/**
- * The seeded accounts the login pages offer; empty when demo accounts are switched off
- */
-export const zListDemoAccountsResponse = zDemoAccountList;
 
 export const zStartDemoBody2 = zStartDemoBody;
 

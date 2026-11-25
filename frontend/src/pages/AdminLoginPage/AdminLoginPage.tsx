@@ -25,7 +25,7 @@ export function AdminLoginPage() {
       <Typography className="title" variant="h4" component="h1">
         Admin login
       </Typography>
-      <LoginForm onSubmit={onSubmit} demoPortal="admin" />
+      <LoginForm onSubmit={onSubmit} />
     </PublicPage>
   );
 }
