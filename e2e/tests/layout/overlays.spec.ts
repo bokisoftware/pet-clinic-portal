@@ -13,12 +13,26 @@ test.beforeEach(async ({ context }) => {
   if (wideFonts(test.info())) await widenFonts(context);
 });
 
+async function ringArrived(page: Page): Promise<void> {
+  await page
+    .waitForFunction(
+      () => {
+        const ring = document.querySelector('.tour-spotlight')?.getBoundingClientRect();
+        return !ring || (ring.left >= -1 && ring.top >= -1 && ring.right <= innerWidth + 1);
+      },
+      null,
+      { timeout: 3000 },
+    )
+    .catch(() => undefined);
+}
+
 async function everyTourStep(page: Page, tour: string): Promise<void> {
   await expect(page.getByTestId('tour-card')).toBeVisible();
   const steps = await page.getByTestId('tour-dot').count();
   expect(steps, 'the tour has steps').toBeGreaterThan(1);
   for (let index = 0; index < steps; index++) {
     await expect(page.getByTestId('tour-dot').nth(index)).toHaveAttribute('aria-current', 'step');
+    await ringArrived(page);
     await test.step(`${tour} step ${index + 1}`, () =>
       expectLayoutSound(page, `${tour}/step-${index + 1}`, KNOWN, test.info()));
     await page.getByTestId('tour-next').click();
