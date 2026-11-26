@@ -115,8 +115,10 @@ test.describe('admin clinics', () => {
     await expect(page.getByTestId('clinic-detail-page')).toBeVisible();
     await expect(page.getByTestId('clinic-name')).toHaveText('East Wing Clinic');
     await expect(page.getByTestId('clinic-status')).toHaveText('active');
-    await expect(page.getByTestId('hours-sat')).toContainText('09:00–13:00');
-    await expect(page.getByTestId('hours-sun')).toContainText('Closed');
+    await page.getByTestId('tab-settings').click();
+    await expect(page.getByTestId('hours-sat-from-input')).toHaveValue('09:00');
+    await expect(page.getByTestId('hours-sat-to-input')).toHaveValue('13:00');
+    await expect(page.getByTestId('hours-sun-from-input')).toHaveCount(0);
   });
 
   test('a duplicate slug is reported on the field', async ({ page }) => {
@@ -142,8 +144,8 @@ test.describe('admin clinics', () => {
     await page.getByTestId('save-bar-save').click();
     await expect(page.getByTestId('save-bar')).toHaveCount(0);
     await expect(page.getByTestId('clinic-address')).toHaveText('2 East Road');
-    await page.getByTestId('tab-overview').click();
-    await expect(page.getByTestId('hours-sun')).not.toContainText('Closed');
+    await page.reload();
+    await expect(page.getByTestId('hours-sun-from-input')).toBeVisible();
   });
 
   test('adds a manager with specialties and a vet to an empty team', async ({ page }) => {
