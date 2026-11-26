@@ -113,8 +113,7 @@ describe('AnalyticsPage', () => {
     const sandbox = adminClinicList.filter((clinic) => clinic.id === demoAdminUser.clinicId);
     server.use(http.get('/api/v1/admin/clinics', () => HttpResponse.json(sandbox)));
     const { user } = renderPage();
-    const filter = screen.getByTestId('analytics-clinic-filter');
-    await waitFor(() => expect(filter).toHaveTextContent('Clinic: Riverside Vets'));
+    expect(screen.queryByTestId('analytics-clinic-filter')).not.toBeInTheDocument();
     await waitFor(() => expect(dashboardQueries.at(-1)).toContain(`clinicId=${demoAdminUser.clinicId}`));
     await user.type(await screen.findByTestId('analytics-question-input'), 'How many completed?');
     await user.click(screen.getByTestId('analytics-ask-button'));
@@ -124,7 +123,6 @@ describe('AnalyticsPage', () => {
     expect(entry).not.toHaveTextContent('All clinics');
     expect(asked).toEqual([{ question: 'How many completed?', clinicId: demoAdminUser.clinicId }]);
     expect(clientTicks()['admin.asked']).toBe(true);
-    await user.click(filter);
     expect(screen.queryByTestId('analytics-clinic-filter-all')).not.toBeInTheDocument();
     cleanup();
   });

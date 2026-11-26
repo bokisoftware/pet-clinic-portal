@@ -101,16 +101,17 @@ export function AnalyticsPage() {
         title="Analytics"
         actions={
           <>
-            <FilterMenu
-              param="clinic"
-              label="Clinic"
-              allLabel="All clinics"
-              fixed={demoClinic !== null}
-              options={(clinics.data ?? [])
-                .filter(shownClinic(demoClinic))
-                .map((choice) => ({ value: toShortId(choice.id), label: choice.name }))}
-              testId="analytics-clinic-filter"
-            />
+            {demoClinic === null && (
+              <FilterMenu
+                param="clinic"
+                label="Clinic"
+                allLabel="All clinics"
+                options={(clinics.data ?? [])
+                  .filter(shownClinic(demoClinic))
+                  .map((choice) => ({ value: toShortId(choice.id), label: choice.name }))}
+                testId="analytics-clinic-filter"
+              />
+            )}
             <PeriodToggle />
           </>
         }

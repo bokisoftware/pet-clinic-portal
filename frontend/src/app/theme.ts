@@ -96,7 +96,7 @@ const components: ThemeOptions['components'] = {
       root: {
         gap: 6,
         border: '1px solid var(--mui-palette-divider)',
-        borderRadius: 999,
+        borderRadius: 8,
         textTransform: 'none',
         fontSize: 13.5,
         fontWeight: 500,

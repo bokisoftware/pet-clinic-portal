@@ -46,7 +46,7 @@ export function ThreadActions({ detail }: Props) {
         disabled={update.isPending}
         data-testid="toggle-status-button"
       >
-        {closed ? 'Reopen' : 'Close'}
+        {closed ? 'Reopen' : 'Close thread'}
       </Button>
     </>
   );
