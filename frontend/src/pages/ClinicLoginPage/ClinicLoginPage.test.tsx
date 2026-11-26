@@ -83,7 +83,7 @@ describe('staff and admin login pages', () => {
 
   it('shows not found with a link home', async () => {
     const { user } = renderAt('/missing');
-    expect(screen.getByRole('heading', { name: 'Not found' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
     await user.click(screen.getByTestId('home-button'));
     expect(await screen.findByTestId('clinic-login-page')).toBeInTheDocument();
   });

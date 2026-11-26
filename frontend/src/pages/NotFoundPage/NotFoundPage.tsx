@@ -1,25 +1,37 @@
 import './NotFoundPage.css';
-import Container from '@mui/material/Container';
-import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
-import { Link } from 'react-router';
+import Typography from '@mui/material/Typography';
+import BackIcon from '@mui/icons-material/ArrowBack';
+import { Link, useNavigate } from 'react-router';
 import { PUBLIC } from '../../app/paths';
+import { PublicPage } from '../../components/layout/PublicPage';
 
 export function NotFoundPage() {
+  const navigate = useNavigate();
   return (
-    <Container className="not-found-page" maxWidth="sm" data-testid="not-found-page">
-      <Typography variant="h4" component="h1">
-        Not found
+    <PublicPage className="not-found-page" testId="not-found-page">
+      <Typography className="code" component="p" aria-hidden="true">
+        404
       </Typography>
-      <Button
-        className="home"
-        component={Link}
-        to={PUBLIC.clinicLogin}
-        variant="outlined"
-        data-testid="home-button"
-      >
-        Home
-      </Button>
-    </Container>
+      <Typography variant="h5" component="h1">
+        Page not found
+      </Typography>
+      <Typography variant="body2" className="hint">
+        This address does not lead anywhere. The link may be old, or the address was mistyped.
+      </Typography>
+      <div className="actions">
+        <Button variant="contained" component={Link} to={PUBLIC.clinicLogin} data-testid="home-button">
+          Home
+        </Button>
+        <Button
+          variant="outlined"
+          startIcon={<BackIcon />}
+          onClick={() => void navigate(-1)}
+          data-testid="back-button"
+        >
+          Go back
+        </Button>
+      </div>
+    </PublicPage>
   );
 }
