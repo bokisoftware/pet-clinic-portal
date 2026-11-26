@@ -1,3 +1,4 @@
+import { PickerField } from '../../../../../../components/ui/PickerField';
 import './AdminHoursSection.css';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
@@ -5,7 +6,6 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import {
   DAYS,
@@ -77,19 +77,15 @@ export function AdminHoursSection({ clinic }: Props) {
                     name={`hours.${day}.from`}
                     control={form.control}
                     render={({ field, fieldState }) => (
-                      <TextField
-                        {...field}
+                      <PickerField
+                        kind="time"
+                        value={field.value}
+                        onChange={field.onChange}
+                        size="small"
+                        ariaLabel={`${label} opens`}
+                        testId={`hours-${day}-from-input`}
                         error={fieldState.invalid}
                         helperText={fieldState.error?.message}
-                        type="time"
-                        hiddenLabel
-                        size="small"
-                        slotProps={{
-                          htmlInput: {
-                            'aria-label': `${label} opens`,
-                            'data-testid': `hours-${day}-from-input`,
-                          },
-                        }}
                       />
                     )}
                   />
@@ -100,19 +96,15 @@ export function AdminHoursSection({ clinic }: Props) {
                     name={`hours.${day}.to`}
                     control={form.control}
                     render={({ field, fieldState }) => (
-                      <TextField
-                        {...field}
+                      <PickerField
+                        kind="time"
+                        value={field.value}
+                        onChange={field.onChange}
+                        size="small"
+                        ariaLabel={`${label} closes`}
+                        testId={`hours-${day}-to-input`}
                         error={fieldState.invalid}
                         helperText={fieldState.error?.message}
-                        type="time"
-                        hiddenLabel
-                        size="small"
-                        slotProps={{
-                          htmlInput: {
-                            'aria-label': `${label} closes`,
-                            'data-testid': `hours-${day}-to-input`,
-                          },
-                        }}
                       />
                     )}
                   />

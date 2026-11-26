@@ -140,7 +140,7 @@ describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
     await user.click(screen.getByTestId('booking-next-button'));
     expect(screen.getByTestId('duration-select')).toHaveValue('60');
     await user.click(screen.getByTestId('next-day-button'));
-    expect(screen.getByTestId('date-input')).toHaveValue('2026-06-16');
+    expect(screen.getByTestId('date-input')).toHaveValue('06/16/2026');
     await user.click(screen.getByTestId('previous-day-button'));
     expect(screen.getByTestId('previous-day-button')).toBeDisabled();
     await user.selectOptions(screen.getByTestId('duration-select'), '15');

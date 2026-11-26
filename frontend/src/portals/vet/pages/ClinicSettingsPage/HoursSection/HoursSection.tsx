@@ -1,9 +1,9 @@
+import { PickerField } from '../../../../../components/ui/PickerField';
 import './HoursSection.css';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { SettingsSection } from '../../../../../components/ui/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
@@ -57,13 +57,13 @@ export function HoursSection({ clinic, canEdit, onSave }: Props) {
                     name={`${day}.from`}
                     control={form.control}
                     render={({ field }) => (
-                      <TextField
-                        {...field}
-                        type="time"
-                        hiddenLabel
+                      <PickerField
+                        kind="time"
+                        value={field.value}
+                        onChange={field.onChange}
                         size="small"
+                        ariaLabel={`${label} opens`}
                         disabled={!canEdit}
-                        slotProps={{ htmlInput: { 'aria-label': `${label} opens`, step: 900 } }}
                       />
                     )}
                   />
@@ -72,15 +72,15 @@ export function HoursSection({ clinic, canEdit, onSave }: Props) {
                     name={`${day}.to`}
                     control={form.control}
                     render={({ field, fieldState }) => (
-                      <TextField
-                        {...field}
-                        type="time"
-                        hiddenLabel
+                      <PickerField
+                        kind="time"
+                        value={field.value}
+                        onChange={field.onChange}
                         size="small"
+                        ariaLabel={`${label} closes`}
                         disabled={!canEdit}
                         error={fieldState.invalid}
                         helperText={fieldState.error?.message}
-                        slotProps={{ htmlInput: { 'aria-label': `${label} closes`, step: 900 } }}
                       />
                     )}
                   />

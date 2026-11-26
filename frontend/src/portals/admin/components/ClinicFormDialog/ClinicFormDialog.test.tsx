@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Clinic, CreateClinicBody } from '../../../../api/generated';
@@ -66,8 +66,7 @@ describe('ClinicFormDialog', { timeout: 20000 }, () => {
     await user.click(screen.getByTestId('hours-sat-open-checkbox'));
     expect(screen.getByTestId('hours-sat-from-input')).toBeEnabled();
     await user.click(screen.getByTestId('hours-mon-open-checkbox'));
-    await user.clear(screen.getByTestId('hours-tue-to-input'));
-    await user.type(screen.getByTestId('hours-tue-to-input'), '18:30');
+    fireEvent.change(screen.getByTestId('hours-tue-to-input'), { target: { value: '18:30' } });
     await user.click(screen.getByTestId('save-clinic-button'));
     await waitFor(() => expect(sent).toHaveLength(1));
     expect(sent[0]).toMatchObject({

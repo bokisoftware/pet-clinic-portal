@@ -1,3 +1,4 @@
+import { PickerField } from '../../../../../../components/ui/PickerField';
 import './VisitDraftForm.css';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
@@ -71,12 +72,12 @@ export function VisitDraftForm({ draft, onChange, canSave, onSave, onDiscard }: 
           Add medication
         </Button>
       </div>
-      <TextField
+      <PickerField
+        kind="date"
         label="Follow-up"
-        type="date"
         value={draft.followUpAt}
-        onChange={(event) => onChange({ followUpAt: event.target.value })}
-        slotProps={{ inputLabel: { shrink: true }, htmlInput: { 'data-testid': 'draft-follow-up-input' } }}
+        onChange={(followUpAt) => onChange({ followUpAt })}
+        testId="draft-follow-up-input"
       />
       <div className="row">
         <Button variant="contained" disabled={!canSave} onClick={onSave} data-testid="save-visit-button">

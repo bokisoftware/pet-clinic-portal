@@ -1,10 +1,10 @@
+import { PickerField } from '../../../../../components/ui/PickerField';
 import './SendPanel.css';
 import Button from '@mui/material/Button';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Radio from '@mui/material/Radio';
 import RadioGroup from '@mui/material/RadioGroup';
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { formatDateTime } from '../../../../../lib/format';
 import type { Props } from './SendPanel.types';
@@ -49,17 +49,16 @@ export function SendPanel({
         />
       </RadioGroup>
       {mode === 'later' && (
-        <TextField
-          type="datetime-local"
+        <PickerField
+          kind="datetime"
           label="Send at"
           value={when}
-          onChange={(event) => onWhen(event.target.value)}
+          onChange={onWhen}
           error={whenError !== undefined}
           helperText={whenError}
-          slotProps={{
-            inputLabel: { shrink: true },
-            htmlInput: { min: bounds.min, max: bounds.max, 'data-testid': 'send-at-input' },
-          }}
+          min={bounds.min}
+          max={bounds.max}
+          testId="send-at-input"
         />
       )}
       <Stack direction="row" className="actions">

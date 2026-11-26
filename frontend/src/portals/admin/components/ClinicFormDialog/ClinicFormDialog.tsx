@@ -1,7 +1,7 @@
+import { PickerField } from '../../../../components/ui/PickerField';
 import './ClinicFormDialog.css';
 import { useMutation } from '@tanstack/react-query';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import TextField from '@mui/material/TextField';
 import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Alert from '@mui/material/Alert';
@@ -80,19 +80,16 @@ export function ClinicFormDialog({ open, onClose, onCreated }: Props) {
               name={`hours.${day}.from`}
               control={form.control}
               render={({ field, fieldState }) => (
-                <TextField
-                  {...field}
+                <PickerField
+                  kind="time"
+                  value={field.value}
+                  onChange={field.onChange}
+                  size="small"
+                  ariaLabel={`${DAY_LABEL[day]} opens`}
+                  testId={`hours-${day}-from-input`}
+                  disabled={!hours[day].open}
                   error={fieldState.invalid}
                   helperText={fieldState.error?.message}
-                  type="time"
-                  size="small"
-                  disabled={!hours[day].open}
-                  slotProps={{
-                    htmlInput: {
-                      'aria-label': `${DAY_LABEL[day]} opens`,
-                      'data-testid': `hours-${day}-from-input`,
-                    },
-                  }}
                 />
               )}
             />
@@ -100,19 +97,16 @@ export function ClinicFormDialog({ open, onClose, onCreated }: Props) {
               name={`hours.${day}.to`}
               control={form.control}
               render={({ field, fieldState }) => (
-                <TextField
-                  {...field}
+                <PickerField
+                  kind="time"
+                  value={field.value}
+                  onChange={field.onChange}
+                  size="small"
+                  ariaLabel={`${DAY_LABEL[day]} closes`}
+                  testId={`hours-${day}-to-input`}
+                  disabled={!hours[day].open}
                   error={fieldState.invalid}
                   helperText={fieldState.error?.message}
-                  type="time"
-                  size="small"
-                  disabled={!hours[day].open}
-                  slotProps={{
-                    htmlInput: {
-                      'aria-label': `${DAY_LABEL[day]} closes`,
-                      'data-testid': `hours-${day}-to-input`,
-                    },
-                  }}
                 />
               )}
             />

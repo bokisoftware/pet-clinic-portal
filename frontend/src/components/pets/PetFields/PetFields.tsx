@@ -1,3 +1,4 @@
+import { PickerField } from '../../../components/ui/PickerField';
 import './PetFields.css';
 import { Controller } from 'react-hook-form';
 import TextField from '@mui/material/TextField';
@@ -81,17 +82,15 @@ export function PetFields({ control }: Props) {
           name="birthDate"
           control={control}
           render={({ field, fieldState }) => (
-            <TextField
-              {...field}
-              type="date"
+            <PickerField
+              kind="date"
+              value={field.value}
+              onChange={field.onChange}
               label="Born"
               fullWidth
               error={fieldState.invalid}
               helperText={fieldState.error?.message}
-              slotProps={{
-                inputLabel: { shrink: true },
-                htmlInput: { 'data-testid': 'pet-birth-date-input' },
-              }}
+              testId="pet-birth-date-input"
             />
           )}
         />

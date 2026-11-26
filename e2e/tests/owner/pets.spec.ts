@@ -20,7 +20,7 @@ test.describe('owner pets', () => {
     await expect(page).toHaveURL(/\/portal\/[^/]+\/pets\/[0-9A-Za-z]{1,22}$/);
     expect(page.url()).not.toContain(pet('max').id);
     await expect(page.getByTestId('pet-detail-name')).toHaveText(pet('max').name);
-    await expect(page.getByTestId('pet-breed')).toHaveText('Labrador Retriever');
+    await expect(page.getByTestId('object-summary')).toContainText('Labrador Retriever');
   });
 
   test('adds, edits and archives a pet', async ({ page }) => {
@@ -34,7 +34,7 @@ test.describe('owner pets', () => {
     await page.getByTestId('pet-species-select').selectOption('cat');
     await page.getByTestId('pet-sex-select').selectOption('female');
     await page.getByTestId('pet-breed-input').fill('Siamese');
-    await page.getByTestId('pet-birth-date-input').fill('2024-02-10');
+    await page.getByTestId('pet-birth-date-input').fill('02/10/2024');
     await page.getByTestId('save-pet-button').click();
     await expect(page.getByTestId('pet-form-dialog')).toHaveCount(0);
     const card = page.getByTestId('pet-item').filter({ hasText: name });
@@ -46,7 +46,7 @@ test.describe('owner pets', () => {
     await page.getByTestId('edit-pet-button').click();
     await page.getByTestId('pet-breed-input').fill('Ragdoll');
     await page.getByTestId('save-pet-button').click();
-    await expect(page.getByTestId('pet-breed')).toHaveText('Ragdoll');
+    await expect(page.getByTestId('object-summary')).toContainText('Ragdoll');
 
     await page.getByTestId('pet-actions-button').click();
     await page.getByTestId('archive-pet-button').click();
@@ -62,7 +62,7 @@ test.describe('owner pets', () => {
     await page.getByTestId('nav-pets').click();
     await page.getByTestId('add-pet-button').click();
     await page.getByTestId('pet-name-input').fill('Future');
-    await page.getByTestId('pet-birth-date-input').fill('2999-01-01');
+    await page.getByTestId('pet-birth-date-input').fill('01/01/2999');
     await page.getByTestId('save-pet-button').click();
     await expect(page.getByTestId('pet-form-dialog')).toContainText('Cannot be in the future');
   });

@@ -1,3 +1,4 @@
+import { PickerField } from '../../../components/ui/PickerField';
 import './AppointmentTimePicker.css';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
@@ -45,16 +46,13 @@ export function AppointmentTimePicker({
           >
             <ChevronLeftIcon />
           </IconButton>
-          <TextField
-            className="date"
-            type="date"
+          <PickerField
+            kind="date"
             label="Date"
             value={date}
-            onChange={(event) => onDate(event.target.value)}
-            slotProps={{
-              inputLabel: { shrink: true },
-              htmlInput: { 'data-testid': 'date-input', min: today },
-            }}
+            onChange={(next) => next && onDate(next)}
+            min={today}
+            testId="date-input"
           />
           <IconButton
             aria-label="Next day"

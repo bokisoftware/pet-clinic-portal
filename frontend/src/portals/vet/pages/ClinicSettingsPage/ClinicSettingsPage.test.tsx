@@ -1,4 +1,4 @@
-import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
@@ -262,8 +262,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
     const { user } = renderAs(managerUser);
     await sectionLoaded();
     const closes = screen.getByLabelText('Monday closes');
-    await user.clear(closes);
-    await user.type(closes, '07:00');
+    fireEvent.change(closes, { target: { value: '07:00' } });
     await user.click(await screen.findByTestId('save-bar-save'));
     expect(await screen.findByText('Closes before it opens')).toBeInTheDocument();
     expect(calls.clinicPatches).toEqual([]);

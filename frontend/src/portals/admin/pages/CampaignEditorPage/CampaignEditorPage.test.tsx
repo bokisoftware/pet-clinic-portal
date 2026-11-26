@@ -329,13 +329,14 @@ describe('CampaignEditorPage', () => {
     const { user } = renderEditor(`/clinic/campaigns/${SHORT}/edit`);
     await user.click(await screen.findByTestId('send-mode-later'));
     const at = screen.getByTestId('send-at-input');
-    fireEvent.change(at, { target: { value: '2020-01-01T10:00' } });
+    fireEvent.change(at, { target: { value: '01/01/2020 10:00' } });
     await user.click(screen.getByTestId('send-campaign-button'));
     expect(await screen.findByText('Pick a time in the future.')).toBeInTheDocument();
     const later = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
     const pad = (n: number) => String(n).padStart(2, '0');
     const value = `${later.getFullYear()}-${pad(later.getMonth() + 1)}-${pad(later.getDate())}T09:00`;
-    fireEvent.change(at, { target: { value } });
+    const typed = `${pad(later.getMonth() + 1)}/${pad(later.getDate())}/${later.getFullYear()} 09:00`;
+    fireEvent.change(at, { target: { value: typed } });
     expect(screen.getByTestId('send-campaign-button')).toHaveTextContent('Schedule');
     await user.click(screen.getByTestId('send-campaign-button'));
     await user.click(within(await screen.findByTestId('confirm-dialog')).getByTestId('confirm-button'));

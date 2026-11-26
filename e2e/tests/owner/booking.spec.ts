@@ -12,7 +12,8 @@ function mondayTwoWeeksOut(): string {
 async function chooseVetAndDay(page: Page, vetKey: string): Promise<void> {
   await page.locator(`[data-testid="staff-item"][data-vet-id="${user(vetKey).id}"]`).click();
   await page.getByTestId('booking-next-button').click();
-  await page.getByTestId('date-input').fill(mondayTwoWeeksOut());
+  const [year, month, day] = mondayTwoWeeksOut().split('-');
+  await page.getByTestId('date-input').fill(`${month}/${day}/${year}`);
 }
 
 async function finishBooking(page: Page, reason: string): Promise<void> {
