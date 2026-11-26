@@ -83,7 +83,10 @@ test.describe('phone: the demo sandbox fits the screen', () => {
     for (const top of bars) expect(top).toBeGreaterThanOrEqual((frame?.y ?? 0) - 1);
     await expect(page.locator('table[data-testid="invoices-table"]')).toHaveCount(0);
     await expect(page.getByTestId('invoice-row').first()).toBeVisible();
-    await page.getByTestId('invoice-row').first().scrollIntoViewIfNeeded();
+    await page
+      .getByTestId('invoice-row')
+      .first()
+      .evaluate((row) => row.scrollIntoView({ block: 'center' }));
     await expectInViewport(page, 'invoice-row');
   });
 
@@ -164,7 +167,9 @@ test.describe('phone: the demo sandbox fits the screen', () => {
     await expectNoHorizontalOverflow(page);
   });
 
-  test('the guide starts a walkthrough on a phone, and a task step folds out of the way', async ({ page }) => {
+  test('the guide starts a walkthrough on a phone, and a task step folds out of the way', async ({
+    page,
+  }) => {
     await startDemo(page);
     await page.getByTestId('demo-guide-button').click();
     await page.getByTestId('tutorial-start-around-vet').click();
