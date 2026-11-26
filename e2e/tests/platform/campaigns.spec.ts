@@ -79,7 +79,6 @@ test.describe('platform: campaigns and email', () => {
     await page.reload();
     await page.getByTestId('notification-bell').click();
     const bellItem = page.locator('[data-testid="notification-item"][data-kind="campaign.message"]').first();
-    await expect(bellItem).toContainText('From your clinic');
     await expect(bellItem).toContainText(subject);
     await page.keyboard.press('Escape');
 

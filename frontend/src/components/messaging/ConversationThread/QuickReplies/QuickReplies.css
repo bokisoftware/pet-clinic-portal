@@ -1,5 +1,7 @@
 .quick-replies {
-  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
   min-width: 0;
 
   .label {

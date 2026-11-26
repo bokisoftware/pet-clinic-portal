@@ -77,9 +77,11 @@ test.describe('the optional demo', () => {
 
   test('account changes that would lock the visitor out are hidden in the demo', async ({ page }) => {
     await startDemo(page);
-    await page.goto('/clinic/settings?tab=guide');
-    await expect(page.getByTestId('tutorial-start-around-vet')).toBeVisible();
+    await page.goto('/clinic/settings?tab=account');
+    await expect(page.getByTestId('profile-name-input')).toBeVisible();
     await expect(page.getByText('Change password')).toHaveCount(0);
+    await expect(page.getByTestId('settings-tab-guide')).toHaveCount(0);
+    await page.getByTestId('demo-guide-button').click();
     await page.getByTestId('tutorial-start-around-vet').click();
     await expect(page.getByTestId('tour-card')).toBeVisible();
   });

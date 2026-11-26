@@ -152,7 +152,7 @@ test.describe('platform: billing', () => {
     await openGuide(page, 'visit');
     for (const index of VISIT_STEPS.keys())
       await expect(page.getByTestId(`tutorial-step-visit-${index}`)).toHaveAttribute('data-done', 'true');
-    await expect(page.getByTestId('tutorial-progress-visit')).toHaveText('Done');
+    await expect(page.getByTestId('tutorial-progress-visit')).toHaveAccessibleName('Done');
   });
 });
 

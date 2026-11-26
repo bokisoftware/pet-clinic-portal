@@ -12,7 +12,7 @@ export function SettingsTabs<T extends string>({ tabs, label }: Props<T>) {
       {tabs.map((tab) => (
         <Stack
           key={tab.value}
-          className="panel"
+          className="settings-panel"
           role="tabpanel"
           aria-label={tab.label}
           hidden={tab.value !== current}

@@ -43,6 +43,7 @@ export function TutorialCard({ tutorial, steps, ticks, roles, onStart }: Props) 
           variant="caption"
           className={finished ? 'progress finished' : 'progress'}
           data-testid={`tutorial-progress-${tutorial.id}`}
+          role="img"
           aria-label={finished ? 'Done' : `${String(count)} of ${String(steps.length)} steps done`}
         >
           {finished ? (

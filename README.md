@@ -485,7 +485,7 @@ holds every email the app sent: before setting `BIND_ADDR` to anything but 127.0
   medication search over UK-authorised veterinary medicines, files with X-ray (DICOM) previews,
   visit report PDFs, and records import from PDF; billing with revenue per month for any date
   range; settings in tabs with a save bar (Clinic, Team, Prices and documents, AI features,
-  Appearance with the theme and accent colour, Your account, Guide); a Today page with the day's
+  Appearance with the theme and accent colour, Account, and Guide outside the demo); a Today page with the day's
   counts, the day's visits and the next requests to confirm; a side menu that collapses to icons.
 - **Admins:** an overview with a weekly AI briefing per clinic; clinics with the briefing, revenue,
   demand forecast, no-show rates, lapsed clients, team, patients and settings; the knowledge base

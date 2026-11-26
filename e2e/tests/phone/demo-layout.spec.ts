@@ -52,8 +52,8 @@ test.describe('phone: the demo sandbox fits the screen', () => {
     expect(banner?.height).toBeLessThanOrEqual(56);
     await expectInViewport(page, 'demo-switch-button');
     await expectInViewport(page, 'demo-guide-button');
-    await expect(page.getByTestId('demo-ai-left')).toContainText('AI requests left');
-    await expect(page.getByTestId('shell-footer')).toBeHidden();
+    await expect(page.getByTestId('demo-ai-left')).toHaveCount(0);
+    await expect(page.getByTestId('shell-footer')).toHaveCount(0);
   });
 
   test('the booking wizard keeps its actions at the bottom of the screen', async ({ page }) => {
