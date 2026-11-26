@@ -9,7 +9,10 @@ test.describe('owner assistant', () => {
     await expect(page.getByTestId('assistant-page')).toBeVisible();
     await expect(page.getByTestId('assistant-pet-select')).toHaveCount(1);
     await expect(page.getByTestId('assistant-welcome')).toContainText('Ask anything');
-    await page.getByTestId('assistant-pet-option').filter({ hasText: pet('max').name }).click();
+    await page
+      .getByTestId('assistant-pet-option')
+      .filter({ hasText: pet('max').name })
+      .click();
     await expect(page.getByTestId('assistant-suggestion')).toHaveCount(3);
 
     await page.getByTestId('assistant-question-input').fill("How do I look after Max's ears after swimming?");
