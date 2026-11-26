@@ -99,7 +99,7 @@ class SandboxBuilder:
         self.campaigns: dict[str, Any] = {}
 
     def email(self, person: Person) -> str:
-        return f"{person.first}.{person.last}+demo{self.number:02d}@{EMAIL_DOMAIN}".lower()
+        return f"{person.first}.{person.last}@clinic{self.number:02d}.{EMAIL_DOMAIN}".lower()
 
     def add_vet(self, person: Person, *, manager: bool, specialties: list[str]) -> Vet:
         vet = Vet(self.gen.ids.next("users"), self.plan.key)

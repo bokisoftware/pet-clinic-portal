@@ -57,7 +57,7 @@ def test_every_email_is_unique_and_uses_a_test_domain(manifest: dict[str, Any], 
     emails = [row["email"] for row in (*data["vets"], *data["owners"])]
     assert len(emails) == len(set(emails))
     assert not set(emails) & {user["email"] for user in manifest["users"].values()}
-    assert all(email.endswith("@test.com") for email in emails)
+    assert all(email.endswith("test.com") for email in emails)
 
 
 def test_no_vet_is_double_booked(data: dict[str, Any]) -> None:
