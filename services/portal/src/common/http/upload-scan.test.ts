@@ -29,8 +29,6 @@ describe('UploadScanner', () => {
     const body = sent[0]?.init.body;
     expect(body instanceof Uint8Array && Buffer.from(body).toString()).toBe('bytes');
   });
-    expect(Buffer.from(init.body as Uint8Array).toString()).toBe('bytes');
-  });
 
   it('turns a refusal into a field error with the scanner’s reason', async () => {
     const refusing = vi.fn(async () =>
