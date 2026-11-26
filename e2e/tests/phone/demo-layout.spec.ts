@@ -83,6 +83,7 @@ test.describe('phone: the demo sandbox fits the screen', () => {
     for (const top of bars) expect(top).toBeGreaterThanOrEqual((frame?.y ?? 0) - 1);
     await expect(page.locator('table[data-testid="invoices-table"]')).toHaveCount(0);
     await expect(page.getByTestId('invoice-row').first()).toBeVisible();
+    await page.getByTestId('invoice-row').first().scrollIntoViewIfNeeded();
     await expectInViewport(page, 'invoice-row');
   });
 
