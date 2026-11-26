@@ -34,7 +34,6 @@ import {
   handleListAppointments,
   handleListClinicStaff,
   handleListPetRecords,
-  handleReplacePatientPhoto,
   handleExtractRecords,
   handleGetPetWeightTrend,
   handleGetInvoice,
@@ -151,7 +150,6 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
       ),
       handleGetPriceList(() => HttpResponse.json(priceList)),
       handleExtractRecords(() => HttpResponse.json(extractResult)),
-      handleReplacePatientPhoto(() => problem(400, 'Bad image', [{ path: 'file', message: 'Not an image' }])),
     );
   });
   afterEach(() => {
@@ -357,13 +355,11 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
     await waitFor(() => expect(screen.queryByTestId('record-import-sheet')).not.toBeInTheDocument());
   });
 
-  it('shows the photo upload error from the server and dismisses it', async () => {
-    const { user } = renderRoute(<PatientDetailPage />, { path: PATH, route: ROUTE });
-    const input = await screen.findByTestId('photo-input');
-    await user.upload(input, new File(['png'], 'rex.png', { type: 'image/png' }));
-    expect(await screen.findByTestId('photo-error')).toHaveTextContent('Not an image');
-    await user.click(within(screen.getByTestId('photo-error')).getByRole('button'));
-    await waitFor(() => expect(screen.queryByTestId('photo-error')).not.toBeInTheDocument());
+  it('shows the photo without any upload control', async () => {
+    renderRoute(<PatientDetailPage />, { path: PATH, route: ROUTE });
+    expect(await screen.findByTestId('view-photo-button')).toBeInTheDocument();
+    expect(screen.queryByTestId('photo-input')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('upload-photo-button')).not.toBeInTheDocument();
   });
 
   it('offers a retry when the patient cannot be loaded', async () => {

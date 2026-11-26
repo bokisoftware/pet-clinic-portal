@@ -76,7 +76,7 @@ export function PetDetailPage() {
             <ObjectHeader
               testId="pet-header"
               back={{ to: listUrl, label: 'Pets', testId: 'back-to-pets-link' }}
-              avatar={<PetPhotoButton pet={loadedPet} scope="pets" onError={setPhotoError} />}
+              avatar={<PetPhotoButton pet={loadedPet} canUpload onError={setPhotoError} />}
               title={
                 <Box component="span" data-testid="pet-detail-name">
                   {loadedPet.name}

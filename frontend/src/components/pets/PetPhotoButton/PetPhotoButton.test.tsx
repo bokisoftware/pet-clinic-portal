@@ -7,11 +7,7 @@ import { server } from '../../../test-utils/msw';
 import { maxPet } from '../../../test-utils/owner-fixtures';
 import { renderRoute } from '../../../test-utils/router';
 import { PetPhotoButton } from '.';
-import {
-  handleGetPetPhoto,
-  handleReplacePatientPhoto,
-  handleReplacePetPhoto,
-} from '../../../api/generated/msw.gen';
+import { handleGetPetPhoto, handleReplacePetPhoto } from '../../../api/generated/msw.gen';
 import { problem } from '../../../test-utils/problems';
 
 function png(name = 'max.png', bytes = 10) {
@@ -33,10 +29,6 @@ describe('PetPhotoButton', () => {
         uploads.push(`pets/${String(params['id'])}`);
         return HttpResponse.json({ ...maxPet, photoUpdatedAt: '2026-06-01T00:00:00.000Z' });
       }),
-      handleReplacePatientPhoto(({ params }) => {
-        uploads.push(`patients/${String(params['id'])}`);
-        return HttpResponse.json({ ...maxPet, photoUpdatedAt: '2026-06-01T00:00:00.000Z' });
-      }),
     );
   });
   afterEach(() => {
@@ -46,35 +38,47 @@ describe('PetPhotoButton', () => {
     clearSession();
   });
 
-  it('labels the button by whether a photo exists', () => {
-    renderRoute(<PetPhotoButton pet={maxPet} scope="pets" onError={vi.fn()} />);
+  it('labels the upload button by whether a photo exists', () => {
+    renderRoute(<PetPhotoButton pet={maxPet} canUpload onError={vi.fn()} />);
     expect(screen.getByTestId('upload-photo-button')).toHaveAccessibleName('Upload photo');
+    expect(screen.getByTestId('view-photo-button')).toBeDisabled();
     cleanup();
     const withPhoto = { ...maxPet, photoUpdatedAt: '2026-05-01T00:00:00.000Z' };
-    renderRoute(<PetPhotoButton pet={withPhoto} scope="pets" onError={vi.fn()} />);
+    renderRoute(<PetPhotoButton pet={withPhoto} canUpload onError={vi.fn()} />);
     expect(screen.getByTestId('upload-photo-button')).toHaveAccessibleName('Replace photo');
   });
 
-  it('uploads the picked file through the endpoint of its scope', async () => {
+  it('opens the photo on a click and offers staff no upload', async () => {
+    const withPhoto = { ...maxPet, photoUpdatedAt: '2026-05-01T00:00:00.000Z' };
+    const { user } = renderRoute(<PetPhotoButton pet={withPhoto} canUpload={false} onError={vi.fn()} />);
+    expect(screen.queryByTestId('upload-photo-button')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Photo file')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('view-photo-button'));
+    expect(await screen.findByRole('dialog', { name: `Photo of ${maxPet.name}` })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('uploads the picked file for the owner', async () => {
     const onError = vi.fn();
-    const { user } = renderRoute(<PetPhotoButton pet={maxPet} scope="patients" onError={onError} />);
+    const { user } = renderRoute(<PetPhotoButton pet={maxPet} canUpload onError={onError} />);
     await user.upload(screen.getByLabelText('Photo file'), png());
-    await waitFor(() => expect(uploads).toEqual([`patients/${maxPet.id}`]));
+    await waitFor(() => expect(uploads).toEqual([`pets/${maxPet.id}`]));
     expect(onError).toHaveBeenLastCalledWith(null);
   });
 
   it('reports the server field message, or the API message without details', async () => {
     server.use(
       handleReplacePetPhoto(() => problem(400, 'Invalid', [{ path: 'file', message: 'Not an image' }])),
-      handleReplacePatientPhoto(() => problem(403, 'Not your patient')),
     );
     const onError = vi.fn();
-    const owner = renderRoute(<PetPhotoButton pet={maxPet} scope="pets" onError={onError} />);
-    await owner.user.upload(screen.getByLabelText('Photo file'), png());
+    const first = renderRoute(<PetPhotoButton pet={maxPet} canUpload onError={onError} />);
+    await first.user.upload(screen.getByLabelText('Photo file'), png());
     await waitFor(() => expect(onError).toHaveBeenLastCalledWith('Not an image'));
     cleanup();
-    const vet = renderRoute(<PetPhotoButton pet={maxPet} scope="patients" onError={onError} />);
-    await vet.user.upload(screen.getByLabelText('Photo file'), png());
-    await waitFor(() => expect(onError).toHaveBeenLastCalledWith('Not your patient'));
+    server.use(handleReplacePetPhoto(() => problem(403, 'Not your pet')));
+    const second = renderRoute(<PetPhotoButton pet={maxPet} canUpload onError={onError} />);
+    await second.user.upload(screen.getByLabelText('Photo file'), png());
+    await waitFor(() => expect(onError).toHaveBeenLastCalledWith('Not your pet'));
   });
 });

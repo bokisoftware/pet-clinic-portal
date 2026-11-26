@@ -136,7 +136,7 @@ describe('pet photos', () => {
     expect(noPart.statusCode).toBe(400);
   });
 
-  it('other owners get 403, other clinics 404, and staff read and replace through /patients', async () => {
+  it('other owners get 403, other clinics 404, and staff read through /patients and cannot replace', async () => {
     const max = seedPet('max').id;
     const asSam = await app.inject({
       method: 'GET',
@@ -180,12 +180,6 @@ describe('pet photos', () => {
       headers: { ...authHeader(app, 'annJames'), ...upload.headers },
       payload: upload.payload,
     });
-    expect(vetReplaces.statusCode).toBe(200);
-    const ownerSees = await app.inject({
-      method: 'GET',
-      url: `/api/v1/pets/${max}/photo`,
-      headers: authHeader(app, 'miaWalker'),
-    });
-    expect(ownerSees.headers['content-type']).toBe('image/jpeg');
+    expect(vetReplaces.statusCode).toBe(404);
   });
 });

@@ -3,7 +3,6 @@ import type { Static } from '@sinclair/typebox';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { requireRole } from '../../common/auth/auth.js';
 import { photoReply } from './photo-reply.js';
-import { readUpload } from '../../common/http/upload.js';
 import { SynopsisResponse } from '../appointments/appointments.schema.js';
 import { errorResponses, IdParams, NoBody, secured } from '../../common/schema.js';
 import {
@@ -12,9 +11,7 @@ import {
   PatientQuery,
   PatientResponse,
   PatientsQuery,
-  PetResponse,
   PhotoResponse,
-  PhotoUploadBody,
 } from './pets.schema.js';
 import type { VisitAssistantService } from '../appointments/visit-assistant.service.js';
 import type { PetPhotosService } from './pet-photos.service.js';
@@ -135,31 +132,6 @@ export function patientsController(
         const answer = photoReply(request.headers['if-none-match'], photo);
         return reply.status(answer.status).headers(answer.headers).send(answer.body);
       },
-    );
-
-    app.put(
-      '/:id/photo',
-      {
-        preHandler: requireRole('vet', 'admin'),
-        schema: {
-          operationId: 'replacePatientPhoto',
-          tags: ['patients'],
-          summary: 'Replace the photo of a patient (multipart field `file`, max 5 MB)',
-          ...secured,
-          consumes: ['multipart/form-data'],
-          params: IdParams,
-          querystring: PatientQuery,
-          body: PhotoUploadBody,
-          response: { 200: PetResponse, ...errorResponses(400, 401, 403, 404, 413) },
-        },
-      },
-      async (request) =>
-        photos.upload(
-          request.user,
-          request.params.id,
-          await readUpload(request.body.file),
-          request.query.clinicId,
-        ),
     );
   };
 }

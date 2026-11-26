@@ -4787,54 +4787,6 @@ export type GetPatientPhotoResponses = {
 
 export type GetPatientPhotoResponse = GetPatientPhotoResponses[keyof GetPatientPhotoResponses];
 
-export type ReplacePatientPhotoData = {
-    body: FileUpload;
-    path: {
-        id: string;
-    };
-    query?: {
-        /**
-         * Admins only: the clinic to act on. Ignored for vets and owners.
-         */
-        clinicId?: string;
-    };
-    url: '/api/v1/patients/{id}/photo';
-};
-
-export type ReplacePatientPhotoErrors = {
-    /**
-     * Problem
-     */
-    400: ProblemDetails;
-    /**
-     * Problem
-     */
-    401: ProblemDetails;
-    /**
-     * Problem
-     */
-    403: ProblemDetails;
-    /**
-     * Problem
-     */
-    404: ProblemDetails;
-    /**
-     * Problem
-     */
-    413: ProblemDetails;
-};
-
-export type ReplacePatientPhotoError = ReplacePatientPhotoErrors[keyof ReplacePatientPhotoErrors];
-
-export type ReplacePatientPhotoResponses = {
-    /**
-     * Default Response
-     */
-    200: Pet;
-};
-
-export type ReplacePatientPhotoResponse = ReplacePatientPhotoResponses[keyof ReplacePatientPhotoResponses];
-
 export type ListPetRecordsData = {
     body?: never;
     path: {

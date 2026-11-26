@@ -1,4 +1,5 @@
 .pet-photo-button {
+  position: relative;
   flex: none;
 
   .file {
@@ -30,12 +31,11 @@
     background: var(--mui-palette-background-paper);
     color: var(--mui-palette-text-secondary);
     font-size: 16px;
-    transition: color 150ms ease;
-  }
 
-  .trigger:hover .badge,
-  .trigger:focus-visible .badge {
-    color: var(--mui-palette-primary-main);
+    &:hover {
+      background: var(--mui-palette-background-paper);
+      color: var(--mui-palette-primary-main);
+    }
   }
 
   @media (width <= 719px) {
@@ -44,6 +44,31 @@
       height: 64px;
       border-radius: 14px;
       font-size: 64px;
+    }
+  }
+}
+
+.pet-photo-dialog {
+  position: relative;
+  overflow: hidden;
+
+  .pet-avatar.large {
+    width: min(560px, 90vw);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 0;
+  }
+
+  .close {
+    position: absolute;
+    z-index: 1;
+    top: 8px;
+    right: 8px;
+    background: rgb(var(--color-black-channel) / 55%);
+    color: var(--mui-palette-common-white);
+
+    &:hover {
+      background: rgb(var(--color-black-channel) / 75%);
     }
   }
 }

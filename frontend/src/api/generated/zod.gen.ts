@@ -2718,21 +2718,6 @@ export const zGetPatientPhotoQuery = z.object({
  */
 export const zGetPatientPhotoResponse = z.string();
 
-export const zReplacePatientPhotoBody = zFileUpload;
-
-export const zReplacePatientPhotoPath = z.object({
-    id: z.uuid()
-});
-
-export const zReplacePatientPhotoQuery = z.object({
-    clinicId: z.uuid().optional()
-});
-
-/**
- * Default Response
- */
-export const zReplacePatientPhotoResponse = zPet;
-
 export const zListPetRecordsPath = z.object({
     id: z.uuid()
 });

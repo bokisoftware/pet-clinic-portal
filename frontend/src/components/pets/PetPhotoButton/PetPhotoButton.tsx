@@ -1,64 +1,89 @@
 import './PetPhotoButton.css';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
+import Dialog from '@mui/material/Dialog';
+import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
+import CloseIcon from '@mui/icons-material/Close';
 import CameraIcon from '@mui/icons-material/PhotoCameraOutlined';
-import { errorMessage, fieldErrorsOf } from '../../../api/problems';
 import { useMutation } from '@tanstack/react-query';
-import { replacePatientPhoto, replacePetPhoto } from '../../../api/generated';
-import { PetAvatar } from '../PetAvatar';
+import { replacePetPhoto } from '../../../api/generated';
+import { errorMessage, fieldErrorsOf } from '../../../api/problems';
 import { PHOTO_TYPES } from '../../../lib/photos';
+import { PetAvatar } from '../PetAvatar';
 import type { Props } from './PetPhotoButton.types';
 
-export function PetPhotoButton({ pet, scope, onError }: Props) {
+export function PetPhotoButton({ pet, canUpload, onError }: Props) {
   const upload = useMutation({
-    mutationFn: (file: File) =>
-      scope === 'pets'
-        ? replacePetPhoto({ path: { id: pet.id }, body: { file } })
-        : replacePatientPhoto({ path: { id: pet.id }, body: { file } }),
+    mutationFn: (file: File) => replacePetPhoto({ path: { id: pet.id }, body: { file } }),
   });
   const input = useRef<HTMLInputElement>(null);
-  const label = pet.photoUpdatedAt ? 'Replace photo' : 'Upload photo';
-
-  function clearInput() {
-    if (input.current) input.current.value = '';
-  }
+  const [viewing, setViewing] = useState(false);
+  const hasPhoto = pet.photoUpdatedAt !== null;
+  const label = hasPhoto ? 'Replace photo' : 'Upload photo';
 
   function onPick(file: File | undefined) {
     if (!file) return;
     onError(null);
     upload.mutate(file, {
       onError: (error) => onError(fieldErrorsOf(error)[0]?.message ?? errorMessage(error, 'Upload failed')),
-      onSettled: clearInput,
+      onSettled: () => {
+        if (input.current) input.current.value = '';
+      },
     });
   }
 
   return (
     <Box className="pet-photo-button" data-testid="pet-photo-panel">
-      <input
-        ref={input}
-        className="file"
-        type="file"
-        accept={PHOTO_TYPES}
-        disabled={upload.isPending}
-        onChange={(event) => onPick(event.target.files?.[0])}
-        data-testid="photo-input"
-        aria-label="Photo file"
-      />
       <ButtonBase
         className="trigger"
         focusRipple
-        disabled={upload.isPending}
-        onClick={() => input.current?.click()}
-        aria-label={label}
-        title={label}
-        data-testid="upload-photo-button"
+        disabled={!hasPhoto}
+        onClick={() => setViewing(true)}
+        aria-label={`View the photo of ${pet.name}`}
+        data-testid="view-photo-button"
       >
         <PetAvatar pet={pet} size="md" className="avatar" />
-        <Box component="span" className="badge">
-          <CameraIcon fontSize="inherit" />
-        </Box>
       </ButtonBase>
+      {canUpload && (
+        <>
+          <input
+            ref={input}
+            className="file"
+            type="file"
+            accept={PHOTO_TYPES}
+            disabled={upload.isPending}
+            onChange={(event) => onPick(event.target.files?.[0])}
+            data-testid="photo-input"
+            aria-label="Photo file"
+          />
+          <Tooltip title={label}>
+            <IconButton
+              size="small"
+              className="badge"
+              disabled={upload.isPending}
+              onClick={() => input.current?.click()}
+              aria-label={label}
+              data-testid="upload-photo-button"
+            >
+              <CameraIcon fontSize="inherit" />
+            </IconButton>
+          </Tooltip>
+        </>
+      )}
+      <Dialog
+        open={viewing}
+        onClose={() => setViewing(false)}
+        maxWidth="sm"
+        data-testid="pet-photo-dialog"
+        slotProps={{ paper: { className: 'pet-photo-dialog', 'aria-label': `Photo of ${pet.name}` } }}
+      >
+        <IconButton className="close" aria-label="Close" onClick={() => setViewing(false)}>
+          <CloseIcon />
+        </IconButton>
+        <PetAvatar pet={pet} size="md" className="large" />
+      </Dialog>
     </Box>
   );
 }

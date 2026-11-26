@@ -59,7 +59,7 @@ export function PatientDetailPage() {
             <ObjectHeader
               testId="patient-header"
               back={{ to: vetPath.patients(), label: 'Patients', testId: 'back-to-patients-link' }}
-              avatar={<PetPhotoButton pet={loadedPatient.pet} scope="patients" onError={setPhotoError} />}
+              avatar={<PetPhotoButton pet={loadedPatient.pet} canUpload={false} onError={setPhotoError} />}
               title={
                 <Box component="span" data-testid="patient-name">
                   {loadedPatient.pet.name}
