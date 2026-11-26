@@ -18,20 +18,21 @@ export function sections(humanCheck: boolean): Section[] {
             ]
           : []),
         'One cookie keeps you signed in to your sandbox. It is needed for the demo to work. There are no analytics and no tracking cookies.',
-        'What you type into the assistant, visit notes, "Refine with AI", records import and message replies is sent to OpenRouter to produce an answer. Only model providers that neither store nor train on prompts are used.',
+        'What you type into the assistant, visit notes, records import and message replies is sent to a model to produce an answer. It is not used to train models: with a hosted model, only providers that neither train on prompts nor keep them are used.',
+        'Every AI feature has a switch. A clinic manager turns features off for the clinic under Settings, a pet owner under Account.',
         'Anything you enter in your sandbox clinic stays in that sandbox.',
       ],
     },
     {
       title: 'How long',
       body: [
-        'Every sandbox, with everything entered in it, and the per-network counters are deleted at the nightly reset at 03:00 UTC. Request logs record the hash of your network and no request bodies.',
+        'What you enter in your sandbox is wiped about ten minutes after you stop using it, before anyone else gets that clinic. Every sandbox and the per-network counters are also deleted at the nightly reset at 03:00 UTC. Request logs record the hash of your network and no request bodies.',
       ],
     },
     {
       title: 'Your data',
       body: [
-        "Please don't enter real personal or medical information. Anything entered in a sandbox is deleted at the next nightly reset.",
+        "Please don't enter real personal or medical information. Anything entered in a sandbox is wiped after you leave it and at the next nightly reset.",
       ],
     },
   ];

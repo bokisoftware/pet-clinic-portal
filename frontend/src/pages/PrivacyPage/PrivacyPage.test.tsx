@@ -27,7 +27,8 @@ describe('PrivacyPage', () => {
       expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
     const page = screen.getByTestId('privacy-page');
     expect(page).toHaveTextContent('no tracking cookies');
-    expect(page).toHaveTextContent('is sent to OpenRouter to produce an answer');
+    expect(page).toHaveTextContent('It is not used to train models');
+    expect(page).toHaveTextContent('wiped about ten minutes after you stop using it');
     await waitFor(() => expect(asked).toBe(1));
     expect(page).not.toHaveTextContent('Cloudflare');
   });

@@ -229,7 +229,7 @@ describe('ClinicDetailPage', () => {
     expect(await screen.findByTestId('activity-empty')).toHaveTextContent(
       'No appointments in the last 30 days.',
     );
-    expect(await screen.findByText('No invoices in the last 12 months.')).toBeInTheDocument();
+    expect(await screen.findByText('No invoices in these months.')).toBeInTheDocument();
     expect(await screen.findByText('Not enough history for a forecast yet.')).toBeInTheDocument();
     expect(await screen.findByText('No finished appointments yet.')).toBeInTheDocument();
   });
