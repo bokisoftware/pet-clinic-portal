@@ -186,10 +186,8 @@ describe('SchedulePage', () => {
       route: '/clinic/schedule?date=2026-06-17',
     });
     await screen.findAllByTestId('appointment-item');
-    await user.click(screen.getByRole('button', { name: /Choose date/ }));
+    await user.click(screen.getByRole('button', { name: 'Go to date' }));
     await user.click(await screen.findByRole('gridcell', { name: '1' }));
-    const ok = screen.queryByRole('button', { name: 'OK' });
-    if (ok) await user.click(ok);
     await waitFor(() => expect(router.state.location.search).toBe('?date=2026-06-01'));
   });
 

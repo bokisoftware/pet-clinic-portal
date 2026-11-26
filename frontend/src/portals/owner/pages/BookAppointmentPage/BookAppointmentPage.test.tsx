@@ -99,9 +99,6 @@ describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
     await user.click(screen.getByTestId('booking-next-button'));
 
     const slots = await screen.findAllByTestId('slot-item');
-    expect(screen.getByText('Morning')).toBeInTheDocument();
-    expect(screen.getByText('Afternoon')).toBeInTheDocument();
-    expect(screen.getByText('Evening')).toBeInTheDocument();
     expect(availabilityQueries[0]).toContain(`vetUserId=${vetBen.id}`);
     expect(availabilityQueries[0]).toContain('date=2026-06-15');
     expect(availabilityQueries[0]).toContain('durationMinutes=30');

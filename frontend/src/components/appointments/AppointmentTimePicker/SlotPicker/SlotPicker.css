@@ -1,19 +1,11 @@
 .slot-picker {
-  gap: 16px;
-
-  .group {
-    gap: 8px;
-  }
-
-  .label {
-    color: var(--mui-palette-text-secondary);
-    font-weight: 500;
-  }
-
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 6px;
+    max-height: 124px;
+    overflow-y: auto;
+    padding: 2px;
   }
 
   .slot {

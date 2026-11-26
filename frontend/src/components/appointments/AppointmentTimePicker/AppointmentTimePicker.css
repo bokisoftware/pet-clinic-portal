@@ -12,10 +12,6 @@
     gap: 4px;
   }
 
-  .date {
-    width: 180px;
-  }
-
   .length {
     width: 120px;
   }
@@ -23,11 +19,6 @@
   @media (width <= 719px) {
     .day {
       flex: 1 1 100%;
-    }
-
-    .date {
-      flex: 1 1 auto;
-      width: auto;
     }
 
     .length {

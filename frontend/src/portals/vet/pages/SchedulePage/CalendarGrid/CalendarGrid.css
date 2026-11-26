@@ -125,7 +125,8 @@
   }
 
   .block.requested {
-    border: 1px dashed var(--mui-palette-warning-main);
+    border-color: transparent;
+    border-left: 3px solid var(--mui-palette-warning-main);
     background: rgb(var(--mui-palette-warning-mainChannel) / 10%);
   }
 
@@ -139,7 +140,7 @@
 
   .block.cancelled {
     background: transparent;
-    border: 1px dashed var(--mui-palette-divider);
+    border: 1px solid var(--mui-palette-divider);
     color: var(--mui-palette-text-secondary);
   }
 

@@ -34,7 +34,7 @@ test.describe('vet patients', () => {
     await page.getByTestId('add-record-button').click();
     await page.getByTestId('record-kind-select').selectOption('vaccination');
     await page.getByTestId('record-vaccine-input').fill('Leptospirosis');
-    await page.getByTestId('record-next-due-input').fill('2027-01-15');
+    await page.getByTestId('record-next-due-input').fill('01/15/2027');
     await page.getByTestId('save-record-button').click();
     await expect(page.getByTestId('add-record-dialog')).toHaveCount(0);
     const added = items.filter({ hasText: 'Leptospirosis' });

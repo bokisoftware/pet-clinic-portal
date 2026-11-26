@@ -1,5 +1,5 @@
 .prices-section {
-  gap: 12px;
+  gap: 8px;
 
   .price-row {
     align-items: flex-start;
@@ -18,11 +18,19 @@
     flex: 0 0 160px;
   }
 
+  .price-head {
+    color: var(--mui-palette-text-secondary);
+  }
+
   .remove {
     margin-top: 8px;
   }
 
   @media (width <= 719px) {
+    .price-head {
+      display: none;
+    }
+
     .price-row {
       flex-wrap: wrap;
     }

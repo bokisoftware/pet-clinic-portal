@@ -7,6 +7,7 @@ import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
 import { SettingsSection } from '../../../../../components/ui/SettingsSection';
@@ -63,6 +64,19 @@ export function PricesSection({ canEdit }: Props) {
       <QueryView query={list} loading="Loading prices" error="Prices could not be loaded.">
         {() => (
           <Stack className="prices-section">
+            {rows.fields.length > 0 && (
+              <Stack direction="row" className="price-row price-head" aria-hidden="true">
+                <Typography variant="caption" className="code">
+                  Code
+                </Typography>
+                <Typography variant="caption" className="item">
+                  Item
+                </Typography>
+                <Typography variant="caption" className="price">
+                  Price
+                </Typography>
+              </Stack>
+            )}
             {rows.fields.map((row, index) => (
               <Stack direction="row" key={row.id} className="price-row" data-testid="price-row">
                 <Controller
@@ -71,7 +85,10 @@ export function PricesSection({ canEdit }: Props) {
                   render={({ field, fieldState }) => (
                     <TextField
                       {...field}
-                      label="Code"
+                      hiddenLabel
+                      size="small"
+                      placeholder="Code"
+                      slotProps={{ htmlInput: { 'aria-label': 'Code' } }}
                       className="code"
                       disabled={!canEdit}
                       error={fieldState.invalid}
@@ -85,7 +102,10 @@ export function PricesSection({ canEdit }: Props) {
                   render={({ field, fieldState }) => (
                     <TextField
                       {...field}
-                      label="Item"
+                      hiddenLabel
+                      size="small"
+                      placeholder="Item"
+                      slotProps={{ htmlInput: { 'aria-label': 'Item' } }}
                       className="item"
                       disabled={!canEdit}
                       error={fieldState.invalid}
@@ -99,14 +119,16 @@ export function PricesSection({ canEdit }: Props) {
                   render={({ field, fieldState }) => (
                     <TextField
                       {...field}
-                      label="Price"
+                      hiddenLabel
+                      size="small"
+                      placeholder="Price"
                       type="number"
                       className="price"
                       disabled={!canEdit}
                       error={fieldState.invalid}
                       helperText={fieldState.error?.message}
                       slotProps={{
-                        htmlInput: { step: '0.01', min: '0' },
+                        htmlInput: { step: '0.01', min: '0', 'aria-label': 'Price' },
                         input: {
                           startAdornment: <InputAdornment position="start">{currency}</InputAdornment>,
                         },

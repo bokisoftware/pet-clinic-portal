@@ -3,11 +3,9 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
-import { formatTime, hourIn } from '../../../../lib/format';
+import { formatTime } from '../../../../lib/format';
 import { EmptyState } from '../../../ui/EmptyState';
 import type { Props } from './SlotPicker.types';
-import { PARTS } from './SlotPicker.constants';
 
 export function SlotPicker({ slots, isPending, value, timeZone, onChange }: Props) {
   if (isPending) {
@@ -28,39 +26,25 @@ export function SlotPicker({ slots, isPending, value, timeZone, onChange }: Prop
       </Box>
     );
   }
-  const groups = PARTS.map((part) => ({
-    label: part.label,
-    slots: slots.filter((slot) => {
-      const hour = hourIn(slot.startsAt, timeZone);
-      return hour >= part.from && hour < part.to;
-    }),
-  })).filter((group) => group.slots.length > 0);
-
   return (
     <Stack className="slot-picker" role="radiogroup" aria-label="Time" data-testid="slot-picker">
-      {groups.map((group) => (
-        <Stack key={group.label} className="group">
-          <Typography variant="body2" className="label">
-            {group.label}
-          </Typography>
-          <Box className="grid">
-            {group.slots.map((slot) => (
-              <Button
-                key={slot.startsAt}
-                className="slot"
-                variant={slot.startsAt === value ? 'contained' : 'outlined'}
-                role="radio"
-                aria-checked={slot.startsAt === value}
-                onClick={() => onChange(slot.startsAt)}
-                data-testid="slot-item"
-                data-starts-at={slot.startsAt}
-              >
-                {formatTime(slot.startsAt, timeZone)}
-              </Button>
-            ))}
-          </Box>
-        </Stack>
-      ))}
+      <Box className="grid">
+        {slots.map((slot) => (
+          <Button
+            key={slot.startsAt}
+            className="slot"
+            size="small"
+            variant={slot.startsAt === value ? 'contained' : 'outlined'}
+            role="radio"
+            aria-checked={slot.startsAt === value}
+            onClick={() => onChange(slot.startsAt)}
+            data-testid="slot-item"
+            data-starts-at={slot.startsAt}
+          >
+            {formatTime(slot.startsAt, timeZone)}
+          </Button>
+        ))}
+      </Box>
     </Stack>
   );
 }
