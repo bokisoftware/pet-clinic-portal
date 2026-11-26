@@ -37,13 +37,28 @@ async function wipeClinic(
     .where(and(eq(schema.users.clinicId, clinicId), notInArray(schema.users.id, keepUsers)));
 }
 
-export async function rebuildSandbox(db: Db, clinicId: string, now: Date): Promise<SandboxRebuild> {
-  const passwordHash = await bcrypt.hash(randomBytes(32).toString('hex'), 10);
-  const all = seedRows(loadManifest(), {
+type Seeded = ReturnType<typeof seedRows>;
+
+let cached: { hour: string; rows: Seeded } | null = null;
+let placeholderHash: Promise<string> | null = null;
+
+async function seededFor(now: Date): Promise<Seeded> {
+  const hour = now.toISOString().slice(0, 13);
+  if (cached?.hour === hour) return cached.rows;
+  placeholderHash ??= bcrypt.hash(randomBytes(32).toString('hex'), 10);
+  const passwordHash = await placeholderHash;
+  await new Promise((resolve) => setImmediate(resolve));
+  const rows = seedRows(loadManifest(), {
     now,
     bulk: true,
     hashes: { password: passwordHash, sandboxPassword: passwordHash },
   });
+  cached = { hour, rows };
+  return rows;
+}
+
+export async function rebuildSandbox(db: Db, clinicId: string, now: Date): Promise<SandboxRebuild> {
+  const all = await seededFor(now);
   const here = <T extends { clinicId?: string | null | undefined }>(rows: T[]): T[] =>
     rows.filter((row) => row.clinicId === clinicId);
   const clinic = all.clinics.find((row) => row.id === clinicId);

@@ -6,6 +6,7 @@ import sys
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
 from http import HTTPStatus
+from importlib.resources import files
 from typing import Final, Literal, TextIO
 from uuid import UUID, uuid5
 
@@ -18,6 +19,7 @@ from documents.clients.models import ImagingRecord, ReportData
 from documents.clients.upstream import Upstream
 from documents.db.bootstrap import MIGRATIONS
 from documents.db.repository import NewFile, file_by_id, insert_file, saved_letterhead
+from documents.files.storage import read_upload
 from documents.pdf.builders import TEMPLATE_FILES, TemplateSpec, clinic_zone, letterhead_with_defaults
 from documents.pdf.render import render_pdf_async
 from documents.pdf.report import report_context
@@ -33,6 +35,7 @@ type DemoFileKind = Literal["lab", "imaging", "vaccination"]
 DEMO_FILE_NAMESPACE: Final = UUID("5d0c7a52-3f7e-4c1b-9a63-0d6f1c2b8e41")
 UPLOADED_AFTER_START: Final = timedelta(hours=1)
 UPLOADED_AFTER_END: Final = timedelta(minutes=30)
+XRAY_IMAGES: Final = 5
 EXIT_UPSTREAM_FAILED: Final = 1
 EXIT_BAD_PLAN: Final = 2
 CLOSING: Final = "If you have questions about this document, message us in the portal.\n\n{{ vet.name }}"
@@ -81,8 +84,40 @@ class SeedSummary:
     missing: int = 0
 
 
-def demo_file_id(appointment_id: UUID, kind: DemoFileKind) -> UUID:
+def demo_file_id(appointment_id: UUID, kind: DemoFileKind | Literal["xray"]) -> UUID:
     return uuid5(DEMO_FILE_NAMESPACE, f"{appointment_id}:{kind}")
+
+
+def xray_image(appointment_id: UUID) -> bytes:
+    number = appointment_id.int % XRAY_IMAGES + 1
+    return files("documents.demo_seed").joinpath("assets", f"xray-{number}.jpg").read_bytes()
+
+
+async def xray_file(file_id: UUID, entry: PlannedFile, data: ReportData) -> NewFile:
+    created_at = uploaded_at(data)
+    image = xray_image(entry.appointment_id)
+    read = await read_upload(image)
+    day = created_at.astimezone(clinic_zone(data.clinic.timezone)).date()
+    return NewFile(
+        id=file_id,
+        clinic_id=data.clinic.id,
+        pet_id=data.pet.id,
+        appointment_id=entry.appointment_id,
+        title="X-ray",
+        filename=f"X-ray {data.pet.name} {day.isoformat()}.jpg",
+        content_type=read.content_type,
+        kind=read.kind,
+        sha256=hashlib.sha256(image).hexdigest(),
+        data=image,
+        preview=read.rendered.preview,
+        thumbnail=read.rendered.thumbnail,
+        dicom_modality=None,
+        dicom_body_part=None,
+        dicom_study_date=None,
+        uploaded_by_user_id=data.vet.id,
+        uploaded_by_role="vet",
+        created_at=created_at,
+    )
 
 
 def document_title(kind: DemoFileKind, data: ReportData) -> str:
@@ -90,6 +125,10 @@ def document_title(kind: DemoFileKind, data: ReportData) -> str:
         return SPECS[kind].name
     modalities = {record.data.modality for record in data.records if isinstance(record, ImagingRecord)}
     return "X-ray report" if "xray" in modalities else SPECS[kind].name
+
+
+def has_xray(data: ReportData) -> bool:
+    return any(isinstance(record, ImagingRecord) and record.data.modality == "xray" for record in data.records)
 
 
 def uploaded_at(data: ReportData) -> datetime:
@@ -160,6 +199,10 @@ async def seed_demo_files(engine: AsyncEngine, upstream: Upstream, plan: DemoFil
         new = await planned_file(engine, file_id, entry, data)
         async with engine.begin() as connection:
             await insert_file(connection, new)
+            if entry.kind == "imaging" and has_xray(data):
+                await insert_file(
+                    connection, await xray_file(demo_file_id(entry.appointment_id, "xray"), entry, data)
+                )
         summary.created += 1
     return summary
 

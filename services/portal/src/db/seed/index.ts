@@ -60,10 +60,16 @@ export async function truncateAll(db: Db): Promise<void> {
 }
 
 const INSERT_CHUNK = 1000;
+const PHOTO_CHUNK = 20;
 
-async function insertInChunks<T extends PgTable>(db: Db, table: T, rows: T['$inferInsert'][]): Promise<void> {
-  for (let index = 0; index < rows.length; index += INSERT_CHUNK)
-    await db.insert(table).values(rows.slice(index, index + INSERT_CHUNK));
+async function insertInChunks<T extends PgTable>(
+  db: Db,
+  table: T,
+  rows: T['$inferInsert'][],
+  size = INSERT_CHUNK,
+): Promise<void> {
+  for (let index = 0; index < rows.length; index += size)
+    await db.insert(table).values(rows.slice(index, index + size));
 }
 
 export type SeedOptions = { bulk: boolean };
@@ -115,7 +121,9 @@ function baseRows(manifest: Manifest, generated: GeneratedData, { now, bulk, has
   const sandbox = bulk
     ? sandboxRows(generated.sandboxes, { now, timezoneOf, passwordHash: hashes.sandboxPassword })
     : NO_ROWS;
-  const photos = photoRows(manifest, now);
+  const owners = [...ownerRows(manifest), ...showcase.owners, ...sandbox.owners];
+  const allPets = [...petRows(manifest), ...showcase.pets, ...sandbox.pets];
+  const photos = photoRows(allPets, owners, now);
   const withPhoto = new Set(photos.map((photo) => photo.petId));
   return {
     timezoneOf,
@@ -125,11 +133,9 @@ function baseRows(manifest: Manifest, generated: GeneratedData, { now, bulk, has
       ...showcase.users,
       ...sandbox.users,
     ],
-    owners: [...ownerRows(manifest), ...showcase.owners, ...sandbox.owners],
+    owners,
     photos,
-    pets: [...petRows(manifest), ...showcase.pets, ...sandbox.pets].map((pet) =>
-      withPhoto.has(pet.id ?? '') ? { ...pet, photoUpdatedAt: now } : pet,
-    ),
+    pets: allPets.map((pet) => (withPhoto.has(pet.id ?? '') ? { ...pet, photoUpdatedAt: now } : pet)),
     records: [...recordRows(manifest, now), ...showcase.records, ...sandbox.records],
     appointments: [...fixedAppointments, ...showcase.appointments, ...sandbox.appointments],
   };
@@ -212,7 +218,7 @@ async function writeRows(db: Db, rows: SeedRows, chunks: schema.NewKnowledgeChun
     await insertInChunks(tx, schema.users, rows.users);
     await insertInChunks(tx, schema.owners, rows.owners);
     await insertInChunks(tx, schema.pets, rows.pets);
-    await tx.insert(schema.petPhotos).values(rows.photos);
+    await insertInChunks(tx, schema.petPhotos, rows.photos, PHOTO_CHUNK);
     await insertInChunks(tx, schema.records, rows.records);
     await insertInChunks(tx, schema.appointments, rows.appointments);
     await insertInChunks(tx, schema.notifications, rows.notifications);

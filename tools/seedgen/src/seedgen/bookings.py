@@ -77,7 +77,7 @@ class Bookings:
             return None
         lead = lead_days_for(self.world.rng, urgency)
         booked = self.booked_on(day, lead)
-        if not past:
+        if not past and status is None:
             status = "requested" if self.world.rng.random() < REQUESTED_SHARE else "confirmed"
         elif status is None:
             status = self.past_status(pet, lead, start, day, urgency)

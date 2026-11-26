@@ -1,6 +1,7 @@
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date, timedelta
+from random import Random
 
 from seedgen.bookings import Bookings
 from seedgen.rules import (
@@ -8,6 +9,9 @@ from seedgen.rules import (
     ANOMALY_HISTORY_VISITS,
     ANOMALY_RECENT_DAYS,
     EVERY_VET_DAYS,
+    FAR_CONFIRMED_SHARE,
+    FAR_FUTURE_DAYS,
+    FAR_VISITS_PER_DAY,
     FOLLOW_UP_SHARE,
     FUTURE_END_DAYS,
     FUTURE_START_DAYS,
@@ -134,6 +138,22 @@ class Histories:
             per_day = LATER_VISITS_PER_DAY if offset >= EVERY_VET_DAYS else RECENT_VISITS_PER_DAY
             for pet in picker.least_booked(self.world.rng.randint(*per_day)):
                 self.bookings.book(pet, [picker.new_face(pet)], day, BookingAsk(past=offset < 0))
+
+    def add_far_future(self, plan: ClinicPlan, from_days: int, seed: int) -> None:
+        kept = self.world.rng
+        self.world.rng = Random(seed)
+        try:
+            picker = RecentPicker.for_clinic(self.world, plan)
+            for offset in range(from_days, FAR_FUTURE_DAYS):
+                day = ANCHOR + timedelta(days=offset)
+                if plan.hours[weekday_key(day)] is None:
+                    continue
+                for pet in picker.least_booked(self.world.rng.randint(*FAR_VISITS_PER_DAY)):
+                    confirmed = self.world.rng.random() < FAR_CONFIRMED_SHARE
+                    ask = BookingAsk(past=False, status="confirmed" if confirmed else None)
+                    self.bookings.book(pet, [picker.new_face(pet)], day, ask)
+        finally:
+            self.world.rng = kept
 
     def pick_unpaid(self, plan: ClinicPlan) -> None:
         clinic_id = self.world.clinic_id(plan)

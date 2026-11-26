@@ -245,9 +245,14 @@ def generate_sandboxes(
     pool: list[dict[str, str]] = []
     campaigns: list[dict[str, Any]] = []
     plans = SandboxPlans()
+    builders: list[SandboxBuilder] = []
     for number in range(1, SANDBOX_COUNT + 1):
         builder = SandboxBuilder(manifest, seed, ids, number)
         pool.append(builder.build())
+        builders.append(builder)
+    for builder in builders:
+        builder.gen.histories.add_far_future(builder.plan, SANDBOX_FUTURE_DAYS, seed)
+    for builder in builders:
         campaigns.append(builder.campaigns)
         plans.unpaid.extend(builder.gen.unpaid)
         plans.files.extend(builder.gen.files)

@@ -64,7 +64,7 @@ def test_demo_files_point_at_visits_with_matching_records(
         assert (visit["petId"], visit["date"], FILE_RECORD_KINDS[entry["kind"]]) in records
         per_pet[visit["petId"]] += 1
     for pet_id in fixed_pet_ids(data, manifest) | demo_owner_pet_ids(data):
-        assert 1 <= per_pet[pet_id] <= 2, pet_id
+        assert 1 <= per_pet[pet_id] <= 5, pet_id
 
 
 def test_every_fixed_pet_has_a_thread_and_a_chat(data: dict[str, Any], manifest: dict[str, Any]) -> None:

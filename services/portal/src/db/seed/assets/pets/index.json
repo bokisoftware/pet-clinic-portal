@@ -1,0 +1,67 @@
+{
+  "beagle": [
+    "beagle-1.jpg",
+    "beagle-2.jpg",
+    "beagle-3.jpg",
+    "beagle-4.jpg",
+    "beagle-5.jpg",
+    "beagle-6.jpg",
+    "beagle-7.jpg"
+  ],
+  "border-collie": [
+    "border-collie-1.jpg",
+    "border-collie-2.jpg",
+    "border-collie-3.jpg",
+    "border-collie-4.jpg",
+    "border-collie-5.jpg",
+    "border-collie-6.jpg",
+    "border-collie-7.jpg",
+    "border-collie-8.jpg",
+    "border-collie-9.jpg"
+  ],
+  "cocker-spaniel": ["cocker-spaniel-1.jpg", "cocker-spaniel-2.jpg", "cocker-spaniel-3.jpg"],
+  "dachshund": ["dachshund-1.jpg", "dachshund-2.jpg"],
+  "french-bulldog": ["french-bulldog-1.jpg", "french-bulldog-2.jpg"],
+  "german-shepherd": ["german-shepherd-1.jpg", "german-shepherd-2.jpg", "german-shepherd-3.jpg"],
+  "golden-retriever": ["golden-retriever-1.jpg", "golden-retriever-2.jpg", "golden-retriever-3.jpg"],
+  "jack-russell-terrier": ["jack-russell-terrier-1.jpg", "jack-russell-terrier-2.jpg"],
+  "labrador-retriever": [
+    "labrador-retriever-1.jpg",
+    "labrador-retriever-2.jpg",
+    "labrador-retriever-3.jpg",
+    "labrador-retriever-4.jpg",
+    "labrador-retriever-5.jpg",
+    "labrador-retriever-6.jpg"
+  ],
+  "mixed-breed": ["mixed-breed-1.jpg", "mixed-breed-2.jpg", "mixed-breed-3.jpg", "mixed-breed-4.jpg"],
+  "bengal": ["bengal-1.jpg", "bengal-2.jpg"],
+  "british-shorthair": [
+    "british-shorthair-1.jpg",
+    "british-shorthair-2.jpg",
+    "british-shorthair-3.jpg",
+    "british-shorthair-4.jpg",
+    "british-shorthair-5.jpg",
+    "british-shorthair-6.jpg",
+    "british-shorthair-7.jpg",
+    "british-shorthair-8.jpg",
+    "british-shorthair-9.jpg",
+    "british-shorthair-10.jpg"
+  ],
+  "domestic-shorthair": [
+    "domestic-shorthair-1.jpg",
+    "domestic-shorthair-2.jpg",
+    "domestic-shorthair-3.jpg",
+    "domestic-shorthair-4.jpg",
+    "domestic-shorthair-5.jpg",
+    "domestic-shorthair-6.jpg"
+  ],
+  "maine-coon": ["maine-coon-1.jpg", "maine-coon-2.jpg", "maine-coon-3.jpg", "maine-coon-4.jpg"],
+  "ragdoll": ["ragdoll-1.jpg", "ragdoll-2.jpg"],
+  "siamese": ["siamese-1.jpg", "siamese-2.jpg", "siamese-3.jpg"],
+  "holland-lop": ["holland-lop-1.jpg", "holland-lop-2.jpg", "holland-lop-3.jpg", "holland-lop-4.jpg"],
+  "lionhead": ["lionhead-1.jpg", "lionhead-2.jpg", "lionhead-3.jpg", "lionhead-4.jpg"],
+  "netherland-dwarf": ["netherland-dwarf-1.jpg", "netherland-dwarf-2.jpg"],
+  "cockatiel": ["cockatiel-1.jpg", "cockatiel-2.jpg"],
+  "bearded-dragon": ["bearded-dragon-1.jpg", "bearded-dragon-2.jpg"],
+  "corn-snake": ["corn-snake-1.jpg", "corn-snake-2.jpg"]
+}

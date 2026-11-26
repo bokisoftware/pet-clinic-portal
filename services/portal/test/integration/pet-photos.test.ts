@@ -38,7 +38,7 @@ describe('pet photos', () => {
     await seedAll(app.deps.db);
   });
 
-  it('seeds Max (AVIF) and Luna (JPEG) with photos and marks them on the pet', async () => {
+  it('seeds every pet with a photo of its breed and marks it on the pet; a removed photo is a 404', async () => {
     const list = await app.inject({
       method: 'GET',
       url: '/api/v1/pets',
@@ -53,7 +53,7 @@ describe('pet photos', () => {
       headers: authHeader(app, 'miaWalker'),
     });
     expect(photo.statusCode).toBe(200);
-    expect(photo.headers['content-type']).toBe('image/avif');
+    expect(photo.headers['content-type']).toBe('image/jpeg');
     expect(photo.headers.etag).toMatch(/^"[0-9a-f]{64}"$/);
     expect(photo.rawPayload.length).toBeGreaterThan(1000);
 
@@ -65,12 +65,13 @@ describe('pet photos', () => {
     expect(again.statusCode).toBe(304);
     expect(again.rawPayload.length).toBe(0);
 
-    const rocky = await app.inject({
-      method: 'GET',
+    const rockyPhoto = {
       url: `/api/v1/pets/${seedPet('rocky').id}/photo`,
       headers: authHeader(app, 'noahReed'),
-    });
-    expect(rocky.statusCode).toBe(404);
+    };
+    expect((await app.inject({ method: 'GET', ...rockyPhoto })).statusCode).toBe(200);
+    expect((await app.inject({ method: 'DELETE', ...rockyPhoto })).statusCode).toBe(200);
+    expect((await app.inject({ method: 'GET', ...rockyPhoto })).statusCode).toBe(404);
   });
 
   it('owner uploads, replaces and removes a photo; the type comes from the bytes', async () => {
