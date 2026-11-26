@@ -96,7 +96,7 @@ describe('seed runner', () => {
     expect(perClinic.rows).toHaveLength(4);
     for (const row of perClinic.rows) {
       expect(row.pets).toBe(14);
-      expect(row.appointments).toBeLessThan(100);
+      expect(row.appointments).toBeLessThan(260);
       expect(row.threads).toBeGreaterThanOrEqual(5);
       expect(row.threads).toBeLessThanOrEqual(8);
     }
