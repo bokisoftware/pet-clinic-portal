@@ -1,6 +1,6 @@
 import { setupServer } from 'msw/node';
-import type { DemoConfig, Meta } from '../api/generated';
-import { handleGetDemoConfig, handleGetMeta } from '../api/generated/msw.gen';
+import { AiFeature, type AiSettings, type DemoConfig, type Meta } from '../api/generated';
+import { handleGetAiSettings, handleGetDemoConfig, handleGetMeta } from '../api/generated/msw.gen';
 
 export const demoOff: DemoConfig = {
   enabled: false,
@@ -15,4 +15,14 @@ export const meta: Meta = {
   defaultAppointmentDuration: 30,
 };
 
-export const server = setupServer(handleGetDemoConfig({ body: demoOff }), handleGetMeta({ body: meta }));
+export const aiAllOn: AiSettings = {
+  scope: 'clinic',
+  canChange: true,
+  features: Object.values(AiFeature).map((key) => ({ key, on: true })),
+};
+
+export const server = setupServer(
+  handleGetDemoConfig({ body: demoOff }),
+  handleGetMeta({ body: meta }),
+  handleGetAiSettings({ body: aiAllOn }),
+);

@@ -70,7 +70,7 @@ describe('AnalyticsPage', () => {
 
   it('asks a typed question across all clinics and shows the answer with its lookups', async () => {
     const { user } = renderPage();
-    const input = screen.getByTestId('analytics-question-input');
+    const input = await screen.findByTestId('analytics-question-input');
     expect(screen.getByTestId('analytics-ask-button')).toBeDisabled();
     await user.type(input, '  How many completed?  ');
     await user.click(screen.getByTestId('analytics-ask-button'));
@@ -116,7 +116,7 @@ describe('AnalyticsPage', () => {
     const filter = screen.getByTestId('analytics-clinic-filter');
     await waitFor(() => expect(filter).toHaveTextContent('Clinic: Riverside Vets'));
     await waitFor(() => expect(dashboardQueries.at(-1)).toContain(`clinicId=${demoAdminUser.clinicId}`));
-    await user.type(screen.getByTestId('analytics-question-input'), 'How many completed?');
+    await user.type(await screen.findByTestId('analytics-question-input'), 'How many completed?');
     await user.click(screen.getByTestId('analytics-ask-button'));
     const entry = await screen.findByTestId('analytics-entry');
     await within(entry).findByTestId('analytics-answer');
@@ -131,7 +131,7 @@ describe('AnalyticsPage', () => {
 
   it('sends with Enter but not with Shift+Enter', async () => {
     const { user } = renderPage();
-    const input = screen.getByTestId('analytics-question-input');
+    const input = await screen.findByTestId('analytics-question-input');
     await user.type(input, 'First line{Shift>}{Enter}{/Shift}');
     expect(asked).toEqual([]);
     await user.type(input, 'second{Enter}');
@@ -150,7 +150,7 @@ describe('AnalyticsPage', () => {
       }),
     );
     const { user } = renderPage();
-    const input = screen.getByTestId('analytics-question-input');
+    const input = await screen.findByTestId('analytics-question-input');
     await user.type(input, 'A{Enter}');
     await screen.findByText('Answer to A');
     await user.type(input, 'B{Enter}');
@@ -164,7 +164,7 @@ describe('AnalyticsPage', () => {
   it('drops the pending entry and shows the error when the question fails', async () => {
     server.use(handleAskClinicData(() => problem(503, 'The analytics model is offline')));
     const { user } = renderPage();
-    const input = screen.getByTestId('analytics-question-input');
+    const input = await screen.findByTestId('analytics-question-input');
     await user.type(input, 'Anything?{Enter}');
     expect(await screen.findByTestId('analytics-error')).toHaveTextContent('The analytics model is offline');
     expect(screen.queryByTestId('analytics-entry')).not.toBeInTheDocument();
@@ -281,7 +281,7 @@ describe('AnalyticsPage', () => {
 
   it('lists the AI findings, highlights the figure a finding rests on and asks a follow-up', async () => {
     const { user } = renderPage();
-    expect(screen.getByTestId('analytics-insights-loading')).toBeInTheDocument();
+    expect(await screen.findByTestId('analytics-insights-loading')).toBeInTheDocument();
     const findings = await screen.findAllByTestId('analytics-finding');
     expect(findings.map((f) => f.getAttribute('data-figure'))).toEqual([
       'no_show_rate',
@@ -342,7 +342,7 @@ describe('AnalyticsPage', () => {
       ),
     );
     const { user } = renderPage();
-    const card = screen.getByTestId('analytics-insights');
+    const card = await screen.findByTestId('analytics-insights');
     expect(await within(card).findByText('The analysis could not be written.')).toBeInTheDocument();
     reply = 'empty';
     await user.click(within(card).getByTestId('retry-button'));

@@ -24,7 +24,7 @@ describe('AiBadge', () => {
       }),
     );
     renderWithProviders(<AiBadge feature="reply_drafts" />);
-    await userEvent.click(screen.getByRole('button', { name: 'Reply drafts: AI feature' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Reply drafts: AI feature' }));
     const tip = await screen.findByTestId('ai-badge-tip');
     expect(tip).toHaveTextContent('Reply drafts is an AI feature.');
     expect(screen.getByTestId('ai-badge-learn')).toHaveAttribute('href', '/demo/ai');

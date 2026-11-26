@@ -153,7 +153,7 @@ describe('owner AppointmentsPage', { timeout: 20_000 }, () => {
     setSession('tok', { ...ownerUser, demo: true });
     const { user } = renderAppointments();
     const rows = await screen.findAllByTestId('appointment-item');
-    await user.click(within(rows[1]!).getByTestId('prepare-button'));
+    await user.click(await within(rows[1]!).findByTestId('prepare-button'));
     const dialog = await screen.findByTestId('prep-dialog');
     expect(within(dialog).getByTestId('demo-warning')).toHaveTextContent('Demo: the tips are written by AI');
     expect(await within(dialog).findAllByTestId('prep-line')).toHaveLength(3);
@@ -170,7 +170,7 @@ describe('owner AppointmentsPage', { timeout: 20_000 }, () => {
     server.use(handleGetAppointmentPrep(() => problem(502, 'down')));
     const { user } = renderAppointments();
     const rows = await screen.findAllByTestId('appointment-item');
-    await user.click(within(rows[0]!).getByTestId('prepare-button'));
+    await user.click(await within(rows[0]!).findByTestId('prepare-button'));
     expect(await screen.findByTestId('prep-error', {}, { timeout: 10_000 })).toHaveTextContent(
       'could not be written',
     );

@@ -196,12 +196,12 @@ describe('ArticleEditorPage', () => {
   it('asks before replacing an existing body with an AI draft', async () => {
     const { user } = renderEditor(toShortId(puppies.id));
     await waitFor(() => expect(screen.getByTestId('article-title-input')).toHaveValue(puppies.title));
-    await user.click(screen.getByTestId('draft-article-button'));
+    await user.click(await screen.findByTestId('draft-article-button'));
     const dialog = await screen.findByTestId('confirm-dialog');
     expect(dialog).toHaveTextContent('Replace the body with an AI draft?');
     await user.click(within(dialog).getByTestId('cancel-button'));
     expect(drafts).toEqual([]);
-    await user.click(screen.getByTestId('draft-article-button'));
+    await user.click(await screen.findByTestId('draft-article-button'));
     await user.click(within(await screen.findByTestId('confirm-dialog')).getByTestId('confirm-button'));
     await waitFor(() => expect(drafts).toEqual([{ title: puppies.title, species: ['dog'] }]));
     await waitFor(() =>
@@ -216,7 +216,7 @@ describe('ArticleEditorPage', () => {
     server.use(handleDraftKnowledgeArticle(() => problem(503, 'The writer is offline')));
     const { user } = renderEditor('new');
     await user.type(await screen.findByTestId('article-title-input'), 'Rabbit diet');
-    await user.click(screen.getByTestId('draft-article-button'));
+    await user.click(await screen.findByTestId('draft-article-button'));
     expect(await screen.findByTestId('draft-article-error')).toHaveTextContent('The writer is offline');
   });
 

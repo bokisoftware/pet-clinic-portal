@@ -13,5 +13,5 @@ export function useAiSettings() {
 export function useAiFeature(feature: AiFeature): boolean {
   const settings = useAiSettings();
   const found = settings.data?.features.find((item) => item.key === feature);
-  return found?.on ?? true;
+  return found?.on ?? !settings.isLoading;
 }
