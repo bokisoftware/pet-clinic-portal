@@ -86,16 +86,21 @@ test.describe('the optional demo', () => {
     await expect(page.getByTestId('tour-card')).toBeVisible();
   });
 
-  test('a photo sent in a thread is shown to the clinic', async ({ page }) => {
+  test('nothing can be uploaded in the demo', async ({ page }) => {
     await startDemo(page);
+    await page.goto('/clinic/patients');
+    await page.locator('a[href*="/clinic/patients/"]').first().click();
+    await page.getByTestId('tab-files').click();
+    await expect(page.getByTestId('tab-files')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByTestId('upload-file-button')).toHaveCount(0);
     await switchTo(page, 'owner');
     await page.goto(`/portal/${sandboxSlug(page)}/messages`);
     await page.locator('a[href*="/messages/"]').first().click();
-    await page.getByTestId('photo-input').setInputFiles('fixtures/assets/rocky.png');
-    await expect(page.getByTestId('message-image').last()).toBeVisible();
-    await switchTo(page, 'vet');
-    await page.goto('/clinic/inbox');
-    await page.locator('a[href*="/clinic/inbox/"]').first().click();
-    await expect(page.getByTestId('message-image').last()).toBeVisible();
+    await expect(page.getByTestId('reply-input')).toBeVisible();
+    await expect(page.getByTestId('photo-input')).toHaveCount(0);
+    await page.goto(`/portal/${sandboxSlug(page)}/pets`);
+    await page.locator('a[href*="/pets/"]').first().click();
+    await expect(page.getByTestId('view-photo-button')).toBeVisible();
+    await expect(page.getByTestId('upload-photo-button')).toHaveCount(0);
   });
 });

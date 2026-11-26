@@ -257,6 +257,7 @@ services:
       AI_BASE_URL: http://llm:8080/v1
       AI_CHAT_MODEL: chat
       AI_TIMEOUT_SECONDS: "60"
+      UPLOAD_SCAN_URL: http://documents:8000/internal/scan
       LOG_LEVEL: INFO
     expose: ["8000"]
     depends_on:
@@ -272,12 +273,21 @@ services:
       KAFKA_BROKERS: kafka:9092
       API_BASE_URL: http://api:3000
       BILLING_BASE_URL: http://billing:8080
+      CLAMAV_HOST: clamav
       LOG_LEVEL: INFO
       PORT: "8000"
     expose: ["8000"]
     depends_on:
       db: { condition: service_healthy }
       kafka: { condition: service_healthy }
+
+  clamav:
+    image: clamav/clamav:1.4
+    profiles: [platform]
+    restart: unless-stopped
+    expose: ["3310"]
+    volumes:
+      - clamav_signatures:/var/lib/clamav
 
   kafka-ui:
     image: kafbat/kafka-ui:v1.3.0
@@ -321,3 +331,4 @@ services:
 volumes:
   pgdata:
   kafkadata:
+  clamav_signatures:

@@ -47,7 +47,7 @@ services/portal/.env:
 up: services/portal/.env ## dev app (api-dev in watch mode, web-dev with Vite hot reload) next to make serve, on the same database, Kafka and services; starts the shared services only if they are not running; no local models with AI=openrouter
 	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_DEV) --profile telemetry up -d --no-recreate $(TELEMETRY_SERVICES))
 	$(if $(ERRORS_COMPOSE),$(COMPOSE_DEV) --profile errors up -d --no-recreate $(ERRORS_SERVICES))
-	$(COMPOSE_DEV) --profile ai --profile platform up --build -d --no-recreate db kafka kafka-ui mailpit billing campaigns insights documents $(AI_SERVICES)
+	$(COMPOSE_DEV) --profile ai --profile platform up --build -d --no-recreate db kafka kafka-ui mailpit billing campaigns insights documents clamav $(AI_SERVICES)
 	$(COMPOSE_DEV) --profile dev up --build -d api-dev gateway-dev web-dev openapi-watch merge-watch client-watch
 	-$(MAKE) seed-campaigns
 	-$(MAKE) seed-documents
@@ -57,7 +57,7 @@ up: services/portal/.env ## dev app (api-dev in watch mode, web-dev with Vite ho
 serve: services/portal/.env ## production images: the gateway on 0.0.0.0:WEB_PORT in front of the web app, the api and the services, reachable from other devices over Tailscale
 	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_SERVE) --profile telemetry up -d $(TELEMETRY_SERVICES))
 	$(if $(ERRORS_COMPOSE),$(COMPOSE_SERVE) --profile errors up -d $(ERRORS_SERVICES))
-	$(COMPOSE_SERVE) --profile ai --profile platform up --build -d db kafka mailpit billing campaigns insights documents $(AI_SERVICES)
+	$(COMPOSE_SERVE) --profile ai --profile platform up --build -d db kafka mailpit billing campaigns insights documents clamav $(AI_SERVICES)
 	$(COMPOSE_SERVE) --profile tools run --rm --build migrate
 	$(COMPOSE_SERVE) up --build -d --wait api web gateway
 	-$(MAKE) seed-campaigns

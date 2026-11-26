@@ -20,10 +20,15 @@ RUN apt-get update \
     && groupadd --system --gid 10001 documents \
     && useradd --system --uid 10001 --gid documents --no-create-home --shell /usr/sbin/nologin documents
 COPY --from=build /app/.venv /app/.venv
+ADD --checksum=sha256:d9afb1e057104e6cc8616d174f0f6a8b8b0389c839eea7d5efa4bdf1a77efd27 --chmod=644 \
+    https://huggingface.co/onnx-community/nsfw_image_detection-ONNX/resolve/1ceb3c7fe1e9f3f2507e6df577437f23a9149fd5/onnx/model_quantized.onnx \
+    /opt/models/explicit.onnx
+RUN chmod 755 /opt/models && chmod 644 /opt/models/explicit.onnx
 ENV PATH=/app/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     XDG_CACHE_HOME=/tmp/.cache \
+    EXPLICIT_MODEL_PATH=/opt/models/explicit.onnx \
     PORT=8000
 WORKDIR /app
 USER documents

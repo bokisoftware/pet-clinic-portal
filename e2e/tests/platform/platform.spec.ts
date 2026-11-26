@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { loginViaUi } from '../../fixtures/auth.js';
 import { endDemo, sandboxSlug, startDemo, switchTo } from '../../fixtures/demo.js';
+import { pet } from '../../fixtures/seed.js';
 import {
   EVENT_TIMEOUT,
   expectPdf,
@@ -162,14 +164,13 @@ test.describe('platform: billing', () => {
 
 test.describe('platform: documents', () => {
   test('uploads a photo and a PDF to a patient and previews both', async ({ page }) => {
-    await startDemo(page);
-    await openPatient(page, 'Biscuit');
+    await loginViaUi(page, 'annJames');
+    await openPatient(page, pet('max').name);
     await page.getByTestId('tab-files').click();
-    await expect(page.getByTestId('files-empty')).toBeVisible();
     await page
       .getByTestId('file-input')
       .setInputFiles(['fixtures/assets/rocky.png', 'fixtures/assets/referral-letter.pdf']);
-    const tiles = page.getByTestId('file-tile');
+    const tiles = page.getByTestId('file-tile').filter({ hasText: /rocky\.png|referral-letter\.pdf/ });
     await expect(tiles).toHaveCount(2, { timeout: 30_000 });
     await expect(page.getByTestId('upload-error')).toHaveCount(0);
 
@@ -250,7 +251,8 @@ test.describe('platform: records import', () => {
   }) => {
     await startDemo(page);
     const sheet = await openImport(page);
-    await sheet.getByTestId('import-file-input').setInputFiles('fixtures/assets/referral-letter.pdf');
+    await expect(sheet.getByTestId('choose-import-file-button')).toHaveCount(0);
+    await sheet.getByTestId('use-sample-letter-button').click();
     await expect(sheet.getByTestId('import-file-name')).toHaveText('referral-letter.pdf');
     await expectLetterCandidates(sheet);
     await sheet.getByTestId('add-selected-records-button').click();

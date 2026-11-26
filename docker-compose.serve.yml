@@ -6,6 +6,7 @@ services:
       NODE_ENV: production
       LOG_LEVEL: info
       COOKIE_SECURE: "false"
+      UPLOAD_SCAN_URL: http://documents:8000/internal/scan
 
   web:
     image: pet-portal-web:serve
