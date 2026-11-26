@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AppointmentRisk, Appointment } from '../../../../api/generated';
@@ -180,12 +180,17 @@ describe('SchedulePage', () => {
     expect(router.state.location.search).toBe('');
   });
 
-  it('jumps to a date typed into the date field', async () => {
-    const { router } = renderRoute(<SchedulePage />, { path: '/clinic/schedule' });
+  it('jumps to a date picked in the calendar', async () => {
+    const { user, router } = renderRoute(<SchedulePage />, {
+      path: '/clinic/schedule',
+      route: '/clinic/schedule?date=2026-06-17',
+    });
     await screen.findAllByTestId('appointment-item');
-    const input = screen.getByTestId('date-input');
-    fireEvent.change(input, { target: { value: '2026-07-01' } });
-    expect(router.state.location.search).toBe('?date=2026-07-01');
+    await user.click(screen.getByRole('button', { name: /Choose date/ }));
+    await user.click(await screen.findByRole('gridcell', { name: '1' }));
+    const ok = screen.queryByRole('button', { name: 'OK' });
+    if (ok) await user.click(ok);
+    await waitFor(() => expect(router.state.location.search).toBe('?date=2026-06-01'));
   });
 
   it('shows the clinic day view with one column per vet', async () => {
