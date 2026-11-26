@@ -122,13 +122,14 @@ describe('ClientsService', () => {
 
   it('the client cannot log in until they open the invite link; the link works once and expires', async () => {
     const linda = await addLinda();
-    const login = () => auth.login({ clinicSlug: 'north', email: 'linda@test.com', password: 'Passw0rd!' });
+    const login = () =>
+      auth.login({ clinicSlug: 'north', email: 'linda@test.com', password: 'tall-otter-sails-42' });
     await expect(login()).rejects.toBeInstanceOf(UnauthorizedError);
     await expect(
       auth.register({
         clinicSlug: 'north',
         email: 'linda@test.com',
-        password: 'Passw0rd!',
+        password: 'tall-otter-sails-42',
         displayName: 'L',
         phone: '123',
       }),
@@ -139,10 +140,12 @@ describe('ClientsService', () => {
     expect(invite.expiresAt.getTime()).toBe(clock.now().getTime() + INVITE_TTL_MS);
     const token = new URL(invite.path, 'http://x').searchParams.get('token') ?? '';
 
-    const activated = await auth.activate({ token, password: 'Passw0rd!' });
+    const activated = await auth.activate({ token, password: 'tall-otter-sails-42' });
     expect(activated.user).toMatchObject({ email: 'linda@test.com', clinicSlug: 'north', role: 'owner' });
     await expect(login()).resolves.toBeTruthy();
-    await expect(auth.activate({ token, password: 'Another1!' })).rejects.toBeInstanceOf(ValidationError);
+    await expect(auth.activate({ token, password: 'quiet-harbor-lamp-73' })).rejects.toBeInstanceOf(
+      ValidationError,
+    );
     await expect(service.invite(vetA, linda.owner.id)).rejects.toBeInstanceOf(ConflictError);
   });
 
@@ -151,12 +154,12 @@ describe('ClientsService', () => {
     const first = await service.invite(vetA, linda.owner.id);
     const second = await service.invite(vetA, linda.owner.id);
     const tokenOf = (path: string) => new URL(path, 'http://x').searchParams.get('token') ?? '';
-    await expect(auth.activate({ token: tokenOf(first.path), password: 'Passw0rd!' })).rejects.toBeInstanceOf(
-      ValidationError,
-    );
+    await expect(
+      auth.activate({ token: tokenOf(first.path), password: 'tall-otter-sails-42' }),
+    ).rejects.toBeInstanceOf(ValidationError);
     clock.set(new Date(second.expiresAt.getTime() + 1));
     await expect(
-      auth.activate({ token: tokenOf(second.path), password: 'Passw0rd!' }),
+      auth.activate({ token: tokenOf(second.path), password: 'tall-otter-sails-42' }),
     ).rejects.toBeInstanceOf(ValidationError);
     await expect(service.invite(vetB, linda.owner.id)).rejects.toBeInstanceOf(NotFoundError);
   });
@@ -183,7 +186,7 @@ describe('ClientsService', () => {
         },
       },
     });
-    await expect(sandboxAuth.activate({ token, password: 'Passw0rd!' })).rejects.toBeInstanceOf(
+    await expect(sandboxAuth.activate({ token, password: 'tall-otter-sails-42' })).rejects.toBeInstanceOf(
       ValidationError,
     );
     expect((await users.findById(lena.owner.userId))?.passwordHash).toBeNull();

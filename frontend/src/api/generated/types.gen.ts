@@ -6,6 +6,9 @@ export type ClientOptions = {
 
 export type ActivateAccountBody = {
     token: string;
+    /**
+     * At least 10 characters and not easy to guess: no common words, names, repeats or sequences
+     */
     password: string;
 };
 
@@ -378,6 +381,9 @@ export type CancelAppointmentBody = {
 
 export type ChangePasswordBody = {
     currentPassword: string;
+    /**
+     * At least 10 characters and not easy to guess: no common words, names, repeats or sequences
+     */
     newPassword: string;
 };
 
@@ -1187,6 +1193,9 @@ export type RefinedNotes = {
 export type RegisterOwnerBody = {
     clinicSlug: string;
     email: string;
+    /**
+     * At least 10 characters and not easy to guess: no common words, names, repeats or sequences
+     */
     password: string;
     displayName: string;
     phone: string;
@@ -1227,6 +1236,9 @@ export type SignUpClinicBody = {
     timezone: string;
     displayName: string;
     email: string;
+    /**
+     * At least 10 characters and not easy to guess: no common words, names, repeats or sequences
+     */
     password: string;
 };
 

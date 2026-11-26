@@ -77,7 +77,7 @@ describe('rate limits in Postgres', () => {
           timezone: 'UTC',
           displayName: 'Dr Rate',
           email: `rate${i}@example.com`,
-          password: 'Passw0rd!',
+          password: 'tall-otter-sails-42',
         },
       });
     for (let i = 0; i < MAX_SIGNUPS_PER_WINDOW; i++)

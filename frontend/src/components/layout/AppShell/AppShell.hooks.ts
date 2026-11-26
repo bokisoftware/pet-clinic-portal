@@ -4,6 +4,7 @@ import { errorMessage } from '../../../api/problems';
 import { type StaffRole } from '../../../api/generated';
 import { useAuth } from '../../../auth/useAuth';
 import { homeFor, loginFor } from '../../../auth/store';
+import { NAV_COLLAPSED_KEY } from './AppShell.constants';
 import type { ShowMenu } from './GuideRunner/GuideRunner.types';
 
 export function useAccountActions(beforeLeaving: () => void) {
@@ -83,4 +84,27 @@ export function useTourMenu(phone: boolean, menuOpen: boolean, closeMenu: () => 
   );
 
   return { wanted, show, entered, exited: settled };
+}
+
+export function useNavCollapsed() {
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return window.localStorage.getItem(NAV_COLLAPSED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  function toggle() {
+    setCollapsed((was) => {
+      try {
+        window.localStorage.setItem(NAV_COLLAPSED_KEY, was ? '0' : '1');
+      } catch {
+        return !was;
+      }
+      return !was;
+    });
+  }
+
+  return { collapsed, toggle };
 }

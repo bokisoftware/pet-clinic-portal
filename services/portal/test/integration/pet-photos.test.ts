@@ -157,7 +157,7 @@ describe('pet photos', () => {
       headers: authHeader(app, 'annJames'),
     });
     expect(asAna.statusCode).toBe(200);
-    expect(asAna.headers['content-type']).toBe('image/avif');
+    expect(asAna.headers['content-type']).toBe('image/jpeg');
 
     const asWei = await app.inject({
       method: 'GET',

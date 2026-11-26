@@ -65,7 +65,7 @@ describe('AuthService', () => {
     await users.create({
       clinicId: null,
       email: 'admin@x.com',
-      passwordHash: await bcrypt.hash('Passw0rd!', 4),
+      passwordHash: await bcrypt.hash('tall-otter-sails-42', 4),
       role: 'admin',
       displayName: 'Admin',
     });
@@ -75,7 +75,7 @@ describe('AuthService', () => {
     service.register({
       clinicSlug: 'a',
       email: 'Mia@Example.com',
-      password: 'Passw0rd!',
+      password: 'tall-otter-sails-42',
       displayName: 'Mia',
       phone: '+1',
       ...over,
@@ -118,8 +118,8 @@ describe('AuthService', () => {
     it('stores a bcrypt hash, never the password', async () => {
       await register();
       const stored = users.rows.find((u) => u.email === 'mia@example.com');
-      expect(stored?.passwordHash).not.toBe('Passw0rd!');
-      expect(await bcrypt.compare('Passw0rd!', stored?.passwordHash ?? '')).toBe(true);
+      expect(stored?.passwordHash).not.toBe('tall-otter-sails-42');
+      expect(await bcrypt.compare('tall-otter-sails-42', stored?.passwordHash ?? '')).toBe(true);
     });
   });
 
@@ -147,7 +147,7 @@ describe('AuthService', () => {
       users.create({
         clinicId: clinicA,
         email: 'dual@x.com',
-        passwordHash: await bcrypt.hash('Passw0rd!', 4),
+        passwordHash: await bcrypt.hash('tall-otter-sails-42', 4),
         role: 'vet',
         displayName: 'Dr. Dual',
         isAdmin,
@@ -155,11 +155,15 @@ describe('AuthService', () => {
 
     it('logs in as a vet by default and as an admin when asked, and switches both ways', async () => {
       await addVet(true);
-      const asVet = await service.login({ email: 'dual@x.com', password: 'Passw0rd!' });
+      const asVet = await service.login({ email: 'dual@x.com', password: 'tall-otter-sails-42' });
       expect(asVet.user).toMatchObject({ role: 'vet', roles: ['vet', 'admin'], clinicSlug: 'a' });
       expect(tokens.verifyAccess(asVet.accessToken)).toMatchObject({ role: 'vet', clinicId: clinicA });
 
-      const asAdmin = await service.login({ email: 'dual@x.com', password: 'Passw0rd!', as: 'admin' });
+      const asAdmin = await service.login({
+        email: 'dual@x.com',
+        password: 'tall-otter-sails-42',
+        as: 'admin',
+      });
       expect(asAdmin.user.role).toBe('admin');
       expect(tokens.verifyAccess(asAdmin.accessToken)).toEqual({
         sub: asAdmin.user.id,
@@ -178,15 +182,19 @@ describe('AuthService', () => {
     it('refuses the admin role to a plain vet, at login and on a switch', async () => {
       const vet = await addVet(false);
       await expect(
-        service.login({ email: 'dual@x.com', password: 'Passw0rd!', as: 'admin' }),
+        service.login({ email: 'dual@x.com', password: 'tall-otter-sails-42', as: 'admin' }),
       ).rejects.toBeInstanceOf(ForbiddenError);
       await expect(
         service.switchRole({ sub: vet.id, role: 'vet', clinicId: clinicA }, 'admin'),
       ).rejects.toBeInstanceOf(ForbiddenError);
       await expect(
-        service.login({ email: 'admin@x.com', password: 'Passw0rd!', as: 'vet' }),
+        service.login({ email: 'admin@x.com', password: 'tall-otter-sails-42', as: 'vet' }),
       ).rejects.toBeInstanceOf(ForbiddenError);
-      const vetSession = await service.login({ email: 'dual@x.com', password: 'Passw0rd!', as: 'vet' });
+      const vetSession = await service.login({
+        email: 'dual@x.com',
+        password: 'tall-otter-sails-42',
+        as: 'vet',
+      });
       expect(vetSession.user.roles).toEqual(['vet']);
     });
   });
@@ -198,7 +206,7 @@ describe('AuthService', () => {
         service.login({ clinicSlug: 'a', email: 'mia@example.com', password });
       for (let tries = 0; tries < MAX_FAILED_LOGINS; tries++)
         await expect(attempt('wrong')).rejects.toBeInstanceOf(UnauthorizedError);
-      await expect(attempt('Passw0rd!')).rejects.toBeInstanceOf(RateLimitError);
+      await expect(attempt('tall-otter-sails-42')).rejects.toBeInstanceOf(RateLimitError);
     });
 
     it('keeps the lockout in the shared store across instances and lifts it after the window', async () => {
@@ -208,7 +216,7 @@ describe('AuthService', () => {
       await first.register({
         clinicSlug: 'a',
         email: 'kai@example.com',
-        password: 'Passw0rd!',
+        password: 'tall-otter-sails-42',
         displayName: 'Kai',
         phone: '+1',
       });
@@ -217,18 +225,22 @@ describe('AuthService', () => {
       for (let tries = 0; tries < MAX_FAILED_LOGINS; tries++)
         await expect(attempt(first, 'wrong')).rejects.toBeInstanceOf(UnauthorizedError);
       const restarted = new AuthService({ users, owners, clinics, tokens, clock, rateLimits: store });
-      await expect(attempt(restarted, 'Passw0rd!')).rejects.toBeInstanceOf(RateLimitError);
+      await expect(attempt(restarted, 'tall-otter-sails-42')).rejects.toBeInstanceOf(RateLimitError);
       clock.advance(FAILED_LOGIN_WINDOW_MS + 1);
-      expect((await attempt(restarted, 'Passw0rd!')).user.email).toBe('kai@example.com');
+      expect((await attempt(restarted, 'tall-otter-sails-42')).user.email).toBe('kai@example.com');
       expect(store.hits).toHaveLength(0);
     });
 
     it('with clinicSlug matches an owner of that clinic only', async () => {
       await register({ clinicSlug: 'a' });
-      const ok = await service.login({ clinicSlug: 'a', email: 'mia@example.com', password: 'Passw0rd!' });
+      const ok = await service.login({
+        clinicSlug: 'a',
+        email: 'mia@example.com',
+        password: 'tall-otter-sails-42',
+      });
       expect(ok.user.clinicSlug).toBe('a');
       await expect(
-        service.login({ clinicSlug: 'b', email: 'mia@example.com', password: 'Passw0rd!' }),
+        service.login({ clinicSlug: 'b', email: 'mia@example.com', password: 'tall-otter-sails-42' }),
       ).rejects.toBeInstanceOf(UnauthorizedError);
     });
 
@@ -240,19 +252,19 @@ describe('AuthService', () => {
     });
 
     it('without clinicSlug matches an admin only', async () => {
-      const admin = await service.login({ email: 'admin@x.com', password: 'Passw0rd!' });
+      const admin = await service.login({ email: 'admin@x.com', password: 'tall-otter-sails-42' });
       expect(admin.user.role).toBe('admin');
       expect(admin.user.clinicId).toBeNull();
       expect(tokens.verifyAccess(admin.accessToken)).toEqual({ sub: admin.user.id, role: 'admin', ver: 0 });
       await register();
-      await expect(service.login({ email: 'mia@example.com', password: 'Passw0rd!' })).rejects.toBeInstanceOf(
-        UnauthorizedError,
-      );
+      await expect(
+        service.login({ email: 'mia@example.com', password: 'tall-otter-sails-42' }),
+      ).rejects.toBeInstanceOf(UnauthorizedError);
     });
 
     it('an admin cannot log in through a clinic', async () => {
       await expect(
-        service.login({ clinicSlug: 'a', email: 'admin@x.com', password: 'Passw0rd!' }),
+        service.login({ clinicSlug: 'a', email: 'admin@x.com', password: 'tall-otter-sails-42' }),
       ).rejects.toBeInstanceOf(UnauthorizedError);
     });
 
@@ -260,7 +272,7 @@ describe('AuthService', () => {
       const r = await register();
       await users.update(clinicA, r.user.id, { isActive: false });
       await expect(
-        service.login({ clinicSlug: 'a', email: 'mia@example.com', password: 'Passw0rd!' }),
+        service.login({ clinicSlug: 'a', email: 'mia@example.com', password: 'tall-otter-sails-42' }),
       ).rejects.toBeInstanceOf(UnauthorizedError);
     });
   });
@@ -287,7 +299,7 @@ describe('AuthService', () => {
       users.create({
         clinicId: clinicA,
         email: 'sandbox@x.com',
-        passwordHash: await bcrypt.hash('Passw0rd!', 4),
+        passwordHash: await bcrypt.hash('tall-otter-sails-42', 4),
         role: 'vet',
         displayName: 'Dr. Sandbox',
         isManager,
@@ -335,11 +347,11 @@ describe('AuthService', () => {
     it('refuses password sessions for people of a demo clinic and keeps demo sessions working', async () => {
       const vet = await addSandboxVet(true);
       const auth = demoAuth();
-      await expect(auth.login({ email: 'sandbox@x.com', password: 'Passw0rd!' })).rejects.toBeInstanceOf(
-        UnauthorizedError,
-      );
       await expect(
-        auth.login({ email: 'sandbox@x.com', password: 'Passw0rd!', as: 'vet' }),
+        auth.login({ email: 'sandbox@x.com', password: 'tall-otter-sails-42' }),
+      ).rejects.toBeInstanceOf(UnauthorizedError);
+      await expect(
+        auth.login({ email: 'sandbox@x.com', password: 'tall-otter-sails-42', as: 'vet' }),
       ).rejects.toBeInstanceOf(UnauthorizedError);
       await expect(auth.refresh(tokens.signRefresh(vet.id, 0))).rejects.toBeInstanceOf(UnauthorizedError);
       await expect(auth.refresh(tokens.signRefresh(vet.id, 0, 'admin'))).rejects.toBeInstanceOf(
@@ -349,7 +361,7 @@ describe('AuthService', () => {
         auth.register({
           clinicSlug: 'a',
           email: 'new@x.com',
-          password: 'Passw0rd!',
+          password: 'tall-otter-sails-42',
           displayName: 'New',
           phone: '+1',
         }),
@@ -361,7 +373,7 @@ describe('AuthService', () => {
         auth.register({
           clinicSlug: 'b',
           email: 'b@x.com',
-          password: 'Passw0rd!',
+          password: 'tall-otter-sails-42',
           displayName: 'B',
           phone: '+1',
         }),
@@ -380,7 +392,7 @@ describe('AuthService', () => {
       await expect(
         service.changePassword(
           vet.id,
-          { currentPassword: 'Passw0rd!', newPassword: 'Another-pass1' },
+          { currentPassword: 'tall-otter-sails-42', newPassword: 'quiet-harbor-lamp-73' },
           'vet',
           SESSION,
         ),
@@ -398,7 +410,7 @@ describe('AuthService', () => {
     });
 
     it('keeps a real admin session platform-wide without a clinic in the token', async () => {
-      const real = await service.login({ email: 'admin@x.com', password: 'Passw0rd!' });
+      const real = await service.login({ email: 'admin@x.com', password: 'tall-otter-sails-42' });
       expect(tokens.verifyAccess(real.accessToken)).toEqual({ sub: real.user.id, role: 'admin', ver: 0 });
     });
   });
@@ -439,7 +451,7 @@ describe('AuthService', () => {
         timezone: 'Europe/Belgrade',
         displayName: 'Dr Jovana',
         email: 'Jovana@Test.com',
-        password: 'Passw0rd!',
+        password: 'tall-otter-sails-42',
         ...over,
       });
 
@@ -500,7 +512,7 @@ describe('AuthService', () => {
               timezone: 'UTC',
               displayName: 'F',
               email: `f${i}@test.com`,
-              password: 'Passw0rd!',
+              password: 'tall-otter-sails-42',
             },
             '203.0.113.9',
           )
@@ -513,7 +525,7 @@ describe('AuthService', () => {
             timezone: 'UTC',
             displayName: 'F',
             email: 'more@test.com',
-            password: 'Passw0rd!',
+            password: 'tall-otter-sails-42',
           },
           '203.0.113.9',
         ),
@@ -538,7 +550,7 @@ describe('AuthService', () => {
         timezone: 'UTC',
         displayName: 'V',
         email: 'v@test.com',
-        password: 'Passw0rd!',
+        password: 'tall-otter-sails-42',
       });
       await expect(
         service.updateProfile(vet.user.id, { displayName: 'Renamed', phone: '+1 2' }),
@@ -552,22 +564,28 @@ describe('AuthService', () => {
     it('changes the password only with the current one, and never to the same', async () => {
       const owner = await register();
       await expect(
-        service.changePassword(owner.user.id, { currentPassword: 'wrong-one', newPassword: 'NewPassw0rd!' }),
+        service.changePassword(owner.user.id, {
+          currentPassword: 'wrong-one',
+          newPassword: 'quiet-harbor-lamp-73',
+        }),
       ).rejects.toBeInstanceOf(ValidationError);
       await expect(
-        service.changePassword(owner.user.id, { currentPassword: 'Passw0rd!', newPassword: 'Passw0rd!' }),
+        service.changePassword(owner.user.id, {
+          currentPassword: 'tall-otter-sails-42',
+          newPassword: 'tall-otter-sails-42',
+        }),
       ).rejects.toBeInstanceOf(ValidationError);
       await service.changePassword(owner.user.id, {
-        currentPassword: 'Passw0rd!',
-        newPassword: 'NewPassw0rd!',
+        currentPassword: 'tall-otter-sails-42',
+        newPassword: 'quiet-harbor-lamp-73',
       });
       await expect(
-        service.login({ clinicSlug: 'a', email: 'mia@example.com', password: 'Passw0rd!' }),
+        service.login({ clinicSlug: 'a', email: 'mia@example.com', password: 'tall-otter-sails-42' }),
       ).rejects.toBeInstanceOf(UnauthorizedError);
       const again = await service.login({
         clinicSlug: 'a',
         email: 'mia@example.com',
-        password: 'NewPassw0rd!',
+        password: 'quiet-harbor-lamp-73',
       });
       expect(again.user.id).toBe(owner.user.id);
     });

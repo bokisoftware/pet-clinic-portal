@@ -235,7 +235,7 @@ describe('clinics API', () => {
   describe('POST /clinics/:id/staff (admin)', () => {
     const body = {
       email: 'new.vet@test.com',
-      password: 'Passw0rd!',
+      password: 'tall-otter-sails-42',
       displayName: 'Dr New',
       specialties: ['exotics'],
     };

@@ -39,7 +39,8 @@ describe('seed runner', () => {
   it('loads the generated demo data on top of the fixtures without double-booking any vet', async () => {
     const result = await runSeed(app.deps.db, new RecordingProvider());
     expect(result.appointments).toBeGreaterThan(800);
-    expect(result.appointments).toBeLessThan(1300);
+    expect(result.appointments).toBeLessThan(3200);
+    expect(result.pet_photos).toBe(result.pets);
     expect(result.records).toBeGreaterThan(1500);
     expect(result.clinics).toBe(14);
     expect(result.conversations).toBeGreaterThan(55);

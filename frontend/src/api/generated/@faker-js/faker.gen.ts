@@ -279,7 +279,7 @@ export const fakeChangePasswordBody = (options?: Options): ChangePasswordBody =>
     const f = options?.faker ?? faker;
     return {
         currentPassword: f.string.alpha({ length: { min: 1, max: 128 } }),
-        newPassword: f.string.alpha({ length: { min: 8, max: 128 } })
+        newPassword: f.string.alpha({ length: { min: 10, max: 128 } })
     };
 };
 

@@ -1,3 +1,4 @@
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '../../common/auth/password-policy.js';
 import { Type } from '@sinclair/typebox';
 import { ClinicSlug, Id, Nullable, StringEnum } from '../../common/schema.js';
 import { DATE_ORDERS, HOUR_CYCLES, USER_ROLES, type UserRole } from '../../common/vocabulary.js';
@@ -5,11 +6,17 @@ import { DATE_ORDERS, HOUR_CYCLES, USER_ROLES, type UserRole } from '../../commo
 const STAFF_ROLES = ['vet', 'admin'] as const satisfies readonly UserRole[];
 export const RoleSchema = StringEnum(USER_ROLES, { title: 'Role' });
 
+const NewPassword = Type.String({
+  minLength: MIN_PASSWORD_LENGTH,
+  maxLength: MAX_PASSWORD_LENGTH,
+  description: 'At least 10 characters and not easy to guess: no common words, names, repeats or sequences',
+});
+
 export const RegisterBody = Type.Object(
   {
     clinicSlug: ClinicSlug,
     email: Type.String({ format: 'email', maxLength: 254 }),
-    password: Type.String({ minLength: 8, maxLength: 128 }),
+    password: NewPassword,
     displayName: Type.String({ minLength: 1, maxLength: 120 }),
     phone: Type.String({ minLength: 3, maxLength: 40 }),
   },
@@ -23,7 +30,7 @@ export const SignupBody = Type.Object(
     timezone: Type.String({ minLength: 1, maxLength: 64 }),
     displayName: Type.String({ minLength: 1, maxLength: 120 }),
     email: Type.String({ format: 'email', maxLength: 254 }),
-    password: Type.String({ minLength: 8, maxLength: 128 }),
+    password: NewPassword,
   },
   { title: 'SignUpClinicBody' },
 );
@@ -62,7 +69,7 @@ export const UpdateProfileBody = Type.Object(
 export const ChangePasswordBody = Type.Object(
   {
     currentPassword: Type.String({ minLength: 1, maxLength: 128 }),
-    newPassword: Type.String({ minLength: 8, maxLength: 128 }),
+    newPassword: NewPassword,
   },
   { title: 'ChangePasswordBody' },
 );
@@ -70,7 +77,7 @@ export const ChangePasswordBody = Type.Object(
 export const ActivateBody = Type.Object(
   {
     token: Type.String({ minLength: 20, maxLength: 100 }),
-    password: Type.String({ minLength: 8, maxLength: 128 }),
+    password: NewPassword,
   },
   { title: 'ActivateAccountBody' },
 );

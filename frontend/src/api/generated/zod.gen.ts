@@ -4,7 +4,7 @@ import * as z from 'zod';
 
 export const zActivateAccountBody = z.object({
     token: z.string().min(20).max(100),
-    password: z.string().min(8).max(128)
+    password: z.string().min(10).max(128)
 });
 
 export const zAddAdministratorBody = z.object({
@@ -191,7 +191,7 @@ export const zCancelAppointmentBody = z.object({
 
 export const zChangePasswordBody = z.object({
     currentPassword: z.string().min(1).max(128),
-    newPassword: z.string().min(8).max(128)
+    newPassword: z.string().min(10).max(128)
 });
 
 export const zCitation = z.object({
@@ -254,7 +254,7 @@ export const zCreateKnowledgeArticleBody = z.object({
 
 export const zCreateStaffMemberBody = z.object({
     email: z.email().max(254),
-    password: z.string().min(8).max(128),
+    password: z.string().min(10).max(128),
     displayName: z.string().min(1).max(120),
     specialties: z.array(z.string().min(1).max(60)).max(10).optional(),
     isManager: z.boolean().optional()
@@ -837,7 +837,7 @@ export const zRefinedNotes = z.object({
 export const zRegisterOwnerBody = z.object({
     clinicSlug: z.string().min(1).max(60),
     email: z.email().max(254),
-    password: z.string().min(8).max(128),
+    password: z.string().min(10).max(128),
     displayName: z.string().min(1).max(120),
     phone: z.string().min(3).max(40)
 });
@@ -883,7 +883,7 @@ export const zSignUpClinicBody = z.object({
     timezone: z.string().min(1).max(64),
     displayName: z.string().min(1).max(120),
     email: z.email().max(254),
-    password: z.string().min(8).max(128)
+    password: z.string().min(10).max(128)
 });
 
 export const zSlot = z.object({

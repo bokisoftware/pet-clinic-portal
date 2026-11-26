@@ -87,7 +87,11 @@ describe('clinic desk: clients, patients and bookings made by staff', () => {
     const blocked = await app.inject({
       method: 'POST',
       url: '/api/v1/auth/login',
-      payload: { clinicSlug: seedClinic('northPaws').slug, email: linda.email, password: 'Passw0rd!' },
+      payload: {
+        clinicSlug: seedClinic('northPaws').slug,
+        email: linda.email,
+        password: 'tall-otter-sails-42',
+      },
     });
     expect(blocked.statusCode).toBe(401);
 
@@ -101,7 +105,7 @@ describe('clinic desk: clients, patients and bookings made by staff', () => {
     const activated = await app.inject({
       method: 'POST',
       url: '/api/v1/auth/activate',
-      payload: { token, password: 'Passw0rd!' },
+      payload: { token, password: 'tall-otter-sails-42' },
     });
     expect(activated.statusCode).toBe(200);
     expect(activated.cookies.some((c) => c.name === REFRESH_COOKIE)).toBe(true);
@@ -116,7 +120,7 @@ describe('clinic desk: clients, patients and bookings made by staff', () => {
     const reused = await app.inject({
       method: 'POST',
       url: '/api/v1/auth/activate',
-      payload: { token, password: 'Passw0rd!' },
+      payload: { token, password: 'tall-otter-sails-42' },
     });
     expect(reused.statusCode).toBe(400);
     const again = await app.inject({

@@ -186,7 +186,11 @@ describe('ClinicsService', () => {
       const actor: Actor = { sub: plain, role: 'vet', clinicId: clinicA };
       await expect(service.update(clinicA, { name: 'x' }, actor)).rejects.toBeInstanceOf(ForbiddenError);
       await expect(
-        service.createStaff(clinicA, { email: 'n@a', password: 'Passw0rd!', displayName: 'N' }, actor),
+        service.createStaff(
+          clinicA,
+          { email: 'n@a', password: 'tall-otter-sails-42', displayName: 'N' },
+          actor,
+        ),
       ).rejects.toBeInstanceOf(ForbiddenError);
       await expect(service.deactivateStaff(clinicA, vetA, actor)).rejects.toBeInstanceOf(ForbiddenError);
       await expect(service.updateStaff(clinicA, vetA, { displayName: 'x' }, actor)).rejects.toBeInstanceOf(
@@ -204,7 +208,7 @@ describe('ClinicsService', () => {
       const manager: Actor = { sub: vetA, role: 'vet', clinicId: clinicA };
       const added = await service.createStaff(
         clinicA,
-        { email: 'second@a', password: 'Passw0rd!', displayName: 'Second' },
+        { email: 'second@a', password: 'tall-otter-sails-42', displayName: 'Second' },
         manager,
       );
       expect(added.isManager).toBe(false);
@@ -272,7 +276,7 @@ describe('ClinicsService', () => {
   describe('staff', () => {
     const input = {
       email: 'New.Vet@A.com',
-      password: 'Passw0rd!',
+      password: 'tall-otter-sails-42',
       displayName: 'Dr New',
       specialties: ['exotics'],
     };
@@ -288,7 +292,7 @@ describe('ClinicsService', () => {
       });
       const stored = users.rows.find((u) => u.id === staff.id);
       expect(stored?.role).toBe('vet');
-      expect(await bcrypt.compare('Passw0rd!', stored?.passwordHash ?? '')).toBe(true);
+      expect(await bcrypt.compare('tall-otter-sails-42', stored?.passwordHash ?? '')).toBe(true);
     });
 
     it('staff email must be unused within the clinic → ConflictError; unknown clinic → NotFoundError; inactive clinic → ValidationError', async () => {
@@ -370,7 +374,11 @@ describe('ClinicsService', () => {
       await expect(service.update(other, { name: 'x' }, demo())).rejects.toBeInstanceOf(NotFoundError);
       await expect(service.listTeam(other, demo())).rejects.toBeInstanceOf(NotFoundError);
       await expect(
-        service.createStaff(other, { email: 'x@b', password: 'password123', displayName: 'X' }, demo()),
+        service.createStaff(
+          other,
+          { email: 'x@b', password: 'tall-otter-sails-42', displayName: 'X' },
+          demo(),
+        ),
       ).rejects.toBeInstanceOf(NotFoundError);
       await expect(service.updateStaff(other, vetA, { displayName: 'x' }, demo())).rejects.toBeInstanceOf(
         NotFoundError,
@@ -395,7 +403,11 @@ describe('ClinicsService', () => {
       for (const actor of [demo(), demoVet])
         for (const email of ['new@a', 'v1@a', 'v2@a'])
           await expect(
-            service.createStaff(clinicA, { email, password: 'password123', displayName: 'New' }, actor),
+            service.createStaff(
+              clinicA,
+              { email, password: 'tall-otter-sails-42', displayName: 'New' },
+              actor,
+            ),
           ).rejects.toThrow(new ForbiddenError('Not available in the demo.'));
       expect(await service.listTeam(clinicA, demo())).toEqual(before);
     });

@@ -25,7 +25,7 @@ describe('accounts API', () => {
     timezone: 'Europe/Belgrade',
     displayName: 'Dr. Emily Moore',
     email: 'mila@test.com',
-    password: 'Passw0rd!',
+    password: 'tall-otter-sails-42',
   };
 
   describe('POST /auth/signup', () => {
@@ -156,14 +156,14 @@ describe('accounts API', () => {
         method: 'POST',
         url: '/api/v1/me/password',
         headers: authHeader(app, 'miaWalker'),
-        payload: { currentPassword: 'nope-nope', newPassword: 'BrandNew123!' },
+        payload: { currentPassword: 'nope-nope', newPassword: 'quiet-harbor-lamp-73' },
       });
       expect(wrong.statusCode).toBe(400);
       const ok = await app.inject({
         method: 'POST',
         url: '/api/v1/me/password',
         headers: authHeader(app, 'miaWalker'),
-        payload: { currentPassword: manifest().password, newPassword: 'BrandNew123!' },
+        payload: { currentPassword: manifest().password, newPassword: 'quiet-harbor-lamp-73' },
       });
       expect(ok.statusCode).toBe(200);
       expect(ok.json<{ accessToken: string }>().accessToken).toEqual(expect.any(String));
@@ -179,7 +179,7 @@ describe('accounts API', () => {
         payload: {
           clinicSlug: seedClinic('northPaws').slug,
           email: seedUser('miaWalker').email,
-          password: 'BrandNew123!',
+          password: 'quiet-harbor-lamp-73',
         },
       });
       expect(login.statusCode).toBe(200);
@@ -220,14 +220,14 @@ describe('accounts API', () => {
         method: 'POST',
         url: `/api/v1/clinics/${north.id}/staff`,
         headers: authHeader(app, 'benCarter'),
-        payload: { email: 'nurse@test.com', password: 'Passw0rd!', displayName: 'Dr. New' },
+        payload: { email: 'nurse@test.com', password: 'tall-otter-sails-42', displayName: 'Dr. New' },
       });
       expect(plain.statusCode).toBe(403);
       const created = await app.inject({
         method: 'POST',
         url: `/api/v1/clinics/${north.id}/staff`,
         headers: authHeader(app, 'annJames'),
-        payload: { email: 'nurse@test.com', password: 'Passw0rd!', displayName: 'Dr. New' },
+        payload: { email: 'nurse@test.com', password: 'tall-otter-sails-42', displayName: 'Dr. New' },
       });
       expect(created.statusCode).toBe(201);
       const promoted = await app.inject({

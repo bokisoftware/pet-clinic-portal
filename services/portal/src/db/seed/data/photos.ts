@@ -8,6 +8,14 @@ type Asset = { data: Buffer; sha256: string };
 
 const assets = new Map<string, Asset>();
 
+const SPECIES_DEFAULT: Record<string, string> = {
+  dog: 'mixed-breed',
+  cat: 'domestic-shorthair',
+  rabbit: 'holland-lop',
+  bird: 'cockatiel',
+  reptile: 'bearded-dragon',
+};
+
 function photoIndex(): Record<string, string[]> {
   const raw: unknown = JSON.parse(
     readFileSync(new URL('../assets/pets/index.json', import.meta.url), 'utf8'),
@@ -40,9 +48,10 @@ export function photoRows(pets: NewPet[], owners: NewOwner[], now: Date): NewPet
   const seen = new Map<string, number>();
   const rows: NewPetPhoto[] = [];
   for (const pet of pets) {
-    const files = index[breedSlug(pet.breed)] ?? [];
+    const breed = index[breedSlug(pet.breed)] ? breedSlug(pet.breed) : (SPECIES_DEFAULT[pet.species] ?? '');
+    const files = index[breed] ?? [];
     if (files.length === 0 || pet.id === undefined) continue;
-    const key = `${pet.clinicId}:${breedSlug(pet.breed)}`;
+    const key = `${pet.clinicId}:${breed}`;
     const position = seen.get(key) ?? 0;
     seen.set(key, position + 1);
     const { data, sha256 } = asset(files[position % files.length] ?? '');

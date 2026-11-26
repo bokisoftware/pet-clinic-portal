@@ -1,6 +1,7 @@
 .ai-badge {
   display: inline-flex;
   flex: none;
+  max-width: max-content;
   align-items: center;
   gap: 3px;
   height: 20px;

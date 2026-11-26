@@ -27,7 +27,7 @@ describe('auth API', () => {
     const body = (clinicSlug: string) => ({
       clinicSlug,
       email: 'new.owner@example.com',
-      password: 'Passw0rd!',
+      password: 'tall-otter-sails-42',
       displayName: 'New Owner',
       phone: '+49 30 0000',
     });
@@ -109,6 +109,18 @@ describe('auth API', () => {
       });
       expect(short.statusCode).toBe(400);
       expect(short.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
+      for (const weak of ['aaaaaaaaaa', 'password123', 'qwertyuiop']) {
+        const refused = await app.inject({
+          method: 'POST',
+          url: '/api/v1/auth/register',
+          payload: { ...body(north().slug), password: weak },
+        });
+        expect(refused.statusCode, weak).toBe(400);
+        expect(refused.json<{ errors: { path: string; message: string }[] }>().errors[0]).toMatchObject({
+          path: 'password',
+          message: expect.stringContaining('Too easy to guess'),
+        });
+      }
     });
   });
 

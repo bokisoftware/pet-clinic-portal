@@ -302,7 +302,7 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
         timezone: 'UTC',
         displayName: 'Me',
         email: 'me@test.com',
-        password: 'password123',
+        password: 'tall-otter-sails-42',
       },
     });
     expect(signup.statusCode).toBe(201);
@@ -334,7 +334,7 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
       payload: {
         clinicSlug: 'north-paws',
         email: 'newcomer@test.com',
-        password: 'password123',
+        password: 'tall-otter-sails-42',
         displayName: 'New',
         phone: '+1 555 0100',
       },
@@ -372,7 +372,7 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
         method: 'POST',
         url: `/api/v1/clinics/${seedClinic('northPaws').id}/staff`,
         headers: bearer(auth),
-        payload: { email, password: 'password123', displayName: 'Intruder' },
+        payload: { email, password: 'tall-otter-sails-42', displayName: 'Intruder' },
       });
       expect(staff.statusCode, email).toBe(403);
       expect(staff.json()).toMatchObject({ detail: 'Not available in the demo.' });
@@ -630,7 +630,7 @@ describe('public demo: the admin role is scoped to the sandbox clinic', () => {
       {
         method: 'POST' as const,
         url: `/api/v1/clinics/${south()}/staff`,
-        payload: { email: 'intruder@test.com', password: 'password123', displayName: 'Intruder' },
+        payload: { email: 'intruder@test.com', password: 'tall-otter-sails-42', displayName: 'Intruder' },
       },
       {
         method: 'PATCH' as const,

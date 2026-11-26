@@ -1,6 +1,8 @@
 import './AppShell.css';
 import { useCallback, useState, useSyncExternalStore } from 'react';
 import Box from '@mui/material/Box';
+import ButtonBase from '@mui/material/ButtonBase';
+import Tooltip from '@mui/material/Tooltip';
 import Stack from '@mui/material/Stack';
 import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
@@ -8,6 +10,8 @@ import Snackbar from '@mui/material/Snackbar';
 import Typography from '@mui/material/Typography';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import MenuIcon from '@mui/icons-material/Menu';
+import CollapseIcon from '@mui/icons-material/KeyboardDoubleArrowLeft';
+import ExpandIcon from '@mui/icons-material/KeyboardDoubleArrowRight';
 import { Outlet } from 'react-router';
 import clsx from 'clsx';
 import { DemoBanner } from './DemoBanner';
@@ -21,11 +25,13 @@ import { regionalKey } from '../../../lib/regional';
 import { usePhone } from '../../../lib/usePhone';
 import type { Props } from './AppShell.types';
 import { RAIL_QUERY } from './AppShell.constants';
-import { useAccountActions, useTourMenu } from './AppShell.hooks';
+import { useAccountActions, useNavCollapsed, useTourMenu } from './AppShell.hooks';
 
 export function AppShell({ title, portal, nav, clinic }: Props) {
   const phone = usePhone();
-  const rail = useMediaQuery(RAIL_QUERY, { noSsr: true });
+  const narrow = useMediaQuery(RAIL_QUERY, { noSsr: true });
+  const collapse = useNavCollapsed();
+  const rail = narrow || collapse.collapsed;
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const touring = useSyncExternalStore(subscribeGuide, guideRun, guideRun) !== null;
@@ -49,7 +55,11 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
   );
 
   return (
-    <Stack direction="row" className={clsx('app-shell', portal)} data-testid={`${portal}-shell`}>
+    <Stack
+      direction="row"
+      className={clsx('app-shell', portal, rail && !phone && 'rail')}
+      data-testid={`${portal}-shell`}
+    >
       {!phone && (
         <Stack component="aside" className="shell-sidebar">
           <Stack direction="row" className="shell-sidebar-head">
@@ -57,6 +67,20 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
             <NotificationBell />
           </Stack>
           <ShellNav nav={nav} rail={rail} large={false} onNavigate={closeMenu} />
+          {!narrow && (
+            <Tooltip title={rail ? 'Expand the menu' : ''} placement="right">
+              <ButtonBase
+                className="shell-collapse"
+                onClick={collapse.toggle}
+                aria-label={rail ? 'Expand the menu' : 'Collapse the menu'}
+                aria-pressed={rail}
+                data-testid="nav-collapse-button"
+              >
+                {rail ? <ExpandIcon fontSize="small" /> : <CollapseIcon fontSize="small" />}
+                <span className="shell-collapse-label">Collapse</span>
+              </ButtonBase>
+            </Tooltip>
+          )}
           {account}
         </Stack>
       )}

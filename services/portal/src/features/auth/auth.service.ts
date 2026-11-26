@@ -11,6 +11,7 @@ import {
 } from '../../common/http/errors.js';
 import { hashInviteToken } from '../../common/auth/invite-token.js';
 import { hashPassword, verifyPassword } from '../../common/auth/password.js';
+import { assertStrongPassword } from '../../common/auth/password-policy.js';
 import { SlidingWindowCounter } from '../../common/limits/sliding-window.js';
 import { HOUR_MS, MINUTE_MS, type Clock } from '../../common/time.js';
 import { canonicalTimeZone } from '../../common/timezone.js';
@@ -131,6 +132,7 @@ export class AuthService {
         [{ path: 'email', message: 'Already registered at this clinic' }],
       );
     }
+    assertStrongPassword(input.password, 'password', [email, input.displayName]);
     const passwordHash = await hashPassword(input.password);
     const { user } = await this.deps.owners.createWithUser(
       {
@@ -168,6 +170,7 @@ export class AuthService {
       throw new ConflictError('A clinic with this name already exists', [
         { path: 'clinicName', message: 'Already taken' },
       ]);
+    assertStrongPassword(input.password, 'password', [name, input.email, input.displayName]);
     const slug = await this.freeSlug(slugFromName(name));
     const passwordHash = await hashPassword(input.password);
     const { clinic, manager } = await this.deps.clinics.createWithManager(
@@ -204,6 +207,7 @@ export class AuthService {
       throw new ValidationError('This invite link is no longer valid; ask the clinic for a new one', [
         { path: 'token', message: 'Invalid or expired' },
       ]);
+    assertStrongPassword(input.password, 'password', [user.email, user.displayName]);
     const updated = await this.deps.users.updateById(user.id, {
       passwordHash: await hashPassword(input.password),
       inviteTokenHash: null,
@@ -252,6 +256,7 @@ export class AuthService {
       throw new ValidationError('Invalid password', [
         { path: 'newPassword', message: 'Must differ from the current password' },
       ]);
+    assertStrongPassword(change.newPassword, 'newPassword', [user.email, user.displayName]);
     const updated = await this.deps.users.updateById(user.id, {
       passwordHash: await hashPassword(change.newPassword),
       tokenVersion: user.tokenVersion + 1,
