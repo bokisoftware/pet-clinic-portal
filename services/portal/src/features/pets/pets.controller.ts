@@ -1,3 +1,4 @@
+import type { UploadScanner } from '../../common/http/upload-scan.js';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { requireRole } from '../../common/auth/auth.js';
 import { photoReply } from './photo-reply.js';
@@ -15,7 +16,11 @@ import {
 import type { PetPhotosService } from './pet-photos.service.js';
 import type { PetsService } from './pets.service.js';
 
-export function petsController(service: PetsService, photos: PetPhotosService): FastifyPluginAsyncTypebox {
+export function petsController(
+  service: PetsService,
+  photos: PetPhotosService,
+  scanner: UploadScanner,
+): FastifyPluginAsyncTypebox {
   return async (app) => {
     app.get(
       '',
@@ -135,7 +140,11 @@ export function petsController(service: PetsService, photos: PetPhotosService): 
           response: { 200: PetResponse, ...errorResponses(400, 401, 403, 404, 413) },
         },
       },
-      async (request) => photos.upload(request.user, request.params.id, await readUpload(request.body.file)),
+      async (request) => {
+        const upload = await readUpload(request.body.file);
+        await scanner.check(request.headers.authorization, upload.data);
+        return photos.upload(request.user, request.params.id, upload);
+      },
     );
 
     app.delete(

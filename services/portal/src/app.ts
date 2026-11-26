@@ -6,6 +6,7 @@ import { sql } from 'drizzle-orm';
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import { ActiveUsers } from './common/limits/active-users.js';
 import { jwtPlugin } from './common/auth/auth.js';
+import { UploadScanner } from './common/http/upload-scan.js';
 import type { Config } from './common/config.js';
 import { registerDemoGuard } from './features/demo/demo-guard.js';
 import { createErrorTracker, type ErrorTracker } from './common/observability/error-tracking.js';
@@ -125,6 +126,7 @@ async function registerControllers(
   { services, tokens }: Deps,
   config: Config,
 ): Promise<void> {
+  const scanner = new UploadScanner(config.uploadScanUrl);
   const routes: [FastifyPluginAsyncTypebox, string][] = [
     [
       demoController({
@@ -143,9 +145,9 @@ async function registerControllers(
     [clinicsController(services.clinics), '/api/v1/clinics'],
     [clientsController(services.clients), '/api/v1/clients'],
     [medicationsController(services.medications), '/api/v1/medications'],
-    [conversationsController(services.messaging), '/api/v1/conversations'],
+    [conversationsController(services.messaging, scanner), '/api/v1/conversations'],
     [internalController(services.reports, services.campaigns), '/api/v1/internal'],
-    [petsController(services.pets, services.petPhotos), '/api/v1/pets'],
+    [petsController(services.pets, services.petPhotos, scanner), '/api/v1/pets'],
     [patientsController(services.pets, services.petPhotos, services.visits), '/api/v1/patients'],
     [recordsController(services.records), '/api/v1'],
     [appointmentsController(services.appointments, services.visits), '/api/v1/appointments'],

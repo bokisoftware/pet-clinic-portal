@@ -7800,6 +7800,10 @@ export type ExtractRecordsErrors = {
      * Bad Gateway
      */
     502: ProblemDetails;
+    /**
+     * Service Unavailable
+     */
+    503: ProblemDetails;
 };
 
 export type ExtractRecordsError = ExtractRecordsErrors[keyof ExtractRecordsErrors];

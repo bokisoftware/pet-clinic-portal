@@ -62,6 +62,7 @@ const EnvSchema = Type.Object({
   OUTBOX_BATCH_SIZE: Type.Integer({ minimum: 1, maximum: 1000, default: 200 }),
   BILLING_URL: Type.String({ default: 'http://billing:8080' }),
   INSIGHTS_URL: Type.String({ default: 'http://insights:8000' }),
+  UPLOAD_SCAN_URL: Type.String({ default: '' }),
   VACCINATION_REMINDER_DAYS: Type.Integer({ minimum: 1, default: 10 }),
   APPOINTMENT_REMINDER_HOURS: Type.Integer({ minimum: 1, default: 24 }),
   DEMO_MODE: Type.Boolean({ default: false }),
@@ -146,6 +147,7 @@ export type Config = {
   events: EventsConfig;
   billingUrl: string;
   insightsUrl: string;
+  uploadScanUrl: string;
   vaccinationReminderDays: number;
   appointmentReminderHours: number;
   demo: DemoConfig;
@@ -271,6 +273,7 @@ export function parseConfig(source: Record<string, string | undefined>): Config 
     },
     billingUrl: env.BILLING_URL,
     insightsUrl: env.INSIGHTS_URL,
+    uploadScanUrl: env.UPLOAD_SCAN_URL,
     vaccinationReminderDays: env.VACCINATION_REMINDER_DAYS,
     appointmentReminderHours: env.APPOINTMENT_REMINDER_HOURS,
     demo: demoConfig(env),

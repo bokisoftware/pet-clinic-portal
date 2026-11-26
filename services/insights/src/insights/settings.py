@@ -20,4 +20,6 @@ class Settings(BaseSettings):
     untrained_retry_seconds: float = Field(default=120.0, gt=0)
     database_connect_timeout_seconds: int = Field(default=10, ge=1)
     pdf_extract_timeout_seconds: float = Field(default=20.0, gt=0)
+    upload_scan_url: str = ""
+    upload_scan_timeout_seconds: float = Field(default=30.0, gt=0)
     log_level: str = "INFO"

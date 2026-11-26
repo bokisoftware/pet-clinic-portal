@@ -1,3 +1,4 @@
+import type { UploadScanner } from '../../common/http/upload-scan.js';
 import '../../common/ai/features.js';
 import type { Static } from '@sinclair/typebox';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
@@ -61,7 +62,10 @@ function toMessage(row: MessageView): Static<typeof MessageResponse> {
   };
 }
 
-export function conversationsController(service: MessagingService): FastifyPluginAsyncTypebox {
+export function conversationsController(
+  service: MessagingService,
+  scanner: UploadScanner,
+): FastifyPluginAsyncTypebox {
   return async (app) => {
     app.get(
       '',
@@ -179,6 +183,7 @@ export function conversationsController(service: MessagingService): FastifyPlugi
       },
       async (request, reply) => {
         const upload = await readUpload(request.body.file);
+        await scanner.check(request.headers.authorization, upload.data);
         const messages = await service.sendImage(request.user, request.params.id, upload);
         return reply.status(201).send(messages.map(toMessage));
       },

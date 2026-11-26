@@ -2,7 +2,7 @@ import hashlib
 import logging
 from typing import Annotated, Final
 
-from fastapi import APIRouter, Depends, File, UploadFile
+from fastapi import APIRouter, Depends, File, Request, UploadFile
 
 from insights.api.dependencies import RuntimeDep
 from insights.api.schemas import ExtractResponse
@@ -18,6 +18,7 @@ from insights.records_import.source_text import (
     pdf_text_isolated,
     plain_text,
 )
+from insights.records_import.upload_scan import check_upload
 from petportal_service.auth import Principal, refuse_demo_upload, require_roles
 from petportal_service.errors import ApiError, error_responses
 from petportal_service.upload_limit import size_label, too_large_message
@@ -48,9 +49,10 @@ async def document_text(kind: str, content: bytes, pdf_timeout_seconds: float) -
     response_model=ExtractResponse,
     response_model_exclude_none=True,
     summary="Turn a PDF or text document into candidate records for the vet to confirm",
-    responses=error_responses(400, 401, 403, 411, 413, 415, 422, 502),
+    responses=error_responses(400, 401, 403, 411, 413, 415, 422, 502, 503),
 )
 async def extract_records(
+    request: Request,
     file: Annotated[
         UploadFile, File(description=f"application/pdf or text/plain, at most {size_label(MAX_UPLOAD_BYTES)}")
     ],
@@ -65,6 +67,12 @@ async def extract_records(
         raise ApiError(413, too_large_message(MAX_UPLOAD_BYTES))
     if hashlib.sha256(content).hexdigest() != DEMO_SAMPLE_SHA256:
         refuse_demo_upload(principal)
+    await check_upload(
+        runtime.settings.upload_scan_url,
+        request.headers.get("authorization"),
+        content,
+        runtime.settings.upload_scan_timeout_seconds,
+    )
     try:
         text = normalise_whitespace(
             await document_text(kind, content, runtime.settings.pdf_extract_timeout_seconds)

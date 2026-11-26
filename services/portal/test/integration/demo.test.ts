@@ -165,7 +165,8 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
       method: 'PUT',
       url: '/api/v1/pets/00000000-0000-4000-8000-000000000001/photo',
       headers: { ...headers, 'content-type': 'multipart/form-data; boundary=x' },
-      payload: '--x\r\ncontent-disposition: form-data; name="file"; filename="a.png"\r\ncontent-type: image/png\r\n\r\nabc\r\n--x--\r\n',
+      payload:
+        '--x\r\ncontent-disposition: form-data; name="file"; filename="a.png"\r\ncontent-type: image/png\r\n\r\nabc\r\n--x--\r\n',
     });
     expect(photo.statusCode).toBe(403);
     expect(photo.json()).toMatchObject({ detail: 'Not available in the demo.' });

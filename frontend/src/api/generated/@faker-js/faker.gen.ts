@@ -5231,6 +5231,8 @@ export const fakeExtractRecordsResponse422 = (options?: Options): ExtractRecords
 
 export const fakeExtractRecordsResponse502 = (options?: Options): ExtractRecordsErrors[502] => fakeProblemDetails(options);
 
+export const fakeExtractRecordsResponse503 = (options?: Options): ExtractRecordsErrors[503] => fakeProblemDetails(options);
+
 export const fakeListAppointmentFilesRequest = (options?: Options): Omit<ListAppointmentFilesData, 'url'> => {
     const f = options?.faker ?? faker;
     return {

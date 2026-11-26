@@ -7,7 +7,14 @@ from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
-from petportal_service.auth import Principal, decode_token, require_roles, service_token
+from petportal_service.auth import (
+    DEMO_UPLOADS_OFF,
+    Principal,
+    decode_token,
+    refuse_demo_upload,
+    require_roles,
+    service_token,
+)
 from petportal_service.errors import ApiError, install_error_handlers
 from tests.helpers import CLINIC_ID, JWT_SECRET, OTHER_CLINIC_ID, OWNER_USER_ID, VET_USER_ID, token
 
@@ -141,3 +148,10 @@ def test_null_demo_claims_are_invalid_tokens() -> None:
     with pytest.raises(ApiError) as caught:
         decode_token(forged, JWT_SECRET)
     assert caught.value.status == 401
+
+
+def test_demo_sessions_may_not_upload() -> None:
+    refuse_demo_upload(Principal(sub="u", role="vet", clinic_id=None))
+    with pytest.raises(ApiError) as refused:
+        refuse_demo_upload(Principal(sub="u", role="vet", clinic_id=None, demo="session-1"))
+    assert (refused.value.status, refused.value.message) == (403, DEMO_UPLOADS_OFF)
