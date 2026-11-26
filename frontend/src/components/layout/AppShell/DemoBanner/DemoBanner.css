@@ -3,7 +3,7 @@
   gap: 12px;
   padding: 6px calc(max(0px, (100% - 1200px) / 2) + var(--page-pad));
   border-bottom: 1px solid var(--mui-palette-divider);
-  background: color-mix(in srgb, var(--mui-palette-warning-main) 14%, var(--mui-palette-background-paper));
+  background: var(--mui-palette-background-paper);
   color: var(--mui-palette-text-primary);
 
   .line {
@@ -16,6 +16,10 @@
   }
 
   .headline {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--mui-palette-action-selected);
+    font-size: 12px;
     font-weight: 600;
   }
 

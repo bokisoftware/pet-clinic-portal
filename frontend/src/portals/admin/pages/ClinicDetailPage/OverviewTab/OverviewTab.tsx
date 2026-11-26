@@ -7,7 +7,6 @@ import { NoShowPanel } from './NoShowPanel';
 import { RecentActivity } from './RecentActivity';
 import { RetentionPanel } from './RetentionPanel';
 import { RevenuePanel } from './RevenuePanel';
-import { WeeklyHours } from './WeeklyHours';
 import type { Props } from './OverviewTab.types';
 
 export function OverviewTab({ clinic }: Props) {
@@ -21,7 +20,6 @@ export function OverviewTab({ clinic }: Props) {
         <ForecastPanel clinicId={clinic.id} />
       </Stack>
       <Stack className="column">
-        <WeeklyHours clinic={clinic} />
         <NoShowPanel clinicId={clinic.id} />
         <RetentionPanel clinicId={clinic.id} />
       </Stack>

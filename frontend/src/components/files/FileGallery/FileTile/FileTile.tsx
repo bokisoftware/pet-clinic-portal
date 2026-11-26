@@ -56,6 +56,7 @@ export function FileTile({ file, onOpen, onDelete }: Props) {
           <Tooltip title="Delete">
             <IconButton
               size="small"
+              className="delete"
               aria-label={`Delete ${file.title}`}
               onClick={onDelete}
               data-testid="file-delete"

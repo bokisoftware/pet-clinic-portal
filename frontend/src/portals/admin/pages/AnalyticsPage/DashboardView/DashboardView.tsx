@@ -4,7 +4,6 @@ import Stack from '@mui/material/Stack';
 import clsx from 'clsx';
 import { ErrorState } from '../../../../../components/ui/ErrorState';
 import { usePhone } from '../../../../../lib/usePhone';
-import { periodLabel } from '../AnalyticsPage.helpers';
 import { KpiTile } from '../KpiTile';
 import { BusiestTimesChart } from './BusiestTimesChart';
 import { DashboardSkeleton } from './DashboardSkeleton';
@@ -30,13 +29,11 @@ export function DashboardView({ dashboard, loading, error, stale, onRetry, highl
         {loading && <DashboardSkeleton part="charts" />}
       </Stack>
     );
-
-  const span = periodLabel(dashboard.period);
   return (
     <Stack className={root} data-testid="analytics-dashboard">
       <Box className={clsx('tiles', dashboard.kpis.length % 3 !== 0 && 'quad')} data-testid="analytics-kpis">
         {dashboard.kpis.map((kpi) => (
-          <KpiTile key={kpi.id} kpi={kpi} periodLabel={span} highlighted={highlight === kpi.id} />
+          <KpiTile key={kpi.id} kpi={kpi} highlighted={highlight === kpi.id} />
         ))}
       </Box>
       {insights}

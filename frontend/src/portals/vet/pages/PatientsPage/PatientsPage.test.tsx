@@ -49,7 +49,7 @@ describe('PatientsPage', () => {
     await screen.findByTestId('patients-table');
     expect(names()).toEqual(['Bunny', 'Mittens', 'Rex']);
     const mittens = screen.getAllByTestId('patient-item')[1]!;
-    expect(within(mittens).getByText('Cat', { selector: '.breed' })).toBeInTheDocument();
+    expect(mittens.querySelector('.breed')).toHaveTextContent('Cat · archived');
     expect(mittens).toHaveTextContent('Peter Phillips');
     expect(mittens).toHaveTextContent('archived');
   });
@@ -118,7 +118,7 @@ describe('PatientsPage', () => {
   it('sorts by every column and retries a failed load', async () => {
     const { user, router } = renderRoute(<PatientsPage />, { path: '/clinic/patients' });
     await screen.findByTestId('patients-table');
-    for (const header of ['Species', 'Age', 'Owner', 'Status']) {
+    for (const header of ['Species', 'Age', 'Owner']) {
       await user.click(within(screen.getByRole('columnheader', { name: header })).getByRole('button'));
       expect(router.state.location.search).toContain(`sort=${header.toLowerCase()}%3Aasc`);
     }

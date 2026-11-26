@@ -11,7 +11,6 @@ import type { Column } from '../../../../components/ui/DataTable/DataTable.types
 import { DataTable } from '../../../../components/ui/DataTable';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { PetAvatar } from '../../../../components/pets/PetAvatar';
-import { StatusDot } from '../../../../components/ui/StatusDot';
 import { describeAge, speciesLabel } from '../../../../lib/pets';
 import { PatientFormDialog } from '../../components/PatientFormDialog';
 import { useQuery } from '@tanstack/react-query';
@@ -41,6 +40,7 @@ export function PatientsPage() {
             </Link>
             <Typography variant="caption" className="breed">
               {row.pet.breed ?? speciesLabel(row.pet.species)}
+              {row.pet.archivedAt && ' · archived'}
             </Typography>
           </Stack>
         </Stack>
@@ -70,18 +70,6 @@ export function PatientsPage() {
             {row.owner.phone}
           </Typography>
         </Stack>
-      ),
-    },
-    {
-      key: 'status',
-      header: 'Status',
-      hideOnNarrow: true,
-      sortValue: (row) => (row.pet.archivedAt ? 1 : 0),
-      render: (row) => (
-        <StatusDot
-          label={row.pet.archivedAt ? 'archived' : 'active'}
-          tone={row.pet.archivedAt ? 'neutral' : 'success'}
-        />
       ),
     },
   ];

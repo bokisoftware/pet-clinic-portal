@@ -1,3 +1,3 @@
 import type { Kpi } from '../../../../../api/generated';
 
-export type Props = { kpi: Kpi; periodLabel: string; highlighted: boolean };
+export type Props = { kpi: Kpi; highlighted: boolean };

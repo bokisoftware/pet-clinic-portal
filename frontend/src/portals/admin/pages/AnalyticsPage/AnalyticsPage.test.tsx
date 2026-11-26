@@ -185,9 +185,7 @@ describe('AnalyticsPage', () => {
     expect(within(tiles).getByTestId('kpi-no_show_rate-change').querySelector('.delta')).toHaveClass('bad');
     expect(within(tiles).getByTestId('kpi-new_patients-change')).toHaveTextContent('−25%');
     expect(within(tiles).getByTestId('kpi-new_patients-change').querySelector('.delta')).toHaveClass('bad');
-    expect(within(tiles).getByTestId('kpi-active_owners-change')).toHaveTextContent(
-      'No comparison with the 30 days before',
-    );
+    expect(within(tiles).getByTestId('kpi-active_owners-change')).toHaveTextContent(/^$/);
     expect(within(tiles).getByTestId('kpi-revenue-value')).toHaveTextContent('€12.3K');
     expect(within(tiles).getByTestId('kpi-ai_requests')).toHaveTextContent('All clinics');
     expect(dashboardQueries).toEqual(['?period=30d']);

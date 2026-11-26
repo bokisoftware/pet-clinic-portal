@@ -160,7 +160,7 @@ describe('ClinicDetailPage', () => {
     expect(screen.getByTestId('retry-button')).toBeInTheDocument();
   });
 
-  it('overview shows activity by status and vet, revenue, demand, weekly hours and no-shows', async () => {
+  it('overview shows activity by status and vet, revenue, demand and no-shows', async () => {
     renderPage();
     const activity = await screen.findByTestId('recent-activity');
     await waitFor(() => expect(within(activity).getByText('3 appointments')).toBeInTheDocument());
@@ -186,9 +186,7 @@ describe('ClinicDetailPage', () => {
     expect(await within(noShow).findByRole('img', { name: 'No-show rate by weekday' })).toBeInTheDocument();
     expect(within(noShow).getByText('12.5% overall')).toBeInTheDocument();
 
-    const hours = screen.getByTestId('clinic-hours');
-    expect(within(hours).getByTestId('hours-wed')).toHaveClass('today');
-    expect(within(hours).getByTestId('hours-sun')).toHaveTextContent('SundayClosed');
+    expect(screen.queryByTestId('clinic-hours')).not.toBeInTheDocument();
   });
 
   it('overview opens with the weekly briefing and lists lapsed clients with their pets', async () => {

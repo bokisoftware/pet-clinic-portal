@@ -55,7 +55,7 @@ export function RecipientsCard({ preview, hint, loading, stale, error }: Props) 
         <List dense disablePadding className="sample" aria-label="Some of the recipients">
           {preview.sample.map((person) => (
             <ListItem key={person.email} disableGutters data-testid="recipient-sample-item">
-              <ListItemText primary={person.displayName} secondary={person.email} />
+              <ListItemText primary={person.displayName} />
             </ListItem>
           ))}
           {more > 0 && (

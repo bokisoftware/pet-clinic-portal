@@ -58,4 +58,15 @@
   .muted {
     color: var(--mui-palette-text-secondary);
   }
+
+  @media (hover: hover) {
+    .delete {
+      opacity: 0;
+    }
+
+    &:hover .delete,
+    &:focus-within .delete {
+      opacity: 1;
+    }
+  }
 }
