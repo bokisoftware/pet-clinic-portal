@@ -61,6 +61,7 @@ const CampaignMessage = Type.Object({
 export type PlatformEventOutcome = 'handled' | 'duplicate' | 'stale' | 'ignored' | 'invalid';
 
 export const NOTIFY_WITHIN_MS = 7 * DAY_MS;
+export const NO_SHOW_ALERT_AHEAD_MS = 7 * DAY_MS;
 
 type EventHandler = (data: unknown) => Promise<Notice | PlatformEventOutcome>;
 
@@ -159,6 +160,8 @@ export class PlatformEventsService {
     if (!matches(NoShowRisk, data)) return 'invalid';
     const appointment = await this.deps.appointments.findById(data.clinicId, data.appointmentId);
     if (!appointment || appointment.vetUserId !== data.vetUserId) return 'ignored';
+    if (appointment.startsAt.getTime() - this.deps.clock.now().getTime() > NO_SHOW_ALERT_AHEAD_MS)
+      return 'ignored';
     const clinic = await this.deps.clinics.findById(data.clinicId);
     if (!clinic || clinic.aiOff.includes('no_show_risk')) return 'ignored';
     return {

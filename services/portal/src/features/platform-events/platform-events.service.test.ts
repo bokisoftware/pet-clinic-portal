@@ -184,6 +184,21 @@ describe('PlatformEventsService', () => {
     expect(notifications.repo.rows[0]?.body).toContain('09:00');
   });
 
+  it('stays quiet about a likely no-show more than a week ahead', async () => {
+    clock.set(new Date('2026-10-20T08:00:00.000Z'));
+    const outcome = await service.handle(
+      envelope('petportal.insight.no_show_risk.v1', {
+        appointmentId: APPOINTMENT,
+        clinicId,
+        vetUserId: VET_USER,
+        startsAt: '2026-11-02T08:00:00.000Z',
+        probability: 0.6,
+      }),
+    );
+    expect(outcome).toBe('ignored');
+    expect(notifications.repo.rows).toHaveLength(0);
+  });
+
   it("never notifies someone who does not own the pet or is not the visit's vet", async () => {
     const stranger = '00000000-0000-4000-8000-0000000000e9';
     expect(
