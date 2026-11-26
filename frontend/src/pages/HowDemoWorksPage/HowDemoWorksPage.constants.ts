@@ -20,6 +20,6 @@ export const SECTIONS: Section[] = [
   },
   {
     title: 'Data',
-    body: 'Everything is fictional. Payments are simulated and no email is sent.',
+    body: 'Everything is fictional. Payments run in test mode and no email is sent.',
   },
 ];

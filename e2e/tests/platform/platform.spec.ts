@@ -130,7 +130,11 @@ test.describe('platform: billing', () => {
     await page.goto(`/portal/${sandboxSlug(page)}/invoices/${draft?.id}`);
     await expect(page.getByTestId('invoice-status')).toHaveText('Due');
     await page.getByTestId('pay-invoice-button').click();
-    await expect(page.getByTestId('pay-simulated-note')).toBeVisible();
+    await expect(page.getByTestId('pay-test-note')).toBeVisible();
+    await page.getByTestId('card-number-input').fill('4242 4242 4242 4242');
+    await page.getByTestId('card-expiry-input').fill('12/34');
+    await page.getByTestId('card-cvc-input').fill('123');
+    await page.getByTestId('card-name-input').fill('Susan Davis');
     await page.getByTestId('confirm-pay-button').click();
     await expect(page.getByTestId('pay-dialog')).toBeHidden();
     await expect(page.getByTestId('invoice-status')).toHaveText('Paid');

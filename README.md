@@ -4,7 +4,7 @@ A veterinary practice management platform: an owner portal, a clinic portal and 
 over five services in three languages, joined by Kafka.
 
 > **A non-commercial portfolio project and demo.** Every clinic, person and pet is fictional. The
-> demo needs no sign-up, no email leaves the machine and payments are only simulated. Please don't
+> demo needs no sign-up, no email leaves the machine and payments run in test mode (no card is charged). Please don't
 > enter real personal or medical information.
 
 License: MIT ([`LICENSE`](LICENSE)).
@@ -413,7 +413,7 @@ Nothing answers a pet owner's message by itself: it waits in the Inbox for the v
 and manager changes. Sign-up and password login stay on for everyone else, and the seeded accounts
 keep the password the README publishes (see the [threat model](docs/README.md#threat-model)). No email leaves
 the machine: campaigns and transactional email go to Mailpit, and the footer of every email says it
-is a demo. Payments are simulated everywhere.
+is a demo. No payment processor is connected: checkout validates the card in the browser (`card-validator`), sends no card data to the api and marks the invoice paid. A real processor's hosted fields replace the form in `PayDialog`.
 
 ## Email
 
@@ -471,7 +471,7 @@ holds every email the app sent: before setting `BIND_ADDR` to anything but 127.0
   and anomalies from insights), records grouped by category with allergy alerts, appointments,
   invoices (with a PDF) and files they or the clinic uploaded; a booking stepper over the
   clinic's real free slots, showing the clinic time when the owner lives in another time zone;
-  messages with the clinic, with photos and read receipts; invoices with a simulated payment; an
+  messages with the clinic, with photos and read receipts; invoices with a card checkout in test mode; an
   assistant that answers from the pet's records, invoices and the clinic's articles, with sources;
   account settings with their own time zone, date format and clock, the look of the app and a
   switch for each AI feature.

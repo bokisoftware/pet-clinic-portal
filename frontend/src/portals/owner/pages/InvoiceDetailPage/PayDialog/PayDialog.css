@@ -1,15 +1,30 @@
 .pay-dialog {
-  .content {
+  .title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .amount {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .form {
     display: flex;
     flex-direction: column;
+    gap: 12px;
+    padding-top: 6px;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 12px;
   }
 
   .note {
     color: var(--mui-palette-text-secondary);
-  }
-
-  .actions {
-    padding: 8px 24px 20px;
+    text-align: center;
   }
 }

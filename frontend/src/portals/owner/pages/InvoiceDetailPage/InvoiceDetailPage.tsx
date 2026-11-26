@@ -94,7 +94,7 @@ export function InvoiceDetailPage() {
                       onClick={() => setPaying(true)}
                       data-testid="pay-invoice-button"
                     >
-                      Simulate payment
+                      Pay
                     </Button>
                   )}
                 </>
@@ -103,6 +103,7 @@ export function InvoiceDetailPage() {
             <InvoiceLines invoice={loadedInvoice} />
             <PayDialog
               open={paying}
+              invoiceNumber={loadedInvoice.number}
               amount={formatCents(loadedInvoice.totalCents, loadedInvoice.currency)}
               busy={pay.isPending}
               error={pay.error}

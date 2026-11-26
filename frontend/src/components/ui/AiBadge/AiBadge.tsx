@@ -10,13 +10,14 @@ import { Link as RouterLink } from 'react-router';
 import { PUBLIC } from '../../../app/paths';
 import { AI_FEATURE_INFO } from '../../../lib/aiFeatures';
 import { useAiFeature } from '../../../lib/useAiFeature';
-import { useAiSettingsHref } from './AiBadge.hooks';
+import { useAiSettingsHref, useTurnOff } from './AiBadge.hooks';
 import type { Props } from './AiBadge.types';
 
 export function AiBadge({ feature, className }: Props) {
   const [open, setOpen] = useState(false);
   const on = useAiFeature(feature);
   const settings = useAiSettingsHref();
+  const turnOff = useTurnOff(feature);
   const info = AI_FEATURE_INFO[feature];
   if (!on) return null;
   const close = () => setOpen(false);
@@ -40,9 +41,22 @@ export function AiBadge({ feature, className }: Props) {
               <Link component={RouterLink} to={PUBLIC.demoAi} onClick={close} data-testid="ai-badge-learn">
                 Learn more
               </Link>
+              {turnOff && (
+                <Link
+                  component="button"
+                  type="button"
+                  onClick={() => {
+                    close();
+                    turnOff();
+                  }}
+                  data-testid="ai-badge-off"
+                >
+                  Turn this off
+                </Link>
+              )}
               {settings && (
                 <Link component={RouterLink} to={settings} onClick={close} data-testid="ai-badge-settings">
-                  Turn AI features on or off
+                  All AI settings
                 </Link>
               )}
             </span>

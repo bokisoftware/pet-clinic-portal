@@ -272,7 +272,7 @@ export const TUTORIALS: Tutorial[] = [
         path: 'invoices',
         tick: 'visit.paid',
         title: 'Pay it',
-        body: 'Open the invoice and pay. The payment is simulated.',
+        body: 'Open the invoice and pay with the test card.',
       },
     ],
   },

@@ -71,11 +71,23 @@ describe('owner InvoiceDetailPage', () => {
     );
   });
 
-  it('simulates paying an issued invoice and shows it as paid', async () => {
+  it('pays an issued invoice through the card form and shows it as paid', async () => {
     const { user } = renderInvoice(issuedInvoice.id);
     await user.click(await screen.findByTestId('pay-invoice-button'));
     const dialog = await screen.findByTestId('pay-dialog');
-    expect(within(dialog).getByText(/Simulate paying .*85\.00\?/)).toBeInTheDocument();
+    expect(within(dialog).getByTestId('pay-amount')).toHaveTextContent('85.00');
+    await user.click(within(dialog).getByTestId('confirm-pay-button'));
+    expect((await within(dialog).findAllByText('Required')).length).toBeGreaterThan(1);
+    await user.type(within(dialog).getByTestId('card-number-input'), '4242424242424241');
+    await user.click(within(dialog).getByTestId('confirm-pay-button'));
+    expect(await within(dialog).findByText('Check the card number')).toBeInTheDocument();
+    await user.clear(within(dialog).getByTestId('card-number-input'));
+    await user.type(await screen.findByTestId('card-number-input'), '4242424242424242');
+    await user.type(screen.getByTestId('card-expiry-input'), '1234');
+    await user.type(screen.getByTestId('card-cvc-input'), '123');
+    await user.type(screen.getByTestId('card-name-input'), 'Mia Walker');
+    expect(within(dialog).getByTestId('card-number-input')).toHaveValue('4242 4242 4242 4242');
+    expect(within(dialog).getByTestId('card-expiry-input')).toHaveValue('12/34');
     await user.click(within(dialog).getByTestId('confirm-pay-button'));
     await waitFor(() => expect(screen.getByTestId('invoice-status')).toHaveTextContent('Paid'));
     expect(payBodies).toEqual([{ method: 'card' }]);
@@ -87,6 +99,10 @@ describe('owner InvoiceDetailPage', () => {
     server.use(handlePayInvoice(() => problem(402, 'Card declined')));
     const { user } = renderInvoice(issuedInvoice.id);
     await user.click(await screen.findByTestId('pay-invoice-button'));
+    await user.type(await screen.findByTestId('card-number-input'), '4242424242424242');
+    await user.type(screen.getByTestId('card-expiry-input'), '1234');
+    await user.type(screen.getByTestId('card-cvc-input'), '123');
+    await user.type(screen.getByTestId('card-name-input'), 'Mia Walker');
     await user.click(await screen.findByTestId('confirm-pay-button'));
     expect(await screen.findByTestId('pay-error')).toHaveTextContent('Card declined');
     await user.click(screen.getByTestId('cancel-button'));
