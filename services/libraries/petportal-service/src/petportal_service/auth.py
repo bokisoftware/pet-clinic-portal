@@ -102,3 +102,11 @@ def require_roles(*roles: Role) -> Callable[[Principal], Awaitable[Principal]]:
         return principal
 
     return check
+
+
+DEMO_UPLOADS_OFF: Final = "Uploading files is turned off in the demo"
+
+
+def refuse_demo_upload(principal: Principal) -> None:
+    if principal.demo is not None:
+        raise forbidden(DEMO_UPLOADS_OFF)

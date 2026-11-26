@@ -12,7 +12,7 @@ from documents.db import repository
 from documents.db.repository import latest_clinic_name, saved_letterhead, set_logo
 from documents.files.sniff import sniff_image
 from documents.pdf.render import DEFAULT_ACCENT, Letterhead
-from petportal_service.auth import Principal, require_roles
+from petportal_service.auth import Principal, refuse_demo_upload, require_roles
 from petportal_service.errors import ApiError, error_responses, not_found
 from petportal_service.upload_limit import size_label, too_large_message
 
@@ -100,6 +100,7 @@ async def replace_letterhead_logo(
     runtime: RuntimeDep,
     file: Annotated[UploadFile, File()],
 ) -> LetterheadResponse:
+    refuse_demo_upload(principal)
     ensure_editor(principal, clinic_id)
     data = await file.read()
     if len(data) > MAX_LOGO_BYTES:
@@ -107,6 +108,7 @@ async def replace_letterhead_logo(
     content_type = sniff_image(data)
     if content_type is None:
         raise ApiError(415, "Upload the logo as PNG or JPEG")
+    await runtime.safety.check(data)
     if not await set_logo(connection, clinic_id, data, content_type, runtime.clock()):
         raise not_found("Save the letterhead before adding a logo")
     return await stored_response(connection, clinic_id)

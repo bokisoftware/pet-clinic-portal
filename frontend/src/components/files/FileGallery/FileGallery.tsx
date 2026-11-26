@@ -1,3 +1,4 @@
+import { useUploadsAllowed } from '../../../lib/useUploadsAllowed';
 import './FileGallery.css';
 import { QueryView } from '../../ui/QueryView';
 import { useRef, useState, type ChangeEvent } from 'react';
@@ -22,6 +23,7 @@ import { dicomSubtitle } from './FileGallery.helpers';
 import { useFileViewer, useScopeFiles, useUploads } from './FileGallery.hooks';
 
 export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-gallery' }: Props) {
+  const uploadsAllowed = useUploadsAllowed();
   const files = useScopeFiles(scope);
   const uploads = useUploads(scope);
   const { viewer, viewing, content } = useFileViewer();
@@ -46,15 +48,17 @@ export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-
         <Typography variant="h6" component="h2">
           {title}
         </Typography>
-        <Button
-          variant="outlined"
-          startIcon={<UploadIcon />}
-          onClick={() => input.current?.click()}
-          disabled={uploads.pending}
-          data-testid="upload-file-button"
-        >
-          Upload
-        </Button>
+        {uploadsAllowed && (
+          <Button
+            variant="outlined"
+            startIcon={<UploadIcon />}
+            onClick={() => input.current?.click()}
+            disabled={uploads.pending}
+            data-testid="upload-file-button"
+          >
+            Upload
+          </Button>
+        )}
         <Box
           component="input"
           ref={input}

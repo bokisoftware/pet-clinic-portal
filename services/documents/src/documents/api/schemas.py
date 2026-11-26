@@ -90,3 +90,7 @@ class TemplateResponse(CamelModel):
     intro: str
     closing: str
     sections: list[TemplateSection]
+
+
+class ScanResponse(CamelModel):
+    verdict: Literal["clean"]

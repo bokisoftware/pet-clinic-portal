@@ -10,6 +10,7 @@ import numpy as np
 from PIL import Image
 from pydicom.dataset import Dataset, FileMetaDataset
 from pydicom.uid import ExplicitVRLittleEndian, SecondaryCaptureImageStorage, generate_uid
+from pypdf import PdfWriter
 
 from documents.clients.models import Invoice, ReportData
 from petportal_service.contracts.billing import InvoiceDetailResponse
@@ -361,3 +362,13 @@ def typed_report(**over: Any) -> ReportData:
 
 def typed_invoice(**over: Any) -> Invoice:
     return InvoiceDetailResponse.model_validate(billing_invoice(**over))
+
+
+def pdf_bytes(script: str | None = None) -> bytes:
+    writer = PdfWriter()
+    writer.add_blank_page(width=200, height=200)
+    if script is not None:
+        writer.add_js(script)
+    out = io.BytesIO()
+    writer.write(out)
+    return out.getvalue()

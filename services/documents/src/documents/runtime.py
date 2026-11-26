@@ -11,6 +11,8 @@ from documents.clients.upstream import Upstream
 from documents.db.bootstrap import MIGRATIONS
 from documents.events.types import CONSUMED_TOPICS
 from documents.projection.apply import project
+from documents.safety import UploadSafety
+from documents.safety.check import SafetySettings
 from documents.settings import Settings
 from petportal_service.app import BackgroundTasks
 from petportal_service.clock import Clock, system_clock
@@ -41,6 +43,15 @@ class Runtime:
         self.database = Database(settings.database_url, MIGRATIONS, settings.database_connect_timeout_seconds)
         self.engine: AsyncEngine = self.database.engine
         self.database_ready = self.database.ready
+        self.safety = UploadSafety(
+            SafetySettings(
+                clamav_host=settings.clamav_host,
+                clamav_port=settings.clamav_port,
+                timeout_seconds=settings.upload_scan_timeout_seconds,
+                explicit_model_path=settings.explicit_model_path,
+                explicit_threshold=settings.explicit_threshold,
+            )
+        )
         secret = settings.jwt_secret.get_secret_value()
         self.upstream = Upstream(
             settings.api_base_url,

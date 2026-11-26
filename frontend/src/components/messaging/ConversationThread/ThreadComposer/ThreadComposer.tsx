@@ -1,3 +1,4 @@
+import { useUploadsAllowed } from '../../../../lib/useUploadsAllowed';
 import { AiBadge } from '../../../../components/ui/AiBadge';
 import { useAiFeature } from '../../../../lib/useAiFeature';
 import './ThreadComposer.css';
@@ -21,6 +22,7 @@ import { composerError } from '../ConversationThread.helpers';
 import type { Props } from './ThreadComposer.types';
 
 export function ThreadComposer({ conversation, suggestReplies, canSendPhotos, canDraft }: Props) {
+  const uploadsAllowed = useUploadsAllowed(canSendPhotos);
   const id = conversation.id;
   const reply = useMutation(sendMessageMutation());
   const photo = useMutation(sendImageMutation());
@@ -91,7 +93,7 @@ export function ThreadComposer({ conversation, suggestReplies, canSendPhotos, ca
         slotProps={{ htmlInput: { 'aria-label': 'Reply', 'data-testid': 'reply-input', maxLength: 5000 } }}
       />
       <Stack direction="row" className="composer-actions">
-        {canSendPhotos && (
+        {uploadsAllowed && (
           <>
             <input
               ref={photoInput}

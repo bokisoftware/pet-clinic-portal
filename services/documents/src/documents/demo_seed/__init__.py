@@ -128,7 +128,9 @@ def document_title(kind: DemoFileKind, data: ReportData) -> str:
 
 
 def has_xray(data: ReportData) -> bool:
-    return any(isinstance(record, ImagingRecord) and record.data.modality == "xray" for record in data.records)
+    return any(
+        isinstance(record, ImagingRecord) and record.data.modality == "xray" for record in data.records
+    )
 
 
 def uploaded_at(data: ReportData) -> datetime:

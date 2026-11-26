@@ -59,6 +59,13 @@ describe('PetPhotoButton', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
+  it('offers no upload in the demo', () => {
+    setSession('tok', { ...ownerUser, demo: true });
+    renderRoute(<PetPhotoButton pet={maxPet} canUpload onError={vi.fn()} />);
+    expect(screen.queryByTestId('upload-photo-button')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Photo file')).not.toBeInTheDocument();
+  });
+
   it('uploads the picked file for the owner', async () => {
     const onError = vi.fn();
     const { user } = renderRoute(<PetPhotoButton pet={maxPet} canUpload onError={onError} />);

@@ -12,9 +12,11 @@ from tests.factories import (
     PET_ID,
     admin,
     appointment_event,
+    bearer,
     dicom_bytes,
     image_bytes,
     owner,
+    pdf_bytes,
     pet_event,
     vet,
 )
@@ -71,7 +73,7 @@ async def test_dicom_and_pdf_uploads(api: ApiHarness) -> None:
     assert dicom.json()["dicom"] == {"modality": "DX", "bodyPart": "CHEST", "studyDate": "2026-10-30"}
     assert dicom.json()["uploadedByRole"] == "vet" and dicom.json()["title"] == "chest.dcm"
     api.clock.advance(timedelta(minutes=1))
-    pdf = await upload(api, vet(), b"%PDF-1.7\n%referral", "referral.pdf")
+    pdf = await upload(api, vet(), pdf_bytes(), "referral.pdf")
     assert pdf.json()["kind"] == "pdf" and pdf.json()["hasPreview"] is False
     missing = await api.client.get(f"{BASE}/files/{pdf.json()['id']}/preview", headers=vet())
     assert missing.status_code == 404
@@ -83,9 +85,16 @@ async def test_uploads_are_checked(api: ApiHarness) -> None:
     await known_pet(api)
     assert (await upload(api, vet(), b"GIF89a....")).status_code == 415
     assert (await upload(api, vet(), b"")).status_code == 400
+    assert (await upload(api, vet(), b"%PDF-1.7\n%broken", "a.pdf")).status_code == 422
+    scripted = await upload(api, vet(), pdf_bytes("app.alert('x')"), "a.pdf")
+    assert scripted.status_code == 422
+    assert "scripts" in scripted.json()["detail"]
     assert (await upload(api, vet(), b"\xff\xd8\xff broken")).status_code == 415
     assert (await upload(api, vet(), image_bytes(), appointment_id=str(uuid4()))).status_code == 400
     assert (await upload(api, admin(), image_bytes())).status_code == 403
+    refused = await upload(api, bearer("vet", demo="session-1"), image_bytes())
+    assert refused.status_code == 403
+    assert refused.json()["detail"] == "Uploading files is turned off in the demo"
     assert (await upload(api, vet(OTHER_CLINIC_ID), image_bytes())).status_code == 404
     assert (await upload(api, owner(OTHER_OWNER_USER_ID), image_bytes())).status_code == 404
     unknown = await api.client.post(
@@ -120,3 +129,11 @@ async def test_delete_rules(api: ApiHarness) -> None:
 async def test_a_pet_known_only_from_an_appointment_still_takes_files(api: ApiHarness) -> None:
     await api.project(appointment_event())
     assert (await upload(api, vet(), image_bytes())).status_code == 201
+
+
+async def test_the_internal_scan_route_answers_for_any_signed_in_caller(api: ApiHarness) -> None:
+    clean = await api.client.post("/internal/scan", headers=owner(), content=image_bytes())
+    assert clean.status_code == 200
+    assert clean.json() == {"verdict": "clean"}
+    assert (await api.client.post("/internal/scan", headers=vet(), content=b"")).status_code == 400
+    assert (await api.client.post("/internal/scan", content=image_bytes())).status_code == 401

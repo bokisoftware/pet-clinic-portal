@@ -10,6 +10,7 @@ import CameraIcon from '@mui/icons-material/PhotoCameraOutlined';
 import { useMutation } from '@tanstack/react-query';
 import { replacePetPhoto } from '../../../api/generated';
 import { errorMessage, fieldErrorsOf } from '../../../api/problems';
+import { useUploadsAllowed } from '../../../lib/useUploadsAllowed';
 import { PHOTO_TYPES } from '../../../lib/photos';
 import { PetAvatar } from '../PetAvatar';
 import type { Props } from './PetPhotoButton.types';
@@ -18,6 +19,7 @@ export function PetPhotoButton({ pet, canUpload, onError }: Props) {
   const upload = useMutation({
     mutationFn: (file: File) => replacePetPhoto({ path: { id: pet.id }, body: { file } }),
   });
+  const uploadsAllowed = useUploadsAllowed(canUpload);
   const input = useRef<HTMLInputElement>(null);
   const [viewing, setViewing] = useState(false);
   const hasPhoto = pet.photoUpdatedAt !== null;
@@ -46,7 +48,7 @@ export function PetPhotoButton({ pet, canUpload, onError }: Props) {
       >
         <PetAvatar pet={pet} size="md" className="avatar" />
       </ButtonBase>
-      {canUpload && (
+      {uploadsAllowed && (
         <>
           <input
             ref={input}

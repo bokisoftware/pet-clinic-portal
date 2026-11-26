@@ -3,7 +3,14 @@ from typing import Final
 from fastapi import APIRouter, FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from documents.api import routes_files, routes_health, routes_letterhead, routes_pdfs, routes_templates
+from documents.api import (
+    routes_files,
+    routes_health,
+    routes_letterhead,
+    routes_pdfs,
+    routes_scan,
+    routes_templates,
+)
 from documents.files import storage
 from documents.pdf.snippets import SnippetRenderError
 from documents.runtime import Runtime, RuntimeOverrides
@@ -48,5 +55,6 @@ def create_app(settings: Settings | None = None, overrides: RuntimeOverrides | N
     for module in (routes_files, routes_letterhead, routes_templates, routes_pdfs):
         api.include_router(module.router)
     app.include_router(routes_health.router)
+    app.include_router(routes_scan.router)
     app.include_router(api)
     return app

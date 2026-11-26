@@ -1,3 +1,4 @@
+import { useUploadsAllowed } from '../../../../../lib/useUploadsAllowed';
 import './LetterheadSection.css';
 import { useRef, type ChangeEvent } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -26,6 +27,7 @@ import { bodyResolver } from '../../../../../lib/bodyResolver';
 import { zLetterheadBody } from '../../../../../api/generated/zod.gen';
 
 export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
+  const uploadsAllowed = useUploadsAllowed();
   const path = { clinic_id: clinicId };
   const save = useMutation(saveLetterheadMutation());
   const uploadLogo = useMutation(replaceLetterheadLogoMutation());
@@ -61,14 +63,16 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
         <Box className="logo" data-testid="letterhead-logo">
           {logoUrl ? <Box component="img" src={logoUrl} alt="Clinic logo" /> : <ImageIcon />}
         </Box>
-        <Button
-          variant="outlined"
-          disabled={!canEdit || uploadLogo.isPending}
-          onClick={() => input.current?.click()}
-          data-testid="upload-logo-button"
-        >
-          {letterhead.hasLogo ? 'Replace logo' : 'Upload logo'}
-        </Button>
+        {uploadsAllowed && (
+          <Button
+            variant="outlined"
+            disabled={!canEdit || uploadLogo.isPending}
+            onClick={() => input.current?.click()}
+            data-testid="upload-logo-button"
+          >
+            {letterhead.hasLogo ? 'Replace logo' : 'Upload logo'}
+          </Button>
+        )}
         <Box
           component="input"
           ref={input}

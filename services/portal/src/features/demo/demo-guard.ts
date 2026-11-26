@@ -27,6 +27,8 @@ const BLOCKED_FOR_DEMO = new Set([
   'DELETE /api/v1/admin/administrators/:id',
   'POST /api/v1/admin/knowledge',
   'PATCH /api/v1/admin/knowledge/:id',
+  'PUT /api/v1/pets/:id/photo',
+  'POST /api/v1/conversations/:id/images',
 ]);
 
 const BACKGROUND_REQUESTS = new Set([

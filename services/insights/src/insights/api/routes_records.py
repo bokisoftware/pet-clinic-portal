@@ -1,3 +1,4 @@
+import hashlib
 import logging
 from typing import Annotated, Final
 
@@ -17,11 +18,12 @@ from insights.records_import.source_text import (
     pdf_text_isolated,
     plain_text,
 )
-from petportal_service.auth import Principal, require_roles
+from petportal_service.auth import Principal, refuse_demo_upload, require_roles
 from petportal_service.errors import ApiError, error_responses
 from petportal_service.upload_limit import size_label, too_large_message
 
 EXTRACT_PATH: Final = "/records/extract"
+DEMO_SAMPLE_SHA256: Final = "729bea0419b456bb5acd801927d6b48a3e116ee44bd8d63b757ca2b7c47be109"
 EXTRACT_FAILED: Final = "Couldn't read records from this document. Try again, or add them by hand."
 
 logger = logging.getLogger(__name__)
@@ -52,7 +54,7 @@ async def extract_records(
     file: Annotated[
         UploadFile, File(description=f"application/pdf or text/plain, at most {size_label(MAX_UPLOAD_BYTES)}")
     ],
-    _: Annotated[Principal, Depends(require_roles("vet"))],
+    principal: Annotated[Principal, Depends(require_roles("vet"))],
     runtime: RuntimeDep,
 ) -> ExtractResponse:
     kind = media_type(file)
@@ -61,6 +63,8 @@ async def extract_records(
     content = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(content) > MAX_UPLOAD_BYTES:
         raise ApiError(413, too_large_message(MAX_UPLOAD_BYTES))
+    if hashlib.sha256(content).hexdigest() != DEMO_SAMPLE_SHA256:
+        refuse_demo_upload(principal)
     try:
         text = normalise_whitespace(
             await document_text(kind, content, runtime.settings.pdf_extract_timeout_seconds)

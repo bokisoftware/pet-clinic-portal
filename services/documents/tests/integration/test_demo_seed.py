@@ -57,7 +57,7 @@ async def test_seeds_one_pdf_per_kind_and_skips_them_the_second_time(engine: Asy
     assert (first.created, first.skipped, first.missing) == (3, 0, 0)
     assert (second.created, second.skipped, second.missing) == (0, 3, 0)
     rows = await stored(engine)
-    assert sorted(rows) == ["Lab results", "Vaccination certificate", "X-ray report"]
+    assert sorted(rows) == ["Lab results", "Vaccination certificate", "X-ray", "X-ray report"]
     lab = rows["Lab results"]
     assert lab.id == demo_file_id(APPOINTMENT_ID, "lab")
     assert lab.filename == "Lab results Max 2026-11-02.pdf"

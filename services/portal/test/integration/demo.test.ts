@@ -161,6 +161,14 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
       payload: { currentPassword: seedPassword(), newPassword: 'longer-password' },
     });
     expect(password.statusCode).toBe(403);
+    const photo = await app.inject({
+      method: 'PUT',
+      url: '/api/v1/pets/00000000-0000-4000-8000-000000000001/photo',
+      headers: { ...headers, 'content-type': 'multipart/form-data; boundary=x' },
+      payload: '--x\r\ncontent-disposition: form-data; name="file"; filename="a.png"\r\ncontent-type: image/png\r\n\r\nabc\r\n--x--\r\n',
+    });
+    expect(photo.statusCode).toBe(403);
+    expect(photo.json()).toMatchObject({ detail: 'Not available in the demo.' });
     await app.inject({ method: 'POST', url: '/api/v1/demo/end', headers: bearer(auth) });
     const ended = await app.inject({ method: 'GET', url: '/api/v1/pets', headers });
     expect(ended.statusCode).toBe(401);

@@ -10,7 +10,7 @@ from documents.db.repository import FileRow, files_for_appointment, files_for_pe
 from documents.files import storage
 from documents.files.previews import PREVIEW_MAX_PX, THUMBNAIL_MAX_PX
 from documents.files.storage import MAX_FILE_BYTES, MAX_TITLE_CHARS, Upload
-from petportal_service.auth import Principal, require_roles
+from petportal_service.auth import Principal, refuse_demo_upload, require_roles
 from petportal_service.errors import error_responses
 from petportal_service.upload_limit import size_label
 
@@ -66,6 +66,7 @@ async def upload_file(
     appointment_id: Annotated[UUID | None, Form()] = None,
     title: Annotated[str | None, Form(max_length=MAX_TITLE_CHARS)] = None,
 ) -> StoredFileResponse:
+    refuse_demo_upload(principal)
     upload = Upload(
         pet_id=pet_id,
         data=await file.read(),
@@ -73,6 +74,8 @@ async def upload_file(
         appointment_id=appointment_id,
         title=title,
     )
+    await storage.visible_pet(connection, principal, pet_id)
+    await runtime.safety.check(upload.data)
     row = await storage.store_upload(connection, principal, upload, runtime.clock())
     return to_response(row)
 

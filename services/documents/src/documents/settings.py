@@ -15,3 +15,8 @@ class Settings(BaseSettings):
     upstream_timeout_seconds: float = Field(default=15.0, gt=0)
     database_connect_timeout_seconds: int = Field(default=10, ge=1)
     log_level: str = "INFO"
+    clamav_host: str = ""
+    clamav_port: int = Field(default=3310, ge=1, le=65535)
+    upload_scan_timeout_seconds: float = Field(default=20.0, gt=0)
+    explicit_model_path: str = ""
+    explicit_threshold: float = Field(default=0.85, gt=0, le=1)
