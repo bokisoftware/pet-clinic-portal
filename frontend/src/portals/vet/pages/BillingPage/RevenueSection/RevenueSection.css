@@ -1,0 +1,8 @@
+.revenue-section {
+  min-width: 0;
+
+  .head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

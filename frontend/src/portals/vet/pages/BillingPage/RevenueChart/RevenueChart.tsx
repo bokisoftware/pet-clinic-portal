@@ -1,41 +1,52 @@
 import './RevenueChart.css';
-import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
-import Tooltip from '@mui/material/Tooltip';
-import Typography from '@mui/material/Typography';
-import { formatCents } from '../../../../../lib/format';
-import { cssVars } from '../../../../../lib/cssVars';
+import { BarChart } from '@mui/x-charts/BarChart';
+import { formatCalendar, formatCents } from '../../../../../lib/format';
+import { useChartColors } from '../../../../../lib/useChartColors';
+import { HEIGHT } from './RevenueChart.constants';
 import type { Props } from './RevenueChart.types';
-import { monthLabel } from './RevenueChart.helpers';
 
 export function RevenueChart({ months, currency }: Props) {
-  const max = Math.max(1, ...months.flatMap((month) => [month.issuedCents, month.paidCents]));
+  const colors = useChartColors();
+  const money = (cents: number | null) => (cents === null ? null : formatCents(cents, currency));
   return (
-    <Stack
-      direction="row"
+    <div
       className="revenue-chart"
       role="img"
       aria-label="Issued and paid revenue per month"
+      data-testid="revenue-chart"
     >
-      {months.map((month) => (
-        <Tooltip
-          key={month.month}
-          title={`${monthLabel(month.month)}: ${formatCents(month.issuedCents, currency)} issued, ${formatCents(month.paidCents, currency)} paid`}
-        >
-          <Stack className="month">
-            <Box className="bars">
-              <Box
-                className="bar issued"
-                ref={cssVars({ '--share': `${(month.issuedCents / max) * 100}%` })}
-              />
-              <Box className="bar paid" ref={cssVars({ '--share': `${(month.paidCents / max) * 100}%` })} />
-            </Box>
-            <Typography variant="caption" className="label">
-              {monthLabel(month.month)}
-            </Typography>
-          </Stack>
-        </Tooltip>
-      ))}
-    </Stack>
+      <BarChart
+        height={HEIGHT}
+        skipAnimation
+        borderRadius={4}
+        grid={{ horizontal: true }}
+        xAxis={[
+          {
+            scaleType: 'band',
+            data: months.map((month) => month.month),
+            categoryGapRatio: 0.35,
+            valueFormatter: (month: string, context) =>
+              formatCalendar(`${month}-01`, context.location === 'tooltip' ? 'longMonthYear' : 'month'),
+          },
+        ]}
+        yAxis={[{ min: 0, width: 64, valueFormatter: (cents: number) => formatCents(cents, currency) }]}
+        series={[
+          {
+            id: 'issued',
+            label: 'Issued',
+            data: months.map((month) => month.issuedCents),
+            color: colors.muted,
+            valueFormatter: money,
+          },
+          {
+            id: 'paid',
+            label: 'Paid',
+            data: months.map((month) => month.paidCents),
+            color: colors.primary,
+            valueFormatter: money,
+          },
+        ]}
+      />
+    </div>
   );
 }

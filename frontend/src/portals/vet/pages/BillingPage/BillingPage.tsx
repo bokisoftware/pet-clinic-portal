@@ -21,8 +21,9 @@ import { formatCents, formatDate } from '../../../../lib/format';
 import { DEFAULT_CURRENCY } from '../../../../lib/format.constants';
 import { ALL_INVOICE_STATUSES, invoiceLabel, invoiceStatus } from '../../../../lib/invoices';
 import { BILLING_PAGE_SIZE } from '../../lib/invoices';
-import { RevenueChart } from './RevenueChart';
-import { invoiceHref, isoMonthsAgo } from './BillingPage.helpers';
+import { useRevenueRange } from './BillingPage.hooks';
+import { RevenueSection } from './RevenueSection';
+import { invoiceHref } from './BillingPage.helpers';
 
 export function BillingPage() {
   const [params, setParams] = useSearchParams();
@@ -59,9 +60,11 @@ export function BillingPage() {
     ...listInvoicesOptions({ query: { ...(status ? { status } : {}), page, pageSize: BILLING_PAGE_SIZE } }),
     placeholderData: keepPreviousData,
   });
-  const summary = useQuery(
-    getRevenueSummaryOptions({ query: { from: isoMonthsAgo(5), to: new Date().toISOString().slice(0, 10) } }),
-  );
+  const { range, today, setRange } = useRevenueRange();
+  const summary = useQuery({
+    ...getRevenueSummaryOptions({ query: range }),
+    placeholderData: keepPreviousData,
+  });
   const totals = summary.data?.totals[0];
   const currency = totals?.currency ?? DEFAULT_CURRENCY;
 
@@ -99,20 +102,13 @@ export function BillingPage() {
     <Stack className="billing-page" data-testid="billing-page">
       <PageHeader title="Billing" />
       <Stack direction="row" className="overview">
-        <SettingsSection id="revenue" title="Last six months" className="revenue">
-          {summary.data && (
-            <RevenueChart
-              currency={currency}
-              months={summary.data.months
-                .filter((month) => month.currency === currency)
-                .map((month) => ({
-                  month: month.month,
-                  issuedCents: month.issuedCents,
-                  paidCents: month.paidCents,
-                }))}
-            />
-          )}
-        </SettingsSection>
+        <RevenueSection
+          range={range}
+          today={today}
+          onRange={setRange}
+          currency={currency}
+          months={summary.data?.months}
+        />
         <SettingsSection id="outstanding" title="Outstanding" className="outstanding">
           {totals && (
             <Stack className="figures">

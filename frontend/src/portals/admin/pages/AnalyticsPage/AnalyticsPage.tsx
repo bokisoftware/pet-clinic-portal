@@ -12,7 +12,7 @@ import { FilterMenu } from '../../components/FilterMenu';
 import { shownClinic, useDemoClinic } from '../../scope';
 import { AnswerCard } from './AnswerCard';
 import { DashboardView } from './DashboardView';
-import { parsePeriod } from './AnalyticsPage.helpers';
+import { analyticsScope } from './AnalyticsPage.helpers';
 import { InsightsCard } from './InsightsCard';
 import { PeriodToggle } from './PeriodToggle';
 import { QuestionComposer } from './QuestionComposer';
@@ -40,12 +40,11 @@ export function AnalyticsPage() {
   const [highlight, setHighlight] = useState<string | null>(null);
   const consoleRef = useRef<HTMLDivElement>(null);
   const clinicParam = params.get('clinic') ?? (demoClinic ? toShortId(demoClinic) : null);
-  const period = parsePeriod(params.get('period'));
   const clinic = clinicParam
     ? clinics.data?.find((candidate) => candidate.id === toUuid(clinicParam))
     : undefined;
   const scopeReady = !clinicParam || !clinics.isPending;
-  const scope = { query: clinic ? { clinicId: clinic.id, period } : { period } };
+  const scope = { query: analyticsScope(params, clinic?.id) };
   const dashboard = useQuery({
     ...getAnalyticsDashboardOptions(scope),
     enabled: scopeReady,

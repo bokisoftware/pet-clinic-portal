@@ -1,1 +1,0 @@
-export { ValueAxis } from './ValueAxis';

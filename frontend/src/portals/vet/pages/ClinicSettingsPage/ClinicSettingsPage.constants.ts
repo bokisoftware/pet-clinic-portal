@@ -6,6 +6,9 @@ export const SECTIONS = [
   ['letterhead', 'Letterhead'],
   ['templates', 'PDF templates'],
   ['profile', 'Your profile'],
+  ['ai', 'AI features'],
   ['regional', 'Date and time'],
+  ['look', 'How the app looks'],
   ['password', 'Password'],
+  ['tutorial', 'Guide'],
 ] as const;

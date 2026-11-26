@@ -3,7 +3,7 @@ import { DEFAULT_CURRENCY } from '../../../../lib/format.constants';
 import type { AnalyticsPeriod, Kpi } from '../../../../api/generated';
 import { toShortId } from '../../../../lib/ids';
 import { PERIODS, DEFAULT_PERIOD } from './AnalyticsPage.constants';
-import type { ChangeTone } from './AnalyticsPage.types';
+import type { AnalyticsScope, ChangeTone } from './AnalyticsPage.types';
 
 export function figureElement(figure: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(
@@ -16,6 +16,7 @@ export function parsePeriod(value: string | null): AnalyticsPeriod {
 }
 
 export function periodLabel(period: AnalyticsPeriod): string {
+  if (period === 'custom') return 'same number of days';
   return PERIODS.find((option) => option.value === period)?.label ?? '30 days';
 }
 
@@ -104,4 +105,17 @@ export function describe(value: unknown, clinicName: (id: string) => string | un
       return `${key}: ${String(entry)}`;
     })
     .join(', ');
+}
+
+export function isoDaysAgo(days: number): string {
+  return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+export function analyticsScope(params: URLSearchParams, clinicId: string | undefined): AnalyticsScope {
+  const period = parsePeriod(params.get('period'));
+  const base = clinicId ? { clinicId, period } : { period };
+  if (period !== 'custom') return base;
+  const from = params.get('from');
+  const to = params.get('to');
+  return from && to ? { ...base, from, to } : { ...base, period: DEFAULT_PERIOD };
 }

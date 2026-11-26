@@ -1,104 +1,43 @@
 import './LineChart.css';
-import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
-import Tooltip from '@mui/material/Tooltip';
-import Typography from '@mui/material/Typography';
-import { CHART_HEIGHT, MARGIN, labelEvery, linePath, niceMax, ticks } from '../../../../lib/chartScale';
-import { useElementWidth } from '../../../../lib/useElementWidth';
-import { ValueAxis } from '../ValueAxis';
+import { LineChart as XLineChart } from '@mui/x-charts/LineChart';
+import { CHART_HEIGHT } from '../../../../lib/charts';
+import { useChartColors } from '../../../../lib/useChartColors';
 import type { Props } from './LineChart.types';
-import { segments } from './LineChart.helpers';
 
 export function LineChart({ points, formatValue, formatTick = formatValue, label, testId }: Props) {
-  const { ref, width } = useElementWidth<HTMLDivElement>();
-  const plotWidth = Math.max(0, width - MARGIN.left - MARGIN.right);
-  const plotHeight = CHART_HEIGHT - MARGIN.top - MARGIN.bottom;
-  const max = niceMax(Math.max(0, ...points.map((point) => point.value ?? 0)));
-  const step = points.length > 1 ? plotWidth / (points.length - 1) : plotWidth;
-  const x = (index: number) => MARGIN.left + (points.length > 1 ? index * step : plotWidth / 2);
-  const y = (value: number) => MARGIN.top + plotHeight - (value / max) * plotHeight;
-  const every = labelEvery(points.length, plotWidth, 48);
-  const hitWidth = Math.max(step, 1);
-  const placed = points.map((point, index) => ({
-    x: x(index),
-    y: point.value === null ? null : y(point.value),
-  }));
-  const lastIndex = points.reduce((last, point, index) => (point.value === null ? last : index), -1);
-  const last = points[lastIndex];
-  const before = points.slice(0, lastIndex).findLast((point) => point.value !== null);
-  const endsFalling = before?.value != null && last?.value != null && before.value > last.value;
-
+  const colors = useChartColors();
   return (
-    <Stack className="line-chart" data-testid={testId}>
-      <Box ref={ref} className="plot">
-        {width > 0 && points.length > 0 && (
-          <svg width={width} height={CHART_HEIGHT} role="img" aria-label={label}>
-            <ValueAxis values={ticks(max)} width={width} y={y} format={formatTick} />
-            <line className="axis" x1={MARGIN.left} x2={width - MARGIN.right} y1={y(0)} y2={y(0)} />
-            {segments(placed).map((segment) => (
-              <path key={`${segment[0]?.x ?? 0}`} className="line" d={linePath(segment)} />
-            ))}
-            {placed.map((point, index) =>
-              point.y === null ? null : (
-                <circle
-                  key={points[index]?.label ?? index}
-                  className="dot"
-                  cx={point.x}
-                  cy={point.y}
-                  r={points.length > 20 ? 2.5 : 4}
-                />
-              ),
-            )}
-            {last && last.value !== null && (
-              <text
-                className="end-label"
-                x={x(lastIndex)}
-                y={y(last.value) + (endsFalling ? 18 : -10)}
-                textAnchor="end"
-              >
-                {formatValue(last.value)}
-              </text>
-            )}
-            {points.map(
-              (point, index) =>
-                index % every === 0 && (
-                  <text
-                    key={point.label}
-                    className="tick"
-                    x={x(index)}
-                    y={CHART_HEIGHT - 6}
-                    textAnchor="middle"
-                  >
-                    {point.label}
-                  </text>
-                ),
-            )}
-            {points.map((point, index) => (
-              <Tooltip
-                key={point.label}
-                placement="top"
-                title={
-                  <Stack>
-                    <Typography variant="caption" className="tooltip-value">
-                      {point.value === null ? 'No data' : formatValue(point.value)}
-                    </Typography>
-                    <Typography variant="caption">{point.title}</Typography>
-                    {point.detail && <Typography variant="caption">{point.detail}</Typography>}
-                  </Stack>
-                }
-              >
-                <rect
-                  className="hit"
-                  x={x(index) - hitWidth / 2}
-                  y={MARGIN.top}
-                  width={hitWidth}
-                  height={plotHeight}
-                />
-              </Tooltip>
-            ))}
-          </svg>
-        )}
-      </Box>
-    </Stack>
+    <div className="line-chart" role="img" aria-label={label} data-testid={testId}>
+      <XLineChart
+        height={CHART_HEIGHT}
+        skipAnimation
+        hideLegend
+        grid={{ horizontal: true }}
+        xAxis={[
+          {
+            scaleType: 'point',
+            data: points.map((_point, index) => index),
+            valueFormatter: (index: number, context) =>
+              (context.location === 'tooltip' ? points[index]?.title : points[index]?.label) ?? '',
+          },
+        ]}
+        yAxis={[{ min: 0, width: 48, valueFormatter: (value: number) => formatTick(value) }]}
+        series={[
+          {
+            id: 'value',
+            label,
+            data: points.map((point) => point.value),
+            color: colors.primary,
+            curve: 'linear',
+            showMark: true,
+            valueFormatter: (value: number | null, { dataIndex }) => {
+              if (value === null) return null;
+              const detail = points[dataIndex]?.detail;
+              return detail ? `${formatValue(value)} (${detail})` : formatValue(value);
+            },
+          },
+        ]}
+      />
+    </div>
   );
 }

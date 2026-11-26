@@ -12,5 +12,3 @@ export type Props = {
   testId: string;
   stacked?: boolean | undefined;
 };
-
-export type BarBox = { x: number; y: number; width: number; height: number };

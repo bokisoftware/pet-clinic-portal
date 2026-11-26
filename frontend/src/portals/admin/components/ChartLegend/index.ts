@@ -1,1 +1,0 @@
-export { ChartLegend } from './ChartLegend';

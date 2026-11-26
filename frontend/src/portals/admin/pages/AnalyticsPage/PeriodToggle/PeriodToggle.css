@@ -1,4 +1,9 @@
 .period-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+
   .MuiToggleButton-root {
     white-space: nowrap;
   }

@@ -1,6 +1,4 @@
-export const HEIGHT = 200;
-
-export const PAD = { top: 12, right: 12, bottom: 28, left: 44 };
+export const HEIGHT = 220;
 
 export const DAYS_PER_MONTH = 30.4375;
 

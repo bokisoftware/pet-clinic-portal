@@ -1,81 +1,59 @@
 import './WeightChart.css';
-import { useElementWidth } from '../../../../lib/useElementWidth';
-import { useState, type PointerEvent } from 'react';
-import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { formatKg } from '../../lib/weights';
-import { formatDayMonth } from '../../lib/dates';
-import { WeightAxis } from '../../../../components/pets/WeightAxis';
-import type { Props } from './WeightChart.types';
-import { HEIGHT, PAD } from './WeightChart.constants';
-import { changeSince, weightPlot } from './WeightChart.helpers';
+import { LineChart } from '@mui/x-charts/LineChart';
 import { formatInstant } from '../../../../lib/format';
-import { nearestIndex, pointerX } from '../../../../lib/chartScale';
+import { useChartColors } from '../../../../lib/useChartColors';
+import { formatKg } from '../../lib/weights';
+import { HEIGHT } from './WeightChart.constants';
+import { changeSince } from './WeightChart.helpers';
+import type { Props } from './WeightChart.types';
 
 export function WeightChart({ points }: Props) {
-  const { ref, width } = useElementWidth<HTMLDivElement>();
-  const [hovered, setHovered] = useState<number | null>(null);
+  const colors = useChartColors();
   const latest = points.at(-1);
-  const previous = points.at(-2);
-
-  const { ticks, y, coords, line, area, bottom } = weightPlot(points, width);
-  const shown = hovered ?? points.length - 1;
-  const shownPoint = points[shown];
-  const shownCoord = coords[shown];
-
-  function onPointerMove(event: PointerEvent<SVGSVGElement>) {
-    setHovered(
-      nearestIndex(
-        coords.map((coord) => coord.x),
-        pointerX(event),
-      ),
-    );
-  }
-
   return (
     <Stack className="weight-chart" data-testid="weight-chart">
       <Stack direction="row" className="summary">
         <Typography variant="h5" component="p" className="value" data-testid="weight-latest">
-          {shownPoint ? formatKg(shownPoint.kg) : ''}
+          {latest ? formatKg(latest.kg) : ''}
         </Typography>
         <Typography variant="body2" className="muted">
-          {hovered !== null && shownPoint ? formatDayMonth(shownPoint.at) : changeSince(latest, previous)}
+          {changeSince(latest, points.at(-2))}
         </Typography>
       </Stack>
-      <Box ref={ref} className="plot">
-        {width > 0 && points.length > 0 && (
-          <svg
-            width={width}
-            height={HEIGHT}
-            role="img"
-            aria-label="Weight over time"
-            onPointerMove={onPointerMove}
-            onPointerLeave={() => setHovered(null)}
-          >
-            <WeightAxis ticks={ticks} from={PAD.left} to={width - PAD.right} y={y} decimals={1} />
-            <text className="tick" x={PAD.left} y={HEIGHT - 6} textAnchor="start">
-              {formatInstant(points[0]?.at ?? '', 'monthYear')}
-            </text>
-            {points.length > 1 && (
-              <text className="tick" x={width - PAD.right} y={HEIGHT - 6} textAnchor="end">
-                {formatInstant(points.at(-1)?.at ?? '', 'monthYear')}
-              </text>
-            )}
-            {area && <path className="area" d={area} />}
-            <path className="line" d={line} />
-            {coords.map((coord, index) => (
-              <circle key={points[index]?.at} className="point" cx={coord.x} cy={coord.y} r={2.5} />
-            ))}
-            {shownCoord && (
-              <>
-                <line className="cursor" x1={shownCoord.x} x2={shownCoord.x} y1={PAD.top} y2={bottom} />
-                <circle className="focus" cx={shownCoord.x} cy={shownCoord.y} r={5} />
-              </>
-            )}
-          </svg>
-        )}
-      </Box>
+      <div className="plot" role="img" aria-label="Weight over time">
+        <LineChart
+          height={HEIGHT}
+          skipAnimation
+          hideLegend
+          grid={{ horizontal: true }}
+          xAxis={[
+            {
+              scaleType: 'time',
+              data: points.map((point) => new Date(point.at)),
+              valueFormatter: (date: Date, context) =>
+                formatInstant(
+                  date.getTime(),
+                  context.location === 'tooltip' ? 'weekdayDayMonth' : 'monthYear',
+                ),
+            },
+          ]}
+          yAxis={[{ width: 48, valueFormatter: (kg: number) => formatKg(kg) }]}
+          series={[
+            {
+              id: 'weight',
+              label: 'Weight',
+              data: points.map((point) => point.kg),
+              color: colors.primary,
+              curve: 'linear',
+              area: true,
+              showMark: true,
+              valueFormatter: (kg: number | null) => (kg === null ? null : formatKg(kg)),
+            },
+          ]}
+        />
+      </div>
     </Stack>
   );
 }
