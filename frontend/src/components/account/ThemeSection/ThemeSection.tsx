@@ -1,5 +1,5 @@
 import './ThemeSection.css';
-import { useSyncExternalStore } from 'react';
+import { useId, useSyncExternalStore } from 'react';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
@@ -17,12 +17,14 @@ import { isMode } from './ThemeSection.helpers';
 
 export function ThemeSection() {
   const { mode, setMode } = useColorScheme();
+  const modeId = useId();
+  const accentId = useId();
   const accent = useSyncExternalStore(subscribeAccent, currentAccent, currentAccent);
   return (
-    <SettingsSection id="look" title="How the app looks">
+    <SettingsSection id="appearance" title="Appearance">
       <div className="theme-section" data-testid="theme-section">
-        <Typography variant="body2" className="hint">
-          Saved on this device.
+        <Typography variant="subtitle2" component="h3" id={modeId}>
+          Theme
         </Typography>
         <ToggleButtonGroup
           exclusive
@@ -30,7 +32,7 @@ export function ThemeSection() {
           onChange={(_event, next: unknown) => {
             if (isMode(next)) setMode(next);
           }}
-          aria-label="Light or dark"
+          aria-labelledby={modeId}
           data-testid="theme-mode"
         >
           <ToggleButton value="light" data-testid="theme-mode-light">
@@ -40,10 +42,13 @@ export function ThemeSection() {
             <DarkIcon fontSize="small" /> Dark
           </ToggleButton>
           <ToggleButton value="system" data-testid="theme-mode-system">
-            <DeviceIcon fontSize="small" /> Same as device
+            <DeviceIcon fontSize="small" /> System
           </ToggleButton>
         </ToggleButtonGroup>
-        <div className="accents" role="radiogroup" aria-label="Colour" data-testid="theme-accents">
+        <Typography variant="subtitle2" component="h3" id={accentId}>
+          Accent colour
+        </Typography>
+        <div className="accents" role="radiogroup" aria-labelledby={accentId} data-testid="theme-accents">
           {ACCENT_IDS.map((id) => (
             <button
               key={id}
@@ -62,6 +67,9 @@ export function ThemeSection() {
             </button>
           ))}
         </div>
+        <Typography variant="body2" className="hint">
+          Saved on this device.
+        </Typography>
       </div>
     </SettingsSection>
   );

@@ -1,0 +1,10 @@
+.requests-section {
+  .list {
+    margin: 0 -12px;
+  }
+
+  .vet {
+    color: var(--mui-palette-text-secondary);
+    white-space: nowrap;
+  }
+}

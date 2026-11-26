@@ -41,9 +41,12 @@ let current: Clinic;
 let letterheadSaves: LetterheadBody[];
 let templates: TemplateResponse[];
 
-function renderAs(user: Me) {
+function renderAs(user: Me, tab?: string) {
   setSession('tok', user);
-  return renderRoute(<ClinicSettingsPage />, { path: '/clinic/settings' });
+  return renderRoute(<ClinicSettingsPage />, {
+    path: '/clinic/settings',
+    route: tab ? `/clinic/settings?tab=${tab}` : '/clinic/settings',
+  });
 }
 
 async function sectionLoaded() {
@@ -317,7 +320,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
   });
 
   it('replaces the price list with trimmed upper-case codes and cents', async () => {
-    const { user } = renderAs(managerUser);
+    const { user } = renderAs(managerUser, 'documents');
     await sectionLoaded();
     await user.click(screen.getByTestId('add-price-button'));
     const rows = screen.getAllByTestId('price-row');
@@ -338,7 +341,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
   });
 
   it('rejects duplicate price codes', async () => {
-    const { user } = renderAs(managerUser);
+    const { user } = renderAs(managerUser, 'documents');
     await sectionLoaded();
     await user.click(screen.getByTestId('add-price-button'));
     const added = within(screen.getAllByTestId('price-row')[2]!);
@@ -350,7 +353,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
   });
 
   it('saves the vet profile name through the staff endpoint', async () => {
-    const { user } = renderAs(vetUser);
+    const { user } = renderAs(vetUser, 'account');
     await sectionLoaded();
     const name = await screen.findByTestId('profile-name-input');
     await user.clear(name);
@@ -364,7 +367,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
   });
 
   it('sorts the team by manager and status', async () => {
-    const { user, router } = renderAs(managerUser);
+    const { user, router } = renderAs(managerUser, 'team');
     await sectionLoaded();
     for (const header of ['Manager', 'Status']) {
       const column = within(screen.getByTestId('team-table')).getByRole('columnheader', { name: header });
@@ -374,7 +377,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
   });
 
   it('lets a manager promote a colleague and deactivate them after confirming', async () => {
-    const { user } = renderAs(managerUser);
+    const { user } = renderAs(managerUser, 'team');
     await sectionLoaded();
     const rows = screen.getAllByTestId('team-row');
     expect(rows.map((r) => within(r).getAllByRole('cell')[0]!.textContent)).toEqual([
@@ -398,14 +401,14 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
 
   it('shows why a manager role change failed', async () => {
     server.use(handleUpdateStaffMember(() => problem(403, 'Keep at least one manager')));
-    const { user } = renderAs(managerUser);
+    const { user } = renderAs(managerUser, 'team');
     await sectionLoaded();
     await user.click(screen.getByRole('switch', { name: 'Dr Ann Vet is a manager' }));
     expect(await screen.findByTestId('team-role-error')).toHaveTextContent('Keep at least one manager');
   });
 
   it('changes the password after validating the repeat and reports server errors', async () => {
-    const { user } = renderAs(vetUser);
+    const { user } = renderAs(vetUser, 'account');
     await sectionLoaded();
     const section = within(screen.getByTestId('section-password'));
     await user.type(section.getByLabelText('Current password'), 'old-pass');

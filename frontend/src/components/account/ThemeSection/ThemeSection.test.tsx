@@ -13,7 +13,7 @@ describe('ThemeSection', () => {
     renderWithProviders(<ThemeSection />);
     expect(screen.getByTestId('theme-mode-light')).toBeInTheDocument();
     expect(screen.getByTestId('theme-mode-dark')).toBeInTheDocument();
-    expect(screen.getByTestId('theme-mode-system')).toHaveTextContent('Same as device');
+    expect(screen.getByTestId('theme-mode-system')).toHaveTextContent('System');
     expect(ACCENT_IDS).toHaveLength(10);
     expect(screen.getAllByRole('radio')).toHaveLength(10);
     expect(screen.getByRole('radio', { name: 'Teal' })).toBeChecked();

@@ -1,33 +1,3 @@
 .clinic-settings-page {
   padding-bottom: 72px;
-
-  .layout {
-    align-items: flex-start;
-    gap: 32px;
-  }
-
-  .anchors {
-    position: sticky;
-    top: 24px;
-    flex: 0 0 180px;
-    padding: 0;
-  }
-
-  .anchor {
-    border-radius: 8px;
-    color: var(--mui-palette-text-secondary);
-  }
-
-  .sections {
-    flex: 1 1 auto;
-    min-width: 0;
-    max-width: 880px;
-    gap: 20px;
-  }
-
-  @media (width <= 1099px) {
-    .anchors {
-      display: none;
-    }
-  }
 }

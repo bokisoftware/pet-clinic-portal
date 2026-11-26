@@ -1,0 +1,14 @@
+.settings-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 880px;
+
+  .panel {
+    gap: 20px;
+  }
+
+  .panel[hidden] {
+    display: none;
+  }
+}

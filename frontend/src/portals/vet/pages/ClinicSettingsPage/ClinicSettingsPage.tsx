@@ -1,8 +1,5 @@
 import './ClinicSettingsPage.css';
 import { QueryView } from '../../../../components/ui/QueryView';
-import List from '@mui/material/List';
-import ListItemButton from '@mui/material/ListItemButton';
-import ListItemText from '@mui/material/ListItemText';
 import Stack from '@mui/material/Stack';
 import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query';
 import { updateSessionUser } from '../../../../auth/store';
@@ -29,8 +26,8 @@ import {
   updateStaffMemberMutation,
   getLetterheadOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
-import { type UpdateClinicBody } from '../../../../api/generated';
-import { SECTIONS } from './ClinicSettingsPage.constants';
+import { type UpdateClinicBody, type UpdateStaffMemberBody } from '../../../../api/generated';
+import { SettingsTabs } from '../../../../components/ui/SettingsTabs';
 
 export function ClinicSettingsPage() {
   const { user } = useAuth();
@@ -58,6 +55,11 @@ export function ClinicSettingsPage() {
     if (updated.slug !== clinic.data.slug && user) updateSessionUser({ ...user, clinicSlug: updated.slug });
   }
 
+  async function saveProfile(id: string, userId: string, body: UpdateStaffMemberBody) {
+    const saved = await updateStaff.mutateAsync({ path: { id, userId }, body });
+    if (user) updateSessionUser({ ...user, displayName: saved.displayName });
+  }
+
   return (
     <Stack className="clinic-settings-page" data-testid="clinic-settings-page">
       <PageHeader title="Settings" />
@@ -65,46 +67,87 @@ export function ClinicSettingsPage() {
         {(settingsClinic) =>
           user && (
             <SaveBar>
-              <Stack direction="row" className="layout">
-                <List component="nav" aria-label="Settings sections" className="anchors" dense>
-                  {SECTIONS.filter(([id]) => id !== 'password' || !user.demo).map(([id, label]) => (
-                    <ListItemButton key={id} component="a" href={`#${id}`} className="anchor">
-                      <ListItemText primary={label} />
-                    </ListItemButton>
-                  ))}
-                </List>
-                <Stack className="sections">
-                  <GeneralSection clinic={settingsClinic} canEdit={isManager} onSave={saveClinic} />
-                  <HoursSection clinic={settingsClinic} canEdit={isManager} onSave={saveClinic} />
-                  <TeamSection clinicId={settingsClinic.id} currentUserId={user.id} isManager={isManager} />
-                  <PricesSection canEdit={isManager} />
-                  {letterhead.data && (
-                    <LetterheadSection
-                      clinicId={settingsClinic.id}
-                      letterhead={letterhead.data}
-                      canEdit={isManager}
-                    />
-                  )}
-                  <TemplatesSection clinicId={settingsClinic.id} canEdit={isManager} />
-                  {me && (
-                    <ProfileSection
-                      me={me}
-                      onSave={async (body) => {
-                        const saved = await updateStaff.mutateAsync({
-                          path: { id: settingsClinic.id, userId: me.id },
-                          body,
-                        });
-                        updateSessionUser({ ...user, displayName: saved.displayName });
-                      }}
-                    />
-                  )}
-                  <AiSettingsSection />
-                  {user && <RegionalSection preferences={user.preferences} />}
-                  <ThemeSection />
-                  {!user?.demo && <PasswordSection />}
-                  <TutorialSection portal="vet" />
-                </Stack>
-              </Stack>
+              <SettingsTabs
+                label="Settings"
+                tabs={[
+                  {
+                    value: 'clinic',
+                    label: 'Clinic',
+                    testId: 'settings-tab-clinic',
+                    content: (
+                      <>
+                        <GeneralSection clinic={settingsClinic} canEdit={isManager} onSave={saveClinic} />
+                        <HoursSection clinic={settingsClinic} canEdit={isManager} onSave={saveClinic} />
+                      </>
+                    ),
+                  },
+                  {
+                    value: 'team',
+                    label: 'Team',
+                    testId: 'settings-tab-team',
+                    content: (
+                      <TeamSection
+                        clinicId={settingsClinic.id}
+                        currentUserId={user.id}
+                        isManager={isManager}
+                      />
+                    ),
+                  },
+                  {
+                    value: 'documents',
+                    label: 'Prices and documents',
+                    testId: 'settings-tab-documents',
+                    content: (
+                      <>
+                        <PricesSection canEdit={isManager} />
+                        {letterhead.data && (
+                          <LetterheadSection
+                            clinicId={settingsClinic.id}
+                            letterhead={letterhead.data}
+                            canEdit={isManager}
+                          />
+                        )}
+                        <TemplatesSection clinicId={settingsClinic.id} canEdit={isManager} />
+                      </>
+                    ),
+                  },
+                  {
+                    value: 'ai',
+                    label: 'AI features',
+                    testId: 'settings-tab-ai',
+                    content: <AiSettingsSection />,
+                  },
+                  {
+                    value: 'appearance',
+                    label: 'Appearance',
+                    testId: 'settings-tab-appearance',
+                    content: <ThemeSection />,
+                  },
+                  {
+                    value: 'account',
+                    label: 'Your account',
+                    testId: 'settings-tab-account',
+                    content: (
+                      <>
+                        {me && (
+                          <ProfileSection
+                            me={me}
+                            onSave={(body) => saveProfile(settingsClinic.id, me.id, body)}
+                          />
+                        )}
+                        <RegionalSection preferences={user.preferences} />
+                        {!user.demo && <PasswordSection />}
+                      </>
+                    ),
+                  },
+                  {
+                    value: 'guide',
+                    label: 'Guide',
+                    testId: 'settings-tab-guide',
+                    content: <TutorialSection portal="vet" />,
+                  },
+                ]}
+              />
             </SaveBar>
           )
         }

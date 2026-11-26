@@ -1,10 +1,10 @@
 import './AccountPage.css';
 import { QueryView } from '../../../../components/ui/QueryView';
 import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
 import { useAuth } from '../../../../auth/useAuth';
 import { RegionalSection } from '../../../../components/account/RegionalSection';
 import { TutorialSection } from '../../../../components/account/TutorialSection';
+import { SettingsTabs } from '../../../../components/ui/SettingsTabs';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { SaveBar } from '../../../../components/ui/SaveBar';
 import { PasswordSection } from '../../../../components/account/PasswordSection';
@@ -25,16 +25,46 @@ export function AccountPage() {
       <QueryView query={profile} loading="Loading account" error="Your account could not be loaded.">
         {(loadedProfile) => (
           <SaveBar>
-            <Stack className="sections">
-              <AccountProfileSection profile={loadedProfile} />
-              {user && (
-                <RegionalSection preferences={user.preferences} defaultTimeZone={clinicTimeZone ?? 'UTC'} />
-              )}
-              <ThemeSection />
-              <AiSettingsSection />
-              {!user?.demo && <PasswordSection />}
-              <TutorialSection portal="owner" />
-            </Stack>
+            <SettingsTabs
+              label="Account"
+              tabs={[
+                {
+                  value: 'profile',
+                  label: 'Profile',
+                  testId: 'settings-tab-profile',
+                  content: (
+                    <>
+                      <AccountProfileSection profile={loadedProfile} />
+                      {user && (
+                        <RegionalSection
+                          preferences={user.preferences}
+                          defaultTimeZone={clinicTimeZone ?? 'UTC'}
+                        />
+                      )}
+                      {!user?.demo && <PasswordSection />}
+                    </>
+                  ),
+                },
+                {
+                  value: 'appearance',
+                  label: 'Appearance',
+                  testId: 'settings-tab-appearance',
+                  content: <ThemeSection />,
+                },
+                {
+                  value: 'ai',
+                  label: 'AI features',
+                  testId: 'settings-tab-ai',
+                  content: <AiSettingsSection />,
+                },
+                {
+                  value: 'guide',
+                  label: 'Guide',
+                  testId: 'settings-tab-guide',
+                  content: <TutorialSection portal="owner" />,
+                },
+              ]}
+            />
           </SaveBar>
         )}
       </QueryView>

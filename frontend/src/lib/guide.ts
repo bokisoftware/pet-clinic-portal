@@ -375,7 +375,7 @@ export const TUTORIALS: Tutorial[] = [
     id: 'settings',
     group: 'clinic',
     title: 'Clinic settings',
-    summary: 'The team, prices, document templates and how the app looks.',
+    summary: 'The team, prices, document templates and the theme.',
     steps: [
       {
         role: 'vet',
@@ -386,12 +386,14 @@ export const TUTORIALS: Tutorial[] = [
       },
       {
         role: 'vet',
+        path: 'settings?tab=appearance',
         target: at('theme-section'),
-        title: 'How the app looks',
-        body: 'Light, dark or the same as your device, and a colour you like.',
+        title: 'Appearance',
+        body: 'Light, dark or the system theme, and an accent colour you like.',
       },
       {
         role: 'vet',
+        path: 'settings?tab=ai',
         target: `${at('section-ai')} .head`,
         title: 'AI features',
         body: 'A clinic manager switches each AI feature on or off for the whole clinic.',
@@ -441,13 +443,14 @@ export const TUTORIALS: Tutorial[] = [
     steps: [
       {
         role: 'owner',
-        path: 'account',
+        path: 'account?tab=appearance',
         target: at('theme-section'),
-        title: 'How the app looks',
-        body: 'Light, dark or the same as your device, and ten colours to pick from.',
+        title: 'Appearance',
+        body: 'Light, dark or the system theme, and ten accent colours to pick from.',
       },
       {
         role: 'owner',
+        path: 'account?tab=ai',
         target: `${at('section-ai')} .head`,
         title: 'AI features',
         body: 'Switch off any AI feature you do not want. It disappears from your portal.',
@@ -648,7 +651,7 @@ export const TUTORIALS: Tutorial[] = [
     steps: [
       {
         role: 'vet',
-        path: 'settings',
+        path: 'settings?tab=ai',
         target: `${at('section-ai')} .head`,
         title: 'One switch per feature',
         body: 'Turn off what the clinic does not want. The feature and its AI mark disappear for every vet.',

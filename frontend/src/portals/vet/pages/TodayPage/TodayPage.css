@@ -1,4 +1,10 @@
 .today-page {
+  gap: 20px;
+
+  .lead {
+    color: var(--mui-palette-text-secondary);
+  }
+
   .columns {
     align-items: flex-start;
     gap: 20px;
@@ -18,11 +24,6 @@
 
   .list {
     margin: 0 -12px;
-  }
-
-  .vet {
-    color: var(--mui-palette-text-secondary);
-    white-space: nowrap;
   }
 
   @media (width <= 1099px) {

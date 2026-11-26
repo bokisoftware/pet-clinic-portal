@@ -1,90 +1,81 @@
-import { AiBadge } from '../../../../components/ui/AiBadge';
-import { useAiFeature } from '../../../../lib/useAiFeature';
 import './TodayPage.css';
-import { QueryView } from '../../../../components/ui/QueryView';
-import { useNow } from '../../../../lib/useNow';
 import Button from '@mui/material/Button';
 import List from '@mui/material/List';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import TodayIcon from '@mui/icons-material/EventAvailableOutlined';
+import InboxIcon from '@mui/icons-material/MarkEmailUnreadOutlined';
+import RequestsIcon from '@mui/icons-material/PendingActionsOutlined';
+import InvoiceIcon from '@mui/icons-material/ReceiptLongOutlined';
 import { Link as RouterLink } from 'react-router';
-import { DAY_MS, dateIsoIn } from '../../../../lib/format';
-import { useAuth } from '../../../../auth/useAuth';
+import { vetPath } from '../../../../app/paths';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
+import { QueryView } from '../../../../components/ui/QueryView';
 import { SettingsSection } from '../../../../components/ui/SettingsSection';
-import { StatusDot } from '../../../../components/ui/StatusDot';
-import { TodayAppointmentRow } from './TodayAppointmentRow';
-import { dateTimeFormat, displayZone } from '../../../../lib/regional';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import {
-  confirmAppointmentMutation,
-  getClinicOptions,
-  listAppointmentsOptions,
-} from '../../../../api/generated/@tanstack/react-query.gen';
-import { appointmentRisksQuery } from '../../lib/queries';
-import { riskiest, startOfDay } from './TodayPage.helpers';
+import { formatTime } from '../../../../lib/format';
 import { DraftInvoices } from './DraftInvoices';
-import { vetPath } from '../../../../app/paths';
+import { NoShowsSection } from './NoShowsSection';
+import { RequestsSection } from './RequestsSection';
+import { TodayAppointmentRow } from './TodayAppointmentRow';
+import { daySummary, greetingFor, longDate } from './TodayPage.helpers';
+import { useToday } from './TodayPage.hooks';
+import { TodayStats } from './TodayStats';
 
 export function TodayPage() {
-  const now = useNow();
-  const { user } = useAuth();
-  const clinicSlug = user?.clinicSlug ?? '';
-  const clinic = useQuery({
-    ...getClinicOptions({ path: { slug: clinicSlug } }),
-    enabled: clinicSlug !== '',
-  });
-  const timeZone = clinic.data?.timezone;
-  const dayStart = startOfDay();
-  const weekAhead = new Date(dayStart.getTime() + 8 * DAY_MS).toISOString();
-  const mine = useQuery(
-    listAppointmentsOptions({
-      query: { mine: true, from: new Date(dayStart.getTime() - DAY_MS).toISOString(), to: weekAhead },
-    }),
-  );
-  const requested = useQuery(
-    listAppointmentsOptions({ query: { status: 'requested', from: dayStart.toISOString(), to: weekAhead } }),
-  );
-  const pending = (requested.data ?? []).filter((appointment) => Date.parse(appointment.startsAt) > now);
-  const confirm = useMutation(confirmAppointmentMutation());
-  const today = dateIsoIn(new Date(now).toISOString(), timeZone);
-  const todays = (mine.data ?? []).filter(
-    (appointment) => dateIsoIn(appointment.startsAt, timeZone) === today,
-  );
-  const upcoming = (mine.data ?? []).filter(
-    (appointment) =>
-      Date.parse(appointment.startsAt) > now &&
-      (appointment.status === 'requested' || appointment.status === 'confirmed'),
-  );
-  const risksOn = useAiFeature('no_show_risk');
-  const risks = useQuery(
-    appointmentRisksQuery(
-      upcoming.map((appointment) => appointment.id),
-      risksOn,
-    ),
-  );
-  const risky = riskiest(upcoming, risks.data);
-  const title = dateTimeFormat({
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    timeZone: displayZone(timeZone),
-  }).format(new Date());
+  const day = useToday();
+  const { timeZone, mine, todays } = day;
+  const summary = daySummary(todays.length, day.next ? formatTime(day.next.startsAt, timeZone) : undefined);
 
   return (
     <Stack className="today-page" data-testid="today-page">
       <PageHeader
-        title={title}
+        title={greetingFor(day.now, timeZone, day.name)}
         actions={
           <Button component={RouterLink} to={vetPath.schedule()} variant="outlined">
             Open calendar
           </Button>
         }
+      >
+        <Typography variant="body1" className="lead" data-testid="today-lead">
+          {longDate(day.now, timeZone)}. {summary}
+        </Typography>
+      </PageHeader>
+      <TodayStats
+        stats={[
+          {
+            id: 'today',
+            label: 'Appointments today',
+            value: mine.data ? todays.length : undefined,
+            to: vetPath.schedule(),
+            icon: <TodayIcon />,
+          },
+          {
+            id: 'requests',
+            label: 'Waiting for confirmation',
+            value: day.pending?.length,
+            to: vetPath.schedule(),
+            icon: <RequestsIcon />,
+          },
+          {
+            id: 'messages',
+            label: 'Unread messages',
+            value: day.unread,
+            to: vetPath.inbox(),
+            icon: <InboxIcon />,
+          },
+          {
+            id: 'drafts',
+            label: 'Invoices to issue',
+            value: day.drafts,
+            to: vetPath.billing('draft'),
+            icon: <InvoiceIcon />,
+          },
+        ]}
       />
       <Stack direction="row" className="columns">
         <Stack className="main">
-          <SettingsSection id="my-day" title="Your appointments">
+          <SettingsSection id="my-day" title="Your day">
             <QueryView
               query={mine}
               loading="Loading your day"
@@ -101,69 +92,15 @@ export function TodayPage() {
               )}
             </QueryView>
           </SettingsSection>
-          <SettingsSection id="to-confirm" title="Waiting for confirmation">
-            {requested.data &&
-              (pending.length === 0 ? (
-                <EmptyState message="No requests" />
-              ) : (
-                <List disablePadding className="list" data-testid="requests-list">
-                  {pending.slice(0, 8).map((appointment) => (
-                    <TodayAppointmentRow
-                      key={appointment.id}
-                      appointment={appointment}
-                      timeZone={timeZone}
-                      withDate
-                      aside={
-                        <Typography variant="caption" className="vet">
-                          {appointment.vetDisplayName}
-                        </Typography>
-                      }
-                      action={
-                        <Button
-                          size="small"
-                          variant="outlined"
-                          disabled={confirm.isPending}
-                          onClick={() => confirm.mutate({ path: { id: appointment.id } })}
-                          data-testid="quick-confirm-button"
-                        >
-                          Confirm
-                        </Button>
-                      }
-                    />
-                  ))}
-                </List>
-              ))}
-          </SettingsSection>
+          <RequestsSection
+            pending={day.pending}
+            timeZone={timeZone}
+            confirming={day.confirm.isPending}
+            onConfirm={(id) => day.confirm.mutate({ path: { id } })}
+          />
         </Stack>
         <Stack className="side">
-          {risksOn && (
-            <SettingsSection
-              id="no-shows"
-              title="Likely no-shows"
-              actions={<AiBadge feature="no_show_risk" />}
-            >
-              {risky.length === 0 ? (
-                <EmptyState message="None this week" />
-              ) : (
-                <List disablePadding className="list" data-testid="risk-list">
-                  {risky.map(({ appointment, risk }) => (
-                    <TodayAppointmentRow
-                      key={appointment.id}
-                      appointment={appointment}
-                      timeZone={timeZone}
-                      withDate
-                      aside={
-                        <StatusDot
-                          label={`${Math.round(risk.probability * 100)}%`}
-                          tone={risk.level === 'high' ? 'error' : 'warning'}
-                        />
-                      }
-                    />
-                  ))}
-                </List>
-              )}
-            </SettingsSection>
-          )}
+          {day.risksOn && <NoShowsSection risky={day.risky} timeZone={timeZone} />}
           <SettingsSection id="drafts" title="Invoices to issue">
             <DraftInvoices />
           </SettingsSection>
