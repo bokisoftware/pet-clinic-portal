@@ -22,6 +22,9 @@ test.describe('pet photos', () => {
       .getByTestId('pet-link')
       .click();
     const panel = page.getByTestId('pet-photo-panel');
+    await expect(panel.getByTestId('pet-photo-img')).toBeVisible();
+    await page.getByTestId('pet-actions-button').click();
+    await page.getByTestId('remove-photo-button').click();
     await expect(panel.getByTestId('pet-avatar')).toHaveAttribute('data-has-photo', 'false');
 
     await page.getByTestId('photo-input').setInputFiles('fixtures/assets/not-an-image.svg');

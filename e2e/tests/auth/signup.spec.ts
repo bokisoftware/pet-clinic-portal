@@ -22,6 +22,7 @@ test.describe('public sign-up', () => {
     await expect(page.getByTestId('clinic-name-input')).toHaveValue(`Harbour Vets ${stamp}`);
     await expect(page.getByTestId('clinic-slug-input')).toHaveValue(`harbour-vets-${stamp}`);
     await expect(page.getByTestId('clinic-name-input')).toBeEnabled();
+    await page.getByTestId('settings-tab-team').click();
     await expect(page.getByTestId('add-vet-button')).toBeVisible();
   });
 
