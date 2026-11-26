@@ -14,15 +14,21 @@ describe('UploadScanner', () => {
   });
 
   it('posts the bytes with the caller’s token and accepts a clean verdict', async () => {
-    const fetcher = vi.fn(async () => Response.json({ verdict: 'clean' }));
+    const sent: { url: string; init: RequestInit }[] = [];
+    const fetcher: typeof fetch = async (url, init = {}) => {
+      sent.push({ url: String(url), init });
+      return Response.json({ verdict: 'clean' });
+    };
     await new UploadScanner('http://documents:8000/internal/scan', fetcher).check('Bearer t', DATA);
-    const [url, init] = fetcher.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe('http://documents:8000/internal/scan');
-    expect(init.method).toBe('POST');
-    expect(init.headers).toMatchObject({
+    expect(sent[0]?.url).toBe('http://documents:8000/internal/scan');
+    expect(sent[0]?.init.method).toBe('POST');
+    expect(sent[0]?.init.headers).toMatchObject({
       authorization: 'Bearer t',
       'content-type': 'application/octet-stream',
     });
+    const body = sent[0]?.init.body;
+    expect(body instanceof Uint8Array && Buffer.from(body).toString()).toBe('bytes');
+  });
     expect(Buffer.from(init.body as Uint8Array).toString()).toBe('bytes');
   });
 
