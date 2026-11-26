@@ -1,6 +1,6 @@
 import './TutorialSection.css';
 import Typography from '@mui/material/Typography';
-import { TutorialList } from '../../guide/TutorialList';
+import { TutorialList } from '../../ui/TutorialList';
 import { SettingsSection } from '../../ui/SettingsSection';
 import type { Props } from './TutorialSection.types';
 

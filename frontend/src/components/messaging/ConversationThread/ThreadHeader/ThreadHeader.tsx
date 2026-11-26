@@ -1,4 +1,4 @@
-import { AiBadge } from '../../../../components/ai/AiBadge';
+import { AiBadge } from '../../../../components/ui/AiBadge';
 import './ThreadHeader.css';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';

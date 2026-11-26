@@ -1,4 +1,4 @@
-import { AiBadge } from '../../../../../components/ai/AiBadge';
+import { AiBadge } from '../../../../../components/ui/AiBadge';
 import './QuestionComposer.css';
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import Button from '@mui/material/Button';

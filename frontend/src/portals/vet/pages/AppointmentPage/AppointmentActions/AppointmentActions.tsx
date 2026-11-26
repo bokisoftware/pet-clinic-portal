@@ -1,4 +1,4 @@
-import { AiBadge } from '../../../../../components/ai/AiBadge';
+import { AiBadge } from '../../../../../components/ui/AiBadge';
 import { useAiFeature } from '../../../../../lib/useAiFeature';
 import './AppointmentActions.css';
 import { useState } from 'react';

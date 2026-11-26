@@ -1,4 +1,4 @@
-import { AiBadge } from '../../../../components/ai/AiBadge';
+import { AiBadge } from '../../../../components/ui/AiBadge';
 import { useAiFeature } from '../../../../lib/useAiFeature';
 import './ThreadComposer.css';
 import { useRef, useState, type KeyboardEvent } from 'react';

@@ -1,4 +1,4 @@
-import { AiBadge } from '../../../../../../components/ai/AiBadge';
+import { AiBadge } from '../../../../../../components/ui/AiBadge';
 import './BriefingPanel.css';
 import Button from '@mui/material/Button';
 import List from '@mui/material/List';

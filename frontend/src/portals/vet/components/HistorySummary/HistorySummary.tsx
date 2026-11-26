@@ -1,4 +1,4 @@
-import { AiBadge } from '../../../../components/ai/AiBadge';
+import { AiBadge } from '../../../../components/ui/AiBadge';
 import './HistorySummary.css';
 import Typography from '@mui/material/Typography';
 import Skeleton from '@mui/material/Skeleton';

@@ -1,4 +1,4 @@
-import { AiBadge } from '../../../../../components/ai/AiBadge';
+import { AiBadge } from '../../../../../components/ui/AiBadge';
 import './RecordImportSheet.css';
 import { useState, type FormEvent } from 'react';
 import Alert from '@mui/material/Alert';

@@ -1,4 +1,4 @@
-import { AiBadge } from '../../../../components/ai/AiBadge';
+import { AiBadge } from '../../../../components/ui/AiBadge';
 import './QuickReplies.css';
 import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';

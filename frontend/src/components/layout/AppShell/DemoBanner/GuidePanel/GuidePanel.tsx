@@ -7,7 +7,7 @@ import Typography from '@mui/material/Typography';
 import CloseIcon from '@mui/icons-material/Close';
 import { Link as RouterLink } from 'react-router';
 import { PUBLIC } from '../../../../../app/paths';
-import { TutorialList } from '../../../../guide/TutorialList';
+import { TutorialList } from '../../../../ui/TutorialList';
 import type { Props } from './GuidePanel.types';
 
 export function GuidePanel({ open, onClose }: Props) {

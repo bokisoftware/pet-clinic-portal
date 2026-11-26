@@ -1,4 +1,4 @@
-import { AiBadge } from '../../../../components/ai/AiBadge';
+import { AiBadge } from '../../../../components/ui/AiBadge';
 import './PrepDialog.css';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
