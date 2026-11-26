@@ -1,5 +1,11 @@
-import { toNestErrors } from '@hookform/resolvers';
-import type { FieldValues, Path, Resolver } from 'react-hook-form';
+import {
+  set,
+  type FieldError,
+  type FieldErrors,
+  type FieldValues,
+  type Path,
+  type Resolver,
+} from 'react-hook-form';
 import { judgePassword } from './passwordStrength';
 
 export function strongPassword<TValues extends FieldValues>(
@@ -10,11 +16,12 @@ export function strongPassword<TValues extends FieldValues>(
   return async (values, context, options) => {
     const checked = await resolver(values, context, options);
     const password: unknown = values[field];
-    if (Object.keys(checked.errors).length > 0 || typeof password !== 'string' || password === '')
-      return checked;
+    if (field in checked.errors || typeof password !== 'string' || password === '') return checked;
     const verdict = await judgePassword(password, relatedOf(values));
     if (verdict.strong) return checked;
-    const message = `Too easy to guess. ${verdict.advice}`;
-    return { values: {}, errors: toNestErrors({ [field]: { type: 'weak', message } }, options) };
+    const weak: FieldError = { type: 'weak', message: `Too easy to guess. ${verdict.advice}` };
+    const errors: FieldErrors<TValues> = { ...checked.errors };
+    set(errors, field, weak);
+    return { values: {}, errors };
   };
 }

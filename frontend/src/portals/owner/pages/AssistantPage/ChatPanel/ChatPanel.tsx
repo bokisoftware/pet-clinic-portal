@@ -3,7 +3,6 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
-import Chip from '@mui/material/Chip';
 import Typography from '@mui/material/Typography';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
@@ -13,13 +12,14 @@ import clsx from 'clsx';
 import { LoadingState } from '../../../../../components/ui/LoadingState';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
 import { urgencyTone } from '../../../../../lib/status';
+import { ChatWelcome } from '../ChatWelcome';
 import { CitationList } from '../CitationList';
 import type { Props } from './ChatPanel.types';
 import { URGENCY_LABEL } from './ChatPanel.constants';
-import { suggestionsFor } from './ChatPanel.helpers';
 
 export function ChatPanel({
   petName,
+  picker,
   recordsHref,
   messages,
   busy,
@@ -56,22 +56,17 @@ export function ChatPanel({
 
   return (
     <Stack className="chat-panel" data-testid="chat-panel">
+      {picker && (
+        <Stack direction="row" className="about">
+          <Typography variant="body2" className="about-label">
+            Asking about
+          </Typography>
+          {picker}
+        </Stack>
+      )}
       <Stack className="messages" data-testid="assistant-messages">
         {loading && <LoadingState label="Loading the chat" />}
-        {messages.length === 0 && !busy && !loading && (
-          <Stack className="suggestions">
-            {suggestionsFor(petName).map((suggestion) => (
-              <Chip
-                key={suggestion}
-                className="suggestion"
-                label={suggestion}
-                variant="outlined"
-                onClick={() => send(suggestion)}
-                data-testid="assistant-suggestion"
-              />
-            ))}
-          </Stack>
-        )}
+        {messages.length === 0 && !busy && !loading && <ChatWelcome petName={petName} onPick={send} />}
         {messages.map((message, index) => (
           <Stack
             key={`${index}-${message.role}`}

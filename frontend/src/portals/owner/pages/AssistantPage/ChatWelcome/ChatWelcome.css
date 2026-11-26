@@ -1,0 +1,45 @@
+.chat-welcome {
+  align-items: center;
+  gap: 8px;
+  margin: auto;
+  max-width: 460px;
+  text-align: center;
+
+  .mark {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 4px;
+    border-radius: 50%;
+    background: rgb(var(--mui-palette-primary-mainChannel) / 10%);
+    color: var(--mui-palette-primary-main);
+  }
+
+  .hint {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .suggestions {
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .suggestion {
+    height: auto;
+    padding-block: 6px;
+    font-size: 14px;
+
+    .MuiChip-label {
+      white-space: normal;
+    }
+  }
+
+  @media (height <= 499px) {
+    .suggestion {
+      padding-block: 3px;
+      font-size: 13px;
+    }
+  }
+}

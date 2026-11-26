@@ -2,6 +2,7 @@ import type { AssistantConversation } from '../../../../../api/generated';
 
 export type Props = {
   conversations: AssistantConversation[] | undefined;
+  petNames: Record<string, string>;
   failed: boolean;
   activeId: string | undefined;
   disabled: boolean;

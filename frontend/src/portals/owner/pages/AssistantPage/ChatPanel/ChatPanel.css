@@ -15,20 +15,16 @@
     padding: 24px;
   }
 
-  .suggestions {
-    align-items: flex-start;
-    gap: 8px;
-    margin-top: auto;
+  .about {
+    flex: none;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--mui-palette-divider);
   }
 
-  .suggestion {
-    height: auto;
-    padding-block: 6px;
-    font-size: 14px;
-
-    .MuiChip-label {
-      white-space: normal;
-    }
+  .about-label {
+    color: var(--mui-palette-text-secondary);
   }
 
   .message {
@@ -139,11 +135,6 @@
     .messages {
       gap: 12px;
       padding-block: 8px;
-    }
-
-    .suggestion {
-      padding-block: 3px;
-      font-size: 13px;
     }
 
     .demo-warning {

@@ -109,10 +109,7 @@ export function useAssistantScope(rawConversationId: string | undefined) {
   });
   const petId = thread.data?.conversation.petId ?? toUuid(search.get('petId') ?? '');
   const chosen = pets.data?.find((pet) => pet.id === petId) ?? pets.data?.[0];
-  const history = useQuery({
-    ...listAssistantConversationsOptions({ query: { petId: chosen?.id ?? '' } }),
-    enabled: chosen !== undefined,
-  });
+  const history = useQuery({ ...listAssistantConversationsOptions(), enabled: chosen !== undefined });
   return {
     conversationId,
     pets,

@@ -9,7 +9,7 @@ import Drawer from '@mui/material/Drawer';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import HistoryIcon from '@mui/icons-material/History';
-import { Link as RouterLink, useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import type { ChatReply } from './AssistantPage.types';
 import { useAsk, useAssistantScope, useChatRemoval } from './AssistantPage.hooks';
 import { bookingFor } from './AssistantPage.helpers';
@@ -22,6 +22,7 @@ import { PageHeader } from '../../../../components/ui/PageHeader';
 import { usePhone } from '../../../../lib/usePhone';
 import { AssistantHistory } from './AssistantHistory';
 import { ChatPanel } from './ChatPanel';
+import { NoPets } from './NoPets';
 import { type AssistantConversation } from '../../../../api/generated';
 import { ownerPath } from '../../../../app/paths';
 
@@ -54,6 +55,7 @@ export function AssistantPage() {
   const historyList = chosen && (
     <AssistantHistory
       conversations={history.data}
+      petNames={Object.fromEntries((pets.data ?? []).map((pet) => [pet.id, pet.name]))}
       failed={history.isError}
       activeId={conversationId}
       disabled={chat.asking}
@@ -77,51 +79,27 @@ export function AssistantPage() {
       <PageHeader
         title="Assistant"
         actions={
-          phone &&
-          chosen && (
-            <Button
-              startIcon={<HistoryIcon />}
-              onClick={() => setHistoryOpen(true)}
-              data-testid="assistant-history-button"
-            >
-              Chats
-            </Button>
-          )
+          <>
+            <AiBadge feature="assistant" />
+            {phone && chosen && (
+              <Button
+                startIcon={<HistoryIcon />}
+                onClick={() => setHistoryOpen(true)}
+                data-testid="assistant-history-button"
+              >
+                Chats
+              </Button>
+            )}
+          </>
         }
-      >
-        <AiBadge feature="assistant" />
-        {chosen && (
-          <AssistantPetPicker
-            pets={pets.data ?? []}
-            chosenId={chosen.id}
-            disabled={chat.asking}
-            onPick={newChatFor}
-          />
-        )}
-      </PageHeader>
+      />
       <DemoWarning what="answers come from AI" />
       <QueryView
         query={pets}
         loading="Loading pets"
         error="Your pets could not be loaded."
         isEmpty={() => !chosen}
-        empty={
-          <Paper variant="outlined">
-            <EmptyState
-              message="Add a pet to ask about it"
-              action={
-                <Button
-                  variant="outlined"
-                  component={RouterLink}
-                  to={ownerPath.pets(clinicSlug)}
-                  data-testid="assistant-no-pets"
-                >
-                  Add pet
-                </Button>
-              }
-            />
-          </Paper>
-        }
+        empty={<NoPets clinicSlug={clinicSlug} />}
       >
         {() =>
           chosen && (
@@ -142,6 +120,16 @@ export function AssistantPage() {
                 <ChatPanel
                   key={chat.key}
                   petName={chosen.name}
+                  picker={
+                    pets.data && pets.data.length > 1 ? (
+                      <AssistantPetPicker
+                        pets={pets.data}
+                        chosenId={chosen.id}
+                        disabled={chat.asking}
+                        onPick={newChatFor}
+                      />
+                    ) : undefined
+                  }
                   recordsHref={ownerPath.pet(clinicSlug, chosen.id, 'records')}
                   messages={chat.messages}
                   busy={chat.busy}

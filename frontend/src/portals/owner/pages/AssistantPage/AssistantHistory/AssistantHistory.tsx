@@ -21,6 +21,7 @@ import type { Props, MenuTarget } from './AssistantHistory.types';
 
 export function AssistantHistory({
   conversations,
+  petNames,
   failed,
   activeId,
   disabled,
@@ -106,7 +107,8 @@ export function AssistantHistory({
                   >
                     <ListItemText
                       primary={conversation.title}
-                      slotProps={{ primary: { className: 'title' } }}
+                      secondary={petNames[conversation.petId]}
+                      slotProps={{ primary: { className: 'title' }, secondary: { className: 'pet' } }}
                     />
                   </ListItemButton>
                 </ListItem>

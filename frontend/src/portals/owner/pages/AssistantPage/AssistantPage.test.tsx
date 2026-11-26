@@ -200,10 +200,14 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
     expect(screen.getByTestId('book-suggested-button')).toBeInTheDocument();
     const options = screen.getAllByTestId('assistant-pet-option');
     expect(options[1]).toHaveAttribute('aria-pressed', 'true');
-    expect(await screen.findByTestId('assistant-history-item')).toHaveClass('Mui-selected');
+    const items = await screen.findAllByTestId('assistant-history-item');
+    expect(items.filter((item) => item.classList.contains('Mui-selected'))).toHaveLength(1);
+    expect(items.find((item) => item.classList.contains('Mui-selected'))).toHaveTextContent(
+      'Why is Pepper sneezing?',
+    );
   });
 
-  it('lists past chats of the chosen pet grouped by age and opens one', async () => {
+  it('lists the chats of every pet grouped by age, names the pet and opens one', async () => {
     store = seededStore();
     store.conversations.push({
       ...store.conversations[1]!,
@@ -213,14 +217,15 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
     });
     store.conversations.reverse();
     const { user, router } = renderAssistant();
-    await waitFor(() => expect(screen.getAllByTestId('assistant-history-item')).toHaveLength(2));
+    await waitFor(() => expect(screen.getAllByTestId('assistant-history-item')).toHaveLength(3));
     const groups = screen.getAllByTestId('assistant-history-group');
     expect(groups[0]).toHaveTextContent('Today');
     expect(groups[0]).toHaveTextContent('Is Max a healthy weight?');
     expect(groups[1]).not.toHaveTextContent('Today');
     expect(groups[1]).toHaveTextContent('How often should Max be wormed?');
-    expect(screen.queryByText('Why is Pepper sneezing?')).not.toBeInTheDocument();
-    await user.click(within(groups[1]!).getByTestId('assistant-history-item'));
+    const pepperChat = screen.getByText('Why is Pepper sneezing?').closest('[data-testid]');
+    expect(pepperChat).toHaveTextContent(pepperPet.name);
+    await user.click(screen.getByText('How often should Max be wormed?'));
     expect(await screen.findByTestId('assistant-answer')).toHaveTextContent('Every three months.');
     expect(router.state.location.pathname).toBe(`${BASE}/${toShortId(OLD_ID)}`);
   });
@@ -245,7 +250,9 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
     store = seededStore();
     const { user, router } = renderAssistant(`${BASE}/${toShortId(OLD_ID)}`);
     await screen.findByTestId('assistant-answer');
-    await user.click(await screen.findByTestId('assistant-history-menu'));
+    await user.click(
+      await screen.findByRole('button', { name: 'Actions for How often should Max be wormed?' }),
+    );
     await user.click(await screen.findByTestId('assistant-delete-chat'));
     const dialog = await screen.findByTestId('confirm-dialog');
     expect(dialog).toHaveTextContent('"How often should Max be wormed?" and its answers will be removed.');
@@ -253,12 +260,12 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
     await waitFor(() => expect(screen.queryByTestId('confirm-dialog')).not.toBeInTheDocument());
     expect(deleted).toEqual([]);
 
-    await user.click(screen.getByTestId('assistant-history-menu'));
+    await user.click(screen.getByRole('button', { name: 'Actions for How often should Max be wormed?' }));
     await user.click(await screen.findByTestId('assistant-delete-chat'));
     const openedBefore = opened.length;
     await user.click(within(await screen.findByTestId('confirm-dialog')).getByTestId('confirm-button'));
     await waitFor(() => expect(deleted).toEqual([OLD_ID]));
-    expect(await screen.findByTestId('assistant-history-empty')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getAllByTestId('assistant-history-item')).toHaveLength(1));
     expect(opened.slice(openedBefore)).not.toContain(OLD_ID);
     expect(`${router.state.location.pathname}${router.state.location.search}`).toBe(
       `${BASE}?petId=${toShortId(maxPet.id)}`,
@@ -266,15 +273,14 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
     await waitFor(() => expect(screen.queryByTestId('assistant-answer')).not.toBeInTheDocument());
   });
 
-  it('switching pet starts a new chat for that pet with its own history', async () => {
+  it('switching pet starts a new chat for that pet and keeps every chat in the list', async () => {
     store = seededStore();
     const { user, router } = renderAssistant(`${BASE}/${toShortId(OLD_ID)}`);
     await screen.findByTestId('assistant-answer');
     await user.click(screen.getAllByTestId('assistant-pet-option')[1]!);
-    await waitFor(() =>
-      expect(screen.getByTestId('assistant-history-item')).toHaveTextContent('Why is Pepper sneezing?'),
-    );
-    expect(screen.queryByTestId('assistant-answer')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByTestId('assistant-answer')).not.toBeInTheDocument());
+    expect(screen.getByTestId('assistant-welcome')).toHaveTextContent(pepperPet.name);
+    expect(screen.getAllByTestId('assistant-history-item')).toHaveLength(2);
     expect(router.state.location.search).toBe(`?petId=${toShortId(pepperPet.id)}`);
   });
 
@@ -297,7 +303,7 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
     await screen.findByTestId('assistant-pet-select');
     expect(screen.queryByTestId('assistant-history')).not.toBeInTheDocument();
     await user.click(screen.getByTestId('assistant-history-button'));
-    await user.click(await screen.findByTestId('assistant-history-item'));
+    await user.click(await screen.findByText('How often should Max be wormed?'));
     expect(await screen.findByTestId('assistant-answer')).toHaveTextContent('Every three months.');
     expect(router.state.location.pathname).toBe(`${BASE}/${toShortId(OLD_ID)}`);
     await waitFor(() => expect(screen.queryByTestId('assistant-history')).not.toBeInTheDocument());

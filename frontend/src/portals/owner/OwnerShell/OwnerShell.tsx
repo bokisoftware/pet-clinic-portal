@@ -5,7 +5,7 @@ import HomeIcon from '@mui/icons-material/HomeOutlined';
 import PetsIcon from '@mui/icons-material/PetsOutlined';
 import EventIcon from '@mui/icons-material/EventOutlined';
 import ReceiptIcon from '@mui/icons-material/ReceiptLongOutlined';
-import AssistantIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
+import AssistantIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import AccountIcon from '@mui/icons-material/PersonOutlineOutlined';
 import MessagesIcon from '@mui/icons-material/MailOutlineOutlined';
 import { AppShell } from '../../../components/layout/AppShell';
