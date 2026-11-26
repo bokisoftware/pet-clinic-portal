@@ -32,7 +32,7 @@ show how the seams are cut and tested, not because the load demands them.
 | .NET campaigns | `services/campaigns/src/Campaigns.Application/Campaigns/CampaignDispatcher.cs`, `.../Tracking/TrackingService.cs` |
 | Python insights | `services/insights/src/insights/analytics/no_show_model.py`, `.../services/detector.py`, `.../records_import/extraction.py` |
 | Python documents | `services/documents/README.md` and its PDF rendering |
-| AI | `services/portal/src/common/ai/` (provider interface, agents, the budgeted provider, `features.ts` for the feature catalog), `services/portal/src/features/ai-settings/` (the switches and the gate), `frontend/src/components/ai/AiBadge/` |
+| AI | `services/portal/src/common/ai/` (provider interface, agents, the budgeted provider, `features.ts` for the feature catalog), `services/portal/src/features/ai-settings/` (the switches and the gate), `frontend/src/components/ui/AiBadge/` |
 | Demo sandbox | `services/portal/src/features/demo/demo.repository.ts` (`SKIP LOCKED` leasing), `services/portal/src/db/seed/rebuild.ts` (a used clinic rebuilt from the seed), `services/portal/src/features/demo/demo-guard.ts`, `tools/seedgen/src/seedgen/sandboxes.py` |
 | Platform and quality gates | `docker-compose*.yml`, `Makefile`, `.githooks/pre-push`, `deploy/` |
 | Security | `SECURITY.md`, `docs/README.md#threat-model` |

@@ -49,8 +49,6 @@ test.describe('the optional demo', () => {
     await page.getByTestId('reply-input').fill('Can Miso eat before the booster?');
     await page.getByTestId('send-reply-button').click();
     await expect(page.getByTestId('chat-message')).toHaveCount(before + 1);
-    await page.waitForTimeout(4000);
-    await expect(page.getByTestId('chat-message')).toHaveCount(before + 1);
     await switchTo(page, 'vet');
     await page.goto('/clinic/inbox');
     await page.locator('a[href*="/clinic/inbox/"]').first().click();

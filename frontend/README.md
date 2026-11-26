@@ -88,7 +88,7 @@ component tests (Vitest, Testing Library, MSW); `make coverage` enforces 97% lin
 `e2e/` (`make test-e2e`).
 
 **Worth reading:** `src/components/layout/AppShell/AppShell.tsx`, `src/api/authFetch.ts` (token refresh and
-the AI fallback flag from `src/lib/aiFallback.ts`), `src/components/layout/AppShell/GuideRunner/RunningGuide/RunningGuide.tsx` (a walkthrough on react-joyride that crosses roles and pages), `src/app/theme.ts` (light, dark and ten colour themes), `src/components/ai/AiBadge/` and `src/lib/useAiFeature.ts` (the AI mark and the switch behind it),
+the AI fallback flag from `src/lib/aiFallback.ts`), `src/components/layout/AppShell/GuideRunner/RunningGuide/RunningGuide.tsx` (a walkthrough on react-joyride that crosses roles and pages), `src/app/theme.ts` (light, dark and ten colour themes), `src/components/ui/AiBadge/` and `src/lib/useAiFeature.ts` (the AI mark and the switch behind it),
 `src/portals/vet/pages/TodayPage/`, `src/portals/vet/pages/AppointmentPage/HomeCareSheet/` (an AI draft the vet edits in a `FormSheet` before it is filed as a record) and `src/portals/owner/components/PrepDialog/` (the owner's how-to-prepare checklist).
 
 **Third-party:** the dog, cat, rabbit, bird and turtle glyphs come from Material Design Icons by
