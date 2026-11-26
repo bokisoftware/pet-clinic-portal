@@ -124,6 +124,9 @@ test.describe('layout: overlays', () => {
 
   test('the AI mark and its explanation, the AI switches and the look of the app', async ({ page }) => {
     await startDemo(page);
+    await page.goto('/clinic/patients');
+    await page.locator('a[href*="/clinic/patients/"]').first().click();
+    await expect(page.getByTestId('patient-detail-page')).toBeVisible();
     await page.getByTestId('ai-badge').first().click();
     await expect(page.getByTestId('ai-badge-tip')).toBeVisible();
     await settle(page);
