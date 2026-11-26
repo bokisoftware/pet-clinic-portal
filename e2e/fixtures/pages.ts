@@ -45,6 +45,7 @@ export const ADMIN: PortalPage[] = [
   { key: 'admin/knowledge', path: '/admin/knowledge', ready: 'admin-shell' },
   { key: 'admin/analytics', path: '/admin/analytics', ready: 'analytics-kpis' },
   { key: 'admin/administrators', path: '/admin/administrators', ready: 'admin-shell' },
+  { key: 'admin/settings', path: '/admin/settings', ready: 'ai-settings-section' },
   { key: 'admin/campaigns', path: '/admin/campaigns', ready: 'campaign-row' },
   { key: 'admin/campaign-new', path: '/admin/campaigns/new', ready: 'campaign-clinic-select' },
   {

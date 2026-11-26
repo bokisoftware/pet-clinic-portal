@@ -63,17 +63,17 @@ test.describe('accessibility: admin portal', () => {
 });
 
 test.describe('accessibility: demo sandbox', () => {
-  test('demo/vet-today, demo/scenarios and demo/owner-home', async ({ page }) => {
+  test('demo/vet-today, demo/guide and demo/owner-home', async ({ page }) => {
     await startDemo(page);
     await audit(page, { key: 'demo/vet-today', path: '/clinic/today', ready: 'demo-banner' });
 
-    await page.getByTestId('scenarios-button').click();
-    await page.getByTestId('help-scenarios').click();
-    await expect(page.getByTestId('scenario-visit')).toBeVisible();
-    await expect(page.getByTestId('help-how')).toBeHidden();
+    await page.getByTestId('demo-guide-button').click();
+    await expect(page.getByTestId('tutorial-visit')).toBeVisible();
+    await page.getByTestId('tutorial-steps-visit').click();
+    await expect(page.getByTestId('tutorial-step-visit-0')).toBeVisible();
     await settle(page);
-    await expectNoBlockingViolations(page, 'demo/scenarios', KNOWN, test.info());
-    await page.getByTestId('scenarios-close').click();
+    await expectNoBlockingViolations(page, 'demo/guide', KNOWN, test.info());
+    await page.getByTestId('guide-close').click();
 
     await switchTo(page, 'owner');
     await audit(page, {

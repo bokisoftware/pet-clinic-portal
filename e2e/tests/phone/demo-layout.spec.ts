@@ -51,7 +51,7 @@ test.describe('phone: the demo sandbox fits the screen', () => {
     const banner = await page.getByTestId('demo-banner').boundingBox();
     expect(banner?.height).toBeLessThanOrEqual(56);
     await expectInViewport(page, 'demo-switch-button');
-    await expectInViewport(page, 'scenarios-button');
+    await expectInViewport(page, 'demo-guide-button');
     await expect(page.getByTestId('demo-ai-left')).toContainText('AI requests left');
     await expect(page.getByTestId('shell-footer')).toBeHidden();
   });
@@ -140,17 +140,16 @@ test.describe('phone: the demo sandbox fits the screen', () => {
 
   test('the guide opens full width and closes', async ({ page }) => {
     await startDemo(page);
-    await page.getByTestId('scenarios-button').click();
-    await page.getByTestId('help-scenarios').click();
-    await expect(page.getByTestId('scenario-visit')).toBeVisible();
+    await page.getByTestId('demo-guide-button').click();
+    await expect(page.getByTestId('tutorial-visit')).toBeVisible();
     await expect
       .poll(async () => {
-        const box = await page.getByTestId('scenarios-close').boundingBox();
+        const box = await page.getByTestId('guide-close').boundingBox();
         return box ? box.x + box.width : Infinity;
       })
       .toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
-    await page.getByTestId('scenarios-close').click();
-    await expect(page.getByTestId('scenario-visit')).toHaveCount(0);
+    await page.getByTestId('guide-close').click();
+    await expect(page.getByTestId('tutorial-visit')).toHaveCount(0);
   });
 
   test('the login page offers the demo next to the login form', async ({ page }) => {
@@ -163,19 +162,27 @@ test.describe('phone: the demo sandbox fits the screen', () => {
     await expectNoHorizontalOverflow(page);
   });
 
-  test('the help menu restarts the tour and opens the scenarios on a phone', async ({ page }) => {
+  test('the guide starts a walkthrough on a phone, and a task step folds out of the way', async ({ page }) => {
     await startDemo(page);
-    await page.getByTestId('scenarios-button').click();
-    await expectInViewport(page, 'help-tour');
-    await page.getByTestId('help-tour').click();
+    await page.getByTestId('demo-guide-button').click();
+    await page.getByTestId('tutorial-start-around-vet').click();
     await expect(page.getByTestId('tour-card')).toBeVisible();
     await page.getByTestId('tour-next').click();
     await expect(page.locator('.app-shell-drawer')).toBeVisible();
     await page.getByTestId('tour-skip').click();
     await expect(page.getByTestId('tour-card')).toHaveCount(0);
-    await page.getByTestId('scenarios-button').click();
-    await page.getByTestId('help-scenarios').click();
-    await expect(page.getByTestId('scenario-visit')).toBeVisible();
+    await page.getByTestId('demo-guide-button').click();
+    await page.getByTestId('tutorial-start-messages').click();
+    await expect(page).toHaveURL(/\/portal\/demo-\d+\/messages/);
+    const card = page.getByTestId('tour-card');
+    await expect(card).toHaveAttribute('data-kind', 'do');
+    await expectInViewport(page, 'tour-card');
+    expect((await card.boundingBox())?.height).toBeLessThanOrEqual(60);
+    await expectInViewport(page, 'new-message-button');
+    await page.getByTestId('tour-fold').click();
+    await expect(page.getByTestId('tour-next')).toBeVisible();
+    await page.getByTestId('tour-skip').click();
+    await expect(card).toHaveCount(0);
   });
 
   test('how the demo works is one page reached from the login and the help menu', async ({ page }) => {
@@ -186,8 +193,8 @@ test.describe('phone: the demo sandbox fits the screen', () => {
     await page.getByTestId('how-start-demo').click();
     await expect(page.getByTestId('demo-start-page')).toBeVisible();
     await startDemo(page);
-    await page.getByTestId('scenarios-button').click();
-    await page.getByTestId('help-how').click();
+    await page.getByTestId('demo-guide-button').click();
+    await page.getByTestId('guide-how').click();
     await expect(page.getByTestId('how-demo-works-page')).toBeVisible();
   });
 

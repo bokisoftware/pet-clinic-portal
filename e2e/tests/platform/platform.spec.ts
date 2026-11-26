@@ -23,16 +23,10 @@ async function openPatient(page: Page, name: string): Promise<void> {
   await expect(page.getByTestId('patient-name')).toHaveText(name);
 }
 
-async function paidShares(chart: Locator): Promise<number[]> {
-  return chart
-    .locator('.bar.paid')
-    .evaluateAll((bars) => bars.map((bar) => parseFloat(getComputedStyle(bar).getPropertyValue('--share'))));
-}
-
-async function openScenarios(page: Page): Promise<void> {
-  await page.getByTestId('scenarios-button').click();
-  await page.getByTestId('help-scenarios').click();
-  await expect(page.getByTestId('scenario-visit')).toBeVisible();
+async function openGuide(page: Page, tutorial: string): Promise<void> {
+  await page.getByTestId('demo-guide-button').click();
+  await expect(page.getByTestId(`tutorial-${tutorial}`)).toBeVisible();
+  await page.getByTestId(`tutorial-steps-${tutorial}`).click();
 }
 
 test.describe('platform: billing', () => {
@@ -74,14 +68,12 @@ test.describe('platform: billing', () => {
 
     const chart = page.getByRole('img', { name: 'Issued and paid revenue per month' });
     await expect(chart).toBeVisible();
-    const issuedShares = await chart
-      .locator('.bar.issued')
-      .evaluateAll((bars) =>
-        bars.map((bar) => parseFloat(getComputedStyle(bar).getPropertyValue('--share'))),
-      );
-    expect(issuedShares).toHaveLength(body.months.length);
-    expect(issuedShares.filter((share) => share > 0)).toHaveLength(monthsWithRevenue);
-    expect(Math.max(...issuedShares.concat(await paidShares(chart)))).toBe(100);
+    const bars = chart.locator('.MuiBarElement-root');
+    await expect(bars).toHaveCount(body.months.length * 2);
+    const tallest = await bars.evaluateAll((drawn) =>
+      Math.max(...drawn.map((bar) => bar.getBoundingClientRect().height)),
+    );
+    expect(tallest, 'the months with revenue draw a bar').toBeGreaterThan(20);
     const outstanding = body.totals.reduce((sum, t) => sum + Number(t.outstandingCents), 0);
     if (outstanding > 0) await expect(page.getByTestId('outstanding-total')).not.toHaveText(/^€0\.00$/);
     else await expect(page.getByTestId('outstanding-total')).toHaveText(/^€0\.00$/);
@@ -157,9 +149,10 @@ test.describe('platform: billing', () => {
         },
       )
       .toEqual([]);
-    await openScenarios(page);
-    for (const step of VISIT_STEPS)
-      await expect(page.getByTestId(`scenario-step-${step}`)).toHaveAttribute('data-done', 'true');
+    await openGuide(page, 'visit');
+    for (const index of VISIT_STEPS.keys())
+      await expect(page.getByTestId(`tutorial-step-visit-${index}`)).toHaveAttribute('data-done', 'true');
+    await expect(page.getByTestId('tutorial-progress-visit')).toHaveText('Done');
   });
 });
 
@@ -266,9 +259,9 @@ test.describe('platform: records import', () => {
     await expect
       .poll(async () => (await scenarioProgress(page, vet))['import.added'], { timeout: EVENT_TIMEOUT })
       .toBe(true);
-    await openScenarios(page);
-    await expect(page.getByTestId('scenario-step-import.opened')).toHaveAttribute('data-done', 'true');
-    await expect(page.getByTestId('scenario-step-import.added')).toHaveAttribute('data-done', 'true');
+    await openGuide(page, 'ai-notes');
+    await expect(page.getByTestId('tutorial-step-ai-notes-0')).toHaveAttribute('data-done', 'true');
+    await expect(page.getByTestId('tutorial-step-ai-notes-1')).toHaveAttribute('data-done', 'true');
   });
 
   test('the web image serves the sample letter behind "Use the sample referral letter"', async ({ page }) => {

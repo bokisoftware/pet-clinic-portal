@@ -95,10 +95,8 @@ describe('DemoService', () => {
     const first = await service.start('ip', 'g1', 't');
     await service.start('ip', 'g2', 't');
     clock.advance(LEASE_MS + 1);
-    await expect(service.start('ip', 'g3', 't')).rejects.toBeInstanceOf(BusyError);
-    expect(await service.rebuildUsed()).toBe(2);
-    expect(rebuilt).toEqual(['clinic-a', 'clinic-b']);
     const next = await service.start('ip', 'g3', 't');
+    expect(rebuilt).toEqual(['clinic-a', 'clinic-b']);
     expect(next.userId).toBe('vet-a');
     await expect(service.info(first.sessionId)).rejects.toBeInstanceOf(UnauthorizedError);
   });

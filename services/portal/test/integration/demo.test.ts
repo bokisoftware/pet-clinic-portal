@@ -136,8 +136,6 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
     await app.deps.db.execute(
       sql`update demo_sandboxes set leased_until = now() - interval '1 second' where clinic_id = ${seedClinic('northPaws').id}`,
     );
-    expect((await start()).res.statusCode).toBe(503);
-    expect(await app.deps.services.demo.rebuildUsed()).toBe(1);
     const again = await start();
     expect(again.res.statusCode).toBe(201);
     expect(again.auth.user.clinicSlug).toBe(first.auth.user.clinicSlug);
@@ -183,7 +181,6 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
     expect(refresh.statusCode).toBe(401);
     expect((await start()).res.statusCode).toBe(503);
     await app.deps.db.execute(sql`update demo_sandboxes set leased_until = now() - interval '1 second'`);
-    expect(await app.deps.services.demo.rebuildUsed()).toBe(2);
     expect((await start()).auth.user.clinicSlug).toBe('north-paws');
     expect(
       (await app.inject({ method: 'GET', url: '/api/v1/me', headers: bearer(first.auth) })).statusCode,

@@ -39,7 +39,7 @@ test.describe('the optional demo', () => {
     await second.close();
   });
 
-  test('the vet answers an owner message by itself and the thread shows it live', async ({ page }) => {
+  test('nothing answers a pet owner by itself: the message waits for the vet', async ({ page }) => {
     await startDemo(page);
     await switchTo(page, 'owner');
     await page.goto(`/portal/${sandboxSlug(page)}/messages`);
@@ -48,8 +48,19 @@ test.describe('the optional demo', () => {
     const before = await page.getByTestId('chat-message').count();
     await page.getByTestId('reply-input').fill('Can Miso eat before the booster?');
     await page.getByTestId('send-reply-button').click();
-    await expect(page.getByTestId('chat-message')).toHaveCount(before + 2, { timeout: 15_000 });
-    await expect(page.getByTestId('chat-message').last()).toHaveAttribute('data-own', 'false');
+    await expect(page.getByTestId('chat-message')).toHaveCount(before + 1);
+    await page.waitForTimeout(4000);
+    await expect(page.getByTestId('chat-message')).toHaveCount(before + 1);
+    await switchTo(page, 'vet');
+    await page.goto('/clinic/inbox');
+    await page.locator('a[href*="/clinic/inbox/"]').first().click();
+    await expect(page.getByTestId('chat-message').last()).toContainText('Can Miso eat before the booster?');
+    await page.getByTestId('reply-input').fill('Yes, a light meal is fine.');
+    await page.getByTestId('send-reply-button').click();
+    await switchTo(page, 'owner');
+    await page.goto(`/portal/${sandboxSlug(page)}/messages`);
+    await page.locator('a[href*="/messages/"]').first().click();
+    await expect(page.getByTestId('chat-message').last()).toContainText('Yes, a light meal is fine.');
   });
 
   test('the guide ticks the message steps off from the sandbox data', async ({ page }) => {
@@ -59,9 +70,9 @@ test.describe('the optional demo', () => {
     await page.locator('a[href*="/messages/"]').first().click();
     await page.getByTestId('reply-input').fill('Hello from the guide test');
     await page.getByTestId('send-reply-button').click();
-    await page.getByTestId('scenarios-button').click();
-    await page.getByTestId('help-scenarios').click();
-    await expect(page.getByTestId('scenario-step-messages.owner')).toHaveAttribute('data-done', 'true', {
+    await page.getByTestId('demo-guide-button').click();
+    await page.getByTestId('tutorial-steps-messages').click();
+    await expect(page.getByTestId('tutorial-step-messages-0')).toHaveAttribute('data-done', 'true', {
       timeout: 20_000,
     });
   });
@@ -69,9 +80,9 @@ test.describe('the optional demo', () => {
   test('account changes that would lock the visitor out are hidden in the demo', async ({ page }) => {
     await startDemo(page);
     await page.goto('/clinic/settings');
-    await expect(page.getByTestId('restart-tutorial-button')).toBeVisible();
+    await expect(page.getByTestId('tutorial-start-around-vet')).toBeVisible();
     await expect(page.getByText('Change password')).toHaveCount(0);
-    await page.getByTestId('restart-tutorial-button').click();
+    await page.getByTestId('tutorial-start-around-vet').click();
     await expect(page.getByTestId('tour-card')).toBeVisible();
   });
 

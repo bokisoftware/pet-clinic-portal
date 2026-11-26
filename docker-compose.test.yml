@@ -50,6 +50,7 @@ services:
     environment: &api-e2e-env
       <<: *test-env
       DEMO_MODE: "true"
+      JWT_ACCESS_TTL: 5m
       DEMO_SESSIONS_PER_IP_HOUR: "1000"
       DEMO_RELEASE_HOLD_MS: "0"
     expose: ["3000"]
@@ -209,6 +210,7 @@ services:
       Mail__SmtpSecurity: None
       PUBLIC_BASE_URL: http://gateway-platform-e2e
       DEMO_MODE: "true"
+      JWT_ACCESS_TTL: 5m
     expose: ["8080"]
     healthcheck:
       test: ["CMD", "dotnet", "Campaigns.Api.dll", "--health"]

@@ -67,22 +67,67 @@ test.describe('layout: overlays', () => {
     await page.keyboard.press('Escape');
   });
 
-  test('the help menu, the scenarios panel and the events panel', async ({ page }) => {
+  test('the guide panel, with a walkthrough opened to its steps', async ({ page }) => {
     await startDemo(page);
-    await page.getByTestId('scenarios-button').click();
-    await expect(page.getByTestId('help-menu')).toBeVisible();
-    await expectLayoutSound(page, 'help-menu', KNOWN, test.info());
-    await page.getByTestId('help-scenarios').click();
-    await expect(page.getByTestId('scenario-visit')).toBeVisible();
+    await page.getByTestId('demo-guide-button').click();
+    await expect(page.getByTestId('tutorial-visit')).toBeVisible();
+    await page.getByTestId('tutorial-steps-visit').click();
+    await expect(page.getByTestId('tutorial-step-visit-0')).toBeVisible();
     await settle(page);
-    await expectLayoutSound(page, 'scenarios-panel', KNOWN, test.info());
-    await page.getByTestId('scenarios-close').click();
-    await page.getByTestId('scenarios-button').click();
-    await page.getByTestId('help-events').click();
-    await expect(page.getByTestId('events-list')).toBeVisible();
+    await expectLayoutSound(page, 'guide-panel', KNOWN, test.info());
+    await page.getByTestId('guide-close').click();
+  });
+
+  for (const tutorial of ['schedule', 'settings', 'ai-control'])
+    test(`every step of the ${tutorial} walkthrough`, async ({ page }) => {
+      await startDemo(page);
+      await page.getByTestId('demo-guide-button').click();
+      await page.getByTestId(`tutorial-start-${tutorial}`).click();
+      await everyTourStep(page, `guide-${tutorial}`);
+    });
+
+  test('a walkthrough that crosses roles: the task card, folded and open', async ({ page }) => {
+    await startDemo(page);
+    await page.getByTestId('demo-guide-button').click();
+    await page.getByTestId('tutorial-start-messages').click();
+    await expect(page).toHaveURL(/\/portal\/demo-\d+\/messages/);
+    await expect(page.getByTestId('tour-card')).toHaveAttribute('data-kind', 'do');
     await settle(page);
-    await expectLayoutSound(page, 'events-panel', KNOWN, test.info());
-    await page.getByTestId('events-close').click();
+    await expectLayoutSound(page, 'guide-task-card', KNOWN, test.info());
+    if (!(await page.getByTestId('tour-next').isVisible())) await page.getByTestId('tour-fold').click();
+    await expect(page.getByTestId('tour-next')).toBeVisible();
+    await expectLayoutSound(page, 'guide-task-card-open', KNOWN, test.info());
+    await page.getByTestId('tour-skip').click();
+  });
+
+  test('the AI mark and its explanation, the AI switches and the look of the app', async ({ page }) => {
+    await startDemo(page);
+    await page.getByTestId('ai-badge').first().click();
+    await expect(page.getByTestId('ai-badge-tip')).toBeVisible();
+    await settle(page);
+    await expectLayoutSound(page, 'ai-badge-tip', KNOWN, test.info());
+    await page.getByTestId('ai-badge-settings').click();
+    await expect(page.getByTestId('ai-settings-section')).toBeVisible();
+    await page.getByTestId('theme-section').scrollIntoViewIfNeeded();
+    await page.getByTestId('theme-mode-dark').click();
+    await page.getByTestId('theme-accent-violet').click();
+    await settle(page);
+    await expectLayoutSound(page, 'settings-dark-violet', KNOWN, test.info());
+  });
+
+  test('analytics for a custom range, with the calendar open', async ({ page }) => {
+    await startDemo(page);
+    await switchTo(page, 'admin');
+    await page.goto('/admin/analytics?period=custom&from=2026-01-01&to=2026-01-31');
+    await expect(page.getByTestId('analytics-dates')).toBeVisible();
+    await expect(page.getByTestId('analytics-kpis')).toBeVisible();
+    await settle(page);
+    await expectLayoutSound(page, 'analytics-custom', KNOWN, test.info());
+    await page.getByTestId('analytics-dates').getByRole('button').first().click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await settle(page);
+    await expectLayoutSound(page, 'analytics-calendar', KNOWN, test.info());
+    await page.keyboard.press('Escape');
   });
 
   test('the assistant chat list drawer, its row menu and the delete dialog', async ({ page }) => {
