@@ -27,14 +27,7 @@ test.describe('owner assistant', () => {
     await page.getByTestId('book-suggested-button').click();
     await expect(page).toHaveURL(/\/portal\/[^/]+\/appointments\/new\?petId=.*&duration=30/);
     await expect(page.getByTestId('staff-picker')).toBeVisible();
-    await page.getByTestId('booking-step-pet').click();
-    await expect(page.locator('[data-testid="pet-option"][aria-checked="true"]')).toHaveAttribute(
-      'data-pet-id',
-      pet('max').id,
-    );
-    await page.getByTestId('booking-next-button').click();
     await page.getByTestId('staff-item').first().click();
-    await page.getByTestId('booking-next-button').click();
     await expect(page.getByTestId('duration-select')).toHaveValue('30');
   });
 

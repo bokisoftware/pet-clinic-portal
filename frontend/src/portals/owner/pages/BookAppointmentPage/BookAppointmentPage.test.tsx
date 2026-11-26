@@ -81,40 +81,30 @@ describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
     vi.useRealTimers();
   });
 
-  it('walks pet, vet, slot and reason, then books with the chosen values', async () => {
+  it('picks pet, vet, slot and reason on one page, then books with the chosen values', async () => {
     const { user } = renderBooking();
     const picker = await screen.findByTestId('pet-picker');
     const options = within(picker).getAllByTestId('pet-option');
     expect(options[0]).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByTestId('booking-step-review')).toBeDisabled();
+    expect(screen.getByTestId('book-button')).toBeDisabled();
     await user.click(options[1]!);
     expect(options[1]).toHaveAttribute('aria-checked', 'true');
-    await user.click(screen.getByTestId('booking-next-button'));
 
-    expect(screen.getByTestId('booking-next-button')).toBeDisabled();
+    expect(screen.queryByTestId('slot-picker')).not.toBeInTheDocument();
     const vets = screen.getAllByTestId('staff-item');
     expect(vets[0]).toHaveTextContent('AJ');
     expect(vets[0]).toHaveTextContent('Surgery, dentistry');
     await user.click(vets[1]!);
-    await user.click(screen.getByTestId('booking-next-button'));
 
     const slots = await screen.findAllByTestId('slot-item');
     expect(availabilityQueries[0]).toContain(`vetUserId=${vetBen.id}`);
     expect(availabilityQueries[0]).toContain('date=2026-06-15');
     expect(availabilityQueries[0]).toContain('durationMinutes=30');
-    expect(screen.getByTestId('booking-next-button')).toBeDisabled();
     await user.click(slots[1]!);
     expect(slots[1]).toHaveAttribute('aria-checked', 'true');
-    await user.click(screen.getByTestId('booking-next-button'));
+    expect(screen.getByTestId('book-button')).toBeDisabled();
 
     await user.type(screen.getByTestId('reason-input'), '  Sneezing a lot  ');
-    await user.click(screen.getByTestId('booking-next-button'));
-
-    const review = screen.getByTestId('booking-review');
-    expect(review).toHaveTextContent('Pepper');
-    expect(review).toHaveTextContent(vetBen.displayName);
-    expect(review).toHaveTextContent('30 min');
-    expect(review).toHaveTextContent('Sneezing a lot');
     await user.click(screen.getByTestId('book-button'));
 
     await waitFor(() =>
@@ -131,20 +121,17 @@ describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
     ]);
   });
 
-  it('starts at the vet step with pet, reason and length taken from the link', async () => {
+  it('takes pet, reason and length from the link', async () => {
     const { user } = renderBooking(`?petId=${toShortId(maxPet.id)}&reason=Rabies%20vaccination&duration=60`);
     await user.click((await screen.findAllByTestId('staff-item'))[0]!);
-    await user.click(screen.getByTestId('booking-next-button'));
-    expect(screen.getByTestId('duration-select')).toHaveValue('60');
+    expect(await screen.findByTestId('duration-select')).toHaveValue('60');
     await user.click(screen.getByTestId('next-day-button'));
     expect(screen.getByTestId('date-input')).toHaveValue('06/16/2026');
     await user.click(screen.getByTestId('previous-day-button'));
     expect(screen.getByTestId('previous-day-button')).toBeDisabled();
     await user.selectOptions(screen.getByTestId('duration-select'), '15');
     await user.click((await screen.findAllByTestId('slot-item'))[2]!);
-    await user.click(screen.getByTestId('booking-next-button'));
     expect(screen.getByTestId('reason-input')).toHaveValue('Rabies vaccination');
-    await user.click(screen.getByTestId('booking-next-button'));
     await user.click(screen.getByTestId('book-button'));
     await waitFor(() => expect(posted).toHaveLength(1));
     expect(posted[0]).toMatchObject({
@@ -156,28 +143,20 @@ describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
     expect(availabilityQueries.some((query) => query.includes('date=2026-06-16'))).toBe(true);
   });
 
-  it('jumps back to a step from the review and clears the slot when the vet changes', async () => {
+  it('clears the slot when the vet changes', async () => {
     const { user } = renderBooking(`?petId=${toShortId(maxPet.id)}&reason=Check`);
     await user.click((await screen.findAllByTestId('staff-item'))[0]!);
-    await user.click(screen.getByTestId('booking-next-button'));
     await user.click((await screen.findAllByTestId('slot-item'))[0]!);
-    await user.click(screen.getByTestId('booking-step-review'));
-    await user.click(
-      within(screen.getByTestId('booking-review')).getAllByRole('button', { name: 'Change' })[1]!,
-    );
+    expect(screen.getByTestId('book-button')).toBeEnabled();
     await user.click(screen.getAllByTestId('staff-item')[1]!);
-    expect(screen.getByTestId('booking-step-review')).toBeDisabled();
-    await user.click(screen.getByTestId('booking-back-button'));
-    expect(screen.getByTestId('pet-picker')).toBeInTheDocument();
+    expect(screen.getByTestId('book-button')).toBeDisabled();
   });
 
   it('shows the server message when the slot is taken and asks for a new time', async () => {
     server.use(handleCreateAppointment(() => problem(409, 'That time was just booked')));
     const { user } = renderBooking(`?petId=${toShortId(maxPet.id)}&reason=Check`);
     await user.click((await screen.findAllByTestId('staff-item'))[0]!);
-    await user.click(screen.getByTestId('booking-next-button'));
     await user.click((await screen.findAllByTestId('slot-item'))[0]!);
-    await user.click(screen.getByTestId('booking-step-review'));
     await user.click(screen.getByTestId('book-button'));
     expect(await screen.findByTestId('booking-error')).toHaveTextContent('That time was just booked');
     expect(screen.getByTestId('book-button')).toBeDisabled();
@@ -202,7 +181,6 @@ describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
     );
     const { user } = renderBooking(`?petId=${toShortId(maxPet.id)}`);
     await user.click((await screen.findAllByTestId('staff-item'))[1]!);
-    await user.click(screen.getByTestId('booking-next-button'));
     expect(await screen.findByText('Free times could not be loaded.')).toBeInTheDocument();
     await user.click(screen.getByTestId('retry-button'));
     expect(await screen.findByTestId('slot-picker-empty')).toBeInTheDocument();

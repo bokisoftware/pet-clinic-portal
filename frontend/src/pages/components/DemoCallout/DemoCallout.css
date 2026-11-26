@@ -4,6 +4,10 @@
   border: 0;
   background: transparent;
 
+  .note {
+    color: var(--mui-palette-text-secondary);
+  }
+
   .row {
     display: flex;
     align-items: center;

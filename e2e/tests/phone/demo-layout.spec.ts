@@ -56,16 +56,16 @@ test.describe('phone: the demo sandbox fits the screen', () => {
     await expect(page.getByTestId('shell-footer')).toHaveCount(0);
   });
 
-  test('the booking wizard keeps its actions at the bottom of the screen', async ({ page }) => {
+  test('the booking page keeps its actions at the bottom of the screen', async ({ page }) => {
     await startDemo(page);
     await switchTo(page, 'owner');
     await page.goto(`/portal/${sandboxSlug(page)}/appointments/new`);
     await expect(page.getByTestId('book-appointment-page')).toBeVisible();
-    const next = await page.getByTestId('booking-next-button').boundingBox();
+    const next = await page.getByTestId('book-button').boundingBox();
     const viewport = page.viewportSize();
     expect(next).not.toBeNull();
     expect((next?.y ?? 0) + (next?.height ?? 0)).toBeGreaterThan((viewport?.height ?? 0) - 90);
-    await expectInViewport(page, 'booking-next-button');
+    await expectInViewport(page, 'book-button');
   });
 
   test('billing shows bars inside the chart and invoices as cards', async ({ page }) => {
@@ -192,8 +192,8 @@ test.describe('phone: the demo sandbox fits the screen', () => {
     await expect(card).toHaveCount(0);
   });
 
-  test('how the demo works is one page reached from the login and the help menu', async ({ page }) => {
-    await page.goto('/');
+  test('how the demo works is one page reached from the demo page and the guide', async ({ page }) => {
+    await page.goto('/demo');
     await page.getByTestId('how-demo-works-link').click();
     await expect(page.getByTestId('how-demo-works-page')).toBeVisible();
     await expectNoHorizontalOverflow(page);

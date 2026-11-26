@@ -11,16 +11,12 @@ function mondayTwoWeeksOut(): string {
 
 async function chooseVetAndDay(page: Page, vetKey: string): Promise<void> {
   await page.locator(`[data-testid="staff-item"][data-vet-id="${user(vetKey).id}"]`).click();
-  await page.getByTestId('booking-next-button').click();
   const [year, month, day] = mondayTwoWeeksOut().split('-');
   await page.getByTestId('date-input').fill(`${month}/${day}/${year}`);
 }
 
 async function finishBooking(page: Page, reason: string): Promise<void> {
-  await page.getByTestId('booking-next-button').click();
   await page.getByTestId('reason-input').fill(reason);
-  await page.getByTestId('booking-next-button').click();
-  await expect(page.getByTestId('booking-review')).toContainText(reason);
   await page.getByTestId('book-button').click();
   await expect(page).toHaveURL(/\/portal\/[^/]+\/appointments$/);
 }
@@ -40,7 +36,6 @@ test.describe('owner booking', () => {
       'data-pet-id',
       pet('biscuit').id,
     );
-    await page.getByTestId('booking-next-button').click();
     await chooseVetAndDay(page, 'williamClark');
     await page.getByTestId('duration-select').selectOption('30');
     const slots = page.getByTestId('slot-item');
@@ -70,7 +65,6 @@ test.describe('owner booking', () => {
   test('a booked slot disappears from availability for that vet', async ({ page }) => {
     await loginViaUi(page, 'miaWalker');
     await page.goto(`/portal/${clinic('northPaws').slug}/appointments/new`);
-    await page.getByTestId('booking-next-button').click();
     await chooseVetAndDay(page, 'annJames');
     const slot = page.getByTestId('slot-item').nth(2);
     await expect(slot).toBeVisible();
@@ -80,7 +74,6 @@ test.describe('owner booking', () => {
     await finishBooking(page, 'Ear re-check');
 
     await page.getByTestId('new-appointment-button').click();
-    await page.getByTestId('booking-next-button').click();
     await chooseVetAndDay(page, 'annJames');
     await expect(page.getByTestId('slot-item').first()).toBeVisible();
     await expect(page.locator(`[data-testid="slot-item"][data-starts-at="${startsAt}"]`)).toHaveCount(0);

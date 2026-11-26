@@ -1,16 +1,17 @@
 .booking-wizard {
   gap: 16px;
 
-  .stepper {
-    padding: 4px 0 8px;
-  }
-
-  .step {
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
     padding: 20px;
   }
 
-  .error {
-    margin-top: 16px;
+  .part {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
 
   .footer {
@@ -21,20 +22,7 @@
   @media (width <= 719px) {
     flex: 1 1 auto;
 
-    .stepper .inactive .MuiStepLabel-labelContainer {
-      display: none;
-    }
-
-    .stepper .MuiStepButton-root {
-      margin: 0;
-      padding: 8px 4px;
-    }
-
-    .stepper .MuiStepConnector-root {
-      min-width: 8px;
-    }
-
-    .step {
+    .form {
       padding: 16px;
     }
 
