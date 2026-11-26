@@ -100,6 +100,28 @@ test.describe('layout: overlays', () => {
     await page.getByTestId('tour-skip').click();
   });
 
+  test('the side menu collapsed to icons, and a weak password under its field', async ({ page }) => {
+    await page.goto('/signup');
+    await page.getByTestId('signup-password-input').fill('aaaaaaaaaa');
+    await expect(page.getByTestId('signup-password-input-strength')).toHaveAttribute('data-score', '0');
+    await page.getByTestId('signup-button').click();
+    await expect(page.getByText(/Too easy to guess/)).toBeVisible();
+    await settle(page);
+    await expectLayoutSound(page, 'signup-weak-password', KNOWN, test.info());
+    await startDemo(page);
+    const collapse = page.getByTestId('nav-collapse-button');
+    if (await collapse.isVisible()) {
+      await collapse.click();
+      await expect(page.locator('.app-shell.rail')).toBeVisible();
+      await settle(page);
+      await expectLayoutSound(page, 'nav-rail', KNOWN, test.info());
+      await page.reload();
+      await expect(page.locator('.app-shell.rail')).toBeVisible();
+      await collapse.click();
+      await expect(page.locator('.app-shell.rail')).toHaveCount(0);
+    }
+  });
+
   test('the AI mark and its explanation, the AI switches and the look of the app', async ({ page }) => {
     await startDemo(page);
     await page.getByTestId('ai-badge').first().click();
@@ -108,7 +130,8 @@ test.describe('layout: overlays', () => {
     await expectLayoutSound(page, 'ai-badge-tip', KNOWN, test.info());
     await page.getByTestId('ai-badge-settings').click();
     await expect(page.getByTestId('ai-settings-section')).toBeVisible();
-    await page.getByTestId('theme-section').scrollIntoViewIfNeeded();
+    await page.getByTestId('settings-tab-appearance').click();
+    await expect(page.getByTestId('theme-section')).toBeVisible();
     await page.getByTestId('theme-mode-dark').click();
     await page.getByTestId('theme-accent-violet').click();
     await settle(page);

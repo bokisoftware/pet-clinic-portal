@@ -156,7 +156,15 @@ What follows from it:
 
 - A backend change that the web app does not follow fails `make check` (stale contract, then the
   typecheck) before it can be pushed.
-- Field limits and messages in forms are the api's; a form shows "Required" and "At least 8
+- Field limits and messages in forms are the api's; a form shows "Required" and "At least 10
   characters" rather than field-specific copy.
+- A field that sets a password is `components/ui/PasswordField`: show and hide, a strength bar and
+  the reason a password is weak, from zxcvbn (`@zxcvbn-ts`, loaded when the field is first used).
+  `lib/strongPassword.ts` wraps the form's resolver with the same rule the api enforces
+  (`services/portal/src/common/auth/password-policy.ts`), so the form and the api agree.
+- Settings pages are tabs (`components/ui/SettingsTabs`) with the tab in the address
+  (`?tab=appearance`), so the guide and the AI mark link straight to a tab.
+- Images fetched with a token are shown through `lib/useObjectUrl.ts`, which keeps one URL per
+  image for every component showing it and frees it after the last one is gone.
 - The billing and campaigns documents carry no field limits for some bodies (the price list), so
   those forms keep their own rules.

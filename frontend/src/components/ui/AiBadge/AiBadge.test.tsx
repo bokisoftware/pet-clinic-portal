@@ -28,7 +28,7 @@ describe('AiBadge', () => {
     const tip = await screen.findByTestId('ai-badge-tip');
     expect(tip).toHaveTextContent('Reply drafts is an AI feature.');
     expect(screen.getByTestId('ai-badge-learn')).toHaveAttribute('href', '/demo/ai');
-    expect(screen.getByTestId('ai-badge-settings')).toHaveAttribute('href', '/clinic/settings#ai');
+    expect(screen.getByTestId('ai-badge-settings')).toHaveAttribute('href', '/clinic/settings?tab=ai');
   });
 
   it('points a pet owner at their account and disappears when the feature is off', async () => {
@@ -55,7 +55,7 @@ describe('AiBadge', () => {
     await userEvent.click(screen.getByTestId('ai-badge'));
     expect(await screen.findByTestId('ai-badge-settings')).toHaveAttribute(
       'href',
-      '/portal/north-paws/account#ai',
+      '/portal/north-paws/account?tab=ai',
     );
   });
 });

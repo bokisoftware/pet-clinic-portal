@@ -8,6 +8,7 @@ test.describe('settings save bar', () => {
     await expect(page.getByTestId('clinic-settings-page')).toBeVisible();
     await expect(page.getByTestId('save-bar')).toHaveCount(0);
     await expect(page.getByTestId('clinic-name-input')).toBeDisabled();
+    await page.getByTestId('settings-tab-account').click();
 
     const name = page.getByTestId('profile-name-input');
     const original = await name.inputValue();
@@ -29,6 +30,7 @@ test.describe('settings save bar', () => {
     await page.getByTestId('nav-patients').click();
     await expect(page.getByTestId('patients-page')).toBeVisible();
     await page.getByTestId('nav-settings').click();
+    await page.getByTestId('settings-tab-account').click();
     await expect(page.getByTestId('profile-name-input')).toHaveValue(`${original} Jr`);
     await page.getByTestId('profile-name-input').fill(original);
     await page.getByTestId('save-bar-save').click();

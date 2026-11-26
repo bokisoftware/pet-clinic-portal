@@ -26,6 +26,8 @@ export const OWNER: PortalPage[] = [
   { key: 'owner/messages', path: 'messages', ready: 'owner-shell' },
   { key: 'owner/assistant', path: 'assistant', ready: 'owner-shell' },
   { key: 'owner/account', path: 'account', ready: 'owner-shell' },
+  { key: 'owner/account-appearance', path: 'account?tab=appearance', ready: 'theme-section' },
+  { key: 'owner/account-ai', path: 'account?tab=ai', ready: 'ai-settings-section' },
 ];
 
 export const VET: PortalPage[] = [
@@ -36,6 +38,11 @@ export const VET: PortalPage[] = [
   { key: 'vet/inbox', path: '/clinic/inbox', ready: 'vet-shell' },
   { key: 'vet/billing', path: '/clinic/billing', ready: 'billing-page' },
   { key: 'vet/settings', path: '/clinic/settings', ready: 'vet-shell' },
+  { key: 'vet/settings-team', path: '/clinic/settings?tab=team', ready: 'vet-shell' },
+  { key: 'vet/settings-documents', path: '/clinic/settings?tab=documents', ready: 'vet-shell' },
+  { key: 'vet/settings-ai', path: '/clinic/settings?tab=ai', ready: 'ai-settings-section' },
+  { key: 'vet/settings-appearance', path: '/clinic/settings?tab=appearance', ready: 'theme-section' },
+  { key: 'vet/settings-account', path: '/clinic/settings?tab=account', ready: 'vet-shell' },
 ];
 
 export const ADMIN: PortalPage[] = [
@@ -45,7 +52,8 @@ export const ADMIN: PortalPage[] = [
   { key: 'admin/knowledge', path: '/admin/knowledge', ready: 'admin-shell' },
   { key: 'admin/analytics', path: '/admin/analytics', ready: 'analytics-kpis' },
   { key: 'admin/administrators', path: '/admin/administrators', ready: 'admin-shell' },
-  { key: 'admin/settings', path: '/admin/settings', ready: 'ai-settings-section' },
+  { key: 'admin/settings', path: '/admin/settings', ready: 'theme-section' },
+  { key: 'admin/settings-ai', path: '/admin/settings?tab=ai', ready: 'ai-settings-section' },
   { key: 'admin/campaigns', path: '/admin/campaigns', ready: 'campaign-row' },
   { key: 'admin/campaign-new', path: '/admin/campaigns/new', ready: 'campaign-clinic-select' },
   {

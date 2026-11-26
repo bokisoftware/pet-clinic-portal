@@ -210,7 +210,13 @@ one per sandbox, with opens, clicks and reads) and `make seed-documents` (lab re
 reports and vaccination certificates for the fixed accounts' pets, rendered from their visits).
 `make seed-report` prints what each clinic, vet and fixed account then holds.
 Every seeded password is `Passw0rd!`; sandbox users get a random password at every seed, so a
-sandbox is reached only through Open the demo.
+sandbox is reached only through Open the demo. A password someone sets (sign-up, registration, an
+invite, a password change, a new staff member) must be at least 10 characters and score 3 of 4 on
+zxcvbn, checked with the person's name and email as known words; the api refuses anything weaker
+and the form shows the strength and the reason while typing.
+Every pet has a photo (`services/portal/src/db/seed/assets/pets`, by breed, sources in its
+`CREDITS.md`), bookings run three months ahead, and every pet with a lab, imaging or vaccination
+record has documents, with an X-ray picture next to each imaging report.
 
 | Role | Log in at | Email |
 |---|---|---|
@@ -478,9 +484,9 @@ holds every email the app sent: before setting `BIND_ADDR` to anything but 127.0
   labs, imaging, procedures, allergies, ...), "Refine notes" for quick notes (prose or SOAP),
   medication search over UK-authorised veterinary medicines, files with X-ray (DICOM) previews,
   visit report PDFs, and records import from PDF; billing with revenue per month for any date
-  range; settings as always-editable sections with a save bar (clinic, hours, team and managers,
-  prices, letterhead and PDF templates, profile, AI features, date and time, the look of the app,
-  password, the guide).
+  range; settings in tabs with a save bar (Clinic, Team, Prices and documents, AI features,
+  Appearance with the theme and accent colour, Your account, Guide); a Today page with the day's
+  counts, the day's visits and the next requests to confirm; a side menu that collapses to icons.
 - **Admins:** an overview with a weekly AI briefing per clinic; clinics with the briefing, revenue,
   demand forecast, no-show rates, lapsed clients, team, patients and settings; the knowledge base
   editor with AI drafts; analytics for the last 30 days, 90 days, 12 months or any two dates, with

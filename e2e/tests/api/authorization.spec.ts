@@ -18,7 +18,11 @@ const CLINIC_BODY = {
   timezone: 'UTC',
   openingHours: { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null },
 };
-const STAFF_BODY = { email: 'matrix.vet@example.com', password: 'tall-otter-sails-42', displayName: 'Dr Matrix' };
+const STAFF_BODY = {
+  email: 'matrix.vet@example.com',
+  password: 'tall-otter-sails-42',
+  displayName: 'Dr Matrix',
+};
 
 test.describe('api: authorization matrix', () => {
   test('role gating per route', async ({ request }) => {
