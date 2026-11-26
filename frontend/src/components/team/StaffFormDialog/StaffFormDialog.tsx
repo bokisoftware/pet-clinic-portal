@@ -1,3 +1,5 @@
+import { PasswordField } from '../../../components/ui/PasswordField';
+import { strongPassword } from '../../../lib/strongPassword';
 import './StaffFormDialog.css';
 import { Controller, useForm } from 'react-hook-form';
 import TextField from '@mui/material/TextField';
@@ -29,7 +31,10 @@ export function StaffFormDialog({ open, clinicId, staff, onClose }: Props) {
     },
     resolver: staff
       ? bodyResolver(zUpdateStaffMemberBody, toUpdateStaffInput)
-      : bodyResolver(zCreateStaffMemberBody, toCreateStaffInput),
+      : strongPassword(bodyResolver(zCreateStaffMemberBody, toCreateStaffInput), 'password', (values) => [
+          values.email,
+          values.displayName,
+        ]),
   });
   const rootError = form.formState.errors.root?.message;
 
@@ -87,20 +92,12 @@ export function StaffFormDialog({ open, clinicId, staff, onClose }: Props) {
               />
             )}
           />
-          <Controller
-            name="password"
+          <PasswordField
             control={form.control}
-            render={({ field, fieldState }) => (
-              <TextField
-                {...field}
-                type="password"
-                label="Password"
-                fullWidth
-                error={fieldState.invalid}
-                helperText={fieldState.error?.message}
-                slotProps={{ htmlInput: { 'data-testid': 'staff-password-input' } }}
-              />
-            )}
+            name="password"
+            label="Password"
+            testId="staff-password-input"
+            autoComplete="new-password"
           />
         </>
       )}

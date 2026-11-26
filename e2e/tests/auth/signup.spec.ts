@@ -12,8 +12,8 @@ test.describe('public sign-up', () => {
     await page.getByTestId('signup-email-input').fill(`iva.${stamp}@test.com`);
     await page.getByTestId('signup-password-input').fill('short');
     await page.getByTestId('signup-button').click();
-    await expect(page.getByText('At least 8 characters')).toBeVisible();
-    await page.getByTestId('signup-password-input').fill('Passw0rd!');
+    await expect(page.getByText('At least 10 characters')).toBeVisible();
+    await page.getByTestId('signup-password-input').fill('tall-otter-sails-42');
     await page.getByTestId('signup-button').click();
 
     await expect(page).toHaveURL('/clinic/today');
@@ -31,7 +31,7 @@ test.describe('public sign-up', () => {
     await page.getByTestId('signup-address-input').fill('1 Road');
     await page.getByTestId('signup-displayName-input').fill('Dr. Copy');
     await page.getByTestId('signup-email-input').fill('ann.james@test.com');
-    await page.getByTestId('signup-password-input').fill('Passw0rd!');
+    await page.getByTestId('signup-password-input').fill('tall-otter-sails-42');
     await page.getByTestId('signup-button').click();
     await expect(page.getByText('Already in use')).toBeVisible();
     await expect(page).toHaveURL('/signup');

@@ -53,7 +53,7 @@ test.describe('clinic desk', () => {
     const client = await browser.newContext();
     const portal = await client.newPage();
     await portal.goto(new URL(link).pathname + new URL(link).search);
-    await portal.getByTestId('password-input').fill('Passw0rd!');
+    await portal.getByTestId('password-input').fill('tall-otter-sails-42');
     await portal.getByTestId('activate-button').click();
     await expect(portal).toHaveURL(`/portal/${clinic('northPaws').slug}/home`);
     await expect(portal.getByText(petName).first()).toBeVisible();

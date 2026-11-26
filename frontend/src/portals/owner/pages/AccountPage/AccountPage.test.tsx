@@ -123,23 +123,25 @@ describe('owner AccountPage', { timeout: 20_000 }, () => {
   it('checks the new password locally before sending it', async () => {
     const { user } = renderAccount();
     expect(await screen.findByTestId('change-password-button')).toBeDisabled();
-    await user.type(screen.getByTestId('current-password-input'), 'Passw0rd!');
+    await user.type(screen.getByTestId('current-password-input'), 'tall-otter-sails-42');
     await user.type(screen.getByTestId('new-password-input'), 'short');
     await user.type(screen.getByTestId('confirm-password-input'), 'other');
     await user.click(screen.getByTestId('change-password-button'));
-    expect(screen.getByText('At least 8 characters')).toBeInTheDocument();
+    expect(screen.getByText('At least 10 characters')).toBeInTheDocument();
     expect(screen.getByText('Does not match')).toBeInTheDocument();
     expect(passwords).toEqual([]);
   });
 
   it('changes the password and clears the fields', async () => {
     const { user } = renderAccount();
-    await user.type(await screen.findByTestId('current-password-input'), 'Passw0rd!');
-    await user.type(screen.getByTestId('new-password-input'), 'N3wPassw0rd!');
-    await user.type(screen.getByTestId('confirm-password-input'), 'N3wPassw0rd!');
+    await user.type(await screen.findByTestId('current-password-input'), 'tall-otter-sails-42');
+    await user.type(screen.getByTestId('new-password-input'), 'quiet-harbor-lamp-73');
+    await user.type(screen.getByTestId('confirm-password-input'), 'quiet-harbor-lamp-73');
     await user.click(screen.getByTestId('change-password-button'));
     expect(await screen.findByTestId('password-result')).toHaveTextContent('Password changed');
-    expect(passwords).toEqual([{ currentPassword: 'Passw0rd!', newPassword: 'N3wPassw0rd!' }]);
+    expect(passwords).toEqual([
+      { currentPassword: 'tall-otter-sails-42', newPassword: 'quiet-harbor-lamp-73' },
+    ]);
     expect(screen.getByTestId('current-password-input')).toHaveValue('');
   });
 
@@ -155,8 +157,8 @@ describe('owner AccountPage', { timeout: 20_000 }, () => {
     );
     const { user } = renderAccount();
     await user.type(await screen.findByTestId('current-password-input'), 'nope');
-    await user.type(screen.getByTestId('new-password-input'), 'N3wPassw0rd!');
-    await user.type(screen.getByTestId('confirm-password-input'), 'N3wPassw0rd!');
+    await user.type(screen.getByTestId('new-password-input'), 'quiet-harbor-lamp-73');
+    await user.type(screen.getByTestId('confirm-password-input'), 'quiet-harbor-lamp-73');
     await user.click(screen.getByTestId('change-password-button'));
     expect(await screen.findByText('Current password is wrong')).toBeInTheDocument();
     await user.click(screen.getByTestId('change-password-button'));

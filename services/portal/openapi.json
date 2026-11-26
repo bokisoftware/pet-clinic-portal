@@ -26,8 +26,9 @@
             "type": "string"
           },
           "password": {
-            "minLength": 8,
+            "minLength": 10,
             "maxLength": 128,
+            "description": "At least 10 characters and not easy to guess: no common words, names, repeats or sequences",
             "type": "string"
           }
         }
@@ -1291,8 +1292,9 @@
             "type": "string"
           },
           "newPassword": {
-            "minLength": 8,
+            "minLength": 10,
             "maxLength": 128,
+            "description": "At least 10 characters and not easy to guess: no common words, names, repeats or sequences",
             "type": "string"
           }
         }
@@ -1927,7 +1929,7 @@
             "type": "string"
           },
           "password": {
-            "minLength": 8,
+            "minLength": 10,
             "maxLength": 128,
             "type": "string"
           },
@@ -4269,8 +4271,9 @@
             "type": "string"
           },
           "password": {
-            "minLength": 8,
+            "minLength": 10,
             "maxLength": 128,
+            "description": "At least 10 characters and not easy to guess: no common words, names, repeats or sequences",
             "type": "string"
           },
           "displayName": {
@@ -4393,8 +4396,9 @@
             "type": "string"
           },
           "password": {
-            "minLength": 8,
+            "minLength": 10,
             "maxLength": 128,
+            "description": "At least 10 characters and not easy to guess: no common words, names, repeats or sequences",
             "type": "string"
           }
         }

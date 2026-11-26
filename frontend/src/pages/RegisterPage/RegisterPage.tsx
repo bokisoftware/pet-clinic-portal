@@ -1,3 +1,5 @@
+import { PasswordField } from '../../components/ui/PasswordField';
+import { strongPassword } from '../../lib/strongPassword';
 import './RegisterPage.css';
 import { QueryView } from '../../components/ui/QueryView';
 import Typography from '@mui/material/Typography';
@@ -5,7 +7,7 @@ import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
 import Alert from '@mui/material/Alert';
 import Link from '@mui/material/Link';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router';
 import { isFormPath } from '../../lib/formPaths';
 import { errorMessage, fieldErrorsOf } from '../../api/problems';
@@ -31,9 +33,14 @@ export function RegisterPage() {
   const navigate = useNavigate();
   const form = useForm<Values>({
     defaultValues: { email: '', password: '', displayName: '', phone: '' },
-    resolver: bodyResolver(zRegisterOwnerBody, (values) => ({ clinicSlug, ...values })),
+    resolver: strongPassword(
+      bodyResolver(zRegisterOwnerBody, (values) => ({ clinicSlug, ...values })),
+      'password',
+      (values) => [values.email, values.displayName],
+    ),
   });
   const rootError = form.formState.errors.root?.message;
+  const related = useWatch({ control: form.control, name: ['email', 'displayName'] });
 
   async function submit(values: Values) {
     try {
@@ -85,6 +92,14 @@ export function RegisterPage() {
                   )}
                 />
               ))}
+              <PasswordField
+                control={form.control}
+                name="password"
+                label="Password"
+                testId="password-input"
+                autoComplete="new-password"
+                related={related}
+              />
               {rootError && (
                 <Alert severity="error" data-testid="register-error">
                   {rootError}

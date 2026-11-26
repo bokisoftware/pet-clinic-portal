@@ -1,3 +1,5 @@
+import { PasswordField } from '../../../components/ui/PasswordField';
+import { strongPassword } from '../../../lib/strongPassword';
 import './PasswordSection.css';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
@@ -18,7 +20,10 @@ export function PasswordSection() {
     ...changePasswordMutation(),
     onSuccess: (session) => setSession(session.accessToken, session.user),
   });
-  const form = useForm<Values>({ defaultValues: EMPTY, resolver: bodyResolver(PASSWORD_FORM) });
+  const form = useForm<Values>({
+    defaultValues: EMPTY,
+    resolver: strongPassword(bodyResolver(PASSWORD_FORM), 'newPassword'),
+  });
   const [currentPassword, newPassword, repeat] = useWatch({
     control: form.control,
     name: ['currentPassword', 'newPassword', 'repeat'],
@@ -49,20 +54,12 @@ export function PasswordSection() {
             />
           )}
         />
-        <Controller
-          name="newPassword"
+        <PasswordField
           control={form.control}
-          render={({ field, fieldState }) => (
-            <TextField
-              {...field}
-              type="password"
-              label="New password"
-              slotProps={{ htmlInput: { 'data-testid': 'new-password-input' } }}
-              autoComplete="new-password"
-              error={fieldState.invalid}
-              helperText={fieldState.error?.message}
-            />
-          )}
+          name="newPassword"
+          label="New password"
+          testId="new-password-input"
+          autoComplete="new-password"
         />
         <Controller
           name="repeat"

@@ -1,5 +1,7 @@
+import { PasswordField } from '../../components/ui/PasswordField';
+import { strongPassword } from '../../lib/strongPassword';
 import './SignupPage.css';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Autocomplete from '@mui/material/Autocomplete';
 import Button from '@mui/material/Button';
@@ -33,8 +35,13 @@ export function SignupPage() {
       email: '',
       password: '',
     },
-    resolver: bodyResolver(zSignUpClinicBody, trimmed),
+    resolver: strongPassword(bodyResolver(zSignUpClinicBody, trimmed), 'password', (values) => [
+      values.clinicName,
+      values.email,
+      values.displayName,
+    ]),
   });
+  const related = useWatch({ control: form.control, name: ['clinicName', 'email', 'displayName'] });
 
   async function submit(values: SignUpClinicBody) {
     try {
@@ -99,13 +106,13 @@ export function SignupPage() {
           type="email"
           autoComplete="email"
         />
-        <FormTextField
+        <PasswordField
           control={form.control}
           name="password"
           label="Password"
           testId="signup-password-input"
-          type="password"
           autoComplete="new-password"
+          related={related}
         />
         {form.formState.errors.root && (
           <Alert severity="error" data-testid="signup-error">

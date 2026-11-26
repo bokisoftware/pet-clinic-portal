@@ -50,10 +50,14 @@ describe('owner login and register pages', { timeout: 20_000 }, () => {
     const { user } = renderAt('/portal/north-paws');
     expect(await screen.findByTestId('login-clinic-name')).toHaveTextContent('North Paws');
     await user.type(screen.getByTestId('email-input'), ownerUser.email);
-    await user.type(screen.getByTestId('password-input'), 'Passw0rd!');
+    await user.type(screen.getByTestId('password-input'), 'tall-otter-sails-42');
     await user.click(screen.getByTestId('login-button'));
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/portal/north-paws/home'));
-    expect(body).toEqual({ clinicSlug: 'north-paws', email: ownerUser.email, password: 'Passw0rd!' });
+    expect(body).toEqual({
+      clinicSlug: 'north-paws',
+      email: ownerUser.email,
+      password: 'tall-otter-sails-42',
+    });
   });
 
   it('tells the visitor when the clinic address does not exist', async () => {
@@ -88,7 +92,7 @@ describe('owner login and register pages', { timeout: 20_000 }, () => {
     await user.type(screen.getByTestId('display-name-input'), 'Mia Owner');
     await user.type(screen.getByTestId('email-input'), 'mia@example.com');
     await user.type(screen.getByTestId('phone-input'), '+381601234567');
-    await user.type(screen.getByTestId('password-input'), 'Passw0rd!');
+    await user.type(screen.getByTestId('password-input'), 'tall-otter-sails-42');
     await user.click(screen.getByTestId('register-button'));
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/portal/north-paws/home'));
     expect(body).toEqual({
@@ -96,7 +100,7 @@ describe('owner login and register pages', { timeout: 20_000 }, () => {
       displayName: 'Mia Owner',
       email: 'mia@example.com',
       phone: '+381601234567',
-      password: 'Passw0rd!',
+      password: 'tall-otter-sails-42',
     });
   });
 
@@ -120,7 +124,7 @@ describe('owner login and register pages', { timeout: 20_000 }, () => {
     await user.type(await screen.findByTestId('display-name-input'), 'Mia');
     await user.type(screen.getByTestId('email-input'), 'mia@example.com');
     await user.type(screen.getByTestId('phone-input'), '123');
-    await user.type(screen.getByTestId('password-input'), 'Passw0rd!');
+    await user.type(screen.getByTestId('password-input'), 'tall-otter-sails-42');
     await user.click(screen.getByTestId('register-button'));
     expect(await screen.findByText('Email already registered')).toBeInTheDocument();
     await user.click(screen.getByTestId('register-button'));

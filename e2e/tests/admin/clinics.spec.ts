@@ -4,7 +4,7 @@ import { loginViaUi } from '../../fixtures/auth.js';
 import { clinic, pet, user } from '../../fixtures/seed.js';
 
 const WEEKDAY = { open: '09:00', close: '17:00' };
-const PASSWORD = 'Passw0rd!';
+const PASSWORD = 'tall-otter-sails-42';
 
 type Staff = { displayName: string; isManager?: boolean; specialties?: string[] };
 type SeededClinic = { id: string; slug: string; staff: Record<string, string> };

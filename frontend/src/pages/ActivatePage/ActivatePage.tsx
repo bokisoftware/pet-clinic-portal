@@ -1,10 +1,11 @@
+import { PasswordField } from '../../components/ui/PasswordField';
+import { strongPassword } from '../../lib/strongPassword';
 import './ActivatePage.css';
 import { QueryView } from '../../components/ui/QueryView';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { errorMessage } from '../../api/problems';
 import { useQuery } from '@tanstack/react-query';
@@ -28,7 +29,10 @@ export function ActivatePage() {
   const navigate = useNavigate();
   const form = useForm<Values>({
     defaultValues: { password: '' },
-    resolver: bodyResolver(zActivateAccountBody, (values) => ({ token, password: values.password })),
+    resolver: strongPassword(
+      bodyResolver(zActivateAccountBody, (values) => ({ token, password: values.password })),
+      'password',
+    ),
   });
   const rootError = form.formState.errors.root?.message;
 
@@ -57,21 +61,12 @@ export function ActivatePage() {
             </Typography>
             {token ? (
               <form className="form" onSubmit={form.handleSubmit(submit)} noValidate>
-                <Controller
-                  name="password"
+                <PasswordField
                   control={form.control}
-                  render={({ field, fieldState }) => (
-                    <TextField
-                      {...field}
-                      label="Password (8+ characters)"
-                      type="password"
-                      autoComplete="new-password"
-                      fullWidth
-                      error={fieldState.invalid}
-                      helperText={fieldState.error?.message}
-                      slotProps={{ htmlInput: { 'data-testid': 'password-input' } }}
-                    />
-                  )}
+                  name="password"
+                  label="Password"
+                  testId="password-input"
+                  autoComplete="new-password"
                 />
                 {rootError && (
                   <Alert severity="error" data-testid="activate-error">

@@ -26,7 +26,7 @@ describe('SignupPage', { timeout: 20_000 }, () => {
   afterAll(() => server.close());
   beforeEach(() => clearSession());
 
-  it('requires every field and an 8 character password before posting', async () => {
+  it('requires every field and a 10 character password before posting', async () => {
     let calls = 0;
     server.use(
       handleSignUpClinic(() => {
@@ -38,7 +38,7 @@ describe('SignupPage', { timeout: 20_000 }, () => {
     await user.type(screen.getByTestId('signup-password-input'), 'short');
     await user.click(screen.getByTestId('signup-button'));
     expect(await screen.findAllByText('Required')).toHaveLength(4);
-    expect(screen.getByText('At least 8 characters')).toBeInTheDocument();
+    expect(screen.getByText('At least 10 characters')).toBeInTheDocument();
     expect(calls).toBe(0);
   });
 
@@ -55,7 +55,7 @@ describe('SignupPage', { timeout: 20_000 }, () => {
     await user.type(screen.getByTestId('signup-address-input'), ' Main 2 ');
     await user.type(screen.getByTestId('signup-displayName-input'), ' Dr Ann ');
     await user.type(screen.getByTestId('signup-email-input'), ' ann@test.com ');
-    await user.type(screen.getByTestId('signup-password-input'), 'Passw0rd!');
+    await user.type(screen.getByTestId('signup-password-input'), 'tall-otter-sails-42');
     await user.click(screen.getByTestId('signup-button'));
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/clinic/today'));
     expect(body).toEqual({
@@ -64,7 +64,7 @@ describe('SignupPage', { timeout: 20_000 }, () => {
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       displayName: 'Dr Ann',
       email: 'ann@test.com',
-      password: 'Passw0rd!',
+      password: 'tall-otter-sails-42',
     });
     expect(getAuthState().user?.email).toBe(managerUser.email);
   });
@@ -80,7 +80,7 @@ describe('SignupPage', { timeout: 20_000 }, () => {
     await user.type(screen.getByTestId('signup-address-input'), 'Main 2');
     await user.type(screen.getByTestId('signup-displayName-input'), 'Dr Ann');
     await user.type(screen.getByTestId('signup-email-input'), 'ann@test.com');
-    await user.type(screen.getByTestId('signup-password-input'), 'Passw0rd!');
+    await user.type(screen.getByTestId('signup-password-input'), 'tall-otter-sails-42');
     await user.click(screen.getByTestId('signup-button'));
     expect(await screen.findByText('This email is already registered')).toBeInTheDocument();
     expect(screen.queryByTestId('signup-error')).not.toBeInTheDocument();
@@ -94,7 +94,7 @@ describe('SignupPage', { timeout: 20_000 }, () => {
     await user.type(screen.getByTestId('signup-address-input'), 'Main 2');
     await user.type(screen.getByTestId('signup-displayName-input'), 'Dr Ann');
     await user.type(screen.getByTestId('signup-email-input'), 'ann@test.com');
-    await user.type(screen.getByTestId('signup-password-input'), 'Passw0rd!');
+    await user.type(screen.getByTestId('signup-password-input'), 'tall-otter-sails-42');
     await user.click(screen.getByTestId('signup-button'));
     expect(await screen.findByTestId('signup-error')).toHaveTextContent(
       'A clinic with this name already exists',

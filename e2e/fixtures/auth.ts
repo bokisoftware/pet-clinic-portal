@@ -1,7 +1,7 @@
 import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { credentials, homeUrl, loginUrl } from './seed.js';
 
-export const NEW_ACCOUNT_PASSWORD = 'Passw0rd!';
+export const NEW_ACCOUNT_PASSWORD = 'tall-otter-sails-42';
 
 const storageStates = new Map<string, Awaited<ReturnType<BrowserContext['storageState']>>>();
 

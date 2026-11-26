@@ -27,8 +27,8 @@ test.describe('owner account', () => {
     await expect(page.getByTestId('display-name-input')).toHaveValue('Renamed Owner');
 
     await page.getByTestId('current-password-input').fill('wrong-password');
-    await page.getByTestId('new-password-input').fill('N3wPassw0rd!');
-    await page.getByTestId('confirm-password-input').fill('N3wPassw0rd!');
+    await page.getByTestId('new-password-input').fill('quiet-harbor-lamp-73');
+    await page.getByTestId('confirm-password-input').fill('quiet-harbor-lamp-73');
     await page.getByTestId('change-password-button').click();
     await expect(page.getByTestId('section-password')).toContainText('Incorrect');
 
@@ -38,7 +38,7 @@ test.describe('owner account', () => {
 
     await page.getByTestId('logout-button').click();
     await expect(page.getByTestId('login-page')).toBeVisible();
-    await submitLogin(page, email, 'N3wPassw0rd!');
+    await submitLogin(page, email, 'quiet-harbor-lamp-73');
     await expect(page.getByTestId('owner-shell')).toBeVisible();
   });
 });

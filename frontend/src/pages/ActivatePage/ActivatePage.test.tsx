@@ -44,10 +44,10 @@ describe('ActivatePage', () => {
 
   it('sets the password, logs the client in and opens their portal', async () => {
     const { user } = renderActivate('?token=good-token');
-    await user.type(await screen.findByTestId('password-input'), 'Passw0rd!');
+    await user.type(await screen.findByTestId('password-input'), 'tall-otter-sails-42');
     await user.click(screen.getByTestId('activate-button'));
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/portal/north-paws/home'));
-    expect(bodies).toEqual([{ token: 'good-token', password: 'Passw0rd!' }]);
+    expect(bodies).toEqual([{ token: 'good-token', password: 'tall-otter-sails-42' }]);
     expect(getAuthState().user?.email).toBe(ownerUser.email);
   });
 
@@ -55,7 +55,7 @@ describe('ActivatePage', () => {
     const { user } = renderActivate('?token=old-token');
     await user.type(await screen.findByTestId('password-input'), 'short');
     await user.click(screen.getByTestId('activate-button'));
-    expect(await screen.findByText('At least 8 characters')).toBeInTheDocument();
+    expect(await screen.findByText('At least 10 characters')).toBeInTheDocument();
     await user.type(screen.getByTestId('password-input'), '-but-longer');
     await user.click(screen.getByTestId('activate-button'));
     expect(await screen.findByTestId('activate-error')).toHaveTextContent('no longer valid');

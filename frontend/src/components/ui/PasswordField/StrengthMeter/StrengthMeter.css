@@ -1,0 +1,15 @@
+.strength-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 2px;
+
+  .bar {
+    height: 6px;
+    border-radius: 3px;
+  }
+
+  .text {
+    color: var(--mui-palette-text-secondary);
+  }
+}

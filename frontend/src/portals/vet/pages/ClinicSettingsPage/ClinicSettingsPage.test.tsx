@@ -412,15 +412,15 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
     await user.type(section.getByLabelText('New password'), 'short');
     await user.type(section.getByLabelText('Repeat new password'), 'other');
     await user.click(section.getByRole('button', { name: 'Change password' }));
-    expect(await section.findByText('At least 8 characters')).toBeInTheDocument();
+    expect(await section.findByText('At least 10 characters')).toBeInTheDocument();
     expect(section.getByText('Does not match')).toBeInTheDocument();
     await user.clear(section.getByLabelText('New password'));
-    await user.type(section.getByLabelText('New password'), 'new-password');
+    await user.type(section.getByLabelText('New password'), 'quiet-harbor-lamp-73');
     await user.clear(section.getByLabelText('Repeat new password'));
-    await user.type(section.getByLabelText('Repeat new password'), 'new-password');
+    await user.type(section.getByLabelText('Repeat new password'), 'quiet-harbor-lamp-73');
     await user.click(section.getByRole('button', { name: 'Change password' }));
     expect(await section.findByText('Password changed')).toBeInTheDocument();
-    expect(calls.passwords).toEqual([{ currentPassword: 'old-pass', newPassword: 'new-password' }]);
+    expect(calls.passwords).toEqual([{ currentPassword: 'old-pass', newPassword: 'quiet-harbor-lamp-73' }]);
     expect(section.getByLabelText('Current password')).toHaveValue('');
     server.use(
       handleChangePassword(() =>
@@ -428,8 +428,8 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
       ),
     );
     await user.type(section.getByLabelText('Current password'), 'nope-nope');
-    await user.type(section.getByLabelText('New password'), 'new-password');
-    await user.type(section.getByLabelText('Repeat new password'), 'new-password');
+    await user.type(section.getByLabelText('New password'), 'quiet-harbor-lamp-73');
+    await user.type(section.getByLabelText('Repeat new password'), 'quiet-harbor-lamp-73');
     await user.click(section.getByRole('button', { name: 'Change password' }));
     expect(await section.findByText('Wrong password')).toBeInTheDocument();
   });
