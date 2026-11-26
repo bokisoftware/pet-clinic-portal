@@ -52,14 +52,12 @@ export function BookingWizard({ clinicSlug, pets, staff, timeZone, today, durati
   return (
     <Stack className="booking-wizard">
       <Paper variant="outlined" className="form">
-        {pets.length > 1 && (
-          <section className="part" aria-labelledby="booking-pet">
-            <Typography variant="subtitle2" component="h2" id="booking-pet">
-              Pet
-            </Typography>
-            <PetPicker pets={pets} value={values.petId} onChange={(id) => form.setValue('petId', id)} />
-          </section>
-        )}
+        <section className="part" aria-labelledby="booking-pet">
+          <Typography variant="subtitle2" component="h2" id="booking-pet">
+            Pet
+          </Typography>
+          <PetPicker pets={pets} value={values.petId} onChange={(id) => form.setValue('petId', id)} />
+        </section>
         <section className="part" aria-labelledby="booking-vet">
           <Typography variant="subtitle2" component="h2" id="booking-vet">
             Vet

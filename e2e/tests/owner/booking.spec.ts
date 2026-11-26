@@ -22,9 +22,7 @@ async function finishBooking(page: Page, reason: string): Promise<void> {
 }
 
 test.describe('owner booking', () => {
-  test('books a slot with a vet (pet → vet → time → reason → review) and then cancels it', async ({
-    page,
-  }) => {
+  test('books a slot with a vet on one page and then cancels it', async ({ page }) => {
     await loginViaUi(page, 'samRiversSouth');
     await page.getByTestId('nav-appointments').click();
     await expect(page.getByTestId('appointments-page')).toBeVisible();
