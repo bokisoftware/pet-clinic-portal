@@ -30,7 +30,7 @@ export function PickerField({
     enableAccessibleFieldDOMStructure: false as const,
     slotProps: {
       textField: {
-        className: 'picker-field',
+        className: kind === 'time' ? 'picker-field time' : 'picker-field',
         size,
         fullWidth,
         error,
