@@ -11,7 +11,7 @@ export function toChatMessage(message: AssistantMessage): ChatMessage {
 
 export function threadAfterAnswer(
   current: AssistantThread | undefined,
-  petId: string,
+  petId: string | null,
   question: string,
   reply: AssistantAnswer,
 ): AssistantThread {
@@ -42,11 +42,11 @@ export function threadAfterAnswer(
   };
 }
 
-export function chatKey(conversationId: string | undefined, petId: string | undefined): string {
-  return conversationId ?? `new:${petId ?? ''}`;
+export function chatKey(conversationId: string | undefined, petId: string | null | undefined): string {
+  return conversationId ?? `new:${petId ?? 'general'}`;
 }
 
-export function bookingFor(petId: string, reply: ChatReply): BookingSearch {
+export function bookingFor(petId: string | undefined, reply: ChatReply): BookingSearch {
   const duration = reply.suggestedAppointment?.durationMinutes;
-  return duration ? { petId, duration } : { petId };
+  return { ...(petId ? { petId } : {}), ...(duration ? { duration } : {}) };
 }

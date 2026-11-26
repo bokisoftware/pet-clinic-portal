@@ -60,27 +60,24 @@ export class AssistantService {
     this.agent = new AssistantAgent(deps.provider);
   }
 
-  async ask(actor: Actor, petId: string, question: string, conversationId?: string): Promise<AssistantReply> {
+  async ask(
+    actor: Actor,
+    petId: string | null,
+    question: string,
+    conversationId?: string,
+  ): Promise<AssistantReply> {
     const owner = await requireOwner(this.deps.owners, actor);
-    const pet = await this.deps.pets.findById(owner.clinicId, petId);
-    if (!pet) throw new NotFoundError('Pet not found');
-    if (pet.ownerId !== owner.id) throw new ForbiddenError('This pet belongs to another owner');
+    const pet = petId ? await this.ownPet(owner, petId) : null;
     const existing = conversationId ? await this.ownConversation(owner, conversationId) : undefined;
-    if (existing && existing.petId !== pet.id) throw new NotFoundError('Conversation not found');
+    if (existing && existing.petId !== (pet?.id ?? null)) throw new NotFoundError('Conversation not found');
     const history = existing ? turnsOf(await this.deps.conversations.messages(existing.id)) : [];
     const askedAt = existing ? after(existing.updatedAt, this.deps.clock.now()) : this.deps.clock.now();
     const quotaKey = this.reserveQuota(owner.id);
-    let answer: AssistantAnswer;
-    try {
-      answer = await this.answer(pet, owner.clinicId, question, history);
-    } catch (error) {
-      this.usage.set(quotaKey, Math.max(0, (this.usage.get(quotaKey) ?? 1) - 1));
-      throw error;
-    }
+    const answer = await this.answerFor({ owner, pet, question, history }, quotaKey);
     const saved = await this.deps.conversations.addTurn(
       existing
         ? existing.id
-        : { clinicId: owner.clinicId, ownerId: owner.id, petId: pet.id, title: titleOf(question) },
+        : { clinicId: owner.clinicId, ownerId: owner.id, petId: pet?.id ?? null, title: titleOf(question) },
       {
         question: { content: question, citations: [], createdAt: askedAt },
         answer: {
@@ -92,7 +89,7 @@ export class AssistantService {
       },
     );
     if (!saved) {
-      this.usage.set(quotaKey, Math.max(0, (this.usage.get(quotaKey) ?? 1) - 1));
+      this.release(quotaKey);
       throw new NotFoundError('Conversation not found');
     }
     return { ...answer, conversationId: saved.conversation.id, title: saved.conversation.title };
@@ -115,10 +112,81 @@ export class AssistantService {
       throw new NotFoundError('Conversation not found');
   }
 
+  private release(quotaKey: string): void {
+    this.usage.set(quotaKey, Math.max(0, (this.usage.get(quotaKey) ?? 1) - 1));
+  }
+
+  private async answerFor(
+    asked: { owner: Owner; pet: Pet | null; question: string; history: ConversationTurn[] },
+    quotaKey: string,
+  ): Promise<AssistantAnswer> {
+    const { owner, pet, question, history } = asked;
+    try {
+      return pet
+        ? await this.answer(pet, owner.clinicId, question, history)
+        : await this.answerGenerally(owner, question, history);
+    } catch (error) {
+      this.release(quotaKey);
+      throw error;
+    }
+  }
+
+  private async ownPet(owner: Owner, petId: string): Promise<Pet> {
+    const pet = await this.deps.pets.findById(owner.clinicId, petId);
+    if (!pet) throw new NotFoundError('Pet not found');
+    if (pet.ownerId !== owner.id) throw new ForbiddenError('This pet belongs to another owner');
+    return pet;
+  }
+
   private async ownConversation(owner: Owner, id: string): Promise<AssistantConversation> {
     const conversation = await this.deps.conversations.find(owner.clinicId, owner.id, id);
     if (!conversation) throw new NotFoundError('Conversation not found');
     return conversation;
+  }
+
+  private async answerGenerally(
+    owner: Owner,
+    question: string,
+    history: ConversationTurn[],
+  ): Promise<AssistantAnswer> {
+    const clinic = await this.deps.clinics.findById(owner.clinicId);
+    const pets = await this.deps.pets.listByOwner(owner.clinicId, owner.id);
+    const sources: RetrievalSources = {
+      searchKnowledge: (_scope, embedding, limit) =>
+        this.deps.knowledge.searchChunks(owner.clinicId, null, embedding, limit),
+      recentRecords: () => Promise.resolve([]),
+    };
+    const context = await retrieve(
+      this.deps.provider,
+      sources,
+      { ownerId: owner.id, petId: '', question, limit: RETRIEVED_PASSAGES },
+      (stage, error) =>
+        this.log.warn({ err: errorMessage(error), stage }, 'assistant retrieval fell back without the model'),
+    );
+    const result = await this.agent.run({
+      question,
+      history,
+      petName: pets.map((pet) => pet.name).join(' and ') || 'their pet',
+      species: [...new Set(pets.map((pet) => pet.species))].join(' and ') || 'pet',
+      clinicName: clinic?.name ?? 'your clinic',
+      today: zonedDateIso(this.deps.clock.now(), clinic?.timezone ?? 'UTC'),
+      chunks: context.chunks,
+      records: [],
+      invoices: [],
+    });
+    const citations: Citation[] = [];
+    for (const citation of result.citations) {
+      const hit = context.chunks.find((chunk) => chunk.articleId === citation.articleId);
+      if (hit && !citations.some((existing) => existing.articleId === hit.articleId))
+        citations.push({ articleId: hit.articleId, label: hit.title });
+    }
+    const reply: AssistantAnswer = { answer: result.answer, citations };
+    if (result.suggestBooking)
+      reply.suggestedAppointment = {
+        urgency: result.urgency ?? 'routine',
+        durationMinutes: SUGGESTED_VISIT_MINUTES,
+      };
+    return reply;
   }
 
   private async answer(

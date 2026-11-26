@@ -1,1 +1,1 @@
-export type Props = { petName: string; onPick: (question: string) => void };
+export type Props = { petName?: string | undefined; onPick: (question: string) => void };

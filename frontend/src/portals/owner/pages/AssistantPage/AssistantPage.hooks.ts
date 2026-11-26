@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router';
-import type { AssistantConversation, AssistantThread } from '../../../../api/generated';
+import {
+  askAssistant,
+  askAssistantGenerally,
+  type AssistantConversation,
+  type AssistantThread,
+} from '../../../../api/generated';
 import {
   listPetsOptions,
   getAssistantConversationOptions,
   listAssistantConversationsOptions,
-  askAssistantMutation,
   deleteAssistantConversationMutation,
   getAssistantConversationQueryKey,
   listAssistantConversationsQueryKey,
@@ -17,25 +21,30 @@ import { ownerPath } from '../../../../app/paths';
 import { toUuid } from '../../../../lib/ids';
 import { markScenarioStep } from '../../../../lib/scenarios';
 import { chatKey, threadAfterAnswer, toChatMessage } from './AssistantPage.helpers';
-import type { ChatMessage, ChatScope } from './AssistantPage.types';
+import type { Asked, ChatMessage, ChatScope } from './AssistantPage.types';
 
 export function useAsk({ clinicSlug, conversationId, chosen, thread }: ChatScope) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const ask = useMutation({
-    ...askAssistantMutation(),
+    mutationFn: async ({ petId, body }: Asked) => {
+      const sent = petId
+        ? await askAssistant({ path: { id: petId }, body, throwOnError: true })
+        : await askAssistantGenerally({ body, throwOnError: true });
+      return sent.data;
+    },
     meta: NO_REFRESH,
-    onSuccess: (reply, { path, body }) => {
+    onSuccess: (reply, { petId, body }) => {
       queryClient.setQueryData(
         getAssistantConversationQueryKey({ path: { id: reply.conversationId } }),
-        (current: AssistantThread | undefined) => threadAfterAnswer(current, path.id, body.question, reply),
+        (current: AssistantThread | undefined) => threadAfterAnswer(current, petId, body.question, reply),
       );
       return queryClient.invalidateQueries({ queryKey: listAssistantConversationsQueryKey() });
     },
   });
   const key = chatKey(conversationId, chosen?.id);
   const asked = ask.variables;
-  const askedHere = asked !== undefined && chatKey(asked.body.conversationId, asked.path.id) === key;
+  const askedHere = asked !== undefined && chatKey(asked.body.conversationId, asked.petId) === key;
   const unanswered = askedHere && (ask.isPending || ask.isError) ? asked.body.question : null;
   const stored: ChatMessage[] = conversationId ? (thread?.messages ?? []).map(toChatMessage) : [];
   const messages: ChatMessage[] = unanswered
@@ -43,9 +52,8 @@ export function useAsk({ clinicSlug, conversationId, chosen, thread }: ChatScope
     : stored;
 
   function onAsk(question: string) {
-    if (!chosen) return;
     ask.mutate(
-      { path: { id: chosen.id }, body: conversationId ? { question, conversationId } : { question } },
+      { petId: chosen?.id ?? null, body: conversationId ? { question, conversationId } : { question } },
       {
         onSuccess: (reply) => {
           markScenarioStep('assistant.asked');
@@ -87,7 +95,8 @@ export function useChatRemoval(clinicSlug: string, conversationId: string | unde
         onSuccess: () => {
           const removedKey = getAssistantConversationQueryKey({ path: { id: removed.id } });
           const stillOnScreen = removed.id === conversationId;
-          if (stillOnScreen) void navigate(ownerPath.assistant(clinicSlug, removed.petId), { replace: true });
+          if (stillOnScreen)
+            void navigate(ownerPath.assistant(clinicSlug, removed.petId ?? undefined), { replace: true });
           else queryClient.removeQueries({ queryKey: removedKey });
           void refreshServerData(queryClient, [removedKey]);
           close();
@@ -107,9 +116,9 @@ export function useAssistantScope(rawConversationId: string | undefined) {
     ...getAssistantConversationOptions({ path: { id: conversationId ?? '' } }),
     enabled: conversationId !== undefined,
   });
-  const petId = thread.data?.conversation.petId ?? toUuid(search.get('petId') ?? '');
-  const chosen = pets.data?.find((pet) => pet.id === petId) ?? pets.data?.[0];
-  const history = useQuery({ ...listAssistantConversationsOptions(), enabled: chosen !== undefined });
+  const petId = thread.data ? thread.data.conversation.petId : toUuid(search.get('petId') ?? '');
+  const chosen = pets.data?.find((pet) => pet.id === petId) ?? null;
+  const history = useQuery(listAssistantConversationsOptions());
   return {
     conversationId,
     pets,

@@ -17,6 +17,7 @@ import { LocationProbe, renderRoute } from '../../../../test-utils/router';
 import { AssistantPage } from './AssistantPage';
 import {
   handleAskAssistant,
+  handleAskAssistantGenerally,
   handleDeleteAssistantConversation,
   handleGetAssistantConversation,
   handleListAssistantConversations,
@@ -170,7 +171,7 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
   afterAll(() => server.close());
 
   it('the first question starts a chat in the URL; the follow-up sends only the question and the chat id', async () => {
-    const { user, router } = renderAssistant();
+    const { user, router } = renderAssistant(`${BASE}?petId=${toShortId(maxPet.id)}`);
     expect(await screen.findByTestId('assistant-history-empty')).toHaveTextContent('No chats yet');
     await user.type(await screen.findByTestId('assistant-question-input'), 'Why does he scratch?');
     await user.click(screen.getByTestId('assistant-send-button'));
@@ -316,17 +317,30 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
 
   it('shows the error from a failed question', async () => {
     server.use(handleAskAssistant(() => problem(503, 'Assistant is resting')));
-    const { user } = renderAssistant();
+    const { user } = renderAssistant(`${BASE}?petId=${toShortId(maxPet.id)}`);
     await user.type(await screen.findByTestId('assistant-question-input'), 'Hello');
     await user.click(screen.getByTestId('assistant-send-button'));
     expect(await screen.findByTestId('assistant-error')).toHaveTextContent('Assistant is resting');
     expect(screen.getByTestId('assistant-question')).toHaveTextContent('Hello');
   });
 
-  it('asks to add a pet when there is none', async () => {
+  it('starts on a general chat that needs no pet, and saves it without one', async () => {
+    const general: unknown[] = [];
+    server.use(
+      handleAskAssistantGenerally(async ({ request }) => {
+        general.push(await request.json());
+        return HttpResponse.json({ ...reply, conversationId: NEW_ID, title: 'Ticks' });
+      }),
+    );
     data.pets = [];
-    renderAssistant();
-    expect(await screen.findByTestId('assistant-no-pets')).toHaveAttribute('href', '/portal/north-paws/pets');
+    const { user } = renderAssistant();
+    expect(await screen.findByTestId('assistant-welcome')).toHaveTextContent('Ask anything');
+    expect(screen.queryByTestId('assistant-pet-select')).not.toBeInTheDocument();
+    await user.type(screen.getByTestId('assistant-question-input'), 'How do I keep ticks away?');
+    await user.click(screen.getByTestId('assistant-send-button'));
+    expect(await screen.findByTestId('assistant-answer')).toBeInTheDocument();
+    expect(general).toEqual([{ question: 'How do I keep ticks away?' }]);
+    expect(asked).toEqual([]);
   });
 
   it('offers a retry when pets fail to load', async () => {

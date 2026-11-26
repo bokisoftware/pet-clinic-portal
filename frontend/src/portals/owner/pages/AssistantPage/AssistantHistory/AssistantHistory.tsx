@@ -107,7 +107,7 @@ export function AssistantHistory({
                   >
                     <ListItemText
                       primary={conversation.title}
-                      secondary={petNames[conversation.petId]}
+                      secondary={conversation.petId ? petNames[conversation.petId] : 'General'}
                       slotProps={{ primary: { className: 'title' }, secondary: { className: 'pet' } }}
                     />
                   </ListItemButton>

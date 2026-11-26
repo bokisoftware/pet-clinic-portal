@@ -129,7 +129,7 @@ export function ChatPanel({
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
           onKeyDown={onKeyDown}
-          placeholder={`Ask about ${petName}`}
+          placeholder={petName ? `Ask about ${petName}` : 'Ask anything'}
           fullWidth
           hiddenLabel
           multiline

@@ -21,7 +21,6 @@ import { PageHeader } from '../../../../components/ui/PageHeader';
 import { usePhone } from '../../../../lib/usePhone';
 import { AssistantHistory } from './AssistantHistory';
 import { ChatPanel } from './ChatPanel';
-import { NoPets } from './NoPets';
 import { type AssistantConversation } from '../../../../api/generated';
 import { ownerPath } from '../../../../app/paths';
 
@@ -36,9 +35,9 @@ export function AssistantPage() {
   const removal = useChatRemoval(clinicSlug, conversationId);
   const [historyOpen, setHistoryOpen] = useState(false);
 
-  function newChatFor(forPetId: string) {
+  function newChatFor(forPetId: string | null) {
     setHistoryOpen(false);
-    void navigate(ownerPath.assistant(clinicSlug, forPetId));
+    void navigate(ownerPath.assistant(clinicSlug, forPetId ?? undefined));
   }
 
   function open(conversation: AssistantConversation) {
@@ -47,11 +46,10 @@ export function AssistantPage() {
   }
 
   function onBook(reply: ChatReply) {
-    if (!chosen) return;
-    void navigate(ownerPath.book(clinicSlug, bookingFor(chosen.id, reply)));
+    void navigate(ownerPath.book(clinicSlug, bookingFor(chosen?.id, reply)));
   }
 
-  const historyList = chosen && (
+  const historyList = (
     <AssistantHistory
       conversations={history.data}
       petNames={Object.fromEntries((pets.data ?? []).map((pet) => [pet.id, pet.name]))}
@@ -59,7 +57,7 @@ export function AssistantPage() {
       activeId={conversationId}
       disabled={chat.asking}
       onRetry={() => void history.refetch()}
-      onNew={() => newChatFor(chosen.id)}
+      onNew={() => newChatFor(chosen?.id ?? null)}
       onOpen={open}
       onDelete={removal.setDeleting}
     />
@@ -80,7 +78,7 @@ export function AssistantPage() {
         actions={
           <>
             <AiBadge feature="assistant" />
-            {phone && chosen && (
+            {phone && (
               <Button
                 startIcon={<HistoryIcon />}
                 onClick={() => setHistoryOpen(true)}
@@ -92,54 +90,43 @@ export function AssistantPage() {
           </>
         }
       />
-      <QueryView
-        query={pets}
-        loading="Loading pets"
-        error="Your pets could not be loaded."
-        isEmpty={() => !chosen}
-        empty={<NoPets clinicSlug={clinicSlug} />}
-      >
-        {() =>
-          chosen && (
-            <Stack direction="row" className="assistant-body">
-              {!phone && (
-                <Box component="aside" className="history-pane">
-                  {historyList}
-                </Box>
-              )}
-              {threadFailed ? (
-                <Paper variant="outlined" className="thread-error">
-                  <ErrorState
-                    message="This chat could not be loaded."
-                    onRetry={() => void thread.refetch()}
-                  />
-                </Paper>
-              ) : (
-                <ChatPanel
-                  key={chat.key}
-                  petName={chosen.name}
-                  picker={
-                    pets.data && pets.data.length > 1 ? (
-                      <AssistantPetPicker
-                        pets={pets.data}
-                        chosenId={chosen.id}
-                        disabled={chat.asking}
-                        onPick={newChatFor}
-                      />
-                    ) : undefined
-                  }
-                  recordsHref={ownerPath.pet(clinicSlug, chosen.id, 'records')}
-                  messages={chat.messages}
-                  busy={chat.busy}
-                  loading={threadLoading}
-                  error={chat.error}
-                  onAsk={chat.onAsk}
-                  onBook={onBook}
-                />
-              )}
-            </Stack>
-          )
-        }
+      <QueryView query={pets} loading="Loading pets" error="Your pets could not be loaded.">
+        {(loadedPets) => (
+          <Stack direction="row" className="assistant-body">
+            {!phone && (
+              <Box component="aside" className="history-pane">
+                {historyList}
+              </Box>
+            )}
+            {threadFailed ? (
+              <Paper variant="outlined" className="thread-error">
+                <ErrorState message="This chat could not be loaded." onRetry={() => void thread.refetch()} />
+              </Paper>
+            ) : (
+              <ChatPanel
+                key={chat.key}
+                petName={chosen?.name}
+                picker={
+                  loadedPets.length > 0 ? (
+                    <AssistantPetPicker
+                      pets={loadedPets}
+                      chosenId={chosen?.id ?? null}
+                      disabled={chat.asking}
+                      onPick={newChatFor}
+                    />
+                  ) : undefined
+                }
+                recordsHref={chosen ? ownerPath.pet(clinicSlug, chosen.id, 'records') : undefined}
+                messages={chat.messages}
+                busy={chat.busy}
+                loading={threadLoading}
+                error={chat.error}
+                onAsk={chat.onAsk}
+                onBook={onBook}
+              />
+            )}
+          </Stack>
+        )}
       </QueryView>
       {phone && (
         <Drawer

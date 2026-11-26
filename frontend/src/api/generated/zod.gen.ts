@@ -148,7 +148,7 @@ export const zAskClinicDataBody = z.object({
 
 export const zAssistantConversation = z.object({
     id: z.uuid(),
-    petId: z.uuid(),
+    petId: z.uuid().nullable(),
     title: z.string(),
     messageCount: z.int(),
     createdAt: z.iso.datetime(),
@@ -3064,6 +3064,13 @@ export const zAskAssistantPath = z.object({
  * Default Response
  */
 export const zAskAssistantResponse = zAssistantAnswer;
+
+export const zAskAssistantGenerallyBody = zAskAssistantBody;
+
+/**
+ * Default Response
+ */
+export const zAskAssistantGenerallyResponse = zAssistantAnswer;
 
 export const zListAssistantConversationsQuery = z.object({
     petId: z.uuid().optional()

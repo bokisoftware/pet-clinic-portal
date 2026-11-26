@@ -1,0 +1,1 @@
+ALTER TABLE "assistant_conversations" ALTER COLUMN "pet_id" DROP NOT NULL;

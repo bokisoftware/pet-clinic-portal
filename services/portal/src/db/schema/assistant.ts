@@ -24,9 +24,7 @@ export const assistantConversations = pgTable(
     ownerId: uuid('owner_id')
       .notNull()
       .references(() => owners.id),
-    petId: uuid('pet_id')
-      .notNull()
-      .references(() => pets.id),
+    petId: uuid('pet_id').references(() => pets.id),
     title: text('title').notNull(),
     ...timestamps,
   },

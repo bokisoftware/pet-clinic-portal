@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { ChatMessage, ChatReply } from '../AssistantPage.types';
 
 export type Props = {
-  petName: string;
+  petName?: string | undefined;
   picker?: ReactNode | undefined;
   recordsHref?: string | undefined;
   messages: ChatMessage[];

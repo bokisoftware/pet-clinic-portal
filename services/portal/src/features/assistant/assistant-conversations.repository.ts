@@ -19,7 +19,7 @@ export type AssistantTurn = {
 export type NewAssistantThread = {
   clinicId: string;
   ownerId: string;
-  petId: string;
+  petId: string | null;
   title: string;
 };
 

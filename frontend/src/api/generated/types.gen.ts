@@ -267,7 +267,7 @@ export type AssistantAnswer = {
 
 export type AssistantConversation = {
     id: string;
-    petId: string;
+    petId: string | null;
     title: string;
     messageCount: number;
     createdAt: string;
@@ -6181,6 +6181,51 @@ export type AskAssistantResponses = {
 };
 
 export type AskAssistantResponse = AskAssistantResponses[keyof AskAssistantResponses];
+
+export type AskAssistantGenerallyData = {
+    body: AskAssistantBody;
+    path?: never;
+    query?: never;
+    url: '/api/v1/assistant';
+};
+
+export type AskAssistantGenerallyErrors = {
+    /**
+     * Problem
+     */
+    400: ProblemDetails;
+    /**
+     * Problem
+     */
+    401: ProblemDetails;
+    /**
+     * Problem
+     */
+    403: ProblemDetails;
+    /**
+     * Problem
+     */
+    404: ProblemDetails;
+    /**
+     * Problem
+     */
+    429: ProblemDetails;
+    /**
+     * Problem
+     */
+    502: ProblemDetails;
+};
+
+export type AskAssistantGenerallyError = AskAssistantGenerallyErrors[keyof AskAssistantGenerallyErrors];
+
+export type AskAssistantGenerallyResponses = {
+    /**
+     * Default Response
+     */
+    200: AssistantAnswer;
+};
+
+export type AskAssistantGenerallyResponse = AskAssistantGenerallyResponses[keyof AskAssistantGenerallyResponses];
 
 export type ListAssistantConversationsData = {
     body?: never;

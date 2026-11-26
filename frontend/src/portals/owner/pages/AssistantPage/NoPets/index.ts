@@ -1,1 +1,0 @@
-export { NoPets } from './NoPets';

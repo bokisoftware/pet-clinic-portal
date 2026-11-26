@@ -61,6 +61,24 @@ export function assistantController(service: AssistantService): FastifyPluginAsy
         service.ask(request.user, request.params.id, request.body.question, request.body.conversationId),
     );
 
+    app.post(
+      '/assistant',
+      {
+        preHandler: requireRole('owner'),
+        config: { ai: 'assistant' },
+        schema: {
+          operationId: 'askAssistantGenerally',
+          tags: ['assistant'],
+          summary:
+            "Ask the assistant a general question, answered from the clinic's knowledge; without a conversationId it starts a conversation",
+          ...secured,
+          body: AskBody,
+          response: { 200: AskResponse, ...errorResponses(400, 401, 403, 404, 429, 502) },
+        },
+      },
+      async (request) => service.ask(request.user, null, request.body.question, request.body.conversationId),
+    );
+
     app.get(
       '/assistant/conversations',
       {

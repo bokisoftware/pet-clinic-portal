@@ -166,6 +166,18 @@ describe('AssistantService', () => {
     expect(JSON.stringify(ctx)).not.toContain('Luna secret');
   });
 
+  it('a general question needs no pet: it is answered from knowledge alone and saved without a pet', async () => {
+    const reply = await service.ask(mia, null, 'How often should a dog be wormed?');
+    const ctx = JSON.parse(provider.requests[0]!.messages[0]!.content) as { records: unknown[] };
+    expect(ctx.records).toEqual([]);
+    expect(conversations.rows).toEqual([expect.objectContaining({ id: reply.conversationId, petId: null })]);
+    await service.ask(mia, null, 'And a cat?', reply.conversationId);
+    expect(conversations.rows).toHaveLength(1);
+    await expect(service.ask(mia, maxId, 'His ears?', reply.conversationId)).rejects.toThrow(
+      'Conversation not found',
+    );
+  });
+
   it('suggestBooking → suggestedAppointment with urgency and 30 minutes', async () => {
     const reply = await service.ask(mia, maxId, 'Should I book a visit?');
     expect(reply.suggestedAppointment).toEqual({ urgency: 'routine', durationMinutes: 30 });

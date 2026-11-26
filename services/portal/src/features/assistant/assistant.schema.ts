@@ -1,6 +1,6 @@
 import { Type } from '@sinclair/typebox';
 import { UrgencySchema } from '../appointments/appointments.schema.js';
-import { DateTimeOut, Id, StringEnum } from '../../common/schema.js';
+import { DateTimeOut, Id, Nullable, StringEnum } from '../../common/schema.js';
 import { ASSISTANT_MESSAGE_ROLES } from '../../common/vocabulary.js';
 
 export const AskBody = Type.Object(
@@ -38,7 +38,7 @@ export const AskResponse = Type.Object(
 export const AssistantConversationSchema = Type.Object(
   {
     id: Id,
-    petId: Id,
+    petId: Nullable(Id),
     title: Type.String(),
     messageCount: Type.Integer(),
     createdAt: DateTimeOut,
