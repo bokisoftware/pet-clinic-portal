@@ -154,8 +154,7 @@ Namespaces follow the folder (`IDE0130` is an error), so a type in
 
 ## OpenAPI
 
-Every service publishes the same `ProblemDetails`, `FieldError` and `bearerAuth` components
-(ADR 0029); `PetPortal.Hosting.AspNetCore` adds them for billing and campaigns with
+Every service publishes the same `ProblemDetails`, `FieldError` and `bearerAuth` components; `PetPortal.Hosting.AspNetCore` adds them for billing and campaigns with
 `AddServiceProblemDetails` and `AddServiceOpenApi`. `make openapi-gateway` merges the five
 documents into `services/gateway/openapi.json` and fails on a clash.
 

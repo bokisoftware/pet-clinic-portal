@@ -1,8 +1,8 @@
 # web
 
-React 19, MUI 7, TanStack Query, React Router, react-hook-form and react-joyride for the portal tour, served as static files behind the gateway in production.
+React 19, MUI 7 with MUI X Charts and MUI X Date Pickers (dayjs), TanStack Query, React Router, react-hook-form and react-joyride for the guide, served as static files behind the gateway in production.
 
-**The contract is generated (ADRs 0028 and 0029).** Hey API reads the merged OpenAPI document of
+**The contract is generated.** Hey API reads the merged OpenAPI document of
 all five backends (`services/gateway/openapi.json`) and writes `src/api/generated/`: the types with enums as runtime objects, the SDK, TanStack Query options, keys and
 mutations, Zod schemas, faker data and MSW handlers. Components call those options with
 `useQuery` and `useMutation` directly; a successful mutation refreshes the server data on screen.
@@ -20,7 +20,7 @@ formatted in `src/lib/format.ts` with the user's date order, clock and time zone
 **Three portals in one app:** pet owners under `/portal/<clinic>`, clinic staff under `/clinic`,
 administrators under `/admin` (`src/portals/`). The public pages (sign-in, sign-up, owner
 registration and activation, demo, privacy) live in `src/pages/` and share the `PublicPage` layout. Shared pieces live in `src/components/`, one per
-folder with its own CSS file (ADR 0008); `make components` checks the folder structure. Every
+folder with its own CSS file; `make components` checks the folder structure. Every
 screen works at 390 px: below 720 px (`usePhone` in `src/lib/usePhone.ts`) the navigation is a
 drawer and forms (`FormSheet`) open as full pages.
 
@@ -29,9 +29,9 @@ drawer and forms (`FormSheet`) open as full pages.
 `mutation.error`, and only the save bar waits on a save, so it can report which section failed. A crash inside any route shows `RouteError` and is reported to Sentry or GlitchTip when the
 image is built with `VITE_SENTRY_DSN` (`VITE_SENTRY_ENVIRONMENT` and `VITE_SENTRY_RELEASE` are
 optional; the release defaults to `pet-portal-web@<package version>`). The SDK is loaded only
-then, without personal data, breadcrumbs or query strings. In a demo session the banner's Help menu
-also opens "Under the hood": the sandbox's latest outbox events, refreshed every three seconds, and
-"AI features" (`/demo/ai`, `src/pages/AiFeaturesPage`), a map of every AI feature by role.
+then, without personal data, breadcrumbs or query strings. In a demo session the banner's Guide lists the walkthroughs (`src/lib/guide.ts`) and links to how
+the demo works and to "AI features" (`/demo/ai`, `src/pages/AiFeaturesPage`): how the AI features
+work, what happens to the data, how to turn them off, and a map of every feature by role.
 
 **Pet pictures:** `PetAvatar` (`src/components/pets/PetAvatar`) shows the pet's photo, or without one
 the `SpeciesIcon` glyph for its species on the species tint: a dog, cat or rabbit face, a bird or
@@ -78,7 +78,7 @@ opens the link, an app path with the router and anything else in a new tab.
 
 **Email:** the app has no mail page. Campaign and transactional email goes out from the campaigns
 service over SMTP and, in every stack here, lands in Mailpit, which the operator reads in its own UI
-(`../docs/email.md`).
+(`../services/campaigns/README.md#email`).
 
 **Run alone:** `make up` serves it from `web-dev` with Vite on host port 7401 (`WEB_DEV_PORT`), which
 proxies `/api` and `/socket.io` to `gateway-dev`; `make test-web` runs the
@@ -88,9 +88,75 @@ component tests (Vitest, Testing Library, MSW); `make coverage` enforces 97% lin
 `e2e/` (`make test-e2e`).
 
 **Worth reading:** `src/components/layout/AppShell/AppShell.tsx`, `src/api/authFetch.ts` (token refresh and
-the AI fallback flag from `src/lib/aiFallback.ts`), `src/components/layout/AppShell/PortalTour/Tour/Tour.tsx`,
+the AI fallback flag from `src/lib/aiFallback.ts`), `src/components/layout/AppShell/GuideRunner/RunningGuide/RunningGuide.tsx` (a walkthrough on react-joyride that crosses roles and pages), `src/app/theme.ts` (light, dark and ten colour themes), `src/components/ai/AiBadge/` and `src/lib/useAiFeature.ts` (the AI mark and the switch behind it),
 `src/portals/vet/pages/TodayPage/`, `src/portals/vet/pages/AppointmentPage/HomeCareSheet/` (an AI draft the vet edits in a `FormSheet` before it is filed as a record) and `src/portals/owner/components/PrepDialog/` (the owner's how-to-prepare checklist).
 
 **Third-party:** the dog, cat, rabbit, bird and turtle glyphs come from Material Design Icons by
 Pictogrammers (`@mdi/js`), icons under the Apache License 2.0
 (https://www.apache.org/licenses/LICENSE-2.0); the package's licence file is `node_modules/@mdi/js/LICENSE`.
+
+## Why it is built this way
+
+### Plain CSS files per component instead of CSS-in-JS
+
+Every component folder holds `Name.tsx`, `Name.css` and `index.ts` (section 18.1), and all
+styling lives in the CSS file, imported at the top of the component. Rules are nested under the
+component's kebab-case root class with native CSS nesting, so `.header` in one component never
+collides with `.header` in another. Colours and radii come from MUI's CSS variables
+(`var(--mui-palette-*)`, `var(--mui-shape-borderRadius)`); spacing is written in px multiples of 8.
+`createTheme({ cssVariables: true })` publishes those variables, and
+`<StyledEngineProvider injectFirst>` puts MUI's own styles before ours so component CSS overrides
+defaults at equal specificity without `!important`.
+
+`sx`, `style`, `styled()`, Emotion imports, CSS modules and preprocessors are rejected by ESLint
+(`frontend/eslint.config.js`, section 18.7) and by `scripts/audit.sh`; the folder shape is
+enforced by `scripts/check-components.mjs`. MUI variant props (`variant`, `color`, `size`) remain
+the way to choose a component's built-in look.
+
+What follows from it:
+
+- A component's complete styling is one file next to it; reviews see markup and CSS side by side.
+- Global class names are safe because every rule is scoped by nesting under the root class.
+- Theme changes happen once in `app/theme.ts`; components pick them up through CSS variables.
+- Icons come from `@mui/icons-material` path imports; `@emotion/*` stays an MUI peer dependency only.
+
+### The web app's contract is generated with Hey API
+
+- **Backends are the source of truth.** Every operation has a verb-first camelCase
+  `operationId` (`listPets`, `confirmAppointment`). Every enum and reused object is a named
+  schema. Rules the web app needs are served by the api: `GET /api/v1/meta` (owner record kinds,
+  appointment lengths), `explainable` on each record, `GET /api/v1/demo/accounts`. Validation
+  that lived in service code moved into the schema where the web app needs it (the clinic
+  address pattern), and the documents service names its template sections.
+- **Hey API generates the whole client.** `frontend/openapi-ts.config.ts` runs
+  `@hey-api/openapi-ts` once, over the merged document the gateway publishes, into
+  `frontend/src/api/generated/`: types with enums as runtime objects, the SDK on the fetch client, TanStack Query options, query keys and
+  mutations, Zod schemas, faker data and MSW handlers. Generated files are committed and never
+  edited; `scripts/finish-generated.mjs` only marks the generator's runtime files unchecked
+  because they do not compile under `exactOptionalPropertyTypes`.
+- **One client, configured by the generator.** The generated client reads its settings from
+  `src/api/clientConfig.ts` (the generator's runtime config file): same-origin credentials and
+  `authFetch`, which adds the bearer token and refreshes and retries once after a 401. Calls use
+  relative URLs; the gateway serves the page and every api on one origin. A failed call throws the
+  generated `ProblemDetails` body, which `src/api/problems.ts` recognises with the generated
+  validator.
+- **Components call the generated options directly** with `useQuery` and `useMutation`. A
+  successful mutation refreshes the server data on screen (`src/api/queryClient.ts`), so no
+  component keeps lists of cache keys. Queries that are costly or download files opt out with
+  `meta: MANUAL_REFRESH`; mutations that change nothing others show use `meta: NO_REFRESH`.
+- **Forms validate with the generated Zod schemas.** `lib/bodyResolver.ts` maps a form's values
+  to the request body and validates that with the schema, with one set of plain messages.
+  Form-only checks extend the generated schema.
+- **Tests mock with the generated MSW handlers**, so a renamed or removed endpoint fails to
+  compile instead of mocking a URL that no longer exists.
+- **Types live in `.types.ts` files.** Api types come only from `src/api/generated`. Every other
+  type sits in a `.types.ts` file next to the module that uses it.
+
+What follows from it:
+
+- A backend change that the web app does not follow fails `make check` (stale contract, then the
+  typecheck) before it can be pushed.
+- Field limits and messages in forms are the api's; a form shows "Required" and "At least 8
+  characters" rather than field-specific copy.
+- The billing and campaigns documents carry no field limits for some bodies (the price list), so
+  those forms keep their own rules.

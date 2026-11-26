@@ -41,7 +41,7 @@ logs, and instruments FastAPI (not `/health`), httpx and psycopg. The service na
 `OTEL_SERVICE_NAME`, or the name the service passes when that is unset; `OTEL_RESOURCE_ATTRIBUTES`
 and the other standard `OTEL_*` variables apply as usual.
 
-Trace context crosses Kafka in a `traceparent` header (ADR 0025), never in the envelope:
+Trace context crosses Kafka in a `traceparent` header, never in the envelope:
 
 - `KafkaProjectionConsumer` starts a consumer span named `<topic> process` as a child of the
   message's `traceparent` header (a new trace when it is missing or malformed) and counts handled

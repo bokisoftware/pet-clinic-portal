@@ -6,7 +6,7 @@ uses:
 - `k8s/`: Kubernetes manifests built with kustomize.
 - `podman/`: one pod for `podman kube play`.
 - `telemetry/`: OpenTelemetry Collector, Tempo, Loki, Prometheus and Grafana config, shared by
-  `docker-compose.telemetry.yml` (ADR 0025), the k8s `telemetry` component and the Podman
+  `docker-compose.telemetry.yml`, the k8s `telemetry` component and the Podman
   telemetry pods. Its `kustomization.yaml` turns the files into ConfigMaps.
 
 Both run the same ten workloads: Postgres (pgvector), Kafka (KRaft, one node), api, billing,
@@ -36,7 +36,7 @@ With Podman: `make podman-images`.
 | `k8s/components/seed` | The demo `seed` Job (runs the migrations in an init container first) |
 | `k8s/components/local-models` | llm, embed and rerank (llama.cpp, CUDA) and the api settings that point at them |
 | `k8s/components/api-scaling` | HorizontalPodAutoscaler (2 to 4) and PodDisruptionBudget for the api |
-| `k8s/components/demo` | Public demo mode for the api: `DEMO_MODE`, `TRUST_PROXY`, `JWT_ACCESS_TTL=15m` (shorter than the 120 minute lease), the `DEMO_*` limits, and Turnstile keys and the IP salt from the Secret `petportal-demo` |
+| `k8s/components/demo` | Public demo mode for the api: `DEMO_MODE`, `TRUST_PROXY`, `JWT_ACCESS_TTL=5m` (shorter than the 10 minute idle lease), the `DEMO_*` limits, and Turnstile keys and the IP salt from the Secret `petportal-demo` |
 | `k8s/components/mailpit-ui` | The Mailpit UI behind an Ingress path `/mailpit` with Mailpit's own basic auth (`MP_UI_AUTH` from the Secret `mailpit-ui`) |
 | `k8s/components/telemetry` | OpenTelemetry Collector, Tempo, Loki, Prometheus and Grafana (configs from `telemetry/`), and the `OTEL_*` settings for api, billing, campaigns, insights and documents |
 | `k8s/overlays/local` | kind: images `:local`, seed, the Mailpit UI at `/mailpit`, ingress-nginx, one web and one gateway replica, `COOKIE_SECURE=false`, dev secrets |
@@ -196,7 +196,7 @@ separated by spaces). The component sets `MP_WEBROOT=mailpit` and moves the prob
 
 Compose uses the same settings under the names `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`,
 `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM_ADDRESS` and `MAIL_FROM_NAME`
-([`../docs/email.md`](../docs/email.md)).
+([`../services/campaigns/README.md#email`](../services/campaigns/README.md#email)).
 
 To send real mail instead, merge the provider into `campaigns-config` in the overlay and put the
 SMTP login into the Secret:
@@ -232,7 +232,7 @@ URL or an Npgsql connection string.
 ## Scaling
 
 The base runs one api replica. Pushes reach a browser connected to any api instance through the
-socket.io Postgres adapter (ADR 0024). `components/api-scaling` adds an HPA (2 to 4 replicas, needs
+socket.io Postgres adapter. `components/api-scaling` adds an HPA (2 to 4 replicas, needs
 metrics-server), a PDB and `sessionAffinity: ClientIP` on the api Service. The browser client starts
 with long polling, which needs every request of a session on the same api pod; the api Service sees
 the address of the web pod that proxied the request, not the browser's, so with two web replicas

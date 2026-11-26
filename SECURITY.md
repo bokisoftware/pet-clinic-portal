@@ -18,7 +18,7 @@ non-commercial demo with fictional data; there is no bounty.
   rendered server side.
 - **Public demo:** a guard on account-changing routes for demo sessions, Turnstile, per-network
   limits on hashed networks (IPv4 address or IPv6 /64), AI budgets with a fallback, a full reset
-  with `make demo-reset` (ADR 0023).
+  with `make demo-reset`.
 - **Seeded accounts:** every seeded account except the sandbox users, including the admin, has the
   password the README publishes, and password login stays on. Sandbox users get a random password
   at every seed, so a sandbox is reached only through a lease. That is deliberate for the showcase
@@ -26,6 +26,6 @@ non-commercial demo with fictional data; there is no bounty.
   listed in the threat model.
 - **Secrets:** real values live only in untracked `.env` files and the git-ignored
   `deploy/k8s/overlays/cluster/secrets.env`; tracked files hold placeholders or local development
-  values ([`docs/credentials-and-secrets.md`](docs/credentials-and-secrets.md)).
+  values ([`docs/README.md#credentials-and-secrets`](docs/README.md#credentials-and-secrets)).
 
-The threat model is in [`docs/threat-model.md`](docs/threat-model.md).
+The threat model is in [`docs/README.md#threat-model`](docs/README.md#threat-model).

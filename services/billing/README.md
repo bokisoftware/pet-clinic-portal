@@ -8,7 +8,7 @@ reads no other service's data.
 ## Layout
 
 Five projects under `src/` and one test project per layer under `tests/`, laid out as described in
-[docs/services-structure.md](../../docs/services-structure.md). Build settings, package versions,
+[services/README.md](../../services/README.md). Build settings, package versions,
 the SDK pin and the analyzer rules are shared with campaigns from `services/`. The Kafka consumer, outbox
 relay, migrator, health, telemetry and JWT code comes from `services/building-blocks`.
 
@@ -138,7 +138,7 @@ if a second billing should publish real invoice events next to the stack's.
 
 ## Telemetry
 
-With `OTEL_EXPORTER_OTLP_ENDPOINT` set, billing sends OTLP traces, metrics and logs (ADR 0025):
+With `OTEL_EXPORTER_OTLP_ENDPOINT` set, billing sends OTLP traces, metrics and logs:
 
 - Traces: ASP.NET Core requests (health probes excluded), HttpClient, Npgsql commands (only inside
   a traced operation, so idle relay and scheduler polls create no spans), and the `Billing`
@@ -208,3 +208,54 @@ the repo root builds it with the other four documents and regenerates the web cl
 
 New migrations: `./add-migration.sh <Name>` (runs `dotnet ef` and strips the generated
 comments).
+
+## Why it is built this way
+
+### Billing as a separate .NET 10 service
+
+- `services/billing`: ASP.NET Core minimal API on .NET 10, EF Core with Npgsql and its own
+  database `billing`, Confluent.Kafka.
+- Invoices are built from events: a completed appointment opens a draft with a consultation line
+  and the medications and vaccinations recorded for that pet that day; records that arrive later
+  for the same day are appended while the invoice is a draft and go on a follow-up invoice once it
+  is issued. Drafts are issued automatically 24 hours after the appointment
+  (`Billing:AutoIssueAfterHours`) plus a short grace period; a no-show gets a fee invoice.
+- Invoice numbers use the clinic's initials and a yearly sequence (`NP-2026-000123`).
+- The service validates the api's JWT itself (HS256, shared secret). Owners see their own issued
+  invoices, vets their clinic's, admins and the api's service token everything.
+- Its own outbox publishes `invoice.issued`, `invoice.paid` and `invoice.void`.
+- xUnit unit tests and integration tests with Testcontainers Postgres and Kafka; a Roslyn test
+  fails the build on any comment.
+
+What follows from it:
+
+- The browser calls billing directly through the gateway (`/api/billing/`); the api calls it
+  server-to-server with its service token for the assistant's invoice context, the admin briefings
+  and analytics, and the demo's scenarios.
+- Money is integer cents with an ISO currency taken from the clinic's time zone: USD for an
+  `America/` zone, EUR otherwise.
+
+### Billing serves its API from MVC controllers
+
+- **Three controllers** in `Billing.Api/Controllers/`: `InvoicesController`, `PriceListsController`
+  and `SummariesController`, deriving from `BillingControllerBase`, which carries `[ApiController]`,
+  the `/api/billing` route prefix and the five problem responses every operation documents.
+- **Route templates and operation ids are constants** in `Routing/` (`ApiRoutes`, `OperationNames`),
+  used by the `[Http*]` attributes. The policy is an `[Authorize]` attribute on each action.
+- **Controllers stay thin**: bind, call the Application layer, map with `Mapping/`, return
+  `ActionResult<T>`. Services used by most actions come through the constructor; one used by a
+  single action is a `[FromServices]` parameter.
+- **`PetPortal.Hosting.AspNetCore` carries the MVC setup** as `AddServiceControllers`: the same JSON
+  options as the minimal APIs, no MVC model validation (the domain validates), and a request that
+  cannot be bound answered in the service problem shape. `UseServiceApi` is the pipeline half of
+  `MapServiceApi` for a service that maps controllers.
+
+What follows from it:
+
+- Routes, methods, route constraints, policies, status codes, bodies, operation ids and tags are
+  unchanged. `services/billing/openapi.json` holds the same content; only the order of its paths
+  and tags follows the controllers now.
+- The `detail` text of a 400 for a query value or body that cannot be read comes from MVC model
+  binding instead of the minimal API binder. Status, `code` and the rest of the problem are the same.
+- The `status` query enum of `listInvoices` is set by an operation transformer registered in
+  `OpenApi/BillingOpenApi.cs`, since an action has no per-endpoint transformer.

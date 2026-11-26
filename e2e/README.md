@@ -70,7 +70,7 @@ Two workers, fully parallel, no retries.
 `tests/a11y/pages.spec.ts` runs axe (`wcag2a`, `wcag2aa`) on the public pages, the demo entry pages,
 the owner, vet and admin portals (seeded accounts), the campaign pages of a clinic manager (Dr. Ann
 James) and of the admin (both with `fixtures/campaigns.ts`), and a demo sandbox (vet Today, the
-scenarios panel, owner home), at desktop and phone size. A test fails only on `serious` or `critical`
+guide panel, owner home), at desktop and phone size. A test fails only on `serious` or `critical`
 violations. Known ones are listed in `KNOWN` in the spec by rule and page (and project when only
 one size shows it), with the reason; they and every minor or moderate finding are added to the
 test as annotations, and each page's full axe result is attached as JSON in the HTML report. Remove
@@ -80,8 +80,10 @@ an entry when the app is fixed.
 
 `tests/layout/pages.spec.ts` opens every page in `fixtures/pages.ts` (public, owner, vet, the
 campaign pages of a clinic manager, admin with its campaign pages, a demo sandbox as vet, with its
-campaign pages, and as owner; campaigns are mocked with `fixtures/campaigns.ts`) and `tests/layout/overlays.spec.ts` opens every step of the clinic and owner
-tours, the help menu, the scenarios panel, the events panel, the assistant's chat menu and delete
+campaign pages, and as owner; campaigns are mocked with `fixtures/campaigns.ts`) and `tests/layout/overlays.spec.ts` opens every step of the clinic, owner and admin
+tours and of three more walkthroughs, the guide panel, a task card folded and open, the AI mark's
+tooltip, the settings in dark mode with a colour theme, analytics with a custom range and its
+calendar, the assistant's chat menu and delete
 dialog, and the campaign status menu with the send and cancel dialogs;
 `tests/layout/phone.spec.ts` (phone projects only) opens the menu drawer.
 After each view `expectLayoutSound` (`fixtures/layout.ts`) walks every visible element and fails

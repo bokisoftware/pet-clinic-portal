@@ -26,17 +26,17 @@ show how the seams are cut and tested, not because the load demands them.
 | Area | Start with |
 |---|---|
 | TypeScript api | `services/portal/src/app.ts` (wiring), `services/portal/src/features/appointments/appointments.service.ts`, `services/portal/src/db/migrations/0006_event_triggers.sql` (outbox triggers) |
-| React | `frontend/src/components/AppShell/AppShell.tsx`, `frontend/src/components/layout/AppShell/PortalTour/PortalTour.tsx`, `frontend/src/portals/vet/pages/TodayPage/TodayPage.tsx` |
-| Web contract | `services/gateway/merge-openapi.sh`, `frontend/openapi-ts.config.ts`, `frontend/src/api/clientConfig.ts`, `frontend/src/api/queryClient.ts`, `frontend/src/lib/bodyResolver.ts`, ADRs 0028 and 0029 |
-| .NET billing | `services/billing/src/Billing.Application/Appointments/AppointmentBillingHandler.cs`, `.../Scheduling/InvoiceScheduler.cs`, [docs/services-structure.md](docs/services-structure.md) |
-| .NET campaigns | `services/campaigns/src/Campaigns.Application/Campaigns/CampaignDispatcher.cs`, `.../Tracking/TrackingService.cs`, ADR 0026 |
+| React | `frontend/src/components/layout/AppShell/AppShell.tsx`, `frontend/src/lib/guide.ts` and `frontend/src/components/layout/AppShell/GuideRunner/` (the guide), `frontend/src/app/theme.ts` (light, dark and colour themes), `frontend/src/portals/vet/pages/TodayPage/TodayPage.tsx` |
+| Web contract | `services/gateway/merge-openapi.sh`, `frontend/openapi-ts.config.ts`, `frontend/src/api/clientConfig.ts`, `frontend/src/api/queryClient.ts`, `frontend/src/lib/bodyResolver.ts` |
+| .NET billing | `services/billing/src/Billing.Application/Appointments/AppointmentBillingHandler.cs`, `.../Scheduling/InvoiceScheduler.cs`, [services/README.md](services/README.md) |
+| .NET campaigns | `services/campaigns/src/Campaigns.Application/Campaigns/CampaignDispatcher.cs`, `.../Tracking/TrackingService.cs` |
 | Python insights | `services/insights/src/insights/analytics/no_show_model.py`, `.../services/detector.py`, `.../records_import/extraction.py` |
 | Python documents | `services/documents/README.md` and its PDF rendering |
-| AI | `services/portal/src/common/ai/` (provider interface, agents, the budgeted provider), ADRs 0012 and 0022 |
-| Demo sandbox | `services/portal/src/features/demo/demo.repository.ts` (`SKIP LOCKED` leasing), `services/portal/src/features/demo/demo-guard.ts`, `tools/seedgen/src/seedgen/sandboxes.py`, ADR 0023 |
+| AI | `services/portal/src/common/ai/` (provider interface, agents, the budgeted provider, `features.ts` for the feature catalog), `services/portal/src/features/ai-settings/` (the switches and the gate), `frontend/src/components/ai/AiBadge/` |
+| Demo sandbox | `services/portal/src/features/demo/demo.repository.ts` (`SKIP LOCKED` leasing), `services/portal/src/db/seed/rebuild.ts` (a used clinic rebuilt from the seed), `services/portal/src/features/demo/demo-guard.ts`, `tools/seedgen/src/seedgen/sandboxes.py` |
 | Platform and quality gates | `docker-compose*.yml`, `Makefile`, `.githooks/pre-push`, `deploy/` |
-| Security | `SECURITY.md`, `docs/threat-model.md` |
-| Design questions | `docs/design-questions.md`: outbox, delivery, ordering, failures, contracts, the monolith trade-off |
+| Security | `SECURITY.md`, `docs/README.md#threat-model` |
+| Design questions | `docs/README.md#design-questions`: outbox, delivery, ordering, failures, contracts, the monolith trade-off |
 
 ## Architecture
 
@@ -91,7 +91,7 @@ to decide who may see which file or PDF. Their events (`invoice.issued`,
 notifications. Campaigns sends every email over SMTP to Mailpit, a mail catcher with its own web
 UI, so no mail leaves the machine and the operator sees everything the app sent; pointing
 `SMTP_HOST` and its friends in the root `.env` at a real provider is all it takes to send for real
-([`docs/email.md`](docs/email.md)). The app itself has no mail page.
+([`services/campaigns/README.md#email`](services/campaigns/README.md#email)). The app itself has no mail page.
 The contract, with JSON Schemas that all
 three languages test against, is in `contracts/`.
 
@@ -183,7 +183,7 @@ What sharing means in practice:
 - **One Kafka consumer group.** The two apis behave like two replicas: each event is handled once,
   by either of them, and the result lands in the shared database. Live updates reach browsers on
   both apps: the socket.io Postgres adapter relays every push between the apis with
-  `LISTEN/NOTIFY` (table `socket_io_attachments` for large ones, ADR 0024). The outbox relay runs
+  `LISTEN/NOTIFY` (table `socket_io_attachments` for large ones). The outbox relay runs
   in one api at a time behind an advisory lock.
 - **One login cookie per browser.** Browsers do not separate cookies by port, so signing in or out
   on one URL does the same on the other in that browser. Use a second browser or a private window
@@ -233,14 +233,181 @@ instead is refused, so knowing someone's email is not enough to see their pet's 
 
 ## Demo mode
 
-`DEMO=1` in the root `.env` turns on the public demo (ADR 0023). It is optional: sign-up and
-password login keep working, and the login, sign-up and register pages show an "Open the demo"
-callout. `/demo` starts it and `/demo/how-it-works` explains it. Each visitor leases one of 10
-private sandbox clinics (Riverside Vets, Willow Lane Vets and so on) until two hours after their
-last request and plays the vet, the pet owner and the admin (scoped to that one clinic). A banner
-shows the AI requests left, a role menu, and a Help menu with the portal tour, guided scenarios
-and how the demo works. AI calls are budgeted per session, per network and per day. How to run it
-and the budgets: [`docs/demo-mode.md`](docs/demo-mode.md).
+The public demo is optional: sign-up and password login keep working next to it, and the login,
+sign-up and register pages show an "Open the demo" callout. It is the normal stack with three switches in the root `.env`:
+
+```sh
+AI=openrouter          # or local: hosted models need OPENROUTER_API_KEY
+DEMO=1                 # sandbox clinics, Open the demo, banner, budgets
+TELEMETRY=1            # collector, Tempo, Loki, Prometheus, Grafana
+```
+
+`DEMO=1` adds `docker-compose.demo.yml`, which sets `DEMO_MODE=true`, `TRUST_PROXY=true` and
+5-minute access tokens on the api and passes the Turnstile and network settings through. The
+sandboxes are seeded either way; demo mode only offers them.
+
+```sh
+make reset             # rebuild every database and Kafka, seed the 10 sandboxes
+make serve
+```
+
+Open http://localhost:7400 and press **Open the demo** on the login, sign-up or register page (or
+go to `/demo`); `/demo/how-it-works` explains the demo. Logging in and signing up work as usual next
+to it. `make up` works too, on http://localhost:7401.
+
+Inside the demo, the banner shows the AI requests left, a role menu to view the sandbox as the vet,
+the pet owner or the admin, and the Guide. The demo admin is the sandbox's manager vet acting as
+admin; the admin console then shows only that sandbox clinic.
+
+Every role is played in the browser where the demo was opened. Opening the demo again in another
+browser or on another device leases a different clinic, so the two never see each other. The demo
+page, the how-it-works page and the role menu all say so.
+
+### The guide
+
+One Guide replaces the old portal tour and the guided scenarios. It is a list of walkthroughs
+(`frontend/src/lib/guide.ts`), grouped as Start here, Running the clinic, As a pet owner, In the
+admin console and AI features. Starting one switches to the right role, opens the right page and
+runs on [react-joyride](https://react-joyride.com): a step either points at a control with a
+highlight, or is a task the visitor does on the page while a small card stays docked out of the
+way (bottom left on a desktop, folded under the top bar on a phone). Task steps tick themselves off
+from the sandbox's data (`GET /api/v1/demo/scenarios`) or from the pages visited, and the
+walkthrough moves on by itself. The tour around each portal starts on the first visit; outside the
+demo, Settings lists the walkthroughs that need no second role.
+
+### AI features map
+
+`/demo/ai` (`frontend/src/pages/AiFeaturesPage`, linked from `/demo/how-it-works`, the Guide and
+every AI mark) explains how an AI feature works, that data is not used to train models and how to
+turn features off, and lists every AI feature, where it is and which role sees it:
+
+1. Assistant with sources: owner › Assistant. Chats are saved per pet (`assistant_conversations`)
+   and stay in the sandbox, like the rest of its data, until the next reset.
+2. Pre-visit preparation: owner › Appointments.
+3. Explain a record: owner › Pet › Records (lab, imaging and visit records; cached per record in
+   `record_explanations`).
+4. Booking triage: the api, on every booking.
+5. Patient history summary: vet › Patient and the appointment brief.
+6. Refine and draft visit notes: vet › Appointment › Visit notes.
+7. Dictation: vet › Appointment › Visit notes (browser speech recognition, no model).
+8. Home-care instructions: vet › completed visit.
+9. Records import from a PDF: vet › Patient › ⋮ › Import.
+10. Inbox triage and quick replies: vet › Inbox, both thread views.
+11. Draft a reply: vet › Inbox.
+12. Article drafts: admin › Knowledge.
+13. Weekly briefing: admin › Overview.
+14. Analytics questions: admin › Analytics.
+15. Dashboard analysis: admin › Analytics, above the questions (three to six findings, each tied to
+    the tile or chart it rests on, cached per clinic, period and day).
+16. Draft a campaign: vet (the sandbox manager) › Campaigns › Draft it for me, and admin ›
+    Campaigns. The `campaign-draft` agent turns a goal such as "remind owners whose vaccination is
+    due" into a name, subject, body, call to action that links to a page of the owner portal, and
+    the audience (here: vaccination due).
+
+The page also says that the app talks to a model on its own server or to a hosted one, the
+per-session budget and the canned answers as the fallback. The prompts are in
+`services/portal/src/features/*/agents/`, each next to its agent.
+
+Grafana is on http://127.0.0.1:7440 (localhost only); the dashboard is under Dashboards → "Pet
+Portal: demo health, events and AI". The api (production and dev), billing, campaigns, insights and
+documents all send telemetry.
+
+### Sandbox pool
+
+- `tools/seedgen` writes 10 identical sandboxes into `generated.json` under `sandboxes`: Riverside
+  Vets, Willow Lane Vets and 8 more (slugs `demo-01` to `demo-10`), each with two vets (Dr. Mary
+  Johnson manages, Dr. Thomas Brown), seven owners, 13 pets and a year of history, a visit
+  for each vet today and one or two a day for the rest of the week. Susan Davis owns Biscuit (four
+  visits; his weight jumped about 10% three days ago, and a saved assistant chat asks about it) and
+  Miso (FVRCP booster a month overdue, a booster requested for the day after tomorrow, an unread
+  thread). Each of her pets has paid invoices, one issued invoice to pay, a vaccination certificate
+  and a lab or X-ray report under Files, a thread and a saved chat. Robert Wilson's Pepper has
+  missed five of seven visits and is booked for 08:00 tomorrow. A few more owners wrote to the
+  clinic in the last weeks. The sample referral letter for records import is
+  `frontend/public/samples/referral-letter.pdf` (`make demo-assets` renders it).
+- The seed shifts sandbox dates by whole days so "tomorrow" stays tomorrow; billing and insights
+  build their invoices, weight anomalies and no-show scores from the replayed events, which takes
+  about ten minutes after a reset (billing waits ten minutes before it issues a replayed draft, so
+  records published on the other topic land on it). Billing in the compose stack issues drafts 48
+  hours after the visit, pays issued invoices a day later and leaves the invoices listed in
+  `services/billing/demo-billing.json` open, so a vet has the last two days' visits to issue and
+  Susan has one invoice per pet to pay. `make seed-documents` (part of `make serve`) stores the
+  sandbox files; `make seed-report` prints what each sandbox, vet and account holds once billing
+  and documents have settled.
+- In the admin portal the sandboxes are listed only under Clinics › Demo clinics; the overview,
+  analytics, campaigns and knowledge views leave them out.
+- `demo_sandboxes` holds the pool and each lease; `demo_sessions` holds the visitor's session, AI
+  call count and tour progress. A lease slides on every real request and ends after ten idle
+  minutes (`DEMO_LEASE_MINUTES`), or at once with `POST /demo/end`. Background polling (the banner,
+  the unread counts) and token refresh do not count as activity, so a tab left open does not keep
+  a clinic.
+- A clinic that has been leased is marked `dirty` and is not handed out again until it has been
+  rebuilt from the seed: `rebuildSandbox` (`services/portal/src/db/seed/rebuild.ts`) deletes the
+  clinic's pets, records, appointments, conversations, messages, notifications and assistant chats
+  in one transaction, loads the seeded rows again with today's dates, and resets the clinic's AI
+  switches and its users' preferences. The `sandbox-rebuild` job does this every minute for clinics
+  whose lease and token hold have passed, and `POST /demo/start` does it on the spot when no clean
+  clinic is free. The next visitor therefore never sees what the last one wrote. What it does not
+  rebuild is the other services' data for that clinic: an invoice a visitor issued or paid in
+  billing and a campaign they sent stay until the nightly reset below.
+- `make demo-reset` is the reset: it empties Mailpit, runs `make reset` and then `make serve`. On
+  the machine that hosts the demo, cron runs it at 03:00 UTC every day (the entry fires hourly and
+  acts only in the UTC hour 03, so it holds across daylight saving):
+
+  ```
+  0 * * * * [ "$(date -u +\%H)" = 03 ] && cd /home/bojan/projects/petportal && /usr/bin/flock -n /tmp/petportal-demo-reset.lock /usr/bin/make demo-reset >> /home/bojan/.cache/petportal-demo-reset.log 2>&1
+  ```
+
+  cron fires only while the machine (and WSL) is awake; a missed night is skipped. The
+  reset's `make serve` ends with `make seed-campaigns`, which gives every sandbox one
+  campaign sent eight days ago with opens, clicks and reads (see
+  [the campaigns README](services/campaigns/README.md#seeded-campaigns)), and `make seed-documents`.
+
+### Campaigns and email
+
+Dr. Mary Johnson manages every sandbox, so the visitor can run campaigns for it: Campaigns →
+Draft it for me → the audience preview lists Susan Davis and others → send. Switching to Susan shows
+the campaign message in the bell; choosing it opens its link and counts as a click. Each sandbox
+already has one campaign, "Senior pet check-ups", sent eight days before the reset with a few opens,
+clicks and reads, so the campaign list and stats are not empty. Its in-app messages are older than
+the bell's seven-day window, so they do not show in the bell.
+
+Visitors see only the in-app messages. The emails (the campaign's, and the appointment
+confirmations, reminders and invoices the sandbox produces) go to Mailpit, where only the operator
+sees them (`make mail` prints its address; set `MAILPIT_UI_AUTH` when it is reachable from other
+machines). No email leaves the machine. `make demo-reset` empties Mailpit (`make mail-clear`)
+before it rebuilds the sandboxes. Links in the email point at `PUBLIC_BASE_URL` (default
+`http://localhost:${WEB_PORT}`); set it to the address people open the app at. More in
+[the campaigns README](services/campaigns/README.md#email).
+
+### Limits and budgets
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `DEMO_LEASE_MINUTES` | 10 | idle minutes before a session ends and its sandbox is rebuilt |
+| `DEMO_SESSIONS_PER_IP_HOUR` | 6 | new sessions per network (IPv4 address or IPv6 /64) per hour |
+| `DEMO_AI_SESSION_CALLS` | 40 | model calls per session |
+| `DEMO_AI_IP_DAILY_CALLS` | 120 | model calls per network per day |
+| `DEMO_AI_DAILY_CALLS` | 3000 | model calls per day for everyone |
+| `DEMO_AI_DAILY_USD` | 2 | dollars per day for everyone, from `ai_usage` |
+| `DEMO_RELEASE_HOLD_MS` | access-token lifetime + 1 min | how long an ended demo keeps its clinic out of the pool, so tokens from that visit expire before the next visitor gets it (0 only in test stacks) |
+| `Campaigns__DemoCampaignLimit` | 5 | campaigns a demo session can schedule or send (campaigns service; the sixth send is a 429) |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` | empty | Cloudflare Turnstile on the start button; off when empty |
+| `DEMO_TRUST_CF_IP` | false | read the visitor's address from `CF-Connecting-IP` behind Cloudflare |
+| `DEMO_IP_SALT` | `JWT_SECRET` | salt for the hashed network |
+
+When a budget is spent, AI features answer from the fake provider; responses carry
+`x-ai-fallback: budget` and the banner says the AI is used up. Records import runs in the insights
+service outside these budgets. With `AI=openrouter` it uses the same `OPENROUTER_API_KEY`, so only
+a credit limit set on that key at OpenRouter caps it.
+
+### What is switched off
+
+Nothing answers a pet owner's message by itself: it waits in the Inbox for the vet. For demo sessions: password and role changes, creating or deactivating a clinic, deactivating staff
+and manager changes. Sign-up and password login stay on for everyone else, and the seeded accounts
+keep the password the README publishes (see the [threat model](docs/README.md#threat-model)). No email leaves
+the machine: campaigns and transactional email go to Mailpit, and the footer of every email says it
+is a demo. Payments are simulated everywhere.
 
 ## Email
 
@@ -255,14 +422,14 @@ visitors see the in-app messages and the operator sees the emails.
 
 Sending real email is configuration only: set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`,
 `SMTP_USERNAME`, `SMTP_PASSWORD` and `MAIL_FROM_ADDRESS` in the root `.env` and restart. Every
-setting, two worked provider examples, tracking and troubleshooting: [`docs/email.md`](docs/email.md).
+setting, two worked provider examples, tracking and troubleshooting: [`services/campaigns/README.md#email`](services/campaigns/README.md#email).
 
 ![A campaign email caught by Mailpit](docs/images/mailpit.png)
 
 ## Telemetry
 
 `TELEMETRY=1` in the root `.env` makes `make up` and `make serve` also start an OpenTelemetry
-Collector, Tempo, Loki, Prometheus and Grafana (ADR 0025). Grafana is on http://127.0.0.1:7440
+Collector, Tempo, Loki, Prometheus and Grafana. Grafana is on http://127.0.0.1:7440
 with a provisioned Pet Portal dashboard. The api, billing, campaigns, insights and documents export traces,
 metrics and logs whenever `OTEL_EXPORTER_OTLP_ENDPOINT` is set, in development and production
 images. Trace context travels through each service's outbox and the Kafka `traceparent` header, so
@@ -286,7 +453,7 @@ sends request bodies, headers, query strings or IP addresses. With empty DSNs no
 ## Credentials and network exposure
 
 Every password, key and secret, where it lives and how to change it:
-[`docs/credentials-and-secrets.md`](docs/credentials-and-secrets.md). Every published port except
+[`docs/README.md#credentials-and-secrets`](docs/README.md#credentials-and-secrets). Every published port except
 the web app binds to `BIND_ADDR` (127.0.0.1 by default), so the databases, Kafka, Mailpit, the
 model servers, Grafana, GlitchTip and the debugger are not reachable from other machines. Mailpit
 holds every email the app sent: before setting `BIND_ADDR` to anything but 127.0.0.1, set
@@ -300,27 +467,53 @@ holds every email the app sent: before setting `BIND_ADDR` to anything but 127.0
   clinic's real free slots, showing the clinic time when the owner lives in another time zone;
   messages with the clinic, with photos and read receipts; invoices with a simulated payment; an
   assistant that answers from the pet's records, invoices and the clinic's articles, with sources;
-  account settings with their own time zone, date format and clock.
+  account settings with their own time zone, date format and clock, the look of the app and a
+  switch for each AI feature.
 - **Vets:** Today (own visits, requests to confirm, likely no-shows, invoices to issue); a calendar
   with a week grid and per-vet day columns; booking for a patient on the phone or at the desk
   (confirmed straight away, any vet of the clinic, the clinic's real free slots); patients, including
   adding a patient for an existing or a new client; a portal invite link for a client the clinic
   added; a shared inbox for owner messages with assignment, close and reopen, and an AI draft
-  reply; patient and appointment pages with the AI history summary, records in categories (visits,
-  labs, imaging, procedures, allergies, ...), "Refine with AI" for quick notes (prose or SOAP),
+  reply (nothing is answered by itself); patient and appointment pages with the AI history summary, records in categories (visits,
+  labs, imaging, procedures, allergies, ...), "Refine notes" for quick notes (prose or SOAP),
   medication search over UK-authorised veterinary medicines, files with X-ray (DICOM) previews,
-  visit report PDFs, and records import from PDF; billing with revenue per month; settings as
-  always-editable sections with a save bar (clinic, hours, team and managers, prices, letterhead and
-  PDF templates, profile, date and time, password).
+  visit report PDFs, and records import from PDF; billing with revenue per month for any date
+  range; settings as always-editable sections with a save bar (clinic, hours, team and managers,
+  prices, letterhead and PDF templates, profile, AI features, date and time, the look of the app,
+  password, the guide).
 - **Admins:** an overview with a weekly AI briefing per clinic; clinics with the briefing, revenue,
   demand forecast, no-show rates, lapsed clients, team, patients and settings; the knowledge base
-  editor with AI drafts; an analytics console that answers questions with database look-ups;
-  administrators. A vet can also be an administrator and switch between the two with one click.
+  editor with AI drafts; analytics for the last 30 days, 90 days, 12 months or any two dates, with
+  a console that answers questions with database look-ups; administrators; settings with the look
+  of the app and a switch for each AI feature. A vet can also be an administrator and switch between the two with one click.
+
+## Look, AI switches and the guide
+
+- **Look.** Every portal has light, dark and "same as device", and ten colour themes (teal, ocean,
+  indigo, violet, plum, rose, brick, amber, forest, graphite). `frontend/src/app/theme.ts` builds
+  one MUI theme per colour with a light and a dark colour scheme; the choice is saved on the device
+  (`localStorage`), not on the account. It is under Settings (clinic, admin) and Account (pet
+  owner).
+- **AI mark.** Every AI feature carries a small AI mark (`AiBadge`). Its tooltip names the feature,
+  says what it does and links to the explanation page and to the switches.
+- **AI switches.** `GET` and `PUT /api/v1/ai/settings`. In the clinic portal a manager switches
+  each feature for the whole clinic (`clinics.ai_off`); pet owners and admins switch their own
+  (`users.preferences.aiOff`). A feature that is off disappears from the screen, and the api
+  refuses it with 403: every AI route names its feature in its route config and one hook
+  (`features/ai-settings/ai-gate.ts`) checks it. Message triage, booking triage and the
+  notifications for likely no-shows and weight changes check the clinic's switch before they run.
+  Records import, the no-show list and the weight flag are served by the insights service and are
+  switched off in the interface only.
+- **Not used for training.** The app trains no model on its data. With local models nothing leaves
+  the machine; with OpenRouter every request asks for providers that neither train on prompts nor
+  keep them (`data_collection: deny`, zero data retention).
+- **The guide.** See [The guide](#the-guide) under Demo mode.
+- **Libraries instead of hand-built parts.** The guide runs on react-joyride, every chart on
+  MUI X Charts and every date field on MUI X Date Pickers with dayjs.
 
 ## Local AI
 
-By default all model work runs on this machine (ADR 0012). OpenRouter can take its place
-(ADR 0022): put `AI=openrouter` and `OPENROUTER_API_KEY` in the root `.env`, then
+By default all model work runs on this machine. OpenRouter can take its place: put `AI=openrouter` and `OPENROUTER_API_KEY` in the root `.env`, then
 `make reset` or `make reindex-knowledge`. With `AI=openrouter`, `make serve` and `make up` start no
 local model and nothing uses the GPU. Only OpenRouter providers that neither store nor train on
 prompts are used, and the api records tokens and cost per day in `ai_usage`.
@@ -372,7 +565,7 @@ latest file. Contains public sector information licensed under the Open Governme
   "Production and dev side by side"). Every email goes
   to Mailpit on `BIND_ADDR`:`MAILPIT_PORT` (`make mail` prints it); a self-hosted deployment that
   exposes it must set `MAILPIT_UI_AUTH`, and one that should send real mail sets the `SMTP_*` and
-  `MAIL_FROM_*` variables instead ([`docs/email.md`](docs/email.md)).
+  `MAIL_FROM_*` variables instead ([`services/campaigns/README.md#email`](services/campaigns/README.md#email)).
 - **Kubernetes:** `deploy/k8s` (kustomize). Needs `kubectl` (1.37) and `kind` (0.33) on the host.
   `make kube-up` builds the images, creates a kind cluster with ingress-nginx and deploys the
   overlay named by `KUBE_OVERLAY` (`local` by default; `local-demo` for demo mode, `local-telemetry`
@@ -450,9 +643,9 @@ then `make clean-deps && make up`.
 
 ## Code rules
 
-- No comments anywhere (ADR 0013): ESLint, Stylelint, Roslyn and Python tokenizer tests, and
+- No comments anywhere: ESLint, Stylelint, Roslyn and Python tokenizer tests, and
   `scripts/audit.sh` fail the build on one.
-- The UI follows ADR 0014: Figtree, a sidebar that becomes a drawer on a phone, forms as
+- The UI: Figtree, a sidebar that becomes a drawer on a phone, forms as
   full-screen pages on a phone, enterprise patterns (data tables, object pages with tabs,
   always-editable settings with a save bar), status as a coloured dot.
 - Layer rules in the api are checked by dependency-cruiser; every page is checked at 390 px and on

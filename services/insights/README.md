@@ -83,7 +83,7 @@ The service starts without its database or Kafka and keeps retrying both; `/heal
 
 ## Telemetry
 
-Off unless `OTEL_EXPORTER_OTLP_ENDPOINT` is set (ADR 0025). Then the service traces incoming
+Off unless `OTEL_EXPORTER_OTLP_ENDPOINT` is set. Then the service traces incoming
 requests (not `/health`), outbound httpx calls (the LLM) and psycopg queries, exports the HTTP and
 Kafka metrics, and sends its logs with their trace ids; stdout JSON logs carry `traceId` and
 `spanId` inside a span. Each Kafka message is handled in a consumer span that is a child of the
@@ -133,3 +133,31 @@ Prints hit@1, hit@3, hit@5 and MRR and writes the per-case results to `--out`
 (`retrieval-results.json` by default; `make eval-retrieval BASE_URL=http://localhost:7402` writes
 `evals/results/retrieval.json`).
 Each question counts against that owner's daily assistant limit.
+
+## Why it is built this way
+
+### Insights as a separate Python service
+
+- `services/insights`: FastAPI, pydantic, SQLAlchemy with its own database `insights`, aiokafka,
+  scikit-learn, pypdf.
+- It never reads the api's database. It builds a projection of appointments and weights from the
+  Kafka events and retrains hourly.
+- No-show risk: logistic regression on lead time, hour and weekday in the clinic's time zone, the
+  owner's earlier no-show rate and visit count (only from earlier appointments, so no leakage),
+  pet age, species, urgency and reason length; validated on a time-based holdout and falling back
+  to a shrunk clinic rate when there is not enough data.
+- Weight trend: Theil–Sen slope with an anomaly flag and a 90-day projection.
+- Demand forecast: seasonal-naive by weekday blended with an eight-week mean, with an 80% interval
+  from the residuals.
+- Records import: text from a PDF structured into records by the local model, dropping anything
+  without a date that appears in the text.
+- It publishes `insight.weight_anomaly` and `insight.no_show_risk`; the api turns them into
+  notifications for the owner and the vet.
+- ruff, mypy --strict, pytest with Testcontainers; a tokenizer test fails on comments and
+  docstrings. It also holds the retrieval evaluation for the assistant (hit@k, MRR).
+
+What follows from it:
+
+- The model quality depends on the history replayed at seed time; on the demo data the holdout
+  AUC is about 0.61, with owner history cut at booking time so later outcomes cannot inflate it, which the UI reflects by showing risk only as "likely no-show" above a
+  threshold.

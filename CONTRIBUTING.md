@@ -9,19 +9,19 @@
    api's data access, `make test-e2e` when you touched a page. Services and tools have their own:
    `make -C services/insights check`, `make -C services/documents check`,
    `cd services/billing && ./coverage.sh`, `cd services/campaigns && ./coverage.sh` (layout in
-   `docs/services-structure.md`), `make seedgen-check`, `make meddata-check`.
+   `services/README.md`), `make seedgen-check`, `make meddata-check`.
 4. Open a pull request.
    `make coverage` checks the line minimums of every package and `make test-e2e-platform` runs the
    whole platform end to end.
-5. A decision that changes the architecture, a contract or a security property gets an ADR in
-   `docs/adr/` in the same pull request (copy the format of the latest one).
+5. A decision that changes the architecture, a contract or a security property is written down in
+   the same pull request, under "Why it is built this way" in the README of the part it changes.
 
 ## Conventions the gates enforce
 
-- **No comments in code** (ADR 0013). Names and small functions carry the meaning; the why goes in
-  the commit message or an ADR. ESLint, Stylelint, the audit script and the .NET and Python tests
+- **No comments in code**. Names and small functions carry the meaning; the why goes in
+  the commit message or the README of that part. ESLint, Stylelint, the audit script and the .NET and Python tests
   reject them.
-- **Feature folders in the api** (ADR 0030): a controller imports its services and schemas, a
+- **Feature folders in the api**: a controller imports its services and schemas, a
   service its repositories and agents, a repository only `db/` and `common/`; between features only
   repositories, schemas and types cross (plus `NotificationsService`), and `common/` imports no
   feature. `dependency-cruiser` fails `make check` otherwise.

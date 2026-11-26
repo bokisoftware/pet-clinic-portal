@@ -31,7 +31,7 @@ appear within a minute, after the seed's events pass through Kafka.
 
 - `DEMO=1 sh deploy/podman/up.sh` (or `make podman-up DEMO=1`) adds `--configmap demo.yaml`.
   The api reads the ConfigMap `petportal-demo` through an optional `envFrom`: `DEMO_MODE`,
-  `TRUST_PROXY`, `JWT_ACCESS_TTL=15m` (shorter than the 120 minute lease) and the `DEMO_*`
+  `TRUST_PROXY`, `JWT_ACCESS_TTL=5m` (shorter than the 10 minute idle lease) and the `DEMO_*`
   limits. Turnstile keys and `DEMO_IP_SALT` come from the Secret `petportal-demo-secrets` in
   `petportal.yaml`; its Turnstile keys are empty, so the demo start has no challenge until you
   fill them in.
