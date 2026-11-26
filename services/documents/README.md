@@ -47,7 +47,27 @@ missing counts.
 `JWT_SECRET` (required), `KAFKA_BROKERS` (`kafka:9092`), `KAFKA_ENABLED` (`true`),
 `KAFKA_GROUP_ID` (`documents`), `API_BASE_URL` (`http://api:3000`), `BILLING_BASE_URL`
 (`http://billing:8080`), `UPSTREAM_TIMEOUT_SECONDS` (`15`), `DATABASE_CONNECT_TIMEOUT_SECONDS`
-(`10`), `LOG_LEVEL` (`INFO`).
+(`10`), `LOG_LEVEL` (`INFO`), `CLAMAV_HOST` (empty: no malware scan) and `CLAMAV_PORT` (`3310`),
+`UPLOAD_SCAN_TIMEOUT_SECONDS` (`20`), `EXPLICIT_MODEL_PATH` (set in the image; empty or missing file: no
+image check), `EXPLICIT_THRESHOLD` (`0.85`).
+
+**What an upload goes through** (`documents.safety`, before anything is stored):
+
+1. Size limit and type by file signature, not by name or declared type (JPEG, PNG, PDF, DICOM).
+2. ClamAV over the `INSTREAM` protocol. A hit is refused with 422; an unreachable scanner refuses
+   the upload with 503 rather than letting it through.
+3. PDFs: refused when damaged, password-protected, or carrying JavaScript, launch or submit actions,
+   embedded files or XFA forms (`pypdf` plus raw markers).
+4. Images: an explicit-content classifier (Falconsai `nsfw_image_detection`, Apache-2.0, the
+   quantized ONNX build pinned by commit and checksum in the Dockerfile) run locally with
+   onnxruntime. A score of 0.85 or more is refused. Nothing is sent to a third party.
+5. Images are rendered to a preview; a file that cannot be rendered is refused.
+
+`POST /internal/scan` (raw bytes, any signed-in caller, not routed by the gateway) runs steps 2 to 4
+for the portal's pet and message photos and for the import service's documents
+(`UPLOAD_SCAN_URL` in those services; empty turns the call off, as in the unit and e2e stacks).
+Demo sessions cannot upload at all: every upload route answers 403, and the record import accepts
+only the bundled sample letter, matched by SHA-256.
 
 **Telemetry** is off unless `OTEL_EXPORTER_OTLP_ENDPOINT` is set (OTLP over HTTP, for
 example `http://otel-collector:4318`); `OTEL_SERVICE_NAME` defaults to `documents` and

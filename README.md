@@ -413,7 +413,7 @@ Nothing answers a pet owner's message by itself: it waits in the Inbox for the v
 and manager changes. Sign-up and password login stay on for everyone else, and the seeded accounts
 keep the password the README publishes (see the [threat model](docs/README.md#threat-model)). No email leaves
 the machine: campaigns and transactional email go to Mailpit, and the footer of every email says it
-is a demo. No payment processor is connected: checkout validates the card in the browser (`card-validator`), sends no card data to the api and marks the invoice paid. A real processor's hosted fields replace the form in `PayDialog`.
+is a demo. Uploads are off in the demo (pet photos, message photos, patient files, the clinic logo; record import takes only the bundled sample letter). Outside the demo every upload is checked by file signature, scanned by ClamAV, refused if it is an explicit image or a PDF with scripts or attachments, and images are re-encoded without metadata; see `services/documents/README.md`. No payment processor is connected: checkout validates the card in the browser (`card-validator`), sends no card data to the api and marks the invoice paid. A real processor's hosted fields replace the form in `PayDialog`.
 
 ## Email
 
