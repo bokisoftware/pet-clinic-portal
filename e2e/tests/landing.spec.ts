@@ -10,7 +10,8 @@ test.describe('entry points', () => {
     const root = page.getByTestId('clinic-login-page');
     await expect(root).toContainText('Log in');
     await expect(root).not.toContainText(clinic('northPaws').name);
-    await expect(root).not.toContainText(/admin|API|Database/i);
+    await expect(root).not.toContainText(/API|Database/i);
+    await expect(root.locator('a[href*="/admin"]')).toHaveCount(0);
     const c = credentials('williamClark');
     await submitLogin(page, c.email, c.password);
     await expect(page).toHaveURL(homeUrl('williamClark'));

@@ -74,9 +74,10 @@ test.describe('phone: the demo sandbox fits the screen', () => {
     await page.goto('/clinic/billing');
     const chart = page.locator('.revenue-chart');
     await expect(chart).toBeVisible();
+    await expect(chart.locator('.MuiBarElement-root').first()).toBeVisible();
     const frame = await chart.boundingBox();
     const bars = await chart
-      .locator('.bar')
+      .locator('.MuiBarElement-root')
       .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().top));
     expect(bars.length).toBeGreaterThan(0);
     for (const top of bars) expect(top).toBeGreaterThanOrEqual((frame?.y ?? 0) - 1);

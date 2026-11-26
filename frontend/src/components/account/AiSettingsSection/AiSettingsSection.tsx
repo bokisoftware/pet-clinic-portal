@@ -68,7 +68,12 @@ export function AiSettingsSection() {
             <>
               <Typography variant="body2" className="hint" data-testid="ai-scope-note">
                 {SCOPE_NOTE[loaded.scope][loaded.canChange ? 'can' : 'cannot']}{' '}
-                <Link component={RouterLink} to={PUBLIC.demoAi} data-testid="ai-learn-more">
+                <Link
+                  component={RouterLink}
+                  to={PUBLIC.demoAi}
+                  underline="always"
+                  data-testid="ai-learn-more"
+                >
                   How the AI features work and what happens to your data
                 </Link>
               </Typography>

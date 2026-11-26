@@ -35,7 +35,6 @@ export const TUTORIALS: Tutorial[] = [
     steps: [
       {
         role: 'vet',
-        path: 'today',
         title: 'Welcome to the clinic portal',
         body: 'This is where the clinic works. Here is where everything lives.',
         demoBody:
@@ -114,7 +113,6 @@ export const TUTORIALS: Tutorial[] = [
     steps: [
       {
         role: 'owner',
-        path: 'home',
         title: 'Welcome to the pet owner portal',
         body: 'Your pets, their visits and the clinic, in one place.',
         demoBody: 'You are Susan Davis. Biscuit and Miso are registered at this clinic.',
@@ -172,7 +170,6 @@ export const TUTORIALS: Tutorial[] = [
     steps: [
       {
         role: 'admin',
-        path: 'overview',
         title: 'Admin console',
         body: 'You can see every clinic here.',
         demoBody:
