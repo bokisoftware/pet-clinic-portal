@@ -6,6 +6,7 @@ export type Props = {
   avatar?: ReactNode | undefined;
   title: ReactNode;
   badges?: ReactNode | undefined;
+  summary?: ReactNode | undefined;
   facts?: ObjectFact[] | undefined;
   actions?: ReactNode | undefined;
   back?: { to: string; label: string; testId?: string | undefined } | undefined;

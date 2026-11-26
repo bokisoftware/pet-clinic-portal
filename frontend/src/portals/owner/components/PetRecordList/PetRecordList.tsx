@@ -10,12 +10,11 @@ import Typography from '@mui/material/Typography';
 import { formatDate } from '../../../../lib/format';
 import { RecordExplainPanel } from '../RecordExplainPanel';
 import { RecordKindIcon } from '../../../../components/records/RecordKindIcon';
-import { describeRecord, RECORD_KIND_LABEL } from '../../../../lib/records';
+import { describeRecord } from '../../../../lib/records';
 import { RecordNotes } from '../../../../components/records/RecordNotes';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import type { Props } from './PetRecordList.types';
 
-import { DotList } from '../../../../components/ui/DotList/DotList';
 export function PetRecordList({ records, emptyMessage }: Props) {
   const [explaining, setExplaining] = useState<string | null>(null);
   const explainOn = useAiFeature('record_explanations');
@@ -32,7 +31,7 @@ export function PetRecordList({ records, emptyMessage }: Props) {
               {describeRecord(record)}
             </Typography>
             <Typography variant="body2" className="kind">
-              <DotList items={[RECORD_KIND_LABEL[record.kind], formatDate(record.occurredAt)]} />
+              {formatDate(record.occurredAt)}
             </Typography>
             <RecordNotes record={record} />
             {explainOn && record.explainable && !record.summary && explaining !== record.id && (

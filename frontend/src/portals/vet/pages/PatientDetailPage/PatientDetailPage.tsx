@@ -1,3 +1,4 @@
+import { petSummary } from '../../../../lib/pets';
 import './PatientDetailPage.css';
 import { QueryView } from '../../../../components/ui/QueryView';
 import { useState } from 'react';
@@ -24,7 +25,6 @@ import { TabBar } from '../../../../components/ui/TabBar';
 import { useTab } from '../../../../components/ui/TabBar/TabBar.hooks';
 import { toUuid } from '../../../../lib/ids';
 import { useClinicTimeZone } from '../../../../lib/useClinicTimeZone';
-import { usePhone } from '../../../../lib/usePhone';
 import { OwnerContact } from './OwnerContact';
 import { PatientActionsMenu } from './PatientActionsMenu';
 import { PatientDialogs } from './PatientDialogs';
@@ -47,7 +47,6 @@ export function PatientDetailPage() {
   const timeZone = useClinicTimeZone();
   const tab = useTab(TABS);
   const sheets = usePatientSheets();
-  const phone = usePhone();
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -69,6 +68,7 @@ export function PatientDetailPage() {
               badges={
                 <PetBadges pet={loadedPatient.pet} records={records.data} archivedTestId="patient-archived" />
               }
+              summary={petSummary(loadedPatient.pet)}
               facts={[
                 {
                   label: 'Owner',
@@ -86,7 +86,7 @@ export function PatientDetailPage() {
                       onClick={sheets.booking.show}
                       data-testid="book-appointment-button"
                     >
-                      {phone ? 'Book' : 'Book appointment'}
+                      Book
                     </Button>
                   )}
                   <Button

@@ -7,7 +7,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { Link as RouterLink } from 'react-router';
 import type { Props } from './ObjectHeader.types';
 
-export function ObjectHeader({ avatar, title, badges, facts, actions, back, tabs, testId }: Props) {
+export function ObjectHeader({ avatar, title, badges, summary, facts, actions, back, tabs, testId }: Props) {
   return (
     <Paper variant="outlined" className="object-header" data-testid={testId}>
       {back && (
@@ -25,6 +25,11 @@ export function ObjectHeader({ avatar, title, badges, facts, actions, back, tabs
             </Typography>
             {badges}
           </Stack>
+          {summary && (
+            <Typography variant="body1" className="summary" data-testid="object-summary">
+              {summary}
+            </Typography>
+          )}
           {facts && facts.length > 0 && (
             <Stack direction="row" component="dl" className="facts">
               {facts.map((fact) => (

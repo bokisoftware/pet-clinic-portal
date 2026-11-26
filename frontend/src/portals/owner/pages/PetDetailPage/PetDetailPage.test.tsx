@@ -99,7 +99,7 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
   it('shows the pet facts and an overview of weight, vaccinations and recent records', async () => {
     renderPet(maxPet.id);
     expect(await screen.findByTestId('pet-detail-name')).toHaveTextContent('Max');
-    expect(screen.getByTestId('pet-breed')).toHaveTextContent('Labrador');
+    expect(screen.getByTestId('object-summary')).toHaveTextContent('Labrador');
     expect(screen.getByTestId('pet-header')).toHaveTextContent('941000024681357');
     expect(await screen.findByTestId('weight-latest')).toHaveTextContent('31.2 kg');
     expect(screen.getByText(/\+1\.2 kg since/)).toBeInTheDocument();
@@ -112,16 +112,14 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
     );
   });
 
-  it('opens all records from the overview, grouped by category, and filters one category', async () => {
+  it('opens all records from the overview as one timeline and filters one category', async () => {
     const { user } = renderPet(maxPet.id);
     await user.click(await screen.findByTestId('all-records-link'));
     expect(screen.getByTestId('location')).toHaveTextContent('?tab=records');
     expect(await screen.findAllByTestId('record-item')).toHaveLength(5);
     expect(screen.getByTestId('record-summary')).toHaveTextContent('Teeth cleaned under sedation.');
     expect(screen.getByText('Chlorhexidine gel: twice daily, 7 days')).toBeInTheDocument();
-    expect(screen.getAllByTestId('record-group').map((group) => group.dataset['category'])).toContain(
-      'measurements',
-    );
+    expect(screen.getAllByTestId('record-group')).toHaveLength(1);
     await user.click(screen.getByTestId('record-category-measurements'));
     expect(screen.getAllByTestId('record-item')).toHaveLength(2);
     expect(screen.getByTestId('location')).toHaveTextContent('category=measurements');

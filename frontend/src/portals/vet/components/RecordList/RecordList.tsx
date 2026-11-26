@@ -8,7 +8,7 @@ import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { formatDate } from '../../../../lib/format';
 import { RecordKindIcon } from '../../../../components/records/RecordKindIcon';
-import { describeRecord, labFlag, RECORD_KIND_LABEL } from '../../../../lib/records';
+import { describeRecord, labFlag } from '../../../../lib/records';
 import { RecordNotes } from '../../../../components/records/RecordNotes';
 import type { Props } from './RecordList.types';
 import { yearOf } from './RecordList.helpers';
@@ -44,19 +44,15 @@ export function RecordList({
                     {formatDate(record.occurredAt)}
                   </Typography>
                 </Stack>
-                <Typography variant="body2" className="kind">
-                  {RECORD_KIND_LABEL[record.kind]}
-                  {labFlag(record) && (
-                    <Typography
-                      component="span"
-                      variant="body2"
-                      className={clsx('flag', labFlag(record))}
-                      data-testid="lab-flag"
-                    >
-                      {labFlag(record) === 'high' ? 'High' : 'Low'}
-                    </Typography>
-                  )}
-                </Typography>
+                {labFlag(record) && (
+                  <Typography
+                    variant="body2"
+                    className={clsx('flag', labFlag(record))}
+                    data-testid="lab-flag"
+                  >
+                    {labFlag(record) === 'high' ? 'High' : 'Low'}
+                  </Typography>
+                )}
                 <RecordNotes record={record} />
               </Stack>
             </ListItem>

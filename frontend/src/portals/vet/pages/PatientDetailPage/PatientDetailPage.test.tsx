@@ -253,12 +253,12 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
     expect(await screen.findByText('No weights recorded')).toBeInTheDocument();
   });
 
-  it('groups records by category on the records tab and filters one category', async () => {
+  it('shows records as one timeline on the records tab and filters one category', async () => {
     const { user, router } = renderRoute(<PatientDetailPage />, { path: PATH, route: ROUTE });
     await user.click(await screen.findByTestId('tab-records'));
     expect(router.state.location.search).toBe('?tab=records');
     expect(await screen.findAllByTestId('record-item')).toHaveLength(3);
-    expect(screen.getAllByTestId('record-group')).toHaveLength(3);
+    expect(screen.getAllByTestId('record-group')).toHaveLength(1);
     await user.click(screen.getByTestId('record-category-measurements'));
     expect(router.state.location.search).toBe('?tab=records&category=measurements');
     await waitFor(() => expect(screen.getAllByTestId('record-item')).toHaveLength(1));

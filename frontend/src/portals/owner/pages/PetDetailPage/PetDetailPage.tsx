@@ -26,6 +26,7 @@ import {
   removePetPhotoMutation,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { TABS } from './PetDetailPage.constants';
+import { petSummary } from '../../../../lib/pets';
 import { petFacts } from './PetDetailPage.helpers';
 import { PetActionsMenu } from './PetActionsMenu';
 import { PetTabContent } from './PetTabContent';
@@ -82,6 +83,7 @@ export function PetDetailPage() {
                 </Box>
               }
               badges={<PetBadges pet={loadedPet} records={records.data} archivedTestId="pet-archived-chip" />}
+              summary={petSummary(loadedPet)}
               facts={petFacts(loadedPet)}
               actions={
                 <>

@@ -55,3 +55,9 @@ export const SPECIES_OPTIONS = Object.values(PetSpecies).map((value) => ({
   value,
   label: SPECIES_LABEL[value],
 }));
+
+export function petSummary(pet: Pick<Pet, 'breed' | 'sex' | 'neutered' | 'birthDate'>): string {
+  const sex = sexLabel(pet.sex);
+  const sexText = sex && pet.neutered ? `${sex}, neutered` : (sex ?? (pet.neutered ? 'Neutered' : null));
+  return [pet.breed, sexText, describeAge(pet.birthDate)].filter(Boolean).join(' · ');
+}
