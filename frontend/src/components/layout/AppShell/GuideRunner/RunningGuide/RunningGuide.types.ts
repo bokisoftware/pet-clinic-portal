@@ -22,4 +22,5 @@ export type StepSource = {
   done: (tick: string) => boolean;
   arrive: Arrive;
   phone: boolean;
+  missing: ReadonlySet<number>;
 };

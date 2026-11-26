@@ -395,7 +395,7 @@ export const TUTORIALS: Tutorial[] = [
       },
       {
         role: 'vet',
-        target: at('ai-settings-section'),
+        target: `${at('section-ai')} .head`,
         title: 'AI features',
         body: 'A clinic manager switches each AI feature on or off for the whole clinic.',
       },
@@ -451,7 +451,7 @@ export const TUTORIALS: Tutorial[] = [
       },
       {
         role: 'owner',
-        target: at('ai-settings-section'),
+        target: `${at('section-ai')} .head`,
         title: 'AI features',
         body: 'Switch off any AI feature you do not want. It disappears from your portal.',
       },
@@ -652,7 +652,7 @@ export const TUTORIALS: Tutorial[] = [
       {
         role: 'vet',
         path: 'settings',
-        target: at('ai-settings-section'),
+        target: `${at('section-ai')} .head`,
         title: 'One switch per feature',
         body: 'Turn off what the clinic does not want. The feature and its AI mark disappear for every vet.',
       },

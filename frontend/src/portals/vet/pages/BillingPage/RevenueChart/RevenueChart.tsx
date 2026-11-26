@@ -1,6 +1,6 @@
 import './RevenueChart.css';
 import { BarChart } from '@mui/x-charts/BarChart';
-import { formatCalendar, formatCents } from '../../../../../lib/format';
+import { formatCalendar, formatCents, formatCentsShort } from '../../../../../lib/format';
 import { useChartColors } from '../../../../../lib/useChartColors';
 import { HEIGHT } from './RevenueChart.constants';
 import type { Props } from './RevenueChart.types';
@@ -29,7 +29,7 @@ export function RevenueChart({ months, currency }: Props) {
               formatCalendar(`${month}-01`, context.location === 'tooltip' ? 'longMonthYear' : 'month'),
           },
         ]}
-        yAxis={[{ min: 0, width: 64, valueFormatter: (cents: number) => formatCents(cents, currency) }]}
+        yAxis={[{ min: 0, width: 52, valueFormatter: (cents: number) => formatCentsShort(cents, currency) }]}
         series={[
           {
             id: 'issued',

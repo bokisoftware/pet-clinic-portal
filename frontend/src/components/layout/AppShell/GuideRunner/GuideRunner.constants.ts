@@ -27,3 +27,9 @@ export const AUTO_NEXT_MS = 1200;
 export const PROGRESS_REFRESH_MS = 4000;
 
 export const NEVER = new Promise<void>(() => undefined);
+
+export const TARGET_POLL_MS = 100;
+
+export const TARGET_WAIT_MS = 6000;
+
+export const STILL_CHECKS = 4;
