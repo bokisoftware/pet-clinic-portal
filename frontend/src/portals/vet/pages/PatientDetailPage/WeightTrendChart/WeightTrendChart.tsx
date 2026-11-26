@@ -60,7 +60,7 @@ export function WeightTrendChart({ trend }: Props) {
               id: 'measured',
               label: 'Measured',
               data: plot.measured,
-              color: trend.anomaly ? colors.error : colors.primary,
+              color: colors.primary,
               curve: 'linear',
               connectNulls: true,
               showMark: true,

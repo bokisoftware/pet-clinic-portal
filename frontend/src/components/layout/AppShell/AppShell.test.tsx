@@ -2,6 +2,7 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearSession, getAuthState, setSession } from '../../../auth/store';
+import { stopTutorial } from '../../../lib/guide.store';
 import { clinic, ownerUser, vetUser } from '../../../test-utils/fixtures';
 import { setPhone } from '../../../test-utils/media';
 import { server } from '../../../test-utils/msw';
@@ -18,7 +19,6 @@ import type { NavItem } from './AppShell.types';
 import {
   handleGetDemoScenarioProgress,
   handleGetDemoSession,
-  handleListDemoEvents,
   handleGetUnreadNotificationCount,
   handleListNotifications,
   handleLogOut,
@@ -77,6 +77,7 @@ describe('AppShell', () => {
   });
   afterEach(() => {
     cleanup();
+    stopTutorial();
     server.resetHandlers();
     vi.useRealTimers();
     vi.unstubAllGlobals();
@@ -194,12 +195,13 @@ describe('AppShell', () => {
     const banner = await screen.findByTestId('demo-banner');
     expect(banner).toHaveTextContent('Demo');
     expect(await within(banner).findByTestId('demo-ai-left')).toHaveTextContent('37 AI requests left');
-    await user.click(within(banner).getByTestId('scenarios-button'));
-    expect(await screen.findByTestId('help-tour')).toBeInTheDocument();
-    expect(screen.getByTestId('help-scenarios')).toBeInTheDocument();
-    expect(screen.getByTestId('help-how')).toHaveAttribute('href', '/demo/how-it-works');
-    expect(screen.getByTestId('help-ai')).toHaveAttribute('href', '/demo/ai');
-    await user.keyboard('{Escape}');
+    await user.click(within(banner).getByTestId('demo-guide-button'));
+    expect(await screen.findByTestId('tutorial-around-vet')).toBeInTheDocument();
+    expect(screen.getByTestId('tutorial-visit')).toBeInTheDocument();
+    expect(screen.getByTestId('guide-how')).toHaveAttribute('href', '/demo/how-it-works');
+    expect(screen.getByTestId('guide-ai')).toHaveAttribute('href', '/demo/ai');
+    await user.click(screen.getByTestId('guide-close'));
+    await waitFor(() => expect(screen.queryByTestId('tutorial-list')).not.toBeInTheDocument());
     expect(within(banner).getByTestId('demo-switch-button')).toHaveTextContent('Viewing as: Vet');
     await user.click(within(banner).getByTestId('demo-switch-button'));
     expect(screen.getByTestId('demo-role-admin')).toHaveTextContent('Admin console');
@@ -208,7 +210,7 @@ describe('AppShell', () => {
     await waitFor(() => expect(getAuthState().user?.role).toBe('owner'));
   });
 
-  it('opens the guided scenarios, the events and the explainer from the demo help menu', async () => {
+  it('opens the guide with progress from the server and links to the explainer', async () => {
     setSession('tok', { ...vetUser, demo: true });
     server.use(
       handleGetDemoSession({
@@ -222,21 +224,13 @@ describe('AppShell', () => {
           tutorial: { vet: 'skipped' },
         },
       }),
-      handleGetDemoScenarioProgress({ body: {} }),
-      handleListDemoEvents({ body: { items: [] } }),
+      handleGetDemoScenarioProgress({ body: { 'visit.booked': true } }),
     );
     const { user } = renderShell();
     const banner = await screen.findByTestId('demo-banner');
-    await user.click(within(banner).getByTestId('scenarios-button'));
-    await user.click(await screen.findByTestId('help-scenarios'));
-    await user.click(await screen.findByTestId('scenarios-close'));
-    await user.click(within(banner).getByTestId('scenarios-button'));
-    await user.click(await screen.findByTestId('help-events'));
-    await user.click(await screen.findByTestId('events-close'));
-    await user.click(within(banner).getByTestId('scenarios-button'));
-    await user.click(await screen.findByTestId('help-tour'));
-    await user.click(within(banner).getByTestId('scenarios-button'));
-    await user.click(await screen.findByTestId('help-ai'));
+    await user.click(within(banner).getByTestId('demo-guide-button'));
+    expect(await screen.findByTestId('tutorial-progress-visit')).toHaveTextContent('1 of 5 steps done');
+    await user.click(screen.getByTestId('guide-ai'));
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/demo/ai'));
   });
 

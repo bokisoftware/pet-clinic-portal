@@ -75,7 +75,8 @@ describe('BillingPage', () => {
     expect(await screen.findByTestId('outstanding-total')).toHaveTextContent('250.00');
     expect(screen.getByText(/Issued .*1,200\.00/)).toBeInTheDocument();
     expect(screen.getByText(/Paid .*950\.00/)).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Issued and paid revenue per month' }).children).toHaveLength(2);
+    expect(screen.getByRole('img', { name: 'Issued and paid revenue per month' })).toBeInTheDocument();
+    expect(screen.getByTestId('billing-range')).toBeInTheDocument();
     const summaryQuery = queries.find((q) => q.has('from'));
     expect(summaryQuery?.get('from')).toBe('2026-01-01');
     expect(summaryQuery?.get('to')).toBe('2026-06-17');

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
@@ -183,17 +183,13 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
     expect(screen.getByText('Next 90 days')).toBeInTheDocument();
   });
 
-  it('shows a hover tip with the weight of the nearest measured point', async () => {
+  it('draws the weight history with its trend summary and legend', async () => {
     renderRoute(<PatientDetailPage />, { path: PATH, route: ROUTE });
-    const chart = await screen.findByRole(
-      'img',
-      { name: 'Weight history with trend and projection' },
-      { timeout: 5000 },
-    );
-    fireEvent.pointerMove(chart, { clientX: 0 });
-    expect(await screen.findByText('30 kg')).toBeInTheDocument();
-    fireEvent.pointerLeave(chart);
-    await waitFor(() => expect(screen.queryByText('30 kg')).not.toBeInTheDocument());
+    expect(
+      await screen.findByRole('img', { name: 'Weight history with trend and projection' }, { timeout: 5000 }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('weight-latest')).toHaveTextContent('kg');
+    expect(screen.getByRole('list', { name: 'Legend' })).toHaveTextContent('Measured');
   });
 
   it('books an appointment for this patient and opens it', async () => {

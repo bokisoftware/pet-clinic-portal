@@ -10,9 +10,8 @@ export function HistorySummary({ lines, isPending, isError, onRetry, className }
   return (
     <div className={clsx('history-summary', className)} data-testid="brief-synopsis">
       <Typography className="label" variant="caption">
-        History
+        History <AiBadge feature="patient_summary" />
       </Typography>
-      <AiBadge feature="patient_summary" className="mark" />
       {isPending && (
         <div aria-label="Loading the summary">
           <Skeleton variant="text" width="90%" />

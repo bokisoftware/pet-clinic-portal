@@ -16,7 +16,7 @@ export function ForecastChart({ actuals, forecast, testId }: Props) {
     <div
       className="forecast-chart"
       role="img"
-      aria-label="Appointments per day: the last weeks and the forecast"
+      aria-label="Appointments per day with forecast"
       data-testid={testId}
     >
       <XLineChart

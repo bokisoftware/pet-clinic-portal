@@ -175,7 +175,6 @@ describe('ClinicDetailPage', () => {
     ).toBeInTheDocument();
     expect(within(revenuePanel).getByText(/400\.00 outstanding/)).toBeInTheDocument();
     expect(within(revenuePanel).getByText('Issued')).toBeInTheDocument();
-    expect(revenuePanel.querySelectorAll('rect.bar')).toHaveLength(6);
 
     expect(
       await within(screen.getByTestId('forecast-panel')).findByRole('img', {

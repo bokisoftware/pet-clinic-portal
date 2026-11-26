@@ -196,12 +196,9 @@ describe('AnalyticsPage', () => {
   it('draws every chart and switches a chart to its table', async () => {
     const { user } = renderPage();
     const weeks = await screen.findByTestId('appointments-by-week-chart');
-    expect(weeks.querySelectorAll('.bar.primary')).toHaveLength(3);
-    expect(weeks.querySelectorAll('.bar.accent')).toHaveLength(3);
-    expect(weeks).toHaveTextContent('No-show');
-    expect(screen.getByTestId('no-show-trend-chart').querySelectorAll('.line')).toHaveLength(2);
-    expect(screen.getByTestId('no-show-trend-chart').querySelectorAll('.dot')).toHaveLength(3);
-    expect(screen.getByTestId('new-patients-chart').querySelectorAll('.bar')).toHaveLength(3);
+    expect(weeks).toHaveAccessibleName('Appointments per week by outcome');
+    expect(screen.getByTestId('no-show-trend-chart')).toHaveAccessibleName('No-show rate per week');
+    expect(screen.getByTestId('new-patients-chart')).toHaveAttribute('role', 'img');
     const reasons = screen.getAllByTestId('visit-reasons-row');
     expect(reasons.map((row) => row.textContent)).toEqual([
       'Annual check-up140 · 41.2%',

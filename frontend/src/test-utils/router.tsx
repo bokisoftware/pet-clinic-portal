@@ -3,6 +3,8 @@ import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from '@mui/material/styles';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { createMemoryRouter, RouterProvider, useLocation, type RouteObject } from 'react-router';
 import { theme } from '../app/theme';
 import type { RouterRender, Options, TestProvidersProps } from './router.types';
@@ -16,7 +18,9 @@ export function LocationProbe() {
 export function TestProviders({ queryClient, children }: TestProvidersProps) {
   return (
     <ThemeProvider theme={theme}>
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      <LocalizationProvider dateAdapter={AdapterDayjs}>
+        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      </LocalizationProvider>
     </ThemeProvider>
   );
 }
