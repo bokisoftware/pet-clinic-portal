@@ -1,3 +1,4 @@
+import { usePhone } from '../../../../lib/usePhone';
 import './NotificationBell.css';
 import { useState, type MouseEvent } from 'react';
 import IconButton from '@mui/material/IconButton';
@@ -22,6 +23,7 @@ export function NotificationBell() {
   const { items, isPending, isError, unreadCount, markRead, markAllRead } = useNotifications();
   const navigate = useNavigate();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const phone = usePhone();
 
   function open(event: MouseEvent<HTMLElement>) {
     setAnchor(event.currentTarget);
@@ -66,6 +68,7 @@ export function NotificationBell() {
         open={anchor !== null}
         onClose={close}
         slotProps={{
+          backdrop: { invisible: !phone },
           paper: { className: 'notification-bell-paper' },
           list: { ...MENU_TEST_ID, disablePadding: true },
         }}

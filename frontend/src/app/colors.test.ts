@@ -1,9 +1,39 @@
 import { describe, expect, it } from 'vitest';
-import { channels, colors, tint } from './colors';
+import { channels, colors, darkColors, tint } from './colors';
 
 describe('colours', () => {
   it('turns a named colour into channels and a translucent tint', () => {
     expect(channels(colors.teal)).toBe('31 107 98');
     expect(tint(colors.teal, 0.16)).toBe('rgba(31, 107, 98, 0.16)');
+  });
+});
+
+function luminance(hex: string): number {
+  const [red = 0, green = 0, blue = 0] = channels(hex)
+    .split(' ')
+    .map((value) => Number(value) / 255)
+    .map((value) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+function contrast(first: string, second: string): number {
+  const [light, dark] = [luminance(first), luminance(second)].sort((a, b) => b - a);
+  return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
+}
+
+describe('dark surfaces', () => {
+  it('get lighter with each layer, and overlays carry a visible edge', () => {
+    expect(luminance(darkColors.paper)).toBeGreaterThan(luminance(darkColors.canvas));
+    expect(luminance(darkColors.raised)).toBeGreaterThan(luminance(darkColors.paper));
+    expect(contrast(darkColors.raised, darkColors.canvas)).toBeGreaterThan(1.25);
+    expect(contrast(darkColors.outline, darkColors.canvas)).toBeGreaterThan(2.2);
+    expect(contrast(darkColors.hairline, darkColors.paper)).toBeGreaterThan(1.4);
+  });
+
+  it('keeps text readable on every layer', () => {
+    for (const surface of [darkColors.canvas, darkColors.paper, darkColors.raised]) {
+      expect(contrast(darkColors.ink, surface)).toBeGreaterThan(7);
+      expect(contrast(darkColors.inkMuted, surface)).toBeGreaterThan(4.5);
+    }
   });
 });

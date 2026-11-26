@@ -194,10 +194,36 @@ const components: ThemeOptions['components'] = {
     styleOverrides: { select: { '&:focus': { backgroundColor: 'transparent' } } },
   },
   MuiMenu: {
-    styleOverrides: { paper: { borderRadius: 10, boxShadow: shadows.menu } },
+    styleOverrides: {
+      paper: {
+        borderRadius: 10,
+        boxShadow: 'var(--shadow-menu)',
+        backgroundColor: 'var(--color-overlay)',
+        border: '1px solid var(--color-overlay-border)',
+      },
+    },
   },
   MuiPopover: {
-    styleOverrides: { paper: { borderRadius: 10, boxShadow: shadows.menu } },
+    styleOverrides: {
+      paper: {
+        borderRadius: 10,
+        boxShadow: 'var(--shadow-menu)',
+        backgroundColor: 'var(--color-overlay)',
+        border: '1px solid var(--color-overlay-border)',
+      },
+    },
+  },
+  MuiDrawer: {
+    styleOverrides: {
+      paper: {
+        backgroundColor: 'var(--color-overlay)',
+        border: '1px solid var(--color-overlay-border)',
+        boxShadow: 'var(--shadow-dialog)',
+      },
+    },
+  },
+  MuiBackdrop: {
+    styleOverrides: { root: { '&:not(.MuiBackdrop-invisible)': { backgroundColor: 'var(--scrim)' } } },
   },
   MuiMenuItem: {
     styleOverrides: { root: { fontSize: 14, minHeight: 36, borderRadius: 6, margin: '0 6px' } },
@@ -236,7 +262,11 @@ const components: ThemeOptions['components'] = {
     },
   },
   MuiTableRow: { styleOverrides: { root: { '&:last-child td': { borderBottom: 0 } } } },
-  MuiTooltip: { styleOverrides: { tooltip: { fontSize: 12.5, borderRadius: 6 } } },
+  MuiTooltip: {
+    styleOverrides: {
+      tooltip: { fontSize: 12.5, borderRadius: 6, border: '1px solid var(--color-overlay-border)' },
+    },
+  },
   MuiAlert: {
     styleOverrides: {
       root: { fontSize: 14, borderRadius: 10, padding: '4px 14px' },
@@ -245,7 +275,12 @@ const components: ThemeOptions['components'] = {
   },
   MuiDialog: {
     styleOverrides: {
-      paper: { borderRadius: 14, boxShadow: shadows.dialog },
+      paper: {
+        borderRadius: 14,
+        boxShadow: 'var(--shadow-dialog)',
+        backgroundColor: 'var(--color-overlay)',
+        border: '1px solid var(--color-overlay-border)',
+      },
       paperFullScreen: { borderRadius: 0, boxShadow: 'none' },
     },
   },

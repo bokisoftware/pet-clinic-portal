@@ -1,7 +1,6 @@
 import './NotificationList.css';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
-import Divider from '@mui/material/Divider';
 import { ErrorState } from '../../../../ui/ErrorState';
 import { LoadingState } from '../../../../ui/LoadingState';
 import { NotificationItem } from './NotificationItem';
@@ -23,7 +22,6 @@ export function NotificationList({ items, isPending, isError, unreadCount, onSel
           Mark all read
         </Button>
       </div>
-      <Divider />
       {isPending && <LoadingState label="Loading notifications" />}
       {isError && <ErrorState message="Notifications could not be loaded." />}
       {!isPending && !isError && items.length === 0 && (

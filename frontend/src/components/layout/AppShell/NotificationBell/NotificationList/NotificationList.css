@@ -3,10 +3,15 @@
   flex-direction: column;
 
   .header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 8px 16px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--mui-palette-divider);
+    background: var(--color-overlay);
   }
 
   .empty {

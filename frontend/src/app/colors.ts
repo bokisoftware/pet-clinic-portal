@@ -29,10 +29,12 @@ import type { AccentId } from './colors.types';
 export const darkColors = {
   canvas: '#101214',
   paper: '#191c20',
+  raised: '#262b33',
+  outline: '#4d5561',
   ink: '#eceef1',
   inkMuted: '#a7adb6',
   inkFaint: '#6b727c',
-  hairline: '#2a2f36',
+  hairline: '#363c45',
   mist: '#22262c',
   steel: '#4b525c',
   green: '#5fbf8a',
@@ -74,6 +76,8 @@ export const shadows = {
   thumb: `0 1px 3px ${tint(colors.slate, 0.3)}`,
   menu: `0 8px 24px ${tint(colors.black, 0.12)}`,
   dialog: `0 16px 48px ${tint(colors.black, 0.18)}`,
+  menuDark: `0 12px 32px ${tint(colors.black, 0.6)}`,
+  dialogDark: `0 24px 64px ${tint(colors.black, 0.7)}`,
 };
 
 export const colorVariables = {
@@ -85,6 +89,11 @@ export const colorVariables = {
   '--color-mist': colors.mist,
   '--color-steel': colors.steel,
   '--color-segment-hover': tint(colors.white, 0.55),
+  '--color-overlay': colors.white,
+  '--color-overlay-border': 'transparent',
+  '--shadow-menu': shadows.menu,
+  '--shadow-dialog': shadows.dialog,
+  '--scrim': tint(colors.black, 0.45),
 };
 
 export const darkColorVariables = {
@@ -93,4 +102,9 @@ export const darkColorVariables = {
   '--color-segment-hover': tint(colors.white, 0.06),
   '--color-slate-channel': channels(colors.black),
   '--color-dusk-channel': channels(colors.black),
+  '--color-overlay': darkColors.raised,
+  '--color-overlay-border': darkColors.outline,
+  '--shadow-menu': shadows.menuDark,
+  '--shadow-dialog': shadows.dialogDark,
+  '--scrim': tint(colors.black, 0.7),
 };
