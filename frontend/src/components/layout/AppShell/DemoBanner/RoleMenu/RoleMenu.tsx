@@ -3,7 +3,6 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
-import Typography from '@mui/material/Typography';
 import CheckIcon from '@mui/icons-material/CheckOutlined';
 import { ROLE_OPTIONS } from '../DemoBanner.constants';
 import type { Props } from './RoleMenu.types';
@@ -27,12 +26,9 @@ export function RoleMenu({ anchor, current, onClose, onChoose }: Props) {
           data-testid={`demo-role-${option.role}`}
         >
           <ListItemIcon>{option.role === current && <CheckIcon fontSize="small" />}</ListItemIcon>
-          <ListItemText primary={option.label} secondary={option.portal} />
+          <ListItemText primary={option.label} />
         </MenuItem>
       ))}
-      <Typography variant="caption" component="li" className="note" role="note" data-testid="demo-role-note">
-        All three share this clinic, in this browser only.
-      </Typography>
     </Menu>
   );
 }

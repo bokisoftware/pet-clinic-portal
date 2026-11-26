@@ -16,9 +16,6 @@ export function NotFoundPage() {
       <Typography variant="h5" component="h1">
         Page not found
       </Typography>
-      <Typography variant="body2" className="hint">
-        This address does not lead anywhere. The link may be old, or the address was mistyped.
-      </Typography>
       <div className="actions">
         <Button variant="contained" component={Link} to={PUBLIC.clinicLogin} data-testid="home-button">
           Home

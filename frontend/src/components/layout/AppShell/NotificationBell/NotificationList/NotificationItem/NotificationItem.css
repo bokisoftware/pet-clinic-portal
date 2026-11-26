@@ -13,16 +13,16 @@
     min-width: 0;
   }
 
-  .kind {
-    color: var(--mui-palette-primary-main);
-  }
-
   .title {
     font-weight: 500;
   }
 
   .body {
+    display: -webkit-box;
+    overflow: hidden;
     color: var(--mui-palette-text-secondary);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 
   .dot {

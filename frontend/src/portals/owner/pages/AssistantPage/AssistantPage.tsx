@@ -15,7 +15,6 @@ import { useAsk, useAssistantScope, useChatRemoval } from './AssistantPage.hooks
 import { bookingFor } from './AssistantPage.helpers';
 import { AssistantPetPicker } from './AssistantPetPicker';
 import { ConfirmDialog } from '../../../../components/ui/ConfirmDialog';
-import { DemoWarning } from '../../../../components/ui/DemoWarning';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { ErrorState } from '../../../../components/ui/ErrorState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
@@ -93,7 +92,6 @@ export function AssistantPage() {
           </>
         }
       />
-      <DemoWarning what="answers come from AI" />
       <QueryView
         query={pets}
         loading="Loading pets"

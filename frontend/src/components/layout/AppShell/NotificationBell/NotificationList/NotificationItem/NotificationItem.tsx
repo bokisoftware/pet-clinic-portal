@@ -4,7 +4,6 @@ import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { firstLine } from '../../../../../../lib/campaigns';
 import type { Props } from './NotificationItem.types';
-import { kindLabel } from './NotificationItem.helpers';
 
 export function NotificationItem({ notification, onSelect }: Props) {
   const unread = notification.readAt === null;
@@ -17,9 +16,6 @@ export function NotificationItem({ notification, onSelect }: Props) {
       data-kind={notification.kind}
     >
       <div className="text">
-        <Typography className="kind" variant="caption">
-          {kindLabel(notification.kind)}
-        </Typography>
         <Typography className="title" variant="body2">
           {notification.title}
         </Typography>

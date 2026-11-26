@@ -1,5 +1,4 @@
 import './TodayPage.css';
-import Button from '@mui/material/Button';
 import List from '@mui/material/List';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -7,66 +6,55 @@ import TodayIcon from '@mui/icons-material/EventAvailableOutlined';
 import InboxIcon from '@mui/icons-material/MarkEmailUnreadOutlined';
 import RequestsIcon from '@mui/icons-material/PendingActionsOutlined';
 import InvoiceIcon from '@mui/icons-material/ReceiptLongOutlined';
-import { Link as RouterLink } from 'react-router';
 import { vetPath } from '../../../../app/paths';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { QueryView } from '../../../../components/ui/QueryView';
 import { SettingsSection } from '../../../../components/ui/SettingsSection';
-import { formatTime } from '../../../../lib/format';
-import { DraftInvoices } from './DraftInvoices';
 import { NoShowsSection } from './NoShowsSection';
 import { RequestsSection } from './RequestsSection';
 import { TodayAppointmentRow } from './TodayAppointmentRow';
-import { daySummary, greetingFor, longDate } from './TodayPage.helpers';
+import { longDate } from './TodayPage.helpers';
 import { useToday } from './TodayPage.hooks';
 import { TodayStats } from './TodayStats';
 
 export function TodayPage() {
   const day = useToday();
   const { timeZone, mine, todays } = day;
-  const summary = daySummary(todays.length, day.next ? formatTime(day.next.startsAt, timeZone) : undefined);
 
   return (
     <Stack className="today-page" data-testid="today-page">
-      <PageHeader
-        title={greetingFor(day.now, timeZone, day.name)}
-        actions={
-          <Button component={RouterLink} to={vetPath.schedule()} variant="outlined">
-            Open calendar
-          </Button>
-        }
-      >
+      <PageHeader title="Today">
         <Typography variant="body1" className="lead" data-testid="today-lead">
-          {longDate(day.now, timeZone)}. {summary}
+          {longDate(day.now, timeZone)}
         </Typography>
       </PageHeader>
       <TodayStats
         stats={[
           {
             id: 'today',
-            label: 'Appointments today',
+            label: 'Appointments',
             value: mine.data ? todays.length : undefined,
             to: vetPath.schedule(),
             icon: <TodayIcon />,
           },
           {
             id: 'requests',
-            label: 'Waiting for confirmation',
+            label: 'Requests',
             value: day.pending?.length,
             to: vetPath.schedule(),
             icon: <RequestsIcon />,
           },
           {
             id: 'messages',
-            label: 'Unread messages',
+            label: 'Unread',
             value: day.unread,
             to: vetPath.inbox(),
             icon: <InboxIcon />,
           },
           {
             id: 'drafts',
-            label: 'Invoices to issue',
+            label: 'Drafts',
             value: day.drafts,
             to: vetPath.billing('draft'),
             icon: <InvoiceIcon />,
@@ -75,7 +63,7 @@ export function TodayPage() {
       />
       <Stack direction="row" className="columns">
         <Stack className="main">
-          <SettingsSection id="my-day" title="Your day">
+          <SettingsSection id="my-day" title="Schedule">
             <QueryView
               query={mine}
               loading="Loading your day"
@@ -99,12 +87,11 @@ export function TodayPage() {
             onConfirm={(id) => day.confirm.mutate({ path: { id } })}
           />
         </Stack>
-        <Stack className="side">
-          {day.risksOn && <NoShowsSection risky={day.risky} timeZone={timeZone} />}
-          <SettingsSection id="drafts" title="Invoices to issue">
-            <DraftInvoices />
-          </SettingsSection>
-        </Stack>
+        {day.risksOn && day.risky.length > 0 && (
+          <Stack className="side">
+            <NoShowsSection risky={day.risky} timeZone={timeZone} />
+          </Stack>
+        )}
       </Stack>
     </Stack>
   );

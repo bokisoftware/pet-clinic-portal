@@ -7,9 +7,10 @@ export function urgentFirst(conversations: Conversation[]): Conversation[] {
   return [...conversations].sort((first, second) => rank(first) - rank(second));
 }
 
-export function counterpartOf(conversation: Conversation): string {
-  return conversation.assignedVet
-    ? `${conversation.owner.displayName} → ${conversation.assignedVet.displayName}`
+export function counterpartOf(conversation: Conversation, viewerId?: string): string {
+  const vet = conversation.assignedVet;
+  return vet && vet.id !== viewerId
+    ? `${conversation.owner.displayName} · ${vet.displayName}`
     : conversation.owner.displayName;
 }
 

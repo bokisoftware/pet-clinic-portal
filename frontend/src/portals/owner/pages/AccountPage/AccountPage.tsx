@@ -57,12 +57,16 @@ export function AccountPage() {
                   testId: 'settings-tab-ai',
                   content: <AiSettingsSection />,
                 },
-                {
-                  value: 'guide',
-                  label: 'Guide',
-                  testId: 'settings-tab-guide',
-                  content: <TutorialSection portal="owner" />,
-                },
+                ...(user?.demo
+                  ? []
+                  : [
+                      {
+                        value: 'guide',
+                        label: 'Guide',
+                        testId: 'settings-tab-guide',
+                        content: <TutorialSection portal="owner" />,
+                      },
+                    ]),
               ]}
             />
           </SaveBar>

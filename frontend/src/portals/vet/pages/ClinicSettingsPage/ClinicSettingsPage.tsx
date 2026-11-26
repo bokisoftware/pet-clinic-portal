@@ -125,7 +125,7 @@ export function ClinicSettingsPage() {
                   },
                   {
                     value: 'account',
-                    label: 'Your account',
+                    label: 'Account',
                     testId: 'settings-tab-account',
                     content: (
                       <>
@@ -140,12 +140,16 @@ export function ClinicSettingsPage() {
                       </>
                     ),
                   },
-                  {
-                    value: 'guide',
-                    label: 'Guide',
-                    testId: 'settings-tab-guide',
-                    content: <TutorialSection portal="vet" />,
-                  },
+                  ...(user.demo
+                    ? []
+                    : [
+                        {
+                          value: 'guide',
+                          label: 'Guide',
+                          testId: 'settings-tab-guide',
+                          content: <TutorialSection portal="vet" />,
+                        },
+                      ]),
                 ]}
               />
             </SaveBar>

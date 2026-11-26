@@ -4,6 +4,7 @@ import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
+import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link as RouterLink } from 'react-router';
@@ -74,7 +75,7 @@ export function AiSettingsSection() {
                   underline="always"
                   data-testid="ai-learn-more"
                 >
-                  How the AI features work and what happens to your data
+                  How AI works here
                 </Link>
               </Typography>
               {save.isError && (
@@ -86,12 +87,11 @@ export function AiSettingsSection() {
                 {loaded.features.map((feature) => (
                   <li key={feature.key} className="feature" data-testid={`ai-feature-${feature.key}`}>
                     <Stack className="text">
-                      <Typography variant="subtitle2" component="span" id={`ai-${feature.key}`}>
-                        {AI_FEATURE_INFO[feature.key].label}
-                      </Typography>
-                      <Typography variant="body2" className="about">
-                        {AI_FEATURE_INFO[feature.key].about}
-                      </Typography>
+                      <Tooltip title={AI_FEATURE_INFO[feature.key].about} placement="top-start">
+                        <Typography variant="body1" component="span" id={`ai-${feature.key}`}>
+                          {AI_FEATURE_INFO[feature.key].label}
+                        </Typography>
+                      </Tooltip>
                     </Stack>
                     <Switch
                       checked={feature.on}

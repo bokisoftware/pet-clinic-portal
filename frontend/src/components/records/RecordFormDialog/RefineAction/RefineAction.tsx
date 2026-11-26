@@ -2,7 +2,6 @@ import { AiBadge } from '../../../../components/ui/AiBadge';
 import { useAiFeature } from '../../../../lib/useAiFeature';
 import './RefineAction.css';
 import Button from '@mui/material/Button';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { RefineNotePanel } from '../../RefineNotePanel';
 import type { Props } from './RefineAction.types';
 
@@ -14,7 +13,6 @@ export function RefineAction({ value, active, refine, onStart, onAccept, onClose
     <span className="refine-action">
       <Button
         size="small"
-        startIcon={<AutoAwesomeIcon />}
         disabled={!value.trim()}
         onClick={() => {
           onStart();

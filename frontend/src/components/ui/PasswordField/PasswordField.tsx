@@ -6,7 +6,7 @@ import TextField from '@mui/material/TextField';
 import HideIcon from '@mui/icons-material/VisibilityOffOutlined';
 import ShowIcon from '@mui/icons-material/VisibilityOutlined';
 import { useController, type FieldValues } from 'react-hook-form';
-import { NEW_PASSWORD_HINT, NO_RELATED } from './PasswordField.constants';
+import { NO_RELATED } from './PasswordField.constants';
 import { usePasswordVerdict } from './PasswordField.hooks';
 import type { Props } from './PasswordField.types';
 import { StrengthMeter } from './StrengthMeter';
@@ -25,7 +25,6 @@ export function PasswordField<TValues extends FieldValues>({
   const fresh = autoComplete === 'new-password';
   const value = typeof field.value === 'string' ? field.value : '';
   const verdict = usePasswordVerdict(fresh ? value : '', related);
-  const hint = fresh && !verdict ? NEW_PASSWORD_HINT : undefined;
 
   return (
     <div className="password-field">
@@ -36,7 +35,7 @@ export function PasswordField<TValues extends FieldValues>({
         type={shown ? 'text' : 'password'}
         autoComplete={autoComplete}
         error={fieldState.invalid}
-        helperText={fieldState.error?.message ?? hint}
+        helperText={fieldState.error?.message}
         slotProps={{
           htmlInput: { 'data-testid': testId, 'aria-describedby': verdict ? meterId : undefined },
           input: {

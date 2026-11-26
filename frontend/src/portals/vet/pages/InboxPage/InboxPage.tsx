@@ -17,8 +17,10 @@ import { listConversationsOptions } from '../../../../api/generated/@tanstack/re
 import { OpenConversation } from '../../../../components/messaging/OpenConversation';
 import { urgentFirst, counterpartOf, inboxEmptyMessage } from './InboxPage.helpers';
 import { vetPath } from '../../../../app/paths';
+import { useAuth } from '../../../../auth/useAuth';
 
 export function InboxPage() {
+  const { user } = useAuth();
   const { conversationId } = useParams();
   const selectedId = conversationId ? toUuid(conversationId) : undefined;
   const [params, setParams] = useSearchParams();
@@ -135,7 +137,7 @@ export function InboxPage() {
                 conversations={urgent ? urgentFirst(loadedConversations) : loadedConversations}
                 selectedId={selectedId}
                 hrefFor={hrefFor}
-                counterpartOf={counterpartOf}
+                counterpartOf={(conversation) => counterpartOf(conversation, user?.id)}
                 emptyMessage={inboxEmptyMessage(unreadOnly, status)}
               />
             }

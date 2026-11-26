@@ -4,7 +4,6 @@ import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink } from 'react-router';
-import { TUTORIALS } from '../../lib/guide';
 import { PublicPage } from '../../components/layout/PublicPage';
 import { SECTIONS } from './HowDemoWorksPage.constants';
 import { PUBLIC } from '../../app/paths';
@@ -30,20 +29,6 @@ export function HowDemoWorksPage() {
           )}
         </section>
       ))}
-      <section className="section">
-        <Typography variant="h6" component="h2">
-          Walkthroughs in the guide
-        </Typography>
-        <ul className="list">
-          {TUTORIALS.map((scenario) => (
-            <li key={scenario.id}>
-              <Typography variant="body1" className="body">
-                <strong>{scenario.title}.</strong> {scenario.summary}
-              </Typography>
-            </li>
-          ))}
-        </ul>
-      </section>
       <Stack direction="row" className="actions">
         <Button component={RouterLink} to={PUBLIC.demo} variant="contained" data-testid="how-start-demo">
           Open the demo

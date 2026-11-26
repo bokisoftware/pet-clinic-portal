@@ -2,6 +2,7 @@ import './ThemeSection.css';
 import { useId, useSyncExternalStore } from 'react';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { useColorScheme } from '@mui/material/styles';
 import DarkIcon from '@mui/icons-material/DarkModeOutlined';
@@ -50,26 +51,22 @@ export function ThemeSection() {
         </Typography>
         <div className="accents" role="radiogroup" aria-labelledby={accentId} data-testid="theme-accents">
           {ACCENT_IDS.map((id) => (
-            <button
-              key={id}
-              type="button"
-              role="radio"
-              aria-checked={id === accent}
-              className={clsx('accent', id === accent && 'chosen')}
-              ref={cssVars({ '--accent': ACCENTS[id].main })}
-              onClick={() => chooseAccent(id)}
-              data-testid={`theme-accent-${id}`}
-            >
-              <span className="swatch" aria-hidden="true">
+            <Tooltip key={id} title={ACCENTS[id].label}>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={id === accent}
+                aria-label={ACCENTS[id].label}
+                className={clsx('accent', id === accent && 'chosen')}
+                ref={cssVars({ '--accent': ACCENTS[id].main })}
+                onClick={() => chooseAccent(id)}
+                data-testid={`theme-accent-${id}`}
+              >
                 {id === accent && <CheckIcon fontSize="inherit" />}
-              </span>
-              {ACCENTS[id].label}
-            </button>
+              </button>
+            </Tooltip>
           ))}
         </div>
-        <Typography variant="body2" className="hint">
-          Saved on this device.
-        </Typography>
       </div>
     </SettingsSection>
   );

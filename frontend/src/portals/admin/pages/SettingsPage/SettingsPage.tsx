@@ -1,4 +1,5 @@
 import './SettingsPage.css';
+import { useAuth } from '../../../../auth/useAuth';
 import Box from '@mui/material/Box';
 import { AiSettingsSection } from '../../../../components/account/AiSettingsSection';
 import { ThemeSection } from '../../../../components/account/ThemeSection';
@@ -7,6 +8,7 @@ import { SettingsTabs } from '../../../../components/ui/SettingsTabs';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 
 export function SettingsPage() {
+  const { user } = useAuth();
   return (
     <Box component="section" className="admin-settings-page" data-testid="admin-settings-page">
       <PageHeader title="Settings" />
@@ -20,12 +22,16 @@ export function SettingsPage() {
             content: <ThemeSection />,
           },
           { value: 'ai', label: 'AI features', testId: 'settings-tab-ai', content: <AiSettingsSection /> },
-          {
-            value: 'guide',
-            label: 'Guide',
-            testId: 'settings-tab-guide',
-            content: <TutorialSection portal="admin" />,
-          },
+          ...(user?.demo
+            ? []
+            : [
+                {
+                  value: 'guide',
+                  label: 'Guide',
+                  testId: 'settings-tab-guide',
+                  content: <TutorialSection portal="admin" />,
+                },
+              ]),
         ]}
       />
     </Box>

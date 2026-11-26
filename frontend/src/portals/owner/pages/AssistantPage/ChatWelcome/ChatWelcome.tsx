@@ -13,10 +13,7 @@ export function ChatWelcome({ petName, onPick }: Props) {
         <AssistantIcon />
       </span>
       <Typography variant="h6" component="h2">
-        What would you like to know about {petName}?
-      </Typography>
-      <Typography variant="body2" className="hint">
-        Answers come from {petName}’s records and the clinic’s care articles.
+        Ask about {petName}
       </Typography>
       <Stack className="suggestions">
         {suggestionsFor(petName).map((suggestion) => (

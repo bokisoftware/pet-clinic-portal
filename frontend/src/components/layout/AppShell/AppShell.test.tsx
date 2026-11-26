@@ -84,15 +84,16 @@ describe('AppShell', () => {
     clearSession();
   });
 
-  it('shows a sidebar with navigation, the user and the clinic footer on desktop', () => {
+  it('shows a sidebar with navigation and the user, and no clinic footer for staff, on desktop', () => {
     renderShell();
     expect(screen.getByTestId('vet-shell')).toBeInTheDocument();
     const navigation = screen.getByRole('navigation', { name: 'Portal navigation' });
     expect(within(navigation).getByRole('link', { name: /Today/ })).toHaveClass('active');
     expect(screen.getByTestId('shell-user-name')).toHaveTextContent('Dr Ann Vet');
     expect(screen.getByText('Today page')).toBeInTheDocument();
-    expect(screen.getByTestId('shell-footer')).toHaveTextContent('Bulevar 1, Novi Sad');
-    expect(screen.getByTestId('footer-hours')).toHaveTextContent('Open today 08:00–17:00');
+    expect(screen.queryByTestId('shell-footer')).not.toBeInTheDocument();
+    expect(screen.getByTestId('nav-collapse-button')).toHaveAccessibleName('Collapse the menu');
+    expect(screen.getByTestId('nav-collapse-button')).toHaveTextContent('');
     expect(screen.queryByRole('button', { name: 'Menu' })).not.toBeInTheDocument();
   });
 
@@ -194,7 +195,7 @@ describe('AppShell', () => {
     const { user } = renderShell();
     const banner = await screen.findByTestId('demo-banner');
     expect(banner).toHaveTextContent('Demo');
-    expect(await within(banner).findByTestId('demo-ai-left')).toHaveTextContent('37 AI requests left');
+    expect(within(banner).queryByTestId('demo-ai-left')).not.toBeInTheDocument();
     await user.click(within(banner).getByTestId('demo-guide-button'));
     expect(await screen.findByTestId('tutorial-around-vet')).toBeInTheDocument();
     expect(screen.getByTestId('tutorial-visit')).toBeInTheDocument();
@@ -202,9 +203,9 @@ describe('AppShell', () => {
     expect(screen.getByTestId('guide-ai')).toHaveAttribute('href', '/demo/ai');
     await user.click(screen.getByTestId('guide-close'));
     await waitFor(() => expect(screen.queryByTestId('tutorial-list')).not.toBeInTheDocument());
-    expect(within(banner).getByTestId('demo-switch-button')).toHaveTextContent('Viewing as: Vet');
+    expect(within(banner).getByTestId('demo-switch-button')).toHaveTextContent(/^Vet$/);
     await user.click(within(banner).getByTestId('demo-switch-button'));
-    expect(screen.getByTestId('demo-role-admin')).toHaveTextContent('Admin console');
+    expect(screen.getByTestId('demo-role-admin')).toHaveTextContent(/^Admin$/);
     await user.click(screen.getByTestId('demo-role-owner'));
     await waitFor(() => expect(switched).toEqual({ role: 'owner' }));
     await waitFor(() => expect(getAuthState().user?.role).toBe('owner'));
@@ -229,7 +230,7 @@ describe('AppShell', () => {
     const { user } = renderShell();
     const banner = await screen.findByTestId('demo-banner');
     await user.click(within(banner).getByTestId('demo-guide-button'));
-    expect(await screen.findByTestId('tutorial-progress-visit')).toHaveTextContent('1 of 5 steps done');
+    expect(await screen.findByTestId('tutorial-progress-visit')).toHaveTextContent('1/5');
     await user.click(screen.getByTestId('guide-ai'));
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/demo/ai'));
   });

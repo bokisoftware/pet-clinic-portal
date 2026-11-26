@@ -2,33 +2,33 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 12px 14px;
+  padding: 6px 10px;
   border: 1px solid var(--mui-palette-divider);
   border-radius: 12px;
   background: var(--mui-palette-background-paper);
 
-  .meta {
+  .top {
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
   }
 
   .toggle {
-    margin-right: -8px;
-  }
-
-  .top {
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .text {
-    min-width: 0;
+    margin-left: -6px;
   }
 
   .title {
-    font-weight: 600;
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 500;
+  }
+
+  .start {
+    color: var(--mui-palette-primary-main);
+  }
+
+  .progress {
+    display: inline-flex;
+    font-variant-numeric: tabular-nums;
   }
 
   .summary,
@@ -36,9 +36,8 @@
     color: var(--mui-palette-text-secondary);
   }
 
-  .progress.finished {
-    color: var(--mui-palette-success-main);
-    font-weight: 600;
+  .summary {
+    padding: 0 0 6px;
   }
 
   .step {

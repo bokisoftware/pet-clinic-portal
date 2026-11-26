@@ -93,10 +93,10 @@ export function DemoBanner() {
           disabled={switching}
           aria-haspopup="menu"
           aria-expanded={roles !== null}
-          aria-label={`Viewing as: ${roleLabel(current)}. Switch roles`}
+          aria-label={`${roleLabel(current)}. Switch roles`}
           data-testid="demo-switch-button"
         >
-          {phone ? roleLabel(current) : `Viewing as: ${roleLabel(current)}`}
+          {roleLabel(current)}
         </Button>
       </Stack>
       <RoleMenu

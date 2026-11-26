@@ -68,7 +68,7 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
           </Stack>
           <ShellNav nav={nav} rail={rail} large={false} onNavigate={closeMenu} />
           {!narrow && (
-            <Tooltip title={rail ? 'Expand the menu' : ''} placement="right">
+            <Tooltip title={rail ? 'Expand the menu' : 'Collapse the menu'} placement="right">
               <ButtonBase
                 className="shell-collapse"
                 onClick={collapse.toggle}
@@ -77,7 +77,6 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
                 data-testid="nav-collapse-button"
               >
                 {rail ? <ExpandIcon fontSize="small" /> : <CollapseIcon fontSize="small" />}
-                <span className="shell-collapse-label">Collapse</span>
               </ButtonBase>
             </Tooltip>
           )}
@@ -99,7 +98,7 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
         <Box component="main" className="shell-content">
           <Outlet key={regionalKey()} />
         </Box>
-        {clinic && <ShellFooter clinic={clinic} />}
+        {clinic && portal === 'owner' && <ShellFooter clinic={clinic} />}
       </Stack>
 
       <Snackbar

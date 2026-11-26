@@ -22,7 +22,7 @@ export function CampaignMain({ editor, flat }: EditorPartProps) {
         </Alert>
       )}
       {draftsOn && (
-        <EditorSection flat={flat} id="campaign-ai" title="Draft it for me">
+        <EditorSection flat={flat} id="campaign-ai" title="AI draft">
           <AiDraftPanel
             goal={draft.goal}
             onGoal={draft.setGoal}

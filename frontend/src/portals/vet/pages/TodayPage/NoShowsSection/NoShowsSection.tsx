@@ -11,7 +11,7 @@ export function NoShowsSection({ risky, timeZone }: Props) {
   return (
     <SettingsSection
       id="no-shows"
-      title="Likely no-shows"
+      title="No-show risk"
       className="no-shows-section"
       actions={<AiBadge feature="no_show_risk" />}
     >

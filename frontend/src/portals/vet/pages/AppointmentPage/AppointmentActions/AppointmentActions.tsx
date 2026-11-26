@@ -8,7 +8,6 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import TextField from '@mui/material/TextField';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { Link as RouterLink } from 'react-router';
 import { getVisitReportPdfOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { vetPath } from '../../../../../app/paths';
@@ -30,7 +29,7 @@ export function AppointmentActions({ appointment, isAssigned, actions, onHomeCar
         to={vetPath.patient(appointment.petId)}
         data-testid="patient-link"
       >
-        Open patient
+        Patient
       </Button>
       {status === 'completed' && (
         <>
@@ -43,13 +42,8 @@ export function AppointmentActions({ appointment, isAssigned, actions, onHomeCar
           />
           {homeCareOn && (
             <>
-              <Button
-                variant="outlined"
-                startIcon={<AutoAwesomeIcon />}
-                onClick={onHomeCare}
-                data-testid="home-care-button"
-              >
-                Write home-care instructions
+              <Button variant="outlined" onClick={onHomeCare} data-testid="home-care-button">
+                Home-care instructions
               </Button>
               <AiBadge feature="home_care" />
             </>

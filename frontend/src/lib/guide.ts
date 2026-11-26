@@ -37,8 +37,7 @@ export const TUTORIALS: Tutorial[] = [
         role: 'vet',
         title: 'Welcome to the clinic portal',
         body: 'This is where the clinic works. Here is where everything lives.',
-        demoBody:
-          'You are Dr. Mary Johnson, the manager of this clinic. Play every role in this browser: the switch in the top bar changes who you are.',
+        demoBody: 'You are Dr. Mary Johnson. Switch to the pet owner or the admin from the top bar.',
       },
       {
         role: 'vet',
@@ -438,7 +437,7 @@ export const TUTORIALS: Tutorial[] = [
     id: 'owner-look',
     group: 'owner',
     demoOnly: true,
-    title: 'Make it yours',
+    title: 'Appearance and AI',
     summary: 'Dark mode, a colour theme and which AI features you want.',
     steps: [
       {

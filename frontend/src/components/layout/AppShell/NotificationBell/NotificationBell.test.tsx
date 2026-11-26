@@ -224,7 +224,6 @@ describe('NotificationBell', () => {
       );
       await userEvent.click(screen.getByTestId('notification-bell'));
       const row = await screen.findByTestId('notification-item');
-      expect(row).toHaveTextContent('From your clinic');
       expect(row).toHaveTextContent('Time for a vaccination check');
       expect(screen.getByTestId('notification-body')).toHaveTextContent(/^A vaccination is due\.$/);
       await userEvent.click(row);

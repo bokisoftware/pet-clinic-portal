@@ -21,10 +21,6 @@ export function GuidePanel({ open, onClose }: Props) {
           <CloseIcon />
         </IconButton>
       </Stack>
-      <Typography variant="body2" className="intro">
-        Each walkthrough takes you to the right page, in the right role, and ticks its steps off as you go.
-        Everything happens in this browser.
-      </Typography>
       {open && <TutorialList onStart={onClose} />}
       <Typography variant="body2" className="links">
         <Link component={RouterLink} to={PUBLIC.demoHow} onClick={onClose} data-testid="guide-how">

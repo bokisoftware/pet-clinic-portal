@@ -91,7 +91,7 @@ describe('TodayPage', () => {
     vi.unstubAllGlobals();
   });
 
-  it("lists today's appointments, future requests with their vet, likely no-shows and draft invoices", async () => {
+  it("lists today's appointments, future requests with their vet, no-show risk and the counts", async () => {
     renderRoute(<TodayPage />, { path: '/clinic/today' });
     const today = await screen.findByTestId('today-list');
     expect(within(today).getAllByTestId('today-item')).toHaveLength(1);
@@ -105,7 +105,9 @@ describe('TodayPage', () => {
     expect(risks).toHaveTextContent('Mittens');
     expect(risks).toHaveTextContent('71%');
     expect(risks).not.toHaveTextContent('Rex');
-    expect(await screen.findByTestId('drafts-link')).toHaveTextContent('All 2 drafts');
+    expect(await screen.findByTestId('today-stat-drafts')).toHaveTextContent('2');
+    expect(screen.getByTestId('today-stat-requests')).toHaveTextContent('1');
+    expect(screen.getByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument();
     expect(screen.getByText('Wednesday, June 17', { exact: false })).toBeInTheDocument();
   });
 
@@ -123,8 +125,8 @@ describe('TodayPage', () => {
     renderRoute(<TodayPage />, { path: '/clinic/today' });
     expect(await screen.findByText('Nothing booked today')).toBeInTheDocument();
     expect(await screen.findByText('No requests')).toBeInTheDocument();
-    expect(screen.getByText('None this week')).toBeInTheDocument();
-    expect(await screen.findByText('All invoices issued')).toBeInTheDocument();
+    expect(screen.queryByTestId('risk-list')).not.toBeInTheDocument();
+    expect(await screen.findByTestId('today-stat-drafts')).toHaveTextContent('0');
   });
 
   it('links a row to its appointment page', async () => {

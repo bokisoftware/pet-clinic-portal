@@ -6,7 +6,6 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import SendIcon from '@mui/icons-material/SendOutlined';
 import PhotoIcon from '@mui/icons-material/AddPhotoAlternateOutlined';
 import { useMutation } from '@tanstack/react-query';
@@ -17,7 +16,6 @@ import {
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../api/queryClient';
 import { PHOTO_TYPES } from '../../../../lib/photos';
-import { DemoWarning } from '../../../ui/DemoWarning';
 import { QuickReplies } from '../QuickReplies';
 import { composerError } from '../ConversationThread.helpers';
 import type { Props } from './ThreadComposer.types';
@@ -68,7 +66,6 @@ export function ThreadComposer({ conversation, suggestReplies, canSendPhotos, ca
 
   return (
     <Stack className="thread-composer">
-      <DemoWarning what="messages stay in this clinic" />
       {suggestReplies && suggestionsOn && (
         <QuickReplies
           conversationId={id}
@@ -116,12 +113,7 @@ export function ThreadComposer({ conversation, suggestReplies, canSendPhotos, ca
           </>
         )}
         {canDraft && draftsOn && (
-          <Button
-            startIcon={<AutoAwesomeIcon />}
-            onClick={requestDraft}
-            disabled={draft.isPending}
-            data-testid="draft-reply-button"
-          >
+          <Button onClick={requestDraft} disabled={draft.isPending} data-testid="draft-reply-button">
             {draft.isPending ? 'Drafting' : 'Draft reply'}
           </Button>
         )}

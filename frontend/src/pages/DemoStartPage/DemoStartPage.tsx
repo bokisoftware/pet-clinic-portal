@@ -13,7 +13,6 @@ import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
 import { TurnstileWidget } from '../components/TurnstileWidget';
 import { PublicPage } from '../../components/layout/PublicPage';
-import { STEPS } from './DemoStartPage.constants';
 import { PUBLIC } from '../../app/paths';
 
 export function DemoStartPage() {
@@ -43,32 +42,18 @@ export function DemoStartPage() {
   }
 
   const facts = [
-    {
-      title: 'A practice clinic, only for this visit',
-      body: 'It has two vets, five pet owners and a year of visits, records and invoices. There is no account to create, and nobody else sees what you change.',
-    },
-    {
-      title: `Yours while you use it`,
-      body: `The clinic closes after ${leaseMinutes} minutes without a click and is wiped back to its starting data. Every clinic is also rebuilt each night at ${resetHour}:00 UTC.`,
-    },
-    {
-      title: 'One browser, every role',
-      body: 'Switch roles in the top bar instead of opening the demo again. A second browser or device gets a different clinic, so the two would never see each other.',
-    },
-    {
-      title: 'Fictional data',
-      body: "Don't enter real personal or medical information. Payments are simulated and no email is sent.",
-    },
+    `Closes after ${leaseMinutes} minutes without a click and resets. Every clinic is rebuilt at ${resetHour}:00 UTC.`,
+    'Stay in one browser. Another browser or device gets a different clinic.',
+    'The data is fictional. Do not enter real personal or medical information.',
   ];
 
   return (
-    <PublicPage className="demo-start-page" testId="demo-start-page" width="md" layout="document">
+    <PublicPage className="demo-start-page" testId="demo-start-page" width="sm" layout="document">
       <Typography className="title" variant="h4" component="h1">
-        Open the demo
+        Demo
       </Typography>
       <Typography variant="body1" className="lead" data-testid="demo-lead">
-        One click opens a practice clinic. Play the vet, the pet owner and the admin in this browser: the
-        switch in the top bar changes who you are.
+        A practice clinic with a year of history. Switch between vet, pet owner and admin from the top bar.
       </Typography>
       {siteKey && <TurnstileWidget siteKey={siteKey} onToken={setToken} />}
       {error && (
@@ -89,45 +74,13 @@ export function DemoStartPage() {
         </Button>
       </Stack>
 
-      <section className="section" aria-labelledby="demo-steps-title">
-        <ol className="steps" data-testid="demo-steps">
-          {STEPS.map((step, index) => (
-            <li key={step.title} className="step">
-              <span className="number" aria-hidden="true">
-                {index + 1}
-              </span>
-              <div className="step-text">
-                <Typography variant="subtitle1" component="h3" className="step-title">
-                  {step.title}
-                </Typography>
-                <Typography variant="body2" className="step-body">
-                  {step.body}
-                </Typography>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="section" aria-labelledby="demo-facts-title">
-        <Typography variant="h6" component="h2" id="demo-facts-title">
-          Good to know
-        </Typography>
-        <ul className="facts" data-testid="demo-notice">
-          {facts.map((fact) => (
-            <li key={fact.title} className="fact">
-              <div className="step-text">
-                <Typography variant="subtitle2" component="h3" className="step-title">
-                  {fact.title}
-                </Typography>
-                <Typography variant="body2" className="step-body">
-                  {fact.body}
-                </Typography>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <ul className="facts" data-testid="demo-notice">
+        {facts.map((fact) => (
+          <Typography key={fact} variant="body2" component="li" className="fact">
+            {fact}
+          </Typography>
+        ))}
+      </ul>
 
       <Typography variant="body2" className="hint">
         <Link component={RouterLink} to={PUBLIC.demoAi} data-testid="demo-ai-link">

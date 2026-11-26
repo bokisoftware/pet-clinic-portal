@@ -1,6 +1,9 @@
 import './TutorialCard.css';
 import { useId, useState } from 'react';
-import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
+import MoreIcon from '@mui/icons-material/ExpandMore';
+import LessIcon from '@mui/icons-material/ExpandLess';
 import Collapse from '@mui/material/Collapse';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
@@ -22,44 +25,48 @@ export function TutorialCard({ tutorial, steps, ticks, roles, onStart }: Props) 
   return (
     <article className="tutorial-card" data-testid={`tutorial-${tutorial.id}`}>
       <Stack direction="row" className="top">
-        <div className="text">
-          <Typography variant="subtitle1" component="h4" className="title">
-            {tutorial.title}
-          </Typography>
-          <Typography variant="body2" className="summary">
-            {tutorial.summary}
-          </Typography>
-        </div>
-        <Button
-          size="small"
-          variant={finished ? 'outlined' : 'contained'}
-          startIcon={<PlayIcon />}
-          onClick={() => onStart()}
-          data-testid={`tutorial-start-${tutorial.id}`}
-        >
-          {finished ? 'Again' : 'Start'}
-        </Button>
-      </Stack>
-      <Stack direction="row" className="meta">
-        <Typography
-          variant="caption"
-          className={finished ? 'progress finished' : 'progress'}
-          data-testid={`tutorial-progress-${tutorial.id}`}
-        >
-          {finished ? 'Done' : `${String(count)} of ${String(steps.length)} steps done`}
-        </Typography>
-        <Button
+        <IconButton
           size="small"
           className="toggle"
+          aria-label={open ? `Hide the steps of ${tutorial.title}` : `Show the steps of ${tutorial.title}`}
           aria-expanded={open}
           aria-controls={listId}
           onClick={() => setOpen((value) => !value)}
           data-testid={`tutorial-steps-${tutorial.id}`}
         >
-          {open ? 'Hide steps' : 'Show steps'}
-        </Button>
+          {open ? <LessIcon fontSize="small" /> : <MoreIcon fontSize="small" />}
+        </IconButton>
+        <Typography variant="body1" component="h4" className="title">
+          {tutorial.title}
+        </Typography>
+        <Typography
+          variant="caption"
+          className={finished ? 'progress finished' : 'progress'}
+          data-testid={`tutorial-progress-${tutorial.id}`}
+          aria-label={finished ? 'Done' : `${String(count)} of ${String(steps.length)} steps done`}
+        >
+          {finished ? (
+            <DoneIcon color="success" fontSize="small" />
+          ) : (
+            count > 0 && `${String(count)}/${String(steps.length)}`
+          )}
+        </Typography>
+        <Tooltip title={finished ? 'Run again' : 'Start'}>
+          <IconButton
+            size="small"
+            className="start"
+            aria-label={finished ? `Run ${tutorial.title} again` : `Start ${tutorial.title}`}
+            onClick={() => onStart()}
+            data-testid={`tutorial-start-${tutorial.id}`}
+          >
+            <PlayIcon />
+          </IconButton>
+        </Tooltip>
       </Stack>
       <Collapse in={open} unmountOnExit>
+        <Typography variant="body2" className="summary">
+          {tutorial.summary}
+        </Typography>
         <List dense disablePadding id={listId}>
           {steps.map((step, index) => (
             <ListItem key={`${step.title}:${String(index)}`} disablePadding>

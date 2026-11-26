@@ -59,14 +59,15 @@
   }
 
   .shell-collapse {
-    gap: 12px;
-    justify-content: flex-start;
-    min-height: 40px;
-    padding: 8px 12px;
+    align-self: flex-end;
+    width: 36px;
+    height: 36px;
     border-radius: 8px;
     color: var(--mui-palette-text-secondary);
-    font-size: 14px;
-    font-weight: 500;
+
+    &:hover {
+      background: var(--mui-palette-action-hover);
+    }
   }
 
   .shell-topbar {
@@ -122,12 +123,7 @@
     }
 
     .shell-collapse {
-      justify-content: center;
-      padding: 8px 0;
-    }
-
-    .shell-collapse .shell-collapse-label {
-      display: none;
+      align-self: center;
     }
   }
 
