@@ -8,7 +8,7 @@ import Tooltip from '@mui/material/Tooltip';
 import CloseIcon from '@mui/icons-material/Close';
 import CameraIcon from '@mui/icons-material/PhotoCameraOutlined';
 import { PHOTO_MAX_BYTES, PHOTO_TYPES } from '../../../lib/photos';
-import { UploadSheet } from '../../uploads/UploadSheet';
+import { UploadSheet } from '../../files/UploadSheet';
 import { PetAvatar } from '../PetAvatar';
 import type { Props } from './PetPhotoButton.types';
 

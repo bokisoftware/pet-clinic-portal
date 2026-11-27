@@ -1,4 +1,4 @@
-import { UploadSheet } from '../../../../../components/uploads/UploadSheet';
+import { UploadSheet } from '../../../../../components/files/UploadSheet';
 import './LetterheadSection.css';
 import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';

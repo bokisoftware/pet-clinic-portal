@@ -18,7 +18,7 @@ import type { Props } from './FileGallery.types';
 import { ACCEPTED_FILES, FILE_MAX_BYTES, FILES_AT_ONCE } from './FileGallery.constants';
 import { dicomSubtitle } from './FileGallery.helpers';
 import { useFileViewer, useScopeFiles } from './FileGallery.hooks';
-import { UploadSheet } from '../../uploads/UploadSheet';
+import { UploadSheet } from '../UploadSheet';
 
 export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-gallery' }: Props) {
   const files = useScopeFiles(scope);

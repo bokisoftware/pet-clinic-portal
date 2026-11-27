@@ -17,7 +17,7 @@ import { NO_REFRESH } from '../../../../api/queryClient';
 import { PHOTO_MAX_BYTES, PHOTO_TYPES } from '../../../../lib/photos';
 import { QuickReplies } from '../QuickReplies';
 import { composerError } from '../ConversationThread.helpers';
-import { UploadSheet } from '../../../uploads/UploadSheet';
+import { UploadSheet } from '../../../files/UploadSheet';
 import type { Props } from './ThreadComposer.types';
 
 export function ThreadComposer({ conversation, suggestReplies, canSendPhotos, canDraft }: Props) {

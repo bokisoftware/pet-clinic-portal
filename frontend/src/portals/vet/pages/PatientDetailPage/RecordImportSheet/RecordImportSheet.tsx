@@ -1,4 +1,4 @@
-import { DEMO_REFUSAL } from '../../../../../components/uploads/UploadSheet/UploadSheet.constants';
+import { DEMO_REFUSAL } from '../../../../../components/files/UploadSheet/UploadSheet.constants';
 import { AiBadge } from '../../../../../components/ui/AiBadge';
 import './RecordImportSheet.css';
 import { useState, type FormEvent } from 'react';
