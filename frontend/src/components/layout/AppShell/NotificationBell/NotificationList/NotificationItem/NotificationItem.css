@@ -56,9 +56,6 @@
   }
 
   &.unread {
-    background: rgb(var(--mui-palette-primary-mainChannel) / 10%);
-    box-shadow: inset 3px 0 0 var(--mui-palette-primary-main);
-
     .title {
       color: var(--mui-palette-text-primary);
       font-weight: 600;

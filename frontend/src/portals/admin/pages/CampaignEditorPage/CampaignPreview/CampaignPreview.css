@@ -12,7 +12,7 @@
   .email,
   .notification {
     border: 1px solid var(--mui-palette-divider);
-    border-radius: 8px;
+    border-radius: 4px;
   }
 
   .email {
@@ -49,7 +49,7 @@
     align-self: flex-start;
     max-width: 100%;
     padding: 8px 16px;
-    border-radius: 8px;
+    border-radius: 4px;
     background: var(--mui-palette-primary-main);
     color: var(--mui-palette-primary-contrastText);
     font-size: 14px;

@@ -1,37 +1,47 @@
 .status-dot {
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  align-self: center;
+  flex: none;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: var(--color-mist);
+  color: var(--mui-palette-text-secondary);
   white-space: nowrap;
 
   .dot {
-    flex: 0 0 8px;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--mui-palette-text-disabled);
+    display: none;
   }
 
   .text {
-    font-weight: 500;
+    color: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 20px;
   }
 
   .text::first-letter {
     text-transform: uppercase;
   }
 
-  &.primary .dot {
-    background: var(--mui-palette-primary-main);
+  &.primary {
+    background: rgb(var(--mui-palette-primary-mainChannel) / 12%);
+    color: var(--mui-palette-primary-main);
   }
 
-  &.success .dot {
-    background: var(--mui-palette-success-main);
+  &.success {
+    background: rgb(var(--mui-palette-success-mainChannel) / 14%);
+    color: var(--mui-palette-success-main);
   }
 
-  &.warning .dot {
-    background: var(--mui-palette-warning-main);
+  &.warning {
+    background: rgb(var(--mui-palette-warning-mainChannel) / 16%);
+    color: var(--mui-palette-warning-main);
   }
 
-  &.error .dot {
-    background: var(--mui-palette-error-main);
+  &.error {
+    background: rgb(var(--mui-palette-error-mainChannel) / 12%);
+    color: var(--mui-palette-error-main);
   }
 }

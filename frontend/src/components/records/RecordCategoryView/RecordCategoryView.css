@@ -24,7 +24,7 @@
   }
 
   .group {
-    border-radius: 12px;
+    border-radius: 6px;
 
     &::before {
       display: none;

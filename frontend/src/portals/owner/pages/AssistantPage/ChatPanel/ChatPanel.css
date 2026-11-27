@@ -2,7 +2,7 @@
   flex: 1 1 auto;
   min-height: 0;
   border: 1px solid var(--mui-palette-divider);
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--mui-palette-background-paper);
   overflow: hidden;
 
@@ -36,7 +36,7 @@
     &.user {
       align-self: flex-end;
       padding: 9px 14px;
-      border-radius: 16px 16px 4px;
+      border-radius: 6px;
       background: var(--mui-palette-action-selected);
       white-space: pre-wrap;
     }
@@ -83,7 +83,7 @@
   }
 
   .input .MuiFilledInput-root {
-    border-radius: 20px;
+    border-radius: 6px;
     padding: 0 16px;
   }
 

@@ -1,6 +1,6 @@
 .filter-select {
   min-width: 112px;
-  border-radius: 999px;
+  border-radius: 3px;
   font-size: 14px;
 
   .MuiSelect-select {

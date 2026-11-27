@@ -21,7 +21,7 @@
     align-items: flex-start;
     gap: 10px;
     padding: 8px 10px;
-    border-radius: 8px;
+    border-radius: 4px;
   }
 
   .marker {

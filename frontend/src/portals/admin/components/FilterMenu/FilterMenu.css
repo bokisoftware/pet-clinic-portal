@@ -1,7 +1,7 @@
 .filter-menu {
   min-height: 40px;
   padding-inline: 14px 8px;
-  border-radius: 999px;
+  border-radius: 3px;
   white-space: nowrap;
   color: var(--mui-palette-text-secondary);
 

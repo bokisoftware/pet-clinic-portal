@@ -2,44 +2,44 @@
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   overflow-y: auto;
 
   .shell-nav-item {
     flex: 0 0 auto;
-    min-height: 40px;
-    padding: 6px 10px;
-    color: var(--mui-palette-text-secondary);
+    min-height: 34px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    color: inherit;
   }
 
   .shell-nav-item.shell-large {
-    min-height: 48px;
+    min-height: 46px;
     padding: 10px 14px;
-    border-radius: 10px;
   }
 
   .shell-nav-item:hover {
-    background: var(--mui-palette-action-hover);
-    color: var(--mui-palette-text-primary);
+    background: var(--color-sidebar-active);
+    color: var(--mui-palette-common-white);
   }
 
   .shell-nav-item.active,
   .shell-nav-item.active:hover {
-    background: rgb(var(--mui-palette-primary-mainChannel) / 12%);
-    color: var(--mui-palette-text-primary);
+    background: var(--color-sidebar-active);
+    color: var(--mui-palette-common-white);
   }
 
   .shell-nav-icon {
-    min-width: 34px;
+    min-width: 30px;
     color: inherit;
+
+    svg {
+      font-size: 19px;
+    }
   }
 
   .shell-large .shell-nav-icon {
-    min-width: 38px;
-  }
-
-  .shell-nav-item.active .shell-nav-icon {
-    color: var(--mui-palette-primary-main);
+    min-width: 36px;
   }
 
   .shell-nav-label {
@@ -47,12 +47,16 @@
   }
 
   .shell-nav-label .MuiTypography-root {
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 500;
     white-space: nowrap;
   }
 
   .shell-large .shell-nav-label .MuiTypography-root {
     font-size: 16px;
+  }
+
+  .shell-nav-item.active .shell-nav-label .MuiTypography-root {
+    font-weight: 600;
   }
 }

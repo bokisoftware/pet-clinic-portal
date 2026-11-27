@@ -8,13 +8,13 @@
 
   .trigger {
     position: relative;
-    border-radius: 16px;
+    border-radius: 6px;
   }
 
   .avatar.md {
     width: 88px;
     height: 88px;
-    border-radius: 16px;
+    border-radius: 6px;
     font-size: 88px;
   }
 
@@ -42,7 +42,7 @@
     .avatar.md {
       width: 64px;
       height: 64px;
-      border-radius: 14px;
+      border-radius: 6px;
       font-size: 64px;
     }
   }

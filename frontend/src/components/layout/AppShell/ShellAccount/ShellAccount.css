@@ -2,12 +2,13 @@
   align-items: center;
   gap: 4px;
   padding: 8px 4px 8px 10px;
-  border-top: 1px solid var(--mui-palette-divider);
+  border-top: 1px solid var(--color-sidebar-active);
+  color: inherit;
 
   .shell-user {
     flex: 1 1 auto;
     min-width: 0;
-    color: var(--mui-palette-text-secondary);
+    color: inherit;
   }
 
   .shell-logout,
@@ -15,7 +16,11 @@
     display: inline-flex;
   }
 
+  .MuiIconButton-root {
+    color: inherit;
+  }
+
   .shell-switch {
-    color: var(--mui-palette-text-secondary);
+    color: inherit;
   }
 }

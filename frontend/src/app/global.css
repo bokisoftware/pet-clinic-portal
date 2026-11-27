@@ -1,4 +1,8 @@
-@import url('@fontsource-variable/figtree');
+@import url('@fontsource/ibm-plex-sans/400.css');
+@import url('@fontsource/ibm-plex-sans/500.css');
+@import url('@fontsource/ibm-plex-sans/600.css');
+@import url('@fontsource/ibm-plex-mono/400.css');
+@import url('@fontsource/ibm-plex-mono/500.css');
 
 html,
 body,
@@ -50,10 +54,10 @@ input:-webkit-autofill:focus {
 }
 
 :root {
-  --page-pad: 28px;
+  --page-pad: 24px;
   --topbar-height: 56px;
-  --sidebar-width: 224px;
-  --sidebar-rail: 60px;
+  --sidebar-width: 216px;
+  --sidebar-rail: 52px;
 }
 
 @media (width <= 719px) {
@@ -64,4 +68,10 @@ input:-webkit-autofill:focus {
   .table-scroll .MuiTableCell-root {
     white-space: nowrap;
   }
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.93em;
+  font-variant-numeric: tabular-nums;
 }

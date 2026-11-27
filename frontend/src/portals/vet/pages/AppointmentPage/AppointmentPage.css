@@ -23,7 +23,7 @@
   .avatar.pet-avatar {
     width: 64px;
     height: 64px;
-    border-radius: 14px;
+    border-radius: 6px;
     font-size: 64px;
   }
 
@@ -47,7 +47,7 @@
     .avatar.pet-avatar {
       width: 48px;
       height: 48px;
-      border-radius: 12px;
+      border-radius: 6px;
       font-size: 48px;
     }
   }

@@ -17,7 +17,8 @@
 
     .copy {
       flex: 0 0 auto;
-      min-height: 48px;
+      align-self: flex-end;
+      min-height: 34px;
     }
 
     @media (width <= 719px) {

@@ -4,7 +4,7 @@
   gap: 4px;
   padding: 6px 10px;
   border: 1px solid var(--mui-palette-divider);
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--mui-palette-background-paper);
 
   .top {
@@ -44,7 +44,7 @@
     gap: 4px;
     margin: 0 -8px;
     padding: 4px 8px;
-    border-radius: 8px;
+    border-radius: 4px;
   }
 
   .icon {

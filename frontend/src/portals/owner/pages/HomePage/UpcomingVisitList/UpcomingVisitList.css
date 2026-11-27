@@ -19,7 +19,7 @@
     justify-content: center;
     width: 48px;
     height: 50px;
-    border-radius: 10px;
+    border-radius: 6px;
     background: var(--mui-palette-action-hover);
   }
 

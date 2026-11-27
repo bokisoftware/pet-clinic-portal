@@ -5,7 +5,7 @@
   overflow: hidden;
   width: 48px;
   height: 48px;
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--mui-palette-action-selected);
   color: var(--mui-palette-primary-dark);
 
@@ -23,7 +23,7 @@
   &.sm {
     width: 36px;
     height: 36px;
-    border-radius: 10px;
+    border-radius: 6px;
     font-size: 36px;
   }
 
@@ -34,7 +34,7 @@
   &.lg {
     width: 160px;
     height: 160px;
-    border-radius: 20px;
+    border-radius: 6px;
     font-size: 160px;
   }
 

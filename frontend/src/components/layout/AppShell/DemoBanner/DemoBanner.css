@@ -17,7 +17,7 @@
 
   .headline {
     padding: 2px 8px;
-    border-radius: 999px;
+    border-radius: 3px;
     background: var(--mui-palette-action-selected);
     font-size: 12px;
     font-weight: 600;

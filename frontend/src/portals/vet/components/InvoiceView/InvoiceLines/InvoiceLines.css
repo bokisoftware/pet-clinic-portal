@@ -1,6 +1,6 @@
 .invoice-lines {
   border: 1px solid var(--mui-palette-divider);
-  border-radius: 12px;
+  border-radius: 6px;
 
   .muted {
     color: var(--mui-palette-text-secondary);

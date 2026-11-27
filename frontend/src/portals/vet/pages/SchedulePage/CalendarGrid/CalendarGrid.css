@@ -1,7 +1,7 @@
 .calendar-grid {
   overflow: hidden;
   border: 1px solid var(--mui-palette-divider);
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--mui-palette-background-paper);
 
   .heads {
@@ -125,8 +125,7 @@
   }
 
   .block.requested {
-    border-color: transparent;
-    border-left: 3px solid var(--mui-palette-warning-main);
+    border-color: var(--mui-palette-warning-main);
     background: rgb(var(--mui-palette-warning-mainChannel) / 10%);
   }
 
