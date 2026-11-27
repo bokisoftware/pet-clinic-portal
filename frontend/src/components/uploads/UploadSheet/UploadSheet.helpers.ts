@@ -25,8 +25,13 @@ export function problemMessage(text: string | undefined): string {
   }
 }
 
-export function createUppy(target: UploadTarget, handlers: UppyHandlers): Uppy {
-  const uppy = new Uppy({
+function responseTextOf(response: unknown): string | undefined {
+  if (typeof response !== 'object' || response === null || !('responseText' in response)) return undefined;
+  return typeof response.responseText === 'string' ? response.responseText : undefined;
+}
+
+export function createUppy(target: UploadTarget, handlers: UppyHandlers) {
+  const uppy = new Uppy<Record<string, string>, Record<string, never>>({
     autoProceed: false,
     restrictions: {
       maxNumberOfFiles: target.maxFiles ?? 1,
@@ -53,7 +58,7 @@ export function createUppy(target: UploadTarget, handlers: UppyHandlers): Uppy {
   });
   if (target.crop) uppy.use(ImageEditor, { quality: 0.9, cropperOptions: { aspectRatio: 1, viewMode: 1 } });
   uppy.on('upload-error', (_file, _error, response) => {
-    handlers.onError(problemMessage(response?.responseText));
+    handlers.onError(problemMessage(responseTextOf(response)));
   });
   return uppy;
 }
