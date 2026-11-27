@@ -1,3 +1,4 @@
+import { uploadInSheet } from '../../fixtures/uploads.js';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { loginViaUi } from '../../fixtures/auth.js';
 import { endDemo, sandboxSlug, startDemo, switchTo } from '../../fixtures/demo.js';
@@ -167,9 +168,8 @@ test.describe('platform: documents', () => {
     await loginViaUi(page, 'annJames');
     await openPatient(page, pet('max').name);
     await page.getByTestId('tab-files').click();
-    await page
-      .getByTestId('file-input')
-      .setInputFiles(['fixtures/assets/rocky.png', 'fixtures/assets/referral-letter.pdf']);
+    await page.getByTestId('upload-file-button').click();
+    await uploadInSheet(page, ['fixtures/assets/rocky.png', 'fixtures/assets/referral-letter.pdf']);
     const tiles = page.getByTestId('file-tile').filter({ hasText: /rocky\.png|referral-letter\.pdf/ });
     await expect(tiles).toHaveCount(2, { timeout: 30_000 });
     await expect(page.getByTestId('upload-error')).toHaveCount(0);

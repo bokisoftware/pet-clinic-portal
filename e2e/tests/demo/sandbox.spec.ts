@@ -1,3 +1,4 @@
+import { uploadInSheet } from '../../fixtures/uploads.js';
 import { expect, test } from '@playwright/test';
 import { loginViaUi } from '../../fixtures/auth.js';
 import { endDemo, sandboxSlug, startDemo, switchTo } from '../../fixtures/demo.js';
@@ -86,21 +87,31 @@ test.describe('the optional demo', () => {
     await expect(page.getByTestId('tour-card')).toBeVisible();
   });
 
-  test('nothing can be uploaded in the demo', async ({ page }) => {
+  test('an upload is refused at the last step in the demo, and nothing is sent', async ({ page }) => {
+    const sent: string[] = [];
+    page.on('request', (request) => {
+      if (request.method() !== 'GET' && /\/(photo|images|files)$/.test(new URL(request.url()).pathname))
+        sent.push(request.url());
+    });
     await startDemo(page);
     await page.goto('/clinic/patients');
     await page.locator('a[href*="/clinic/patients/"]').first().click();
     await page.getByTestId('tab-files').click();
-    await expect(page.getByTestId('tab-files')).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByTestId('upload-file-button')).toHaveCount(0);
+    await page.getByTestId('upload-file-button').click();
+    await uploadInSheet(page, 'fixtures/assets/referral-letter.pdf');
+    await expect(page.getByTestId('demo-upload-refused')).toHaveText(
+      'For security reasons we don’t allow file uploads in demo mode.',
+    );
+    await page.getByTestId('upload-close').click();
     await switchTo(page, 'owner');
-    await page.goto(`/portal/${sandboxSlug(page)}/messages`);
-    await page.locator('a[href*="/messages/"]').first().click();
-    await expect(page.getByTestId('reply-input')).toBeVisible();
-    await expect(page.getByTestId('photo-input')).toHaveCount(0);
     await page.goto(`/portal/${sandboxSlug(page)}/pets`);
     await page.locator('a[href*="/pets/"]').first().click();
     await expect(page.getByTestId('view-photo-button')).toBeVisible();
-    await expect(page.getByTestId('upload-photo-button')).toHaveCount(0);
+    await page.getByTestId('upload-photo-button').click();
+    await uploadInSheet(page, 'fixtures/assets/rocky.png', true);
+    await expect(page.getByTestId('demo-upload-refused')).toHaveText(
+      'For security reasons we don’t allow image uploads in demo mode.',
+    );
+    expect(sent).toEqual([]);
   });
 });

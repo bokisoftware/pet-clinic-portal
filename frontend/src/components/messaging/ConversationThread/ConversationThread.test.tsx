@@ -15,7 +15,6 @@ import { renderWithProviders } from '../../../test-utils/render';
 import { ConversationThread } from './ConversationThread';
 import {
   handleGetMessageAttachment,
-  handleSendImage,
   handleSendMessage,
   handleSuggestQuickReplies,
 } from '../../../api/generated/msw.gen';
@@ -71,21 +70,13 @@ describe('ConversationThread', () => {
     expect(screen.queryByTestId('read-receipt')).not.toBeInTheDocument();
   });
 
-  it('loads photos with the session and sends a picked photo', async () => {
+  it('loads photos with the session and opens the upload sheet for a new one', async () => {
     server.use(
       handleGetMessageAttachment(() =>
         HttpResponse.arrayBuffer(new Uint8Array([1, 2, 3]).buffer, {
           headers: { 'content-type': 'image/webp' },
         }),
       ),
-    );
-    const sent: string[] = [];
-    const file = new File([new Uint8Array([0xff, 0xd8, 0xff])], 'ear.jpg', { type: 'image/jpeg' });
-    server.use(
-      handleSendImage(() => {
-        sent.push(file.name);
-        return HttpResponse.json(photoMessage, { status: 201 });
-      }),
     );
     renderWithProviders(
       <ConversationThread
@@ -97,8 +88,8 @@ describe('ConversationThread', () => {
       />,
     );
     expect(await screen.findByTestId('message-image')).toHaveAttribute('src', 'blob:photo');
-    await userEvent.upload(screen.getByTestId('photo-input'), file);
-    await waitFor(() => expect(sent).toHaveLength(1));
+    await userEvent.click(screen.getByTestId('send-photo-button'));
+    expect(await screen.findByTestId('upload-sheet')).toHaveTextContent('Send a photo');
   });
 
   it('offers quick replies after the other side wrote and puts the tapped one in the composer', async () => {
@@ -172,26 +163,6 @@ describe('ConversationThread', () => {
     expect(triage).toHaveTextContent('Laboured breathing reported.');
     expect(screen.getByTestId('triage-urgency')).toHaveTextContent('urgent');
     expect(screen.getByTestId('triage-action')).toHaveTextContent('Call the owner');
-  });
-
-  it('shows why the service refused a photo', async () => {
-    server.use(
-      handleSendImage(() =>
-        problem(400, 'The file is too large', [{ path: 'file', message: 'Larger than 5 MB' }]),
-      ),
-    );
-    renderWithProviders(
-      <ConversationThread
-        detail={detail(base, [ownerMessage], null)}
-        viewerIsClinic={false}
-        subtitle="North Paws"
-        canSendPhotos
-        canDraft={false}
-      />,
-    );
-    const big = new File(['x'], 'big.jpg', { type: 'image/jpeg' });
-    await userEvent.upload(screen.getByTestId('photo-input'), big);
-    expect(await screen.findByTestId('composer-error')).toHaveTextContent('Larger than 5 MB');
   });
 
   it('sends a reply, clears the composer and shows why a send failed', async () => {

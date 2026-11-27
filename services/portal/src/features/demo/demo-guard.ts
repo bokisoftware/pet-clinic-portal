@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { DEMO_BLOCKED } from '../../common/auth/actor.js';
+import { DEMO_BLOCKED, DEMO_UPLOADS_OFF } from '../../common/auth/actor.js';
 import { bearerToken, type Role, type TokenService } from '../../common/auth/auth.js';
 import { clientIp } from '../../common/http/client-ip.js';
 import { DemoSessionEndedError, errorMessage, ForbiddenError } from '../../common/http/errors.js';
@@ -17,6 +17,8 @@ export type DemoGuardOptions = {
 
 export const AI_FALLBACK_HEADER = 'x-ai-fallback';
 
+const UPLOADS = new Set(['PUT /api/v1/pets/:id/photo', 'POST /api/v1/conversations/:id/images']);
+
 const BLOCKED_FOR_DEMO = new Set([
   'POST /api/v1/me/password',
   'POST /api/v1/auth/role',
@@ -27,8 +29,6 @@ const BLOCKED_FOR_DEMO = new Set([
   'DELETE /api/v1/admin/administrators/:id',
   'POST /api/v1/admin/knowledge',
   'PATCH /api/v1/admin/knowledge/:id',
-  'PUT /api/v1/pets/:id/photo',
-  'POST /api/v1/conversations/:id/images',
 ]);
 
 const BACKGROUND_REQUESTS = new Set([
@@ -87,6 +87,7 @@ export function registerDemoGuard(app: FastifyInstance, options: DemoGuardOption
     const background = options.isOpen !== undefined && BACKGROUND_REQUESTS.has(routeKey(request));
     const live = background ? await options.isOpen?.(sessionId) : await options.isLive(sessionId);
     if (!live) throw new DemoSessionEndedError();
+    if (UPLOADS.has(routeKey(request))) throw new ForbiddenError(DEMO_UPLOADS_OFF);
     if (BLOCKED_FOR_DEMO.has(routeKey(request)) || changesManagers(request))
       throw new ForbiddenError(DEMO_BLOCKED);
   });

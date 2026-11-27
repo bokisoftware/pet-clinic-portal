@@ -1,3 +1,4 @@
+import { DEMO_REFUSAL } from '../../../../../components/uploads/UploadSheet/UploadSheet.constants';
 import { AiBadge } from '../../../../../components/ui/AiBadge';
 import './RecordImportSheet.css';
 import { useState, type FormEvent } from 'react';
@@ -35,6 +36,7 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
       onClose();
     },
   });
+  const [ownFile, setOwnFile] = useState(false);
   const busy = extract.isPending || importing.isPending;
 
   function pick(next: File | undefined) {
@@ -42,12 +44,14 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
     extract.reset();
     if (!next) return;
     setFile(next);
+    setOwnFile(true);
   }
 
   async function loadSample() {
     setError(null);
     try {
       pick(await fetchSampleLetter());
+      setOwnFile(false);
     } catch {
       setError('The sample letter could not be loaded');
     }
@@ -60,6 +64,10 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
   function read() {
     if (!file) {
       setError('Choose a PDF or text file');
+      return;
+    }
+    if (ownFile && user?.demo === true) {
+      setError(DEMO_REFUSAL.file);
       return;
     }
     setError(null);

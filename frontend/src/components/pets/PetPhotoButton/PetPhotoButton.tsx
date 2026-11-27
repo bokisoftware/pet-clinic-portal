@@ -1,5 +1,5 @@
 import './PetPhotoButton.css';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import Dialog from '@mui/material/Dialog';
@@ -7,34 +7,16 @@ import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
 import CloseIcon from '@mui/icons-material/Close';
 import CameraIcon from '@mui/icons-material/PhotoCameraOutlined';
-import { useMutation } from '@tanstack/react-query';
-import { replacePetPhoto } from '../../../api/generated';
-import { errorMessage, fieldErrorsOf } from '../../../api/problems';
-import { useUploadsAllowed } from '../../../lib/useUploadsAllowed';
-import { PHOTO_TYPES } from '../../../lib/photos';
+import { PHOTO_MAX_BYTES, PHOTO_TYPES } from '../../../lib/photos';
+import { UploadSheet } from '../../uploads/UploadSheet';
 import { PetAvatar } from '../PetAvatar';
 import type { Props } from './PetPhotoButton.types';
 
-export function PetPhotoButton({ pet, canUpload, onError }: Props) {
-  const upload = useMutation({
-    mutationFn: (file: File) => replacePetPhoto({ path: { id: pet.id }, body: { file } }),
-  });
-  const uploadsAllowed = useUploadsAllowed(canUpload);
-  const input = useRef<HTMLInputElement>(null);
+export function PetPhotoButton({ pet, canUpload }: Props) {
   const [viewing, setViewing] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const hasPhoto = pet.photoUpdatedAt !== null;
   const label = hasPhoto ? 'Replace photo' : 'Upload photo';
-
-  function onPick(file: File | undefined) {
-    if (!file) return;
-    onError(null);
-    upload.mutate(file, {
-      onError: (error) => onError(fieldErrorsOf(error)[0]?.message ?? errorMessage(error, 'Upload failed')),
-      onSettled: () => {
-        if (input.current) input.current.value = '';
-      },
-    });
-  }
 
   return (
     <Box className="pet-photo-button" data-testid="pet-photo-panel">
@@ -48,30 +30,29 @@ export function PetPhotoButton({ pet, canUpload, onError }: Props) {
       >
         <PetAvatar pet={pet} size="md" className="avatar" />
       </ButtonBase>
-      {uploadsAllowed && (
+      {canUpload && (
         <>
-          <input
-            ref={input}
-            className="file"
-            type="file"
-            accept={PHOTO_TYPES}
-            disabled={upload.isPending}
-            onChange={(event) => onPick(event.target.files?.[0])}
-            data-testid="photo-input"
-            aria-label="Photo file"
-          />
           <Tooltip title={label}>
             <IconButton
               size="small"
               className="badge"
-              disabled={upload.isPending}
-              onClick={() => input.current?.click()}
+              onClick={() => setUploading(true)}
               aria-label={label}
               data-testid="upload-photo-button"
             >
               <CameraIcon fontSize="inherit" />
             </IconButton>
           </Tooltip>
+          <UploadSheet
+            open={uploading}
+            title={label}
+            endpoint={`/api/v1/pets/${pet.id}/photo`}
+            method="PUT"
+            accept={PHOTO_TYPES}
+            maxBytes={PHOTO_MAX_BYTES}
+            crop
+            onClose={() => setUploading(false)}
+          />
         </>
       )}
       <Dialog

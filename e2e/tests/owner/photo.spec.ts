@@ -1,3 +1,4 @@
+import { pickInUploadSheet, uploadInSheet } from '../../fixtures/uploads.js';
 import { expect, test } from '@playwright/test';
 import { loginViaUi } from '../../fixtures/auth.js';
 import { pet } from '../../fixtures/seed.js';
@@ -27,10 +28,11 @@ test.describe('pet photos', () => {
     await page.getByTestId('remove-photo-button').click();
     await expect(panel.getByTestId('pet-avatar')).toHaveAttribute('data-has-photo', 'false');
 
-    await page.getByTestId('photo-input').setInputFiles('fixtures/assets/not-an-image.svg');
-    await expect(page.getByTestId('photo-error')).toContainText('JPEG');
-
-    await page.getByTestId('photo-input').setInputFiles('fixtures/assets/rocky.png');
+    await page.getByTestId('upload-photo-button').click();
+    await pickInUploadSheet(page, 'fixtures/assets/not-an-image.svg');
+    await expect(page.getByTestId('upload-sheet')).toContainText('You can only upload');
+    await uploadInSheet(page, 'fixtures/assets/rocky.png', true);
+    await expect(page.getByTestId('upload-sheet')).toHaveCount(0);
     await expect(panel.getByTestId('pet-photo-img')).toBeVisible();
     await expect(page.getByTestId('upload-photo-button')).toHaveAttribute('aria-label', 'Replace photo');
 

@@ -1,11 +1,8 @@
-import { useUploadsAllowed } from '../../../lib/useUploadsAllowed';
 import './FileGallery.css';
 import { QueryView } from '../../ui/QueryView';
-import { useRef, useState, type ChangeEvent } from 'react';
-import Alert from '@mui/material/Alert';
+import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import LinearProgress from '@mui/material/LinearProgress';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -18,24 +15,17 @@ import { EmptyState } from '../../ui/EmptyState';
 import { FileTile } from './FileTile';
 import { FileViewerDialog } from '../FileViewerDialog';
 import type { Props } from './FileGallery.types';
-import { ACCEPTED_FILES } from './FileGallery.constants';
+import { ACCEPTED_FILES, FILE_MAX_BYTES, FILES_AT_ONCE } from './FileGallery.constants';
 import { dicomSubtitle } from './FileGallery.helpers';
-import { useFileViewer, useScopeFiles, useUploads } from './FileGallery.hooks';
+import { useFileViewer, useScopeFiles } from './FileGallery.hooks';
+import { UploadSheet } from '../../uploads/UploadSheet';
 
 export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-gallery' }: Props) {
-  const uploadsAllowed = useUploadsAllowed();
   const files = useScopeFiles(scope);
-  const uploads = useUploads(scope);
   const { viewer, viewing, content } = useFileViewer();
   const remove = useMutation(deleteFileMutation());
-  const input = useRef<HTMLInputElement | null>(null);
+  const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState<FileResponse | null>(null);
-
-  function onChoose(event: ChangeEvent<HTMLInputElement>) {
-    const chosen = [...(event.target.files ?? [])];
-    event.target.value = '';
-    void uploads.uploadAll(chosen);
-  }
 
   function closeDelete() {
     setDeleting(null);
@@ -48,35 +38,26 @@ export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-
         <Typography variant="h6" component="h2">
           {title}
         </Typography>
-        {uploadsAllowed && (
-          <Button
-            variant="outlined"
-            startIcon={<UploadIcon />}
-            onClick={() => input.current?.click()}
-            disabled={uploads.pending}
-            data-testid="upload-file-button"
-          >
-            Upload
-          </Button>
-        )}
-        <Box
-          component="input"
-          ref={input}
-          type="file"
-          multiple
-          accept={ACCEPTED_FILES}
-          className="file-input"
-          aria-label="Files to upload"
-          onChange={onChoose}
-          data-testid="file-input"
-        />
+        <Button
+          variant="outlined"
+          startIcon={<UploadIcon />}
+          onClick={() => setUploading(true)}
+          data-testid="upload-file-button"
+        >
+          Upload
+        </Button>
       </Stack>
-      {uploads.pending && <LinearProgress className="progress" data-testid="upload-progress" />}
-      {uploads.errors.length > 0 && (
-        <Alert severity="error" onClose={uploads.clearErrors} data-testid="upload-error">
-          {uploads.errors.join(' ')}
-        </Alert>
-      )}
+      <UploadSheet
+        open={uploading}
+        title="Upload files"
+        endpoint={`/api/documents/pets/${scope.petId}/files`}
+        accept={ACCEPTED_FILES}
+        maxBytes={FILE_MAX_BYTES}
+        maxFiles={FILES_AT_ONCE}
+        fields={scope.appointmentId ? { appointment_id: scope.appointmentId } : {}}
+        kind="file"
+        onClose={() => setUploading(false)}
+      />
       <QueryView
         query={files}
         loading="Loading files"

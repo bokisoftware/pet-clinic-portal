@@ -4,6 +4,7 @@ import { type JwtUser } from './auth.js';
 export type Actor = Pick<JwtUser, 'sub' | 'role' | 'clinicId' | 'demo'>;
 
 export const DEMO_BLOCKED = 'Not available in the demo.';
+export const DEMO_UPLOADS_OFF = 'For security reasons we don’t allow image uploads in demo mode.';
 
 export function isDemoAdmin(actor: Actor): boolean {
   return actor.role === 'admin' && actor.demo !== undefined;

@@ -208,11 +208,10 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
         accentColor: '#aa3300',
         addressLines: ['Bulevar 1'],
       });
-      await user.upload(
-        within(letterhead).getByTestId('logo-input'),
-        new File(['x'], 'logo.png', { type: 'image/png' }),
-      );
-      expect(await within(letterhead).findByText('Logo must be PNG or JPEG')).toBeInTheDocument();
+      await user.click(within(letterhead).getByTestId('upload-logo-button'));
+      expect(await screen.findByTestId('upload-sheet')).toHaveTextContent('Clinic logo');
+      await user.click(screen.getByTestId('upload-close'));
+      await waitFor(() => expect(screen.queryByTestId('upload-sheet')).not.toBeInTheDocument());
 
       const section = screen.getByTestId('section-templates');
       expect(await within(section).findByTestId('templates-empty')).toBeInTheDocument();

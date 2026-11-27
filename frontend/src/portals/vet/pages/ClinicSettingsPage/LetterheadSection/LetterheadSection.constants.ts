@@ -9,3 +9,5 @@ export const FIELDS: LetterheadField[] = [
   { name: 'email', label: 'Email' },
   { name: 'website', label: 'Website' },
 ];
+
+export const LOGO_MAX_BYTES = 5 * 1024 * 1024;

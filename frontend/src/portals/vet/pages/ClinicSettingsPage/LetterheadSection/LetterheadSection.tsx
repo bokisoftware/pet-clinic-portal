@@ -1,6 +1,6 @@
-import { useUploadsAllowed } from '../../../../../lib/useUploadsAllowed';
+import { UploadSheet } from '../../../../../components/uploads/UploadSheet';
 import './LetterheadSection.css';
-import { useRef, type ChangeEvent } from 'react';
+import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
@@ -8,29 +8,25 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import ImageIcon from '@mui/icons-material/ImageOutlined';
-import { errorMessage } from '../../../../../api/problems';
 import { SettingsSection } from '../../../../../components/ui/SettingsSection';
 import { cssVars } from '../../../../../lib/cssVars';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   getLetterheadLogoOptions,
-  replaceLetterheadLogoMutation,
   saveLetterheadMutation,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../../../api/queryClient';
 import { useObjectUrl } from '../../../../../lib/useObjectUrl';
 import type { Values, Props } from './LetterheadSection.types';
-import { DEFAULT_ACCENT, FIELDS } from './LetterheadSection.constants';
+import { DEFAULT_ACCENT, FIELDS, LOGO_MAX_BYTES } from './LetterheadSection.constants';
 import { isAccent, letterheadField, toLetterheadBody, toValues } from './LetterheadSection.helpers';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
 import { zLetterheadBody } from '../../../../../api/generated/zod.gen';
 
 export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
-  const uploadsAllowed = useUploadsAllowed();
   const path = { clinic_id: clinicId };
   const save = useMutation(saveLetterheadMutation());
-  const uploadLogo = useMutation(replaceLetterheadLogoMutation());
   const logo = useQuery({
     ...getLetterheadLogoOptions({ path }),
     enabled: letterhead.hasLogo,
@@ -42,19 +38,13 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
     resetOptions: { keepDirtyValues: true },
     resolver: bodyResolver(zLetterheadBody, toLetterheadBody, letterheadField),
   });
-  const input = useRef<HTMLInputElement | null>(null);
+  const [uploading, setUploading] = useState(false);
   const accent = useWatch({ control: form.control, name: 'accentColor' });
   const swatch = cssVars({ '--accent': isAccent(accent) ? accent : DEFAULT_ACCENT });
 
   useSaveBarForm('letterhead', form, async (values) => {
     await save.mutateAsync({ path, body: toLetterheadBody(values) });
   });
-
-  function onLogo(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (file) uploadLogo.mutate({ path, body: { file } });
-  }
 
   return (
     <SettingsSection id="letterhead" title="Letterhead" className="letterhead-section">
@@ -63,30 +53,24 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
         <Box className="logo" data-testid="letterhead-logo">
           {logoUrl ? <Box component="img" src={logoUrl} alt="Clinic logo" /> : <ImageIcon />}
         </Box>
-        {uploadsAllowed && (
-          <Button
-            variant="outlined"
-            disabled={!canEdit || uploadLogo.isPending}
-            onClick={() => input.current?.click()}
-            data-testid="upload-logo-button"
-          >
-            {letterhead.hasLogo ? 'Replace logo' : 'Upload logo'}
-          </Button>
-        )}
-        <Box
-          component="input"
-          ref={input}
-          type="file"
+        <Button
+          variant="outlined"
+          disabled={!canEdit}
+          onClick={() => setUploading(true)}
+          data-testid="upload-logo-button"
+        >
+          {letterhead.hasLogo ? 'Replace logo' : 'Upload logo'}
+        </Button>
+        <UploadSheet
+          open={uploading}
+          title="Clinic logo"
+          endpoint={`/api/documents/clinics/${clinicId}/letterhead/logo`}
+          method="PUT"
           accept="image/png,image/jpeg"
-          className="file-input"
-          aria-label="Logo file"
-          onChange={(event: ChangeEvent<HTMLInputElement>) => void onLogo(event)}
-          data-testid="logo-input"
+          maxBytes={LOGO_MAX_BYTES}
+          onClose={() => setUploading(false)}
         />
       </Stack>
-      {uploadLogo.isError && (
-        <Alert severity="error">{errorMessage(uploadLogo.error, 'The logo could not be uploaded.')}</Alert>
-      )}
       {FIELDS.map((spec) => (
         <Controller
           key={spec.name}

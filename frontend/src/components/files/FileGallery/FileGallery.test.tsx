@@ -123,7 +123,7 @@ describe('FileGallery', { timeout: 20_000 }, () => {
     await waitFor(() => expect(document.querySelector('iframe[title="Referral letter"]')).not.toBeNull());
   });
 
-  it('uploads files for an appointment, refuses big ones locally and shows server refusals', async () => {
+  it('lists the files of an appointment and opens the upload sheet', async () => {
     const { user } = renderRoute(
       <FileGallery
         scope={{ petId: PET_ID, appointmentId: APPOINTMENT_ID }}
@@ -133,21 +133,8 @@ describe('FileGallery', { timeout: 20_000 }, () => {
     );
     expect(await screen.findAllByTestId('file-tile')).toHaveLength(1);
     expect(screen.queryByTestId('file-delete')).not.toBeInTheDocument();
-    const big = new File(['x'], 'huge.png', { type: 'image/png' });
-    server.use(handleUploadFile(() => problem(413, 'The file is larger than 25 MB'), { once: true }));
-    await user.upload(screen.getByTestId('file-input'), [
-      big,
-      new File(['ok'], 'paw.png', { type: 'image/png' }),
-    ]);
-    expect(await screen.findByTestId('upload-error')).toHaveTextContent(
-      'huge.png: The file is larger than 25 MB',
-    );
-    await waitFor(() => expect(uploads).toHaveLength(1));
-    expect(uploads[0]).toBe(`/api/documents/pets/${PET_ID}/files`);
-    await user.upload(screen.getByTestId('file-input'), new File(['x'], 'bad.png', { type: 'image/png' }));
-    await waitFor(() =>
-      expect(screen.getByTestId('upload-error')).toHaveTextContent('bad.png: Not an image'),
-    );
+    await user.click(screen.getByTestId('upload-file-button'));
+    expect(await screen.findByTestId('upload-sheet')).toHaveTextContent('Upload files');
   });
 
   it('deletes after confirming, shows empty and failed states', async () => {

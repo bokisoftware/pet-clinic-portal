@@ -1,13 +1,10 @@
-import { useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { isProblem } from '../../../api/problems';
+import { useQuery } from '@tanstack/react-query';
 import type { FileResponse } from '../../../api/generated';
 import {
   getFileContentOptions,
   getFilePreviewOptions,
   listAppointmentFilesOptions,
   listPetFilesOptions,
-  uploadFileMutation,
 } from '../../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../api/queryClient';
 import { useSheetFor } from '../../../lib/useSheet';
@@ -23,29 +20,6 @@ export function useScopeFiles(scope: FileScope) {
     enabled: Boolean(scope.appointmentId),
   });
   return scope.appointmentId ? visitFiles : petFiles;
-}
-
-export function useUploads(scope: FileScope) {
-  const upload = useMutation(uploadFileMutation());
-  const [errors, setErrors] = useState<string[]>([]);
-
-  async function uploadAll(chosen: File[]) {
-    const problems: string[] = [];
-    setErrors([]);
-    for (const file of chosen) {
-      try {
-        await upload.mutateAsync({
-          path: { pet_id: scope.petId },
-          body: scope.appointmentId ? { file, appointment_id: scope.appointmentId } : { file },
-        });
-      } catch (err) {
-        problems.push(isProblem(err) ? `${file.name}: ${err.detail}` : `${file.name} could not be uploaded.`);
-      }
-    }
-    setErrors(problems);
-  }
-
-  return { pending: upload.isPending, errors, clearErrors: () => setErrors([]), uploadAll };
 }
 
 export function useFileViewer() {

@@ -1,0 +1,24 @@
+.upload-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  [class~='uppy-Root'] {
+    font-family: inherit;
+  }
+
+  [class~='uppy-Dashboard-inner'] {
+    border-color: var(--mui-palette-divider);
+    border-radius: 6px;
+  }
+
+  [class~='uppy-c-btn-primary'],
+  [class~='uppy-StatusBar-actionBtn--upload'] {
+    border-radius: 4px;
+    background-color: var(--mui-palette-primary-main);
+  }
+
+  [class~='uppy-Dashboard-browse'] {
+    color: var(--mui-palette-primary-main);
+  }
+}

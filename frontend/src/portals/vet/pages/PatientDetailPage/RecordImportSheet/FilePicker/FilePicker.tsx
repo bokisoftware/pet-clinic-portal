@@ -21,17 +21,15 @@ export function FilePicker({ file, busy, offerSample, onPick, onSample }: Props)
         aria-label="Document"
       />
       <Stack direction="row" className="picker">
-        {!offerSample && (
-          <Button
-            variant="outlined"
-            startIcon={<UploadFileIcon />}
-            disabled={busy}
-            onClick={() => input.current?.click()}
-            data-testid="choose-import-file-button"
-          >
-            {file ? 'Choose another file' : 'Choose file'}
-          </Button>
-        )}
+        <Button
+          variant="outlined"
+          startIcon={<UploadFileIcon />}
+          disabled={busy}
+          onClick={() => input.current?.click()}
+          data-testid="choose-import-file-button"
+        >
+          {file ? 'Choose another file' : 'Choose file'}
+        </Button>
         {offerSample && !file && (
           <Button disabled={busy} onClick={onSample} data-testid="use-sample-letter-button">
             Use the sample referral letter

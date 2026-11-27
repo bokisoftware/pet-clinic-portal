@@ -169,7 +169,9 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
         '--x\r\ncontent-disposition: form-data; name="file"; filename="a.png"\r\ncontent-type: image/png\r\n\r\nabc\r\n--x--\r\n',
     });
     expect(photo.statusCode).toBe(403);
-    expect(photo.json()).toMatchObject({ detail: 'Not available in the demo.' });
+    expect(photo.json()).toMatchObject({
+      detail: 'For security reasons we don’t allow image uploads in demo mode.',
+    });
     await app.inject({ method: 'POST', url: '/api/v1/demo/end', headers: bearer(auth) });
     const ended = await app.inject({ method: 'GET', url: '/api/v1/pets', headers });
     expect(ended.statusCode).toBe(401);

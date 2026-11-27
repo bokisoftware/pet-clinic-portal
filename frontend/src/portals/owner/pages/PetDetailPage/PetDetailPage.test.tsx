@@ -233,12 +233,10 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
     expect(screen.queryByTestId('photo-error')).not.toBeInTheDocument();
   });
 
-  it('shows upload field errors from the server', async () => {
+  it('opens the upload sheet from the photo badge', async () => {
     const { user } = renderPet(maxPet.id);
-    const input = await screen.findByTestId('photo-input');
-    await user.upload(input, new File(['x'], 'small.png', { type: 'image/png' }));
-    expect(await screen.findByText('Not an image')).toBeInTheDocument();
-    expect(calls.some((c) => c.method === 'PUT photo')).toBe(true);
+    await user.click(await screen.findByTestId('upload-photo-button'));
+    expect(await screen.findByTestId('upload-sheet')).toBeInTheDocument();
   });
 
   it('offers a retry when the pet cannot be loaded', async () => {

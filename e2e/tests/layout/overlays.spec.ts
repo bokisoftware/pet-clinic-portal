@@ -3,6 +3,7 @@ import { settle } from '../../fixtures/a11y.js';
 import { contextFor } from '../../fixtures/auth.js';
 import { CAMPAIGN_DRAFT_ID, mockCampaigns } from '../../fixtures/campaigns.js';
 import { chooseRole, endDemo, sandboxSlug, startDemo, switchTo } from '../../fixtures/demo.js';
+import { uploadInSheet } from '../../fixtures/uploads.js';
 import { expectLayoutSound, wideFonts, widenFonts, type KnownLayoutIssue } from '../../fixtures/layout.js';
 
 test.afterEach(({ page }) => endDemo(page));
@@ -137,6 +138,27 @@ test.describe('layout: overlays', () => {
     await page.getByTestId('theme-accent-violet').click();
     await settle(page);
     await expectLayoutSound(page, 'settings-dark-violet', KNOWN, test.info());
+  });
+
+  test('the upload sheet empty and refused, and the patient edit form', async ({ page }) => {
+    await startDemo(page);
+    await page.goto('/clinic/patients');
+    await page.locator('a[href*="/clinic/patients/"]').first().click();
+    await page.getByTestId('tab-about').click();
+    await page.getByTestId('edit-pet-button').click();
+    await expect(page.getByTestId('patient-edit-dialog')).toBeVisible();
+    await settle(page);
+    await expectLayoutSound(page, 'patient-edit-dialog', KNOWN, test.info());
+    await page.getByTestId('cancel-button').click();
+    await page.getByTestId('tab-files').click();
+    await page.getByTestId('upload-file-button').click();
+    await expect(page.getByTestId('upload-sheet')).toBeVisible();
+    await settle(page);
+    await expectLayoutSound(page, 'upload-sheet', KNOWN, test.info());
+    await uploadInSheet(page, 'fixtures/assets/referral-letter.pdf');
+    await expect(page.getByTestId('demo-upload-refused')).toBeVisible();
+    await settle(page);
+    await expectLayoutSound(page, 'upload-sheet-refused', KNOWN, test.info());
   });
 
   test('analytics for a custom range, with the calendar open', async ({ page }) => {
