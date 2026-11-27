@@ -72,7 +72,7 @@ export const ACCENTS = {
 
 export const ACCENT_IDS = Object.keys(ACCENTS).filter((id): id is AccentId => id in ACCENTS);
 
-export const DEFAULT_ACCENT: AccentId = 'cobalt';
+export const DEFAULT_ACCENT: AccentId = 'indigo';
 
 export function channels(hex: string): string {
   const value = Number.parseInt(hex.slice(1), 16);
