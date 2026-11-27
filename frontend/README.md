@@ -95,6 +95,48 @@ the AI fallback flag from `src/lib/aiFallback.ts`), `src/components/layout/AppSh
 Pictogrammers (`@mdi/js`), icons under the Apache License 2.0
 (https://www.apache.org/licenses/LICENSE-2.0); the package's licence file is `node_modules/@mdi/js/LICENSE`.
 
+## Design
+
+Pet Portal is a work tool for a clinic. It should read as one, in the way Jira, Stripe's dashboard
+and Gmail do: a chosen typeface, a dense quiet work surface, colour only where it means something.
+These rules replace the ones this app first borrowed from another project.
+
+**Type.** IBM Plex Sans (400, 500, 600), self-hosted. Body 14/20, secondary 13, captions 12, page
+titles 20/600, section titles 14/600. IBM Plex Mono for identifiers a person reads back or copies
+(invoice numbers, microchips) and for the `AI` tag: use the `mono` class or `mono: true` on a header
+fact. Numbers are tabular everywhere. No uppercase labels, no letter-spacing tricks.
+
+**Surfaces.** The work surface is white. The side menu is the one dark surface (`--color-sidebar`)
+and carries the product's identity. Sections are flat: a 14px title over a 1px rule
+(`SettingsSection`), not a card. A bordered panel (`Paper variant="outlined"`, 6px) is for a
+self-contained object only: a chart, a table, a conversation. Never a card inside a card, and no
+shadows except on floating layers.
+
+**Layers in dark.** Three: page, panel, floating. Each is lighter than the one below, floating
+layers have a visible border and dim the page behind them. `colors.test.ts` fails if that order or
+the text contrast (7:1 primary, 4.5:1 secondary) breaks.
+
+**Radius.** 3px tags, 4px controls, 6px panels and menus, 8px dialogs. Circles only for unread dots
+and round photos. No pills.
+
+**Colour.** One accent (cobalt by default, nine alternatives), used for the primary button, links,
+the selected tab and focus. Status is a small squared tag (`StatusDot`): grey for neutral, the
+accent for in progress, green, amber and red for what they usually mean. No gradients, no glows, no
+tinted icon tiles, no coloured stripe on the edge of a row or card.
+
+**Controls.** 32px buttons, one filled primary per screen, the rest outlined on white. Text fields
+are outlined with the label above the field, never floating inside it. Segmented choices are a
+bordered group; independent filters are bordered toggles of the same height. Switches are small.
+
+**Density.** Table rows about 40px with a tinted header row; side menu items 34px; page padding
+24px. Spacing is for grouping, not for looking airy.
+
+**Icons.** An icon is for an action, a status or a place in the menu. No icon above a number, no
+icon in a tinted circle, no icon next to a heading because the heading looked bare.
+
+**Words.** A label says what the thing is. No sentence under a title explaining the title, no hint
+under an empty field, no greeting as a page title.
+
 ## Why it is built this way
 
 ### Plain CSS files per component instead of CSS-in-JS

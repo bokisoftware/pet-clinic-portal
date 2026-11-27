@@ -35,7 +35,7 @@ export function BillingPage() {
       key: 'number',
       header: 'Invoice',
       render: (invoice) => (
-        <Link component={RouterLink} to={invoiceHref(invoice)} className="number">
+        <Link component={RouterLink} to={invoiceHref(invoice)} className="number mono">
           {invoice.number}
         </Link>
       ),

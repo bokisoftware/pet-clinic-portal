@@ -130,9 +130,12 @@ const components: ThemeOptions['components'] = {
       },
     },
   },
+  MuiFormControlLabel: { styleOverrides: { root: { marginLeft: 0, marginRight: 16, gap: 4 } } },
+  MuiRadio: { styleOverrides: { root: { padding: 4 } } },
+  MuiCheckbox: { styleOverrides: { root: { padding: 4 } } },
   MuiSwitch: {
     styleOverrides: {
-      root: { width: 36, height: 20, padding: 0, margin: 8, overflow: 'visible' },
+      root: { width: 36, height: 20, padding: 0, margin: '8px 8px 8px 2px', overflow: 'visible' },
       sizeSmall: {
         width: 30,
         height: 16,

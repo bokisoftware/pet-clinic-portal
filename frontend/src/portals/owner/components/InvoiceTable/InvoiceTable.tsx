@@ -31,7 +31,7 @@ export function InvoiceTable({ invoices, showPet, searchable, emptyMessage, test
       key: 'number',
       header: 'Number',
       sortValue: (invoice) => invoice.number,
-      render: (invoice) => invoice.number,
+      render: (invoice) => <span className="mono">{invoice.number}</span>,
     },
     ...(showPet
       ? [

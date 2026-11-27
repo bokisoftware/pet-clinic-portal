@@ -1,6 +1,11 @@
 import type { ReactNode } from 'react';
 
-export type ObjectFact = { label: string; value: ReactNode; testId?: string | undefined };
+export type ObjectFact = {
+  label: string;
+  value: ReactNode;
+  testId?: string | undefined;
+  mono?: boolean | undefined;
+};
 
 export type Props = {
   avatar?: ReactNode | undefined;

@@ -6,14 +6,7 @@
   text-align: center;
 
   .mark {
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    margin-bottom: 4px;
-    border-radius: 50%;
-    background: rgb(var(--mui-palette-primary-mainChannel) / 10%);
-    color: var(--mui-palette-primary-main);
+    display: none;
   }
 
   .hint {

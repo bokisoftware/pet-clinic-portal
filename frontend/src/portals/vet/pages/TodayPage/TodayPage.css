@@ -23,7 +23,7 @@
   }
 
   .list {
-    margin: 0 -12px;
+    margin: 0;
   }
 
   @media (width <= 1099px) {

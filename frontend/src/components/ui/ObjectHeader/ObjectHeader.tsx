@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import './ObjectHeader.css';
 import Link from '@mui/material/Link';
 import Paper from '@mui/material/Paper';
@@ -37,7 +38,12 @@ export function ObjectHeader({ avatar, title, badges, summary, facts, actions, b
                   <Typography component="dt" variant="caption" className="fact-label">
                     {fact.label}
                   </Typography>
-                  <Typography component="dd" variant="body2" className="fact-value" data-testid={fact.testId}>
+                  <Typography
+                    component="dd"
+                    variant="body2"
+                    className={clsx('fact-value', fact.mono && 'mono')}
+                    data-testid={fact.testId}
+                  >
                     {fact.value}
                   </Typography>
                 </Stack>

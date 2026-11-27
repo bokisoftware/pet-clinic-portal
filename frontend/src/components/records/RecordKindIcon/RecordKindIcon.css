@@ -7,34 +7,28 @@
   height: 32px;
   border-radius: 50%;
   color: var(--mui-palette-text-secondary);
-  background: var(--mui-palette-action-hover);
 
   &.visit,
   &.note {
     color: var(--mui-palette-primary-main);
-    background: rgb(var(--mui-palette-primary-mainChannel) / 10%);
   }
 
   &.vaccination,
   &.weight {
     color: var(--mui-palette-success-main);
-    background: rgb(var(--mui-palette-success-mainChannel) / 10%);
   }
 
   &.medication,
   &.procedure {
     color: var(--mui-palette-secondary-main);
-    background: rgb(var(--mui-palette-secondary-mainChannel) / 12%);
   }
 
   &.lab,
   &.imaging {
     color: var(--mui-palette-info-main);
-    background: rgb(var(--mui-palette-info-mainChannel) / 10%);
   }
 
   &.allergy {
     color: var(--mui-palette-error-main);
-    background: rgb(var(--mui-palette-error-mainChannel) / 10%);
   }
 }

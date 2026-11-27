@@ -6,7 +6,7 @@ export function newestFirst(appointments: Appointment[]): Appointment[] {
 }
 
 export function petFacts(pet: Pet): ObjectFact[] {
-  return pet.microchip ? [{ label: 'Microchip', value: pet.microchip }] : [];
+  return pet.microchip ? [{ label: 'Microchip', value: pet.microchip, mono: true }] : [];
 }
 
 export function importedNotice(count: number): string {
