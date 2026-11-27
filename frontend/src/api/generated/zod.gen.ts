@@ -148,7 +148,7 @@ export const zAskClinicDataBody = z.object({
 
 export const zAssistantConversation = z.object({
     id: z.uuid(),
-    petId: z.uuid(),
+    petId: z.uuid().nullable(),
     title: z.string(),
     messageCount: z.int(),
     createdAt: z.iso.datetime(),
@@ -1061,7 +1061,7 @@ export const zUpdateMeBody = z.object({
     preferences: zPreferencesPatch.optional()
 });
 
-export const zUpdatePetBody = z.object({
+export const zUpdatePatientBody = z.object({
     name: z.string().min(1).max(80).optional(),
     species: zPetSpecies.optional(),
     breed: z.string().max(80).nullish(),
@@ -1069,6 +1069,10 @@ export const zUpdatePetBody = z.object({
     birthDate: z.iso.date().nullish(),
     neutered: z.boolean().optional(),
     microchip: z.string().max(40).nullish()
+});
+
+export const zUpdatePetBody = z.object({
+    name: z.string().min(1).max(80).optional()
 });
 
 export const zUpdateStaffMemberBody = z.object({
@@ -2706,6 +2710,17 @@ export const zGetPatientQuery = z.object({
  */
 export const zGetPatientResponse = zPatient;
 
+export const zUpdatePatientBody2 = zUpdatePatientBody;
+
+export const zUpdatePatientPath = z.object({
+    id: z.uuid()
+});
+
+/**
+ * Default Response
+ */
+export const zUpdatePatientResponse = zPatient;
+
 export const zGetPatientPhotoPath = z.object({
     id: z.uuid()
 });
@@ -2718,21 +2733,6 @@ export const zGetPatientPhotoQuery = z.object({
  * Default Response
  */
 export const zGetPatientPhotoResponse = z.string();
-
-export const zReplacePatientPhotoBody = zFileUpload;
-
-export const zReplacePatientPhotoPath = z.object({
-    id: z.uuid()
-});
-
-export const zReplacePatientPhotoQuery = z.object({
-    clinicId: z.uuid().optional()
-});
-
-/**
- * Default Response
- */
-export const zReplacePatientPhotoResponse = zPet;
 
 export const zListPetRecordsPath = z.object({
     id: z.uuid()
@@ -3080,6 +3080,13 @@ export const zAskAssistantPath = z.object({
  * Default Response
  */
 export const zAskAssistantResponse = zAssistantAnswer;
+
+export const zAskAssistantGenerallyBody = zAskAssistantBody;
+
+/**
+ * Default Response
+ */
+export const zAskAssistantGenerallyResponse = zAssistantAnswer;
 
 export const zListAssistantConversationsQuery = z.object({
     petId: z.uuid().optional()

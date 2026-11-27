@@ -1,6 +1,6 @@
 import './PricesSection.css';
 import { QueryView } from '../../../../../components/ui/QueryView';
-import { Controller, useFieldArray, useForm } from 'react-hook-form';
+import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
@@ -20,14 +20,14 @@ import {
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Values, Props } from './PricesSection.types';
 import { priceField, toPriceListBody, toRows } from './PricesSection.helpers';
-import { PRICES_FORM } from './PricesSection.constants';
+import { CURRENCIES, PRICES_FORM } from './PricesSection.constants';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
 
 export function PricesSection({ canEdit }: Props) {
   const list = useQuery(getPriceListOptions());
   const replace = useMutation(replacePriceListMutation());
   const form = useForm<Values>({
-    defaultValues: { items: [] },
+    defaultValues: { currency: DEFAULT_CURRENCY, items: [] },
     ...(list.data ? { values: toRows(list.data) } : {}),
     resetOptions: { keepDirtyValues: true },
     resolver: bodyResolver(PRICES_FORM, toPriceListBody, priceField),
@@ -38,7 +38,7 @@ export function PricesSection({ canEdit }: Props) {
     await replace.mutateAsync({ body: toPriceListBody(values) });
   });
 
-  const currency = list.data?.currency ?? DEFAULT_CURRENCY;
+  const currency = useWatch({ control: form.control, name: 'currency' });
 
   return (
     <SettingsSection
@@ -64,11 +64,28 @@ export function PricesSection({ canEdit }: Props) {
       <QueryView query={list} loading="Loading prices" error="Prices could not be loaded.">
         {() => (
           <Stack className="prices-section">
+            <Controller
+              name="currency"
+              control={form.control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  select
+                  label="Currency"
+                  className="currency"
+                  disabled={!canEdit}
+                  slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'currency-select' } }}
+                >
+                  {CURRENCIES.map((code) => (
+                    <option key={code} value={code}>
+                      {code}
+                    </option>
+                  ))}
+                </TextField>
+              )}
+            />
             {rows.fields.length > 0 && (
               <Stack direction="row" className="price-row price-head" aria-hidden="true">
-                <Typography variant="caption" className="code">
-                  Code
-                </Typography>
                 <Typography variant="caption" className="item">
                   Item
                 </Typography>
@@ -79,23 +96,6 @@ export function PricesSection({ canEdit }: Props) {
             )}
             {rows.fields.map((row, index) => (
               <Stack direction="row" key={row.id} className="price-row" data-testid="price-row">
-                <Controller
-                  name={`items.${index}.code`}
-                  control={form.control}
-                  render={({ field, fieldState }) => (
-                    <TextField
-                      {...field}
-                      hiddenLabel
-                      size="small"
-                      placeholder="Code"
-                      slotProps={{ htmlInput: { 'aria-label': 'Code' } }}
-                      className="code"
-                      disabled={!canEdit}
-                      error={fieldState.invalid}
-                      helperText={fieldState.error?.message}
-                    />
-                  )}
-                />
                 <Controller
                   name={`items.${index}.name`}
                   control={form.control}

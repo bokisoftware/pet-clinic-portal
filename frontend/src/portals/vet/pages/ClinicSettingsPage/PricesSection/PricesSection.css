@@ -50,4 +50,8 @@
       order: -1;
     }
   }
+
+  .currency {
+    width: 140px;
+  }
 }

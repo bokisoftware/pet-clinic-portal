@@ -8,3 +8,21 @@ export const PRICES_FORM = zReplacePriceListRequest.superRefine((body, ctx) => {
       ctx.addIssue({ code: 'custom', path: ['items', index, 'code'], message: 'Codes must be unique' });
   });
 });
+
+export const CURRENCIES = [
+  'EUR',
+  'USD',
+  'GBP',
+  'CHF',
+  'RSD',
+  'PLN',
+  'CZK',
+  'HUF',
+  'RON',
+  'BGN',
+  'SEK',
+  'NOK',
+  'DKK',
+  'CAD',
+  'AUD',
+] as const;

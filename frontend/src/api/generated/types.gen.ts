@@ -267,7 +267,7 @@ export type AssistantAnswer = {
 
 export type AssistantConversation = {
     id: string;
-    petId: string;
+    petId: string | null;
     title: string;
     messageCount: number;
     createdAt: string;
@@ -1391,7 +1391,7 @@ export type UpdateMeBody = {
     preferences?: PreferencesPatch;
 };
 
-export type UpdatePetBody = {
+export type UpdatePatientBody = {
     name?: string;
     species?: PetSpecies;
     breed?: string | null;
@@ -1399,6 +1399,10 @@ export type UpdatePetBody = {
     birthDate?: string | null;
     neutered?: boolean;
     microchip?: string | null;
+};
+
+export type UpdatePetBody = {
+    name?: string;
 };
 
 export type UpdateStaffMemberBody = {
@@ -4744,6 +4748,49 @@ export type GetPatientResponses = {
 
 export type GetPatientResponse = GetPatientResponses[keyof GetPatientResponses];
 
+export type UpdatePatientData = {
+    body: UpdatePatientBody;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/patients/{id}';
+};
+
+export type UpdatePatientErrors = {
+    /**
+     * Problem
+     */
+    400: ProblemDetails;
+    /**
+     * Problem
+     */
+    401: ProblemDetails;
+    /**
+     * Problem
+     */
+    403: ProblemDetails;
+    /**
+     * Problem
+     */
+    404: ProblemDetails;
+    /**
+     * Problem
+     */
+    409: ProblemDetails;
+};
+
+export type UpdatePatientError = UpdatePatientErrors[keyof UpdatePatientErrors];
+
+export type UpdatePatientResponses = {
+    /**
+     * Default Response
+     */
+    200: Patient;
+};
+
+export type UpdatePatientResponse = UpdatePatientResponses[keyof UpdatePatientResponses];
+
 export type GetPatientPhotoData = {
     body?: never;
     path: {
@@ -4787,54 +4834,6 @@ export type GetPatientPhotoResponses = {
 };
 
 export type GetPatientPhotoResponse = GetPatientPhotoResponses[keyof GetPatientPhotoResponses];
-
-export type ReplacePatientPhotoData = {
-    body: FileUpload;
-    path: {
-        id: string;
-    };
-    query?: {
-        /**
-         * Admins only: the clinic to act on. Ignored for vets and owners.
-         */
-        clinicId?: string;
-    };
-    url: '/api/v1/patients/{id}/photo';
-};
-
-export type ReplacePatientPhotoErrors = {
-    /**
-     * Problem
-     */
-    400: ProblemDetails;
-    /**
-     * Problem
-     */
-    401: ProblemDetails;
-    /**
-     * Problem
-     */
-    403: ProblemDetails;
-    /**
-     * Problem
-     */
-    404: ProblemDetails;
-    /**
-     * Problem
-     */
-    413: ProblemDetails;
-};
-
-export type ReplacePatientPhotoError = ReplacePatientPhotoErrors[keyof ReplacePatientPhotoErrors];
-
-export type ReplacePatientPhotoResponses = {
-    /**
-     * Default Response
-     */
-    200: Pet;
-};
-
-export type ReplacePatientPhotoResponse = ReplacePatientPhotoResponses[keyof ReplacePatientPhotoResponses];
 
 export type ListPetRecordsData = {
     body?: never;
@@ -6230,6 +6229,51 @@ export type AskAssistantResponses = {
 };
 
 export type AskAssistantResponse = AskAssistantResponses[keyof AskAssistantResponses];
+
+export type AskAssistantGenerallyData = {
+    body: AskAssistantBody;
+    path?: never;
+    query?: never;
+    url: '/api/v1/assistant';
+};
+
+export type AskAssistantGenerallyErrors = {
+    /**
+     * Problem
+     */
+    400: ProblemDetails;
+    /**
+     * Problem
+     */
+    401: ProblemDetails;
+    /**
+     * Problem
+     */
+    403: ProblemDetails;
+    /**
+     * Problem
+     */
+    404: ProblemDetails;
+    /**
+     * Problem
+     */
+    429: ProblemDetails;
+    /**
+     * Problem
+     */
+    502: ProblemDetails;
+};
+
+export type AskAssistantGenerallyError = AskAssistantGenerallyErrors[keyof AskAssistantGenerallyErrors];
+
+export type AskAssistantGenerallyResponses = {
+    /**
+     * Default Response
+     */
+    200: AssistantAnswer;
+};
+
+export type AskAssistantGenerallyResponse = AskAssistantGenerallyResponses[keyof AskAssistantGenerallyResponses];
 
 export type ListAssistantConversationsData = {
     body?: never;

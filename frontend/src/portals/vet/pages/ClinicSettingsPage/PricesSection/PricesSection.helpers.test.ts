@@ -38,7 +38,9 @@ describe('price list form', () => {
 
   it('passes a valid list and sends codes in capitals with prices in cents', async () => {
     expect(await errorsOf({ items: [{ code: 'vax_1', name: 'Vaccine', price: '12.50' }] })).toEqual({});
-    expect(toPriceListBody({ items: [{ code: ' vax_1 ', name: ' Vaccine ', price: '12.50' }] })).toEqual({
+    expect(
+      toPriceListBody({ currency: 'EUR', items: [{ code: ' vax_1 ', name: ' Vaccine ', price: '12.50' }] }),
+    ).toEqual({
       items: [{ code: 'VAX_1', name: 'Vaccine', unitPriceCents: 1250 }],
     });
   });
