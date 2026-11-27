@@ -80,6 +80,18 @@ export class AdminService {
     };
   }
 
+  async careArticles(actor: Actor): Promise<CareArticleRow[]> {
+    const articles = await this.deps.knowledge.listAll();
+    return articles.filter((article) => readableBy(actor, article)).map(toCareArticle);
+  }
+
+  async careArticle(actor: Actor, id: string): Promise<CareArticleRow> {
+    const article = await this.deps.knowledge.findById(id);
+    if (!article || !readableBy(actor, article))
+      throw new NotFoundError('This article is no longer available');
+    return toCareArticle(article);
+  }
+
   async listArticles(actor: Actor): Promise<ArticleWithChunks[]> {
     const [all, counts] = await Promise.all([
       this.deps.knowledge.listAll(),
@@ -164,4 +176,32 @@ export class AdminService {
       throw new ValidationError('Unknown clinic', [{ path: 'clinicId', message: 'No clinic with this id' }]);
     return clinic;
   }
+}
+
+export type CareArticleRow = {
+  id: string;
+  title: string;
+  species: string[];
+  excerpt: string;
+  body: string;
+  updatedAt: Date;
+};
+
+const EXCERPT_CHARS = 160;
+
+function readableBy(actor: Actor, article: KnowledgeArticle): boolean {
+  return article.published && (article.clinicId === null || article.clinicId === actor.clinicId);
+}
+
+function toCareArticle(article: KnowledgeArticle): CareArticleRow {
+  const firstLine = article.body.split('\n').find((line) => line.trim().length > 0) ?? '';
+  const plain = firstLine.replace(/^[-*#\s]+/, '').trim();
+  return {
+    id: article.id,
+    title: article.title,
+    species: article.species ?? [],
+    excerpt: plain.length > EXCERPT_CHARS ? `${plain.slice(0, EXCERPT_CHARS).trimEnd()}…` : plain,
+    body: article.body,
+    updatedAt: article.updatedAt,
+  };
 }

@@ -19,6 +19,7 @@ import { socketPlugin } from './common/realtime/socket.plugin.js';
 import { utcDateIso } from './common/time.js';
 import { MAX_UPLOAD_BYTES } from './common/http/upload.js';
 import { adminController } from './features/admin/admin.controller.js';
+import { knowledgeController } from './features/knowledge/knowledge.controller.js';
 import { analyticsController } from './features/analytics/analytics.controller.js';
 import { administratorsController } from './features/administrators/administrators.controller.js';
 import { appointmentsController } from './features/appointments/appointments.controller.js';
@@ -159,6 +160,7 @@ async function registerControllers(
     [analyticsController(services.analytics), '/api/v1/admin/analytics'],
     [assistantController(services.assistant), '/api/v1'],
     [campaignsController(services.campaigns), '/api/v1/campaigns'],
+    [knowledgeController(services.admin), '/api/v1/articles'],
   ];
   for (const [controller, prefix] of routes) await app.register(controller, { prefix });
 }
