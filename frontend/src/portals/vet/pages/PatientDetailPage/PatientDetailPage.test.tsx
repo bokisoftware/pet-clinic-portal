@@ -161,13 +161,22 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
     vi.unstubAllGlobals();
   });
 
+  it('keeps the microchip and the owner email on the About tab', async () => {
+    const { user } = renderRoute(<PatientDetailPage />, { path: PATH, route: ROUTE });
+    await user.click(await screen.findByTestId('tab-about'));
+    const about = await screen.findByTestId('pet-about');
+    expect(within(about).getByTestId('pet-microchip')).toHaveTextContent('941000012345678');
+    expect(within(about).getByText('mia@example.com')).toHaveAttribute('href', 'mailto:mia@example.com');
+    expect(screen.queryByTestId('edit-pet-button')).not.toBeInTheDocument();
+  });
+
   it('shows the patient header with owner contacts and the overview panels', async () => {
     renderRoute(<PatientDetailPage />, { path: PATH, route: ROUTE });
     expect(await screen.findByTestId('patient-name')).toHaveTextContent('Rex');
     const owner = screen.getByTestId('patient-owner');
     expect(within(owner).getByText('+381 60 123 4567')).toHaveAttribute('href', 'tel:+381601234567');
-    expect(within(owner).getByText('mia@example.com')).toHaveAttribute('href', 'mailto:mia@example.com');
-    expect(screen.getByText('941000012345678')).toBeInTheDocument();
+    expect(within(owner).queryByText('mia@example.com')).not.toBeInTheDocument();
+    expect(screen.queryByText('941000012345678')).not.toBeInTheDocument();
     expect(await screen.findAllByTestId('brief-synopsis-line')).toHaveLength(2);
     const vaccination = await screen.findByTestId('patient-vaccination');
     expect(vaccination).toHaveTextContent('Rabies');

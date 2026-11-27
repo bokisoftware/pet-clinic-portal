@@ -388,7 +388,7 @@ export const TUTORIALS: Tutorial[] = [
         path: 'settings?tab=appearance',
         target: at('theme-section'),
         title: 'Appearance',
-        body: 'Light or dark, and an accent colour you like.',
+        body: 'Light, dark or the system theme, and an accent colour you like.',
       },
       {
         role: 'vet',
@@ -445,7 +445,7 @@ export const TUTORIALS: Tutorial[] = [
         path: 'account?tab=appearance',
         target: at('theme-section'),
         title: 'Appearance',
-        body: 'Light or dark, and ten accent colours to pick from.',
+        body: 'Light, dark or the system theme, and ten accent colours to pick from.',
       },
       {
         role: 'owner',

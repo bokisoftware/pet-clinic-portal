@@ -30,7 +30,7 @@ import { PatientActionsMenu } from './PatientActionsMenu';
 import { PatientDialogs } from './PatientDialogs';
 import { PatientTabContent } from './PatientTabContent';
 import { TABS } from './PatientDetailPage.constants';
-import { newestFirst, petFacts } from './PatientDetailPage.helpers';
+import { newestFirst } from './PatientDetailPage.helpers';
 import { usePatientSheets } from './PatientDetailPage.hooks';
 
 export function PatientDetailPage() {
@@ -75,7 +75,6 @@ export function PatientDetailPage() {
                   testId: 'patient-owner',
                   value: <OwnerContact owner={loadedPatient.owner} />,
                 },
-                ...petFacts(loadedPatient.pet),
               ]}
               actions={
                 <>
@@ -132,6 +131,7 @@ export function PatientDetailPage() {
             <PatientTabContent
               tab={tab}
               petId={petId}
+              patient={loadedPatient}
               queries={{ records, appointments }}
               timeZone={timeZone}
             />

@@ -2,17 +2,6 @@ import { ACCENT_IDS, DEFAULT_ACCENT } from './colors';
 import type { AccentId } from './colors.types';
 
 const STORAGE_KEY = 'pp-accent';
-const MODE_KEY = 'mui-mode';
-
-export function settleMode(): void {
-  try {
-    if (window.localStorage.getItem(MODE_KEY) === 'system') window.localStorage.setItem(MODE_KEY, 'light');
-  } catch {
-    return;
-  }
-}
-
-settleMode();
 const listeners = new Set<() => void>();
 let accent: AccentId = read();
 

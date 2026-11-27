@@ -1,0 +1,1 @@
+export { ClinicRow } from './ClinicRow';

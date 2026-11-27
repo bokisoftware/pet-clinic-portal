@@ -1,7 +1,7 @@
 import './PetTabContent.css';
 import { FileGallery } from '../../../../../components/files/FileGallery';
 import { QueryView } from '../../../../../components/ui/QueryView';
-import { PetAbout } from '../PetAbout';
+import { PetAbout } from '../../../../../components/pets/PetAbout';
 import { PetAppointments } from '../PetAppointments';
 import { PetInvoices } from '../PetInvoices';
 import { PetOverview } from '../PetOverview';

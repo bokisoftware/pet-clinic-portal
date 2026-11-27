@@ -1,4 +1,5 @@
 import './PatientTabContent.css';
+import { PetAbout } from '../../../../../components/pets/PetAbout';
 import { FileGallery } from '../../../../../components/files/FileGallery';
 import { QueryView } from '../../../../../components/ui/QueryView';
 import { PatientAppointments } from '../PatientAppointments';
@@ -7,7 +8,7 @@ import { PatientOverview } from '../PatientOverview';
 import { PatientRecords } from '../PatientRecords';
 import type { Props } from './PatientTabContent.types';
 
-export function PatientTabContent({ tab, petId, queries, timeZone }: Props) {
+export function PatientTabContent({ tab, petId, patient, queries, timeZone }: Props) {
   const { records, appointments } = queries;
   return (
     <div className="patient-tab-content">
@@ -40,6 +41,7 @@ export function PatientTabContent({ tab, petId, queries, timeZone }: Props) {
       )}
       {tab === 'invoices' && <PatientInvoices petId={petId} />}
       {tab === 'files' && <FileGallery scope={{ petId }} canDelete={() => true} />}
+      {tab === 'about' && <PetAbout pet={patient.pet} owner={patient.owner} />}
     </div>
   );
 }

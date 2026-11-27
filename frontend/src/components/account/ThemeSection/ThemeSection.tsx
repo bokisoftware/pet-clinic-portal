@@ -6,6 +6,7 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { useColorScheme } from '@mui/material/styles';
 import DarkIcon from '@mui/icons-material/DarkModeOutlined';
+import DeviceIcon from '@mui/icons-material/DevicesOutlined';
 import LightIcon from '@mui/icons-material/LightModeOutlined';
 import CheckIcon from '@mui/icons-material/Check';
 import clsx from 'clsx';
@@ -28,7 +29,7 @@ export function ThemeSection() {
         </Typography>
         <ToggleButtonGroup
           exclusive
-          value={mode === 'dark' ? 'dark' : 'light'}
+          value={mode ?? 'light'}
           onChange={(_event, next: unknown) => {
             if (isMode(next)) setMode(next);
           }}
@@ -40,6 +41,9 @@ export function ThemeSection() {
           </ToggleButton>
           <ToggleButton value="dark" data-testid="theme-mode-dark">
             <DarkIcon fontSize="small" /> Dark
+          </ToggleButton>
+          <ToggleButton value="system" data-testid="theme-mode-system">
+            <DeviceIcon fontSize="small" /> System
           </ToggleButton>
         </ToggleButtonGroup>
         <Typography variant="subtitle2" component="h3" id={accentId}>

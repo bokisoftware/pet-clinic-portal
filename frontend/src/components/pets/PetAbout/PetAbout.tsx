@@ -2,15 +2,16 @@ import './PetAbout.css';
 import { useState } from 'react';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
+import Link from '@mui/material/Link';
 import Tooltip from '@mui/material/Tooltip';
 import CopyIcon from '@mui/icons-material/ContentCopy';
-import { SettingsSection } from '../../../../../components/ui/SettingsSection';
-import { copyText } from '../../../../../lib/copyText';
-import { formatCalendarDate } from '../../../../../lib/format';
-import { describeAge, sexLabel, speciesLabel } from '../../../../../lib/pets';
+import { SettingsSection } from '../../ui/SettingsSection';
+import { copyText } from '../../../lib/copyText';
+import { formatCalendarDate } from '../../../lib/format';
+import { describeAge, sexLabel, speciesLabel } from '../../../lib/pets';
 import type { Props } from './PetAbout.types';
 
-export function PetAbout({ pet, onEdit }: Props) {
+export function PetAbout({ pet, owner, onEdit }: Props) {
   const [copied, setCopied] = useState(false);
   const sex = sexLabel(pet.sex);
   const age = describeAge(pet.birthDate);
@@ -26,9 +27,11 @@ export function PetAbout({ pet, onEdit }: Props) {
       title="About"
       className="pet-about"
       actions={
-        <Button variant="outlined" size="small" onClick={onEdit} data-testid="edit-pet-button">
-          Edit
-        </Button>
+        onEdit && (
+          <Button variant="outlined" size="small" onClick={onEdit} data-testid="edit-pet-button">
+            Edit
+          </Button>
+        )
       }
     >
       <dl className="facts" data-testid="pet-about">
@@ -60,6 +63,28 @@ export function PetAbout({ pet, onEdit }: Props) {
               </Tooltip>
             </dd>
           </div>
+        )}
+        {owner && (
+          <>
+            <div className="row">
+              <dt>Owner</dt>
+              <dd>{owner.displayName}</dd>
+            </div>
+            <div className="row">
+              <dt>Phone</dt>
+              <dd>
+                <Link href={`tel:${owner.phone.replace(/\s+/g, '')}`}>{owner.phone}</Link>
+              </dd>
+            </div>
+            <div className="row">
+              <dt>Email</dt>
+              <dd>
+                <Link href={`mailto:${owner.email}`} className="email">
+                  {owner.email}
+                </Link>
+              </dd>
+            </div>
+          </>
         )}
       </dl>
     </SettingsSection>

@@ -11,6 +11,10 @@
     display: contents;
   }
 
+  .email {
+    overflow-wrap: anywhere;
+  }
+
   dt {
     color: var(--mui-palette-text-secondary);
   }

@@ -1,22 +1,33 @@
 .overview-page {
-  .page-header .row {
-    min-height: 36px;
-  }
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 
-  .note {
-    margin-bottom: 12px;
+  .lead {
     color: var(--mui-palette-text-secondary);
   }
 
-  .grid {
+  .tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px;
+    overflow: hidden;
+    border: 1px solid var(--mui-palette-divider);
+    border-radius: 6px;
+
+    &:empty {
+      display: none;
+    }
   }
 
-  @media (width <= 719px) {
-    .grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  .tiles-loading {
+    grid-column: 1 / -1;
+    height: 88px;
+  }
+
+  .clinics {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 }

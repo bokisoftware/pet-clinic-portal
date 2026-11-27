@@ -10,9 +10,6 @@ export function OwnerContact({ owner }: Props) {
       <Link href={`tel:${owner.phone.replace(/\s+/g, '')}`} className="contact">
         {owner.phone}
       </Link>
-      <Link href={`mailto:${owner.email}`} className="contact">
-        {owner.email}
-      </Link>
     </Box>
   );
 }
