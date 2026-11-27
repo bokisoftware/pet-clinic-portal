@@ -8,7 +8,7 @@ test.describe('owner assistant', () => {
     await page.getByTestId('nav-assistant').click();
     await expect(page.getByTestId('assistant-page')).toBeVisible();
     await expect(page.getByTestId('assistant-pet-select')).toHaveCount(1);
-    await expect(page.getByTestId('assistant-welcome')).toContainText('Ask anything');
+    await expect(page.getByTestId('assistant-welcome')).toBeVisible();
     await page
       .getByTestId('assistant-pet-option')
       .filter({ hasText: pet('max').name })

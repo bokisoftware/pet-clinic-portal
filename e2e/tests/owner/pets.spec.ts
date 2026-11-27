@@ -20,7 +20,8 @@ test.describe('owner pets', () => {
     await expect(page).toHaveURL(/\/portal\/[^/]+\/pets\/[0-9A-Za-z]{1,22}$/);
     expect(page.url()).not.toContain(pet('max').id);
     await expect(page.getByTestId('pet-detail-name')).toHaveText(pet('max').name);
-    await expect(page.getByTestId('object-summary')).toContainText('Labrador Retriever');
+    await page.getByTestId('tab-about').click();
+    await expect(page.getByTestId('pet-about')).toContainText('Labrador Retriever');
   });
 
   test('adds, edits and archives a pet', async ({ page }) => {

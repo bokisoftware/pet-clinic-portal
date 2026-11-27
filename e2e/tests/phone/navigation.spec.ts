@@ -20,8 +20,8 @@ test.describe('phone layout', () => {
       .getByTestId('pet-link')
       .click();
     await expect(page.getByTestId('pet-detail-name')).toHaveText(pet('max').name);
-    const petUrl = page.url();
     await page.getByTestId('tab-about').click();
+    const petUrl = page.url();
     await page.getByTestId('edit-pet-button').click();
     const sheet = page.getByTestId('pet-form-dialog');
     await expect(sheet).toBeVisible();
