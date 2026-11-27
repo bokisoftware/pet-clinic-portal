@@ -1,17 +1,21 @@
 .kpi-tile {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
-  padding: 14px 16px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 0 0 1px var(--mui-palette-divider);
   scroll-margin: 96px;
   transition:
     box-shadow 160ms ease,
     border-color 160ms ease;
 
   &.highlighted {
-    border-color: var(--mui-palette-primary-main);
-    box-shadow: inset 0 0 0 1px var(--mui-palette-primary-main);
+    box-shadow:
+      0 0 0 1px var(--mui-palette-divider),
+      inset 0 0 0 2px var(--mui-palette-primary-main);
   }
 
   .head {
@@ -26,7 +30,7 @@
   }
 
   .value {
-    font-size: 26px;
+    font-size: 24px;
     font-weight: 600;
     line-height: 1.2;
     overflow-wrap: anywhere;

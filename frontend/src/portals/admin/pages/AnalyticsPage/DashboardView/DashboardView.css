@@ -9,7 +9,10 @@
   .tiles {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+    gap: 1px;
+    overflow: hidden;
+    border: 1px solid var(--mui-palette-divider);
+    border-radius: 6px;
   }
 
   .tiles.quad {
@@ -36,7 +39,6 @@
 
   &.phone .tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
   }
 
   &.phone .tiles.quad > :first-child {

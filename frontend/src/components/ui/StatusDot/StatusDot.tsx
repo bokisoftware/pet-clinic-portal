@@ -7,7 +7,7 @@ import type { Props } from './StatusDot.types';
 
 export function StatusDot({ label, tone, testId, className }: Props) {
   return (
-    <Stack direction="row" className={clsx('status-dot', tone, className)}>
+    <Stack direction="row" className={clsx('status-dot', tone, label === '' && 'bare', className)}>
       <Box component="span" className="dot" />
       <Typography component="span" variant="body2" className="text" data-testid={testId}>
         {label}

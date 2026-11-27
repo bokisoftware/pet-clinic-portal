@@ -23,7 +23,7 @@
   }
 
   .remove {
-    margin-top: 8px;
+    margin-top: 0;
   }
 
   @media (width <= 719px) {
