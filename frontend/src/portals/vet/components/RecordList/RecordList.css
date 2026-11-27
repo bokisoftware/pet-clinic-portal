@@ -65,4 +65,8 @@
       color: var(--mui-palette-error-main);
     }
   }
+
+  .by {
+    color: var(--mui-palette-text-secondary);
+  }
 }

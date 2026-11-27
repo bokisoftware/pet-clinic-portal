@@ -85,6 +85,7 @@ export const zAllergyRecord = z.object({
     occurredAt: z.iso.datetime(),
     data: zAllergyData,
     summary: z.string().nullable(),
+    byOwner: z.boolean(),
     explainable: z.boolean(),
     createdAt: z.iso.datetime()
 });
@@ -344,6 +345,7 @@ export const zImagingRecord = z.object({
     occurredAt: z.iso.datetime(),
     data: zImagingData,
     summary: z.string().nullable(),
+    byOwner: z.boolean(),
     explainable: z.boolean(),
     createdAt: z.iso.datetime()
 });
@@ -437,6 +439,7 @@ export const zLabRecord = z.object({
     occurredAt: z.iso.datetime(),
     data: zLabData,
     summary: z.string().nullable(),
+    byOwner: z.boolean(),
     explainable: z.boolean(),
     createdAt: z.iso.datetime()
 });
@@ -483,6 +486,7 @@ export const zMedicationRecord = z.object({
     occurredAt: z.iso.datetime(),
     data: zMedicationData,
     summary: z.string().nullable(),
+    byOwner: z.boolean(),
     explainable: z.boolean(),
     createdAt: z.iso.datetime()
 });
@@ -566,7 +570,8 @@ export const zNoShowWeek = z.object({
 });
 
 export const zNoteData = z.object({
-    text: z.string().min(1).max(2000)
+    text: z.string().min(1).max(2000),
+    shared: z.boolean().optional()
 });
 
 export const zNoteFormat = z.enum(['prose', 'soap']);
@@ -580,6 +585,7 @@ export const zNoteRecord = z.object({
     occurredAt: z.iso.datetime(),
     data: zNoteData,
     summary: z.string().nullable(),
+    byOwner: z.boolean(),
     explainable: z.boolean(),
     createdAt: z.iso.datetime()
 });
@@ -772,6 +778,7 @@ export const zProcedureRecord = z.object({
     occurredAt: z.iso.datetime(),
     data: zProcedureData,
     summary: z.string().nullable(),
+    byOwner: z.boolean(),
     explainable: z.boolean(),
     createdAt: z.iso.datetime()
 });
@@ -1178,6 +1185,7 @@ export const zVaccinationRecord = z.object({
     occurredAt: z.iso.datetime(),
     data: zVaccinationData,
     summary: z.string().nullable(),
+    byOwner: z.boolean(),
     explainable: z.boolean(),
     createdAt: z.iso.datetime()
 });
@@ -1260,6 +1268,7 @@ export const zVisitRecord = z.object({
     occurredAt: z.iso.datetime(),
     data: zVisitData,
     summary: z.string().nullable(),
+    byOwner: z.boolean(),
     explainable: z.boolean(),
     createdAt: z.iso.datetime()
 });
@@ -1357,6 +1366,7 @@ export const zWeightRecord = z.object({
     occurredAt: z.iso.datetime(),
     data: zWeightData,
     summary: z.string().nullable(),
+    byOwner: z.boolean(),
     explainable: z.boolean(),
     createdAt: z.iso.datetime()
 });

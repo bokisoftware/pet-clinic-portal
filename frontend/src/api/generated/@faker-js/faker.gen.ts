@@ -131,6 +131,7 @@ export const fakeAllergyRecord = (options?: Options): AllergyRecord => {
         occurredAt: f.date.recent().toISOString(),
         data: fakeAllergyData(options),
         summary: f.datatype.boolean() ? f.lorem.sentence() : null,
+        byOwner: f.datatype.boolean(),
         explainable: f.datatype.boolean(),
         createdAt: f.date.recent().toISOString()
     };
@@ -510,6 +511,7 @@ export const fakeImagingRecord = (options?: Options): ImagingRecord => {
         occurredAt: f.date.recent().toISOString(),
         data: fakeImagingData(options),
         summary: f.datatype.boolean() ? f.lorem.sentence() : null,
+        byOwner: f.datatype.boolean(),
         explainable: f.datatype.boolean(),
         createdAt: f.date.recent().toISOString()
     };
@@ -636,6 +638,7 @@ export const fakeLabRecord = (options?: Options): LabRecord => {
         occurredAt: f.date.recent().toISOString(),
         data: fakeLabData(options),
         summary: f.datatype.boolean() ? f.lorem.sentence() : null,
+        byOwner: f.datatype.boolean(),
         explainable: f.datatype.boolean(),
         createdAt: f.date.recent().toISOString()
     };
@@ -697,6 +700,7 @@ export const fakeMedicationRecord = (options?: Options): MedicationRecord => {
         occurredAt: f.date.recent().toISOString(),
         data: fakeMedicationData(options),
         summary: f.datatype.boolean() ? f.lorem.sentence() : null,
+        byOwner: f.datatype.boolean(),
         explainable: f.datatype.boolean(),
         createdAt: f.date.recent().toISOString()
     };
@@ -816,7 +820,8 @@ export const fakeNoShowWeek = (options?: Options): NoShowWeek => {
 export const fakeNoteData = (options?: Options): NoteData => {
     const f = options?.faker ?? faker;
     return {
-        text: f.string.alpha({ length: { min: 1, max: 2000 } })
+        text: f.string.alpha({ length: { min: 1, max: 2000 } }),
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { shared: f.datatype.boolean() }
     };
 };
 
@@ -836,6 +841,7 @@ export const fakeNoteRecord = (options?: Options): NoteRecord => {
         occurredAt: f.date.recent().toISOString(),
         data: fakeNoteData(options),
         summary: f.datatype.boolean() ? f.lorem.sentence() : null,
+        byOwner: f.datatype.boolean(),
         explainable: f.datatype.boolean(),
         createdAt: f.date.recent().toISOString()
     };
@@ -1097,6 +1103,7 @@ export const fakeProcedureRecord = (options?: Options): ProcedureRecord => {
         occurredAt: f.date.recent().toISOString(),
         data: fakeProcedureData(options),
         summary: f.datatype.boolean() ? f.lorem.sentence() : null,
+        byOwner: f.datatype.boolean(),
         explainable: f.datatype.boolean(),
         createdAt: f.date.recent().toISOString()
     };
@@ -1687,6 +1694,7 @@ export const fakeVaccinationRecord = (options?: Options): VaccinationRecord => {
         occurredAt: f.date.recent().toISOString(),
         data: fakeVaccinationData(options),
         summary: f.datatype.boolean() ? f.lorem.sentence() : null,
+        byOwner: f.datatype.boolean(),
         explainable: f.datatype.boolean(),
         createdAt: f.date.recent().toISOString()
     };
@@ -1810,6 +1818,7 @@ export const fakeVisitRecord = (options?: Options): VisitRecord => {
         occurredAt: f.date.recent().toISOString(),
         data: fakeVisitData(options),
         summary: f.datatype.boolean() ? f.lorem.sentence() : null,
+        byOwner: f.datatype.boolean(),
         explainable: f.datatype.boolean(),
         createdAt: f.date.recent().toISOString()
     };
@@ -1935,6 +1944,7 @@ export const fakeWeightRecord = (options?: Options): WeightRecord => {
         occurredAt: f.date.recent().toISOString(),
         data: fakeWeightData(options),
         summary: f.datatype.boolean() ? f.lorem.sentence() : null,
+        byOwner: f.datatype.boolean(),
         explainable: f.datatype.boolean(),
         createdAt: f.date.recent().toISOString()
     };

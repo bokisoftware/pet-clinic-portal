@@ -12286,6 +12286,7 @@
           "occurredAt",
           "data",
           "summary",
+          "byOwner",
           "explainable",
           "createdAt"
         ],
@@ -12328,6 +12329,10 @@
                 "type": "null"
               }
             ]
+          },
+          "byOwner": {
+            "description": "Added by the pet owner, not by the clinic",
+            "type": "boolean"
           },
           "explainable": {
             "description": "Whether GET …/records/{recordId}/explanation answers for this record",
@@ -14306,6 +14311,7 @@
           "occurredAt",
           "data",
           "summary",
+          "byOwner",
           "explainable",
           "createdAt"
         ],
@@ -14348,6 +14354,10 @@
                 "type": "null"
               }
             ]
+          },
+          "byOwner": {
+            "description": "Added by the pet owner, not by the clinic",
+            "type": "boolean"
           },
           "explainable": {
             "description": "Whether GET …/records/{recordId}/explanation answers for this record",
@@ -14670,6 +14680,7 @@
           "occurredAt",
           "data",
           "summary",
+          "byOwner",
           "explainable",
           "createdAt"
         ],
@@ -14712,6 +14723,10 @@
                 "type": "null"
               }
             ]
+          },
+          "byOwner": {
+            "description": "Added by the pet owner, not by the clinic",
+            "type": "boolean"
           },
           "explainable": {
             "description": "Whether GET …/records/{recordId}/explanation answers for this record",
@@ -15030,6 +15045,7 @@
           "occurredAt",
           "data",
           "summary",
+          "byOwner",
           "explainable",
           "createdAt"
         ],
@@ -15072,6 +15088,10 @@
                 "type": "null"
               }
             ]
+          },
+          "byOwner": {
+            "description": "Added by the pet owner, not by the clinic",
+            "type": "boolean"
           },
           "explainable": {
             "description": "Whether GET …/records/{recordId}/explanation answers for this record",
@@ -15440,6 +15460,10 @@
             "minLength": 1,
             "maxLength": 2000,
             "type": "string"
+          },
+          "shared": {
+            "description": "A clinic note the pet owner may read",
+            "type": "boolean"
           }
         }
       },
@@ -15461,6 +15485,7 @@
           "occurredAt",
           "data",
           "summary",
+          "byOwner",
           "explainable",
           "createdAt"
         ],
@@ -15503,6 +15528,10 @@
                 "type": "null"
               }
             ]
+          },
+          "byOwner": {
+            "description": "Added by the pet owner, not by the clinic",
+            "type": "boolean"
           },
           "explainable": {
             "description": "Whether GET …/records/{recordId}/explanation answers for this record",
@@ -16077,6 +16106,7 @@
           "occurredAt",
           "data",
           "summary",
+          "byOwner",
           "explainable",
           "createdAt"
         ],
@@ -16119,6 +16149,10 @@
                 "type": "null"
               }
             ]
+          },
+          "byOwner": {
+            "description": "Added by the pet owner, not by the clinic",
+            "type": "boolean"
           },
           "explainable": {
             "description": "Whether GET …/records/{recordId}/explanation answers for this record",
@@ -17040,6 +17074,7 @@
           "occurredAt",
           "data",
           "summary",
+          "byOwner",
           "explainable",
           "createdAt"
         ],
@@ -17082,6 +17117,10 @@
                 "type": "null"
               }
             ]
+          },
+          "byOwner": {
+            "description": "Added by the pet owner, not by the clinic",
+            "type": "boolean"
           },
           "explainable": {
             "description": "Whether GET …/records/{recordId}/explanation answers for this record",
@@ -17269,6 +17308,7 @@
           "occurredAt",
           "data",
           "summary",
+          "byOwner",
           "explainable",
           "createdAt"
         ],
@@ -17311,6 +17351,10 @@
                 "type": "null"
               }
             ]
+          },
+          "byOwner": {
+            "description": "Added by the pet owner, not by the clinic",
+            "type": "boolean"
           },
           "explainable": {
             "description": "Whether GET …/records/{recordId}/explanation answers for this record",
@@ -17494,6 +17538,7 @@
           "occurredAt",
           "data",
           "summary",
+          "byOwner",
           "explainable",
           "createdAt"
         ],
@@ -17536,6 +17581,10 @@
                 "type": "null"
               }
             ]
+          },
+          "byOwner": {
+            "description": "Added by the pet owner, not by the clinic",
+            "type": "boolean"
           },
           "explainable": {
             "description": "Whether GET …/records/{recordId}/explanation answers for this record",

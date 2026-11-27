@@ -22,6 +22,7 @@ export type RecordFormValues = {
   medications: MedicationRow[];
   followUpAt: string;
   text: string;
+  shared: boolean;
   test: string;
   result: string;
   unit: string;

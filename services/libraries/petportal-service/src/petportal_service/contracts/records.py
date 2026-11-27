@@ -14,6 +14,7 @@ class MedicationData(BaseModel):
 
 class NoteData(BaseModel):
     text: Annotated[str, Field(max_length=2000, min_length=1)]
+    shared: Annotated[bool | None, Field(description="A clinic note the pet owner may read")] = None
 
 
 class ProcedureData(BaseModel):

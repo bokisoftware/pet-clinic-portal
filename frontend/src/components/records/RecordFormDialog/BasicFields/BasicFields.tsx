@@ -1,3 +1,5 @@
+import Checkbox from '@mui/material/Checkbox';
+import FormControlLabel from '@mui/material/FormControlLabel';
 import './BasicFields.css';
 import { Controller } from 'react-hook-form';
 import { MedicationField } from '../MedicationField';
@@ -63,6 +65,24 @@ export function BasicFields({ kind, control, species, refineAction }: KindFields
         <>
           <RecordTextField control={control} name="text" label="Note" testId="record-note-input" />
           {refineAction('text')}
+          {refineAction('text') !== null && (
+            <Controller
+              name="shared"
+              control={control}
+              render={({ field }) => (
+                <FormControlLabel
+                  label="Visible to the owner"
+                  control={
+                    <Checkbox
+                      checked={field.value}
+                      onChange={(_, checked) => field.onChange(checked)}
+                      data-testid="record-shared-checkbox"
+                    />
+                  }
+                />
+              )}
+            />
+          )}
         </>
       )}
     </div>

@@ -138,6 +138,7 @@ function record(
     clinicId: clinic.id,
     authorUserId: vetAnn.id,
     summary: null,
+    byOwner: false,
     explainable: over.kind === 'lab' || over.kind === 'imaging' || over.kind === 'visit',
     createdAt: over.occurredAt,
     ...over,

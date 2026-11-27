@@ -68,7 +68,11 @@ const BUILDERS: RecordBuilders = {
       ...optional('reaction', values.reaction),
     },
   }),
-  note: (values, occurredAt) => ({ kind: 'note', occurredAt, data: { text: values.text.trim() } }),
+  note: (values, occurredAt) => ({
+    kind: 'note',
+    occurredAt,
+    data: values.shared ? { text: values.text.trim(), shared: true } : { text: values.text.trim() },
+  }),
 };
 
 export function toRecordInput(values: RecordFormValues): CreateRecordBody {
@@ -89,6 +93,7 @@ export const emptyValues = (kind: RecordKind): RecordFormValues => ({
   medications: [],
   followUpAt: '',
   text: '',
+  shared: false,
   test: '',
   result: '',
   unit: '',

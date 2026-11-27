@@ -55,4 +55,8 @@
     color: var(--mui-palette-primary-main);
     font-size: 16px;
   }
+
+  .by {
+    color: var(--mui-palette-text-secondary);
+  }
 }

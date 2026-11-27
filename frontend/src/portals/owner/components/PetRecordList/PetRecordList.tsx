@@ -49,6 +49,11 @@ export function PetRecordList({ records, emptyMessage }: Props) {
                 </Tooltip>
               )}
             </Stack>
+            {record.byOwner && (
+              <Typography variant="caption" className="by" data-testid="record-by-owner">
+                Added by you
+              </Typography>
+            )}
             <RecordNotes record={record} />
             {explaining === record.id && (
               <RecordExplainPanel record={record} onClose={() => setExplaining(null)} />

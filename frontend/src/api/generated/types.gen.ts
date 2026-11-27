@@ -109,6 +109,10 @@ export type AllergyRecord = {
     data: AllergyData;
     summary: string | null;
     /**
+     * Added by the pet owner, not by the clinic
+     */
+    byOwner: boolean;
+    /**
      * Whether GET …/records/{recordId}/explanation answers for this record
      */
     explainable: boolean;
@@ -672,6 +676,10 @@ export type ImagingRecord = {
     data: ImagingData;
     summary: string | null;
     /**
+     * Added by the pet owner, not by the clinic
+     */
+    byOwner: boolean;
+    /**
      * Whether GET …/records/{recordId}/explanation answers for this record
      */
     explainable: boolean;
@@ -774,6 +782,10 @@ export type LabRecord = {
     data: LabData;
     summary: string | null;
     /**
+     * Added by the pet owner, not by the clinic
+     */
+    byOwner: boolean;
+    /**
      * Whether GET …/records/{recordId}/explanation answers for this record
      */
     explainable: boolean;
@@ -850,6 +862,10 @@ export type MedicationRecord = {
     occurredAt: string;
     data: MedicationData;
     summary: string | null;
+    /**
+     * Added by the pet owner, not by the clinic
+     */
+    byOwner: boolean;
     /**
      * Whether GET …/records/{recordId}/explanation answers for this record
      */
@@ -949,6 +965,10 @@ export type NoShowWeek = {
 
 export type NoteData = {
     text: string;
+    /**
+     * A clinic note the pet owner may read
+     */
+    shared?: boolean;
 };
 
 export const NoteFormat = { PROSE: 'prose', SOAP: 'soap' } as const;
@@ -964,6 +984,10 @@ export type NoteRecord = {
     occurredAt: string;
     data: NoteData;
     summary: string | null;
+    /**
+     * Added by the pet owner, not by the clinic
+     */
+    byOwner: boolean;
     /**
      * Whether GET …/records/{recordId}/explanation answers for this record
      */
@@ -1129,6 +1153,10 @@ export type ProcedureRecord = {
     occurredAt: string;
     data: ProcedureData;
     summary: string | null;
+    /**
+     * Added by the pet owner, not by the clinic
+     */
+    byOwner: boolean;
     /**
      * Whether GET …/records/{recordId}/explanation answers for this record
      */
@@ -1434,6 +1462,10 @@ export type VaccinationRecord = {
     data: VaccinationData;
     summary: string | null;
     /**
+     * Added by the pet owner, not by the clinic
+     */
+    byOwner: boolean;
+    /**
      * Whether GET …/records/{recordId}/explanation answers for this record
      */
     explainable: boolean;
@@ -1495,6 +1527,10 @@ export type VisitRecord = {
     data: VisitData;
     summary: string | null;
     /**
+     * Added by the pet owner, not by the clinic
+     */
+    byOwner: boolean;
+    /**
      * Whether GET …/records/{recordId}/explanation answers for this record
      */
     explainable: boolean;
@@ -1550,6 +1586,10 @@ export type WeightRecord = {
     occurredAt: string;
     data: WeightData;
     summary: string | null;
+    /**
+     * Added by the pet owner, not by the clinic
+     */
+    byOwner: boolean;
     /**
      * Whether GET …/records/{recordId}/explanation answers for this record
      */

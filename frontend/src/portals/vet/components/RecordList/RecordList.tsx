@@ -53,6 +53,11 @@ export function RecordList({
                     {labFlag(record) === 'high' ? 'High' : 'Low'}
                   </Typography>
                 )}
+                {record.byOwner && (
+                  <Typography variant="caption" className="by" data-testid="record-by-owner">
+                    Added by the owner
+                  </Typography>
+                )}
                 <RecordNotes record={record} />
               </Stack>
             </ListItem>

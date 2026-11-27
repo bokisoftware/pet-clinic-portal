@@ -23,6 +23,7 @@ describe('price list form', () => {
   it('marks a malformed code and a repeated code on the row that has it', async () => {
     expect(
       await errorsOf({
+        currency: 'EUR',
         items: [
           { code: 'exam', name: 'Exam', price: '20' },
           { code: 'EXAM', name: 'Second exam', price: '10' },

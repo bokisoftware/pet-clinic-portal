@@ -22,6 +22,7 @@ const VET_KINDS = ['vaccination', 'visit', 'weight', 'medication', 'note'] as co
 const base: RecordFormValues = {
   kind: 'vaccination',
   occurredAt: '2026-06-15T10:00',
+  shared: false,
   kg: '',
   vaccine: '',
   nextDueAt: '',

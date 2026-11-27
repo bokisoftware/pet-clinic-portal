@@ -34,7 +34,10 @@ export function HomeCareSheet({ appointment, open, onClose, onSent }: Props) {
     if (!body) return;
     const occurredAt = new Date(Math.min(Date.now(), Date.parse(appointment.startsAt))).toISOString();
     createRecord.mutate(
-      { path: { id: appointment.petId }, body: { kind: 'note', occurredAt, data: { text: body } } },
+      {
+        path: { id: appointment.petId },
+        body: { kind: 'note', occurredAt, data: { text: body, shared: true } },
+      },
       { onSuccess: onSent },
     );
   }

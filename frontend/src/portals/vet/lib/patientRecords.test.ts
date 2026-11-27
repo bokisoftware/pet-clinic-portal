@@ -12,6 +12,7 @@ function vaccination(id: string, vaccine: string, occurredAt: string, nextDueAt?
     occurredAt,
     data: nextDueAt ? { vaccine, nextDueAt } : { vaccine },
     summary: null,
+    byOwner: false,
     explainable: false,
     createdAt: occurredAt,
   };

@@ -9,6 +9,7 @@ export function petRecord(content: RecordContent, fields: RecordFields = {}): Pe
     authorUserId: '33333333-3333-4333-8333-333333333333',
     occurredAt: '2026-03-01T10:00:00Z',
     summary: null,
+    byOwner: false,
     explainable: false,
     createdAt: '2026-03-01T10:00:00Z',
     ...fields,

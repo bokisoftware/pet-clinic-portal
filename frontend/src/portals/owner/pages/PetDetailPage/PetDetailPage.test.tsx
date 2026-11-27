@@ -147,6 +147,7 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
       occurredAt: '2026-05-10T08:00:00.000Z',
       data: { test: 'ALT', result: '140', unit: 'U/L', referenceRange: '10-100', flag: 'high' as const },
       summary: null,
+      byOwner: false,
       explainable: true,
     };
     const records = [...maxRecords, lab];
