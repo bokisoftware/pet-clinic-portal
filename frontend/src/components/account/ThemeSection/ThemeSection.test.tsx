@@ -7,7 +7,7 @@ import { renderWithProviders } from '../../../test-utils/render';
 import { ThemeSection } from '.';
 
 describe('ThemeSection', () => {
-  afterEach(() => chooseAccent('teal'));
+  afterEach(() => chooseAccent('cobalt'));
 
   it('offers light, dark and the device setting, and ten colours to choose from', async () => {
     renderWithProviders(<ThemeSection />);
@@ -16,7 +16,7 @@ describe('ThemeSection', () => {
     expect(screen.getByTestId('theme-mode-system')).toHaveTextContent('System');
     expect(ACCENT_IDS).toHaveLength(10);
     expect(screen.getAllByRole('radio')).toHaveLength(10);
-    expect(screen.getByRole('radio', { name: 'Teal' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Cobalt' })).toBeChecked();
     await userEvent.click(screen.getByRole('radio', { name: 'Violet' }));
     expect(currentAccent()).toBe('violet');
     expect(screen.getByRole('radio', { name: 'Violet' })).toBeChecked();
