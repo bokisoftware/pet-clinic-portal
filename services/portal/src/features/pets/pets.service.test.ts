@@ -143,22 +143,34 @@ describe('PetsService', () => {
   });
 
   describe('update', () => {
-    it('changes editable fields and keeps owner and clinic', async () => {
+    it('lets the owner rename a pet and nothing else', async () => {
       const pet = await max();
-      const updated = await service.update(mia, pet.id, { name: 'Maximus', neutered: true, breed: ' Lab ' });
-      expect(updated).toMatchObject({
-        name: 'Maximus',
+      const updated = await service.update(mia, pet.id, { name: ' Maximus ' });
+      expect(updated).toMatchObject({ name: 'Maximus', microchip: pet.microchip, clinicId: CLINIC_A });
+    });
+
+    it('lets a vet of the clinic correct every detail, and only a vet', async () => {
+      const pet = await max();
+      const row = await service.updatePatient(vetA, pet.id, {
+        neutered: true,
+        breed: ' Lab ',
+        microchip: ' 985-9 ',
+      });
+      expect(row.pet).toMatchObject({
         neutered: true,
         breed: 'Lab',
+        microchip: '985-9',
         ownerId: miaOwnerId,
-        clinicId: CLINIC_A,
       });
+      await expect(service.updatePatient(mia, pet.id, { microchip: '1' })).rejects.toBeInstanceOf(
+        ForbiddenError,
+      );
     });
 
     it('rejects a microchip already used by another pet of the clinic', async () => {
       await max();
       const luna = await service.create(mia, { name: 'Luna', species: 'cat', sex: 'female' });
-      await expect(service.update(mia, luna.id, { microchip: '985-1' })).rejects.toBeInstanceOf(
+      await expect(service.updatePatient(vetA, luna.id, { microchip: '985-1' })).rejects.toBeInstanceOf(
         ConflictError,
       );
     });

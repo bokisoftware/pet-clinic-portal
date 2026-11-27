@@ -1061,7 +1061,7 @@ export const zUpdateMeBody = z.object({
     preferences: zPreferencesPatch.optional()
 });
 
-export const zUpdatePetBody = z.object({
+export const zUpdatePatientBody = z.object({
     name: z.string().min(1).max(80).optional(),
     species: zPetSpecies.optional(),
     breed: z.string().max(80).nullish(),
@@ -1069,6 +1069,10 @@ export const zUpdatePetBody = z.object({
     birthDate: z.iso.date().nullish(),
     neutered: z.boolean().optional(),
     microchip: z.string().max(40).nullish()
+});
+
+export const zUpdatePetBody = z.object({
+    name: z.string().min(1).max(80).optional()
 });
 
 export const zUpdateStaffMemberBody = z.object({
@@ -2704,6 +2708,17 @@ export const zGetPatientQuery = z.object({
  * Default Response
  */
 export const zGetPatientResponse = zPatient;
+
+export const zUpdatePatientBody2 = zUpdatePatientBody;
+
+export const zUpdatePatientPath = z.object({
+    id: z.uuid()
+});
+
+/**
+ * Default Response
+ */
+export const zUpdatePatientResponse = zPatient;
 
 export const zGetPatientPhotoPath = z.object({
     id: z.uuid()

@@ -76,7 +76,7 @@ export function petsController(
         schema: {
           operationId: 'updatePet',
           tags: ['pets'],
-          summary: 'Update one of my pets',
+          summary: 'Rename one of my pets; the clinic keeps the other details',
           ...secured,
           params: IdParams,
           body: UpdatePetBody,

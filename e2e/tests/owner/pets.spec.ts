@@ -45,9 +45,10 @@ test.describe('owner pets', () => {
     await expect(page.getByTestId('pet-detail-name')).toHaveText(name);
     await page.getByTestId('tab-about').click();
     await page.getByTestId('edit-pet-button').click();
-    await page.getByTestId('pet-breed-input').fill('Ragdoll');
+    await expect(page.getByTestId('pet-breed-input')).toHaveCount(0);
+    await page.getByTestId('pet-name-input').fill(`${name} II`);
     await page.getByTestId('save-pet-button').click();
-    await expect(page.getByTestId('pet-about')).toContainText('Ragdoll');
+    await expect(page.getByTestId('pet-detail-name')).toHaveText(`${name} II`);
 
     await page.getByTestId('pet-actions-button').click();
     await page.getByTestId('archive-pet-button').click();

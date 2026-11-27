@@ -78,17 +78,21 @@ describe('PetFormDialog', { timeout: 20000 }, () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('pre-fills from an existing pet and shows API field errors on the field', async () => {
+  it('offers only the name of an existing pet and sends only that', async () => {
+    const sent: unknown[] = [];
     server.use(
-      handleUpdatePet(() =>
-        problem(409, 'dup', [{ path: 'microchip', message: 'Already registered at this clinic' }]),
-      ),
+      handleUpdatePet(async ({ request }) => {
+        sent.push(await request.json());
+        return problem(400, 'bad', [{ path: 'name', message: 'Too long' }]);
+      }),
     );
     renderWithProviders(<PetFormDialog open pet={pet} onClose={vi.fn()} />);
     expect(screen.getByTestId('pet-name-input')).toHaveValue('Max');
-    expect(screen.getByTestId('pet-microchip-input')).toHaveValue('985');
+    expect(screen.queryByTestId('pet-microchip-input')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('pet-species-select')).not.toBeInTheDocument();
     await userEvent.click(screen.getByTestId('save-pet-button'));
-    expect(await screen.findByText('Already registered at this clinic')).toBeInTheDocument();
+    expect(await screen.findByText('Too long')).toBeInTheDocument();
+    expect(sent).toEqual([{ name: 'Max' }]);
     expect(screen.queryByTestId('pet-form-error')).not.toBeInTheDocument();
   });
 

@@ -1391,7 +1391,7 @@ export type UpdateMeBody = {
     preferences?: PreferencesPatch;
 };
 
-export type UpdatePetBody = {
+export type UpdatePatientBody = {
     name?: string;
     species?: PetSpecies;
     breed?: string | null;
@@ -1399,6 +1399,10 @@ export type UpdatePetBody = {
     birthDate?: string | null;
     neutered?: boolean;
     microchip?: string | null;
+};
+
+export type UpdatePetBody = {
+    name?: string;
 };
 
 export type UpdateStaffMemberBody = {
@@ -4742,6 +4746,49 @@ export type GetPatientResponses = {
 };
 
 export type GetPatientResponse = GetPatientResponses[keyof GetPatientResponses];
+
+export type UpdatePatientData = {
+    body: UpdatePatientBody;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/patients/{id}';
+};
+
+export type UpdatePatientErrors = {
+    /**
+     * Problem
+     */
+    400: ProblemDetails;
+    /**
+     * Problem
+     */
+    401: ProblemDetails;
+    /**
+     * Problem
+     */
+    403: ProblemDetails;
+    /**
+     * Problem
+     */
+    404: ProblemDetails;
+    /**
+     * Problem
+     */
+    409: ProblemDetails;
+};
+
+export type UpdatePatientError = UpdatePatientErrors[keyof UpdatePatientErrors];
+
+export type UpdatePatientResponses = {
+    /**
+     * Default Response
+     */
+    200: Patient;
+};
+
+export type UpdatePatientResponse = UpdatePatientResponses[keyof UpdatePatientResponses];
 
 export type GetPatientPhotoData = {
     body?: never;

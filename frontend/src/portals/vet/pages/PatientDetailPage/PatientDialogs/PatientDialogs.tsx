@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { appUrl, vetPath } from '../../../../../app/paths';
 import { NewConversationSheet } from '../../../../../components/messaging/NewConversationSheet';
 import { RecordFormDialog } from '../../../../../components/records/RecordFormDialog';
+import { PatientEditDialog } from '../../../components/PatientEditDialog';
 import { ClientInviteDialog } from '../../../components/ClientInviteDialog';
 import { VetBookingDialog } from '../../../components/VetBookingDialog';
 import { VET_RECORD_KINDS } from '../../../lib/patientRecords';
@@ -13,9 +14,10 @@ import type { Props } from './PatientDialogs.types';
 export function PatientDialogs({ patient, sheets, onNotice }: Props) {
   const navigate = useNavigate();
   const { pet, owner } = patient;
-  const { adding, importing, booking, messaging, inviting, invite } = sheets;
+  const { adding, importing, booking, messaging, inviting, editing, invite } = sheets;
   return (
     <div className="patient-dialogs">
+      <PatientEditDialog key={editing.key} open={editing.open} pet={pet} onClose={editing.hide} />
       <RecordFormDialog
         kinds={VET_RECORD_KINDS}
         canRefine

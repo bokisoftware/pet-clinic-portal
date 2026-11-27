@@ -8,7 +8,7 @@ import { PatientOverview } from '../PatientOverview';
 import { PatientRecords } from '../PatientRecords';
 import type { Props } from './PatientTabContent.types';
 
-export function PatientTabContent({ tab, petId, patient, queries, timeZone }: Props) {
+export function PatientTabContent({ tab, petId, patient, queries, timeZone, onEdit }: Props) {
   const { records, appointments } = queries;
   return (
     <div className="patient-tab-content">
@@ -41,7 +41,7 @@ export function PatientTabContent({ tab, petId, patient, queries, timeZone }: Pr
       )}
       {tab === 'invoices' && <PatientInvoices petId={petId} />}
       {tab === 'files' && <FileGallery scope={{ petId }} canDelete={() => true} />}
-      {tab === 'about' && <PetAbout pet={patient.pet} owner={patient.owner} />}
+      {tab === 'about' && <PetAbout pet={patient.pet} owner={patient.owner} onEdit={onEdit} />}
     </div>
   );
 }

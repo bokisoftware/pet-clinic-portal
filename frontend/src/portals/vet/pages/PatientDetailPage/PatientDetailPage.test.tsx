@@ -30,6 +30,7 @@ import {
   handleGetAvailability,
   handleGetClinic,
   handleGetPatient,
+  handleUpdatePatient,
   handleGetPatientSynopsis,
   handleListAppointments,
   handleListClinicStaff,
@@ -108,6 +109,7 @@ const invoices: InvoiceSummaryResponse[] = [
 describe('PatientDetailPage', { timeout: 20000 }, () => {
   let current: Patient;
   let created: unknown[];
+  let patched: unknown[];
   let extractResult: ExtractResponse;
 
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -118,6 +120,7 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(600);
     current = patient(PET_ID);
     created = [];
+    patched = [];
     extractResult = {
       records: [
         { kind: 'weight', occurredAt: '2025-02-01', data: { kg: 28.2 } },
@@ -131,6 +134,10 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
     server.use(
       handleGetClinic(() => HttpResponse.json(clinic)),
       handleGetPatient(() => HttpResponse.json(current)),
+      handleUpdatePatient(async ({ request }) => {
+        patched.push(await request.json());
+        return HttpResponse.json(current);
+      }),
       handleGetPatientSynopsis(() =>
         HttpResponse.json({ lines: ['Rabies booster is overdue', 'Gaining weight steadily'] }),
       ),
@@ -167,7 +174,12 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
     const about = await screen.findByTestId('pet-about');
     expect(within(about).getByTestId('pet-microchip')).toHaveTextContent('941000012345678');
     expect(within(about).getByText('mia@example.com')).toHaveAttribute('href', 'mailto:mia@example.com');
-    expect(screen.queryByTestId('edit-pet-button')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('edit-pet-button'));
+    const chip = await screen.findByTestId('pet-microchip-input');
+    await user.clear(chip);
+    await user.type(chip, '941000099999999');
+    await user.click(screen.getByTestId('save-patient-button'));
+    await waitFor(() => expect(patched).toEqual([expect.objectContaining({ microchip: '941000099999999' })]));
   });
 
   it('shows the patient header with owner contacts and the overview panels', async () => {

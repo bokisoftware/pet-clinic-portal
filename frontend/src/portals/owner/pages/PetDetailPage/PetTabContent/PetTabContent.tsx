@@ -36,7 +36,7 @@ export function PetTabContent({ tab, pet, queries, timeZone, userId, onEdit }: P
       {tab === 'files' && (
         <FileGallery scope={{ petId }} canDelete={(file) => file.uploadedByUserId === userId} />
       )}
-      {tab === 'about' && <PetAbout pet={pet} onEdit={onEdit} />}
+      {tab === 'about' && <PetAbout pet={pet} onEdit={onEdit} editLabel="Rename" />}
     </div>
   );
 }

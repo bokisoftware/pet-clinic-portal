@@ -7,4 +7,5 @@ export type Props = {
   patient: Patient;
   queries: PatientQueries;
   timeZone: string | undefined;
+  onEdit: () => void;
 };

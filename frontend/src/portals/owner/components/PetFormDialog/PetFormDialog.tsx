@@ -24,7 +24,8 @@ export function PetFormDialog({ open, pet, onClose }: Props) {
 
   function submit(values: PetFormValues) {
     const body = toPetInput(values);
-    if (pet) update.mutate({ path: { id: pet.id }, body }, { onSuccess: onClose, onError });
+    if (pet)
+      update.mutate({ path: { id: pet.id }, body: { name: body.name } }, { onSuccess: onClose, onError });
     else create.mutate({ body }, { onSuccess: onClose, onError });
   }
 
@@ -34,14 +35,14 @@ export function PetFormDialog({ open, pet, onClose }: Props) {
       open={open}
       onClose={onClose}
       maxWidth="sm"
-      title={pet ? `Edit ${pet.name}` : 'Add a pet'}
+      title={pet ? `Rename ${pet.name}` : 'Add a pet'}
       onSubmit={form.handleSubmit(submit)}
       submitLabel={pet ? 'Save' : 'Add pet'}
       submitting={create.isPending || update.isPending}
       submitTestId="save-pet-button"
       testId="pet-form-dialog"
     >
-      <PetFields control={form.control} />
+      <PetFields control={form.control} nameOnly={pet !== undefined} />
       {rootError && (
         <Alert severity="error" data-testid="pet-form-error">
           {rootError}

@@ -6,6 +6,7 @@ import { photoReply } from './photo-reply.js';
 import { SynopsisResponse } from '../appointments/appointments.schema.js';
 import { errorResponses, IdParams, NoBody, secured } from '../../common/schema.js';
 import {
+  UpdatePatientBody,
   CreatePatientBody,
   PatientListResponse,
   PatientQuery,
@@ -93,6 +94,25 @@ export function patientsController(
         const { ownerId, ...pet } = request.body;
         return reply.status(201).send(toPatient(await service.createPatient(request.user, ownerId, pet)));
       },
+    );
+
+    app.patch(
+      '/:id',
+      {
+        preHandler: requireRole('vet'),
+        schema: {
+          operationId: 'updatePatient',
+          tags: ['patients'],
+          summary:
+            'Correct the details of a patient of my clinic (name, species, breed, sex, birth date, microchip)',
+          ...secured,
+          params: IdParams,
+          body: UpdatePatientBody,
+          response: { 200: PatientResponse, ...errorResponses(400, 401, 403, 404, 409) },
+        },
+      },
+      async (request) =>
+        toPatient(await service.updatePatient(request.user, request.params.id, request.body)),
     );
 
     app.get(

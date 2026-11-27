@@ -11,6 +11,7 @@ export function usePatientSheets() {
     booking: useSheet(),
     messaging: useSheet(),
     inviting: useSheet(),
+    editing: useSheet(),
     invite,
   };
 }

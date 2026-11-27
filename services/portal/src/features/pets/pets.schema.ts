@@ -43,7 +43,12 @@ export const CreatePetBody = Type.Object(PetFields, { title: 'CreatePetBody' });
 
 export const CreatePatientBody = Type.Object({ ownerId: Id, ...PetFields }, { title: 'CreatePatientBody' });
 
-export const UpdatePetBody = Type.Partial(Type.Object(PetFields), { title: 'UpdatePetBody' });
+export const UpdatePetBody = Type.Object(
+  { name: Type.Optional(PetFields.name) },
+  { title: 'UpdatePetBody', additionalProperties: false },
+);
+
+export const UpdatePatientBody = Type.Partial(Type.Object(PetFields), { title: 'UpdatePatientBody' });
 
 export const PhotoUploadBody = Type.Object(
   { file: Type.Unsafe<MultipartFile>({ isFile: true }) },

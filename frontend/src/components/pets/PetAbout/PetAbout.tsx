@@ -11,7 +11,7 @@ import { formatCalendarDate } from '../../../lib/format';
 import { describeAge, sexLabel, speciesLabel } from '../../../lib/pets';
 import type { Props } from './PetAbout.types';
 
-export function PetAbout({ pet, owner, onEdit }: Props) {
+export function PetAbout({ pet, owner, onEdit, editLabel = 'Edit' }: Props) {
   const [copied, setCopied] = useState(false);
   const sex = sexLabel(pet.sex);
   const age = describeAge(pet.birthDate);
@@ -29,7 +29,7 @@ export function PetAbout({ pet, owner, onEdit }: Props) {
       actions={
         onEdit && (
           <Button variant="outlined" size="small" onClick={onEdit} data-testid="edit-pet-button">
-            Edit
+            {editLabel}
           </Button>
         )
       }

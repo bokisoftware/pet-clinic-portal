@@ -132,6 +132,7 @@ export function PatientDetailPage() {
               tab={tab}
               petId={petId}
               patient={loadedPatient}
+              onEdit={sheets.editing.show}
               queries={{ records, appointments }}
               timeZone={timeZone}
             />
