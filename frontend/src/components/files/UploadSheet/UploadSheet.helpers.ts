@@ -50,6 +50,7 @@ export function createUppy(target: UploadTarget, handlers: UppyHandlers) {
     method: target.method ?? 'POST',
     formData: true,
     fieldName: 'file',
+    allowedMetaFields: Object.keys(target.fields ?? {}),
     headers: () => ({ authorization: `Bearer ${getAccessToken() ?? ''}` }),
     onBeforeRequest: async () => {
       await refreshSession();
