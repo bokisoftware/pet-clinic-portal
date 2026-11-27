@@ -1,3 +1,4 @@
+import './PatientEditDialog.css';
 import { useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import { useMutation } from '@tanstack/react-query';
