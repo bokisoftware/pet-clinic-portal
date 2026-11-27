@@ -1,13 +1,14 @@
 import './PetTabContent.css';
 import { FileGallery } from '../../../../../components/files/FileGallery';
 import { QueryView } from '../../../../../components/ui/QueryView';
+import { PetAbout } from '../PetAbout';
 import { PetAppointments } from '../PetAppointments';
 import { PetInvoices } from '../PetInvoices';
 import { PetOverview } from '../PetOverview';
 import { PetRecords } from '../PetRecords';
 import type { Props } from './PetTabContent.types';
 
-export function PetTabContent({ tab, pet, queries, timeZone, userId }: Props) {
+export function PetTabContent({ tab, pet, queries, timeZone, userId, onEdit }: Props) {
   const petId = pet.id;
   return (
     <div className="pet-tab-content">
@@ -35,6 +36,7 @@ export function PetTabContent({ tab, pet, queries, timeZone, userId }: Props) {
       {tab === 'files' && (
         <FileGallery scope={{ petId }} canDelete={(file) => file.uploadedByUserId === userId} />
       )}
+      {tab === 'about' && <PetAbout pet={pet} onEdit={onEdit} />}
     </div>
   );
 }

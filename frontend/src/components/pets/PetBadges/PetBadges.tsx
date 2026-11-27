@@ -5,10 +5,10 @@ import { speciesLabel } from '../../../lib/pets';
 import { allergiesOf } from '../../../lib/records';
 import type { Props } from './PetBadges.types';
 
-export function PetBadges({ pet, records, archivedTestId }: Props) {
+export function PetBadges({ pet, records, archivedTestId, showSpecies = true }: Props) {
   return (
     <div className="pet-badges">
-      <Chip label={speciesLabel(pet.species)} size="small" variant="outlined" />
+      {showSpecies && <Chip label={speciesLabel(pet.species)} size="small" variant="outlined" />}
       {pet.archivedAt && <StatusDot label="Archived" tone="neutral" testId={archivedTestId} />}
       {allergiesOf(records ?? []).map((allergy) => (
         <StatusDot

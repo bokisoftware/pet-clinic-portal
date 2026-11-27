@@ -21,6 +21,7 @@ export function PetOverview({ petId, records }: Props) {
   const [params] = useSearchParams();
   const weights = weightSeries(records);
   const vaccinations = vaccinationsOf(records, todayIso());
+  const recent = records.filter((record) => record.kind !== 'weight' && record.kind !== 'vaccination');
   const recordsTab = new URLSearchParams(params);
   recordsTab.set('tab', 'records');
 
@@ -41,14 +42,14 @@ export function PetOverview({ petId, records }: Props) {
         {vaccinations.length === 0 ? (
           <EmptyState message="No vaccinations recorded" />
         ) : (
-          <VaccinationList vaccinations={vaccinations} bookable />
+          <VaccinationList vaccinations={vaccinations} />
         )}
       </Panel>
       <Panel
         title="Recent records"
         className="recent"
         action={
-          records.length > RECENT_SHOWN && (
+          records.length > Math.min(recent.length, RECENT_SHOWN) && (
             <Link
               component={RouterLink}
               to={`?${recordsTab.toString()}`}
@@ -61,7 +62,7 @@ export function PetOverview({ petId, records }: Props) {
           )
         }
       >
-        <PetRecordList records={records.slice(0, RECENT_SHOWN)} emptyMessage="No records" />
+        <PetRecordList records={recent.slice(0, RECENT_SHOWN)} emptyMessage="No records" />
       </Panel>
     </Box>
   );

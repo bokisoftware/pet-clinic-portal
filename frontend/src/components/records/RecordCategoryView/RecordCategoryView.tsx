@@ -11,7 +11,7 @@ import { EmptyState } from '../../ui/EmptyState';
 import type { Props } from './RecordCategoryView.types';
 import { ALL } from './RecordCategoryView.constants';
 
-export function RecordCategoryView({ records, renderList, actions, className }: Props) {
+export function RecordCategoryView({ records, renderList, actions, className, plain = false }: Props) {
   const [params, setParams] = useSearchParams();
   const requested = params.get('category');
   const selected = isCategoryId(requested) ? requested : null;
@@ -50,10 +50,12 @@ export function RecordCategoryView({ records, renderList, actions, className }: 
               value={category.id}
               data-testid={`record-category-${category.id}`}
             >
-              {category.label}
-              <Typography component="span" variant="body2" className="count">
-                {inCategory.length}
-              </Typography>
+              {plain ? category.ownerLabel : category.label}
+              {!plain && (
+                <Typography component="span" variant="body2" className="count">
+                  {inCategory.length}
+                </Typography>
+              )}
             </ToggleButton>
           ))}
         </ToggleButtonGroup>

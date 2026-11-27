@@ -13,10 +13,8 @@
     gap: 12px;
   }
 
-  .title {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+  .spark {
+    color: var(--mui-palette-primary-main);
   }
 
   .loading {

@@ -136,7 +136,7 @@ describe('owner AppointmentsPage', { timeout: 20_000 }, () => {
     expect(within(cards[1]!).getByTestId('cancel-appointment-button')).toBeInTheDocument();
   });
 
-  it('opens how to prepare for an upcoming visit with the AI lines and the demo note, not for past visits', async () => {
+  it('opens how to prepare for an upcoming visit with the AI lines, not for past visits', async () => {
     const asked: string[] = [];
     server.use(
       handleGetAppointmentPrep(({ params }) => {
@@ -155,9 +155,7 @@ describe('owner AppointmentsPage', { timeout: 20_000 }, () => {
     const rows = await screen.findAllByTestId('appointment-item');
     await user.click(await within(rows[1]!).findByTestId('prepare-button'));
     const dialog = await screen.findByTestId('prep-dialog');
-    expect(within(dialog).getByTestId('demo-warning')).toHaveTextContent('Demo: the tips are written by AI');
     expect(await within(dialog).findAllByTestId('prep-line')).toHaveLength(3);
-    expect(dialog).toHaveTextContent('Max: Annual check-up');
     expect(asked).toEqual([upcomingCheckup.id]);
     await user.click(within(dialog).getByTestId('prep-close-button'));
     await waitFor(() => expect(screen.queryByTestId('prep-dialog')).not.toBeInTheDocument());

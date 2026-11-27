@@ -1,4 +1,4 @@
-import { AiBadge } from '../../../../components/ui/AiBadge';
+import SparkIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import { useAiFeature } from '../../../../lib/useAiFeature';
 import './RefineAction.css';
 import Button from '@mui/material/Button';
@@ -12,6 +12,7 @@ export function RefineAction({ value, active, refine, onStart, onAccept, onClose
   return (
     <span className="refine-action">
       <Button
+        startIcon={<SparkIcon />}
         size="small"
         disabled={!value.trim()}
         onClick={() => {
@@ -22,7 +23,6 @@ export function RefineAction({ value, active, refine, onStart, onAccept, onClose
       >
         Refine notes
       </Button>
-      <AiBadge feature="visit_notes" />
     </span>
   );
 }

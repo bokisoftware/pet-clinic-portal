@@ -17,7 +17,7 @@ export function Providers({ children }: Props) {
   const theme = useMemo(() => createAppTheme(accent), [accent]);
   return (
     <StyledEngineProvider injectFirst>
-      <ThemeProvider theme={theme} defaultMode="system" disableTransitionOnChange>
+      <ThemeProvider theme={theme} defaultMode="light" disableTransitionOnChange>
         <CssBaseline />
         <LocalizationProvider dateAdapter={AdapterDayjs}>
           <QueryClientProvider client={queryClient}>

@@ -37,9 +37,8 @@ describe('RecordExplainPanel', () => {
       'Tartar is a hard deposit on the teeth.',
     );
     expect(seen).toEqual([`${visit.petId}/${visit.id}`]);
-    expect(screen.getByTestId('explain-note')).toHaveTextContent('Your vet is the one to ask');
+    expect(screen.getByTestId('explain-note')).toHaveTextContent('Ask your vet');
     expect(screen.getByRole('region', { name: 'Visit explained' })).toBeInTheDocument();
-    expect(screen.queryByTestId('demo-warning')).not.toBeInTheDocument();
     await userEvent.setup().click(screen.getByTestId('explain-close'));
     expect(onClose).toHaveBeenCalled();
   });
@@ -55,7 +54,6 @@ describe('RecordExplainPanel', () => {
     );
     renderWithProviders(<RecordExplainPanel record={visit} onClose={vi.fn()} />);
     expect(await screen.findByTestId('explain-error')).toHaveTextContent('The model is busy');
-    expect(screen.queryByTestId('demo-warning')).not.toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByTestId('explain-text')).toHaveTextContent('Fine now.');
   });

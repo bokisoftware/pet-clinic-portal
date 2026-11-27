@@ -30,7 +30,7 @@ export function UpcomingVisitList({ appointments, timeZone }: Props) {
             <Typography variant="body2" className="meta" noWrap>
               <DotList
                 items={[
-                  `${part(appointment.startsAt, { weekday: 'short' }, timeZone)} ${formatTime(appointment.startsAt, timeZone)}`,
+                  formatTime(appointment.startsAt, timeZone),
                   appointment.petName,
                   appointment.vetDisplayName,
                 ]}

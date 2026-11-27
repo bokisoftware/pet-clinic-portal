@@ -1,8 +1,10 @@
-import { AiBadge } from '../../../../../components/ui/AiBadge';
-import { useAiFeature } from '../../../../../lib/useAiFeature';
 import './RowActions.css';
-import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
+import Tooltip from '@mui/material/Tooltip';
+import CancelIcon from '@mui/icons-material/EventBusyOutlined';
+import PrepareIcon from '@mui/icons-material/ChecklistOutlined';
+import { useAiFeature } from '../../../../../lib/useAiFeature';
 import { canOwnerCancel } from '../../../lib/appointments';
 import type { Props } from './RowActions.types';
 
@@ -17,26 +19,29 @@ export function RowActions({ appointment, now, onCancel, onPrepare }: Props) {
   return (
     <Stack direction="row" className="row-actions">
       {prepare && (
-        <Button
-          size="small"
-          className="prepare"
-          onClick={() => onPrepare(appointment)}
-          data-testid="prepare-button"
-        >
-          How to prepare
-        </Button>
+        <Tooltip title="How to prepare">
+          <IconButton
+            size="small"
+            aria-label="How to prepare"
+            onClick={() => onPrepare(appointment)}
+            data-testid="prepare-button"
+          >
+            <PrepareIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
       )}
-      {prepare && <AiBadge feature="visit_prep" />}
       {cancel && (
-        <Button
-          size="small"
-          color="error"
-          className="cancel"
-          onClick={() => onCancel(appointment)}
-          data-testid="cancel-appointment-button"
-        >
-          Cancel
-        </Button>
+        <Tooltip title="Cancel appointment">
+          <IconButton
+            size="small"
+            color="error"
+            aria-label="Cancel appointment"
+            onClick={() => onCancel(appointment)}
+            data-testid="cancel-appointment-button"
+          >
+            <CancelIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
       )}
     </Stack>
   );

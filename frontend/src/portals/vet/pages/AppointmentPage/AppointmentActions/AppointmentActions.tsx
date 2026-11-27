@@ -1,4 +1,4 @@
-import { AiBadge } from '../../../../../components/ui/AiBadge';
+import SparkIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import { useAiFeature } from '../../../../../lib/useAiFeature';
 import './AppointmentActions.css';
 import { useState } from 'react';
@@ -42,10 +42,14 @@ export function AppointmentActions({ appointment, isAssigned, actions, onHomeCar
           />
           {homeCareOn && (
             <>
-              <Button variant="outlined" onClick={onHomeCare} data-testid="home-care-button">
-                Home-care instructions
+              <Button
+                startIcon={<SparkIcon />}
+                variant="outlined"
+                onClick={onHomeCare}
+                data-testid="home-care-button"
+              >
+                Home care
               </Button>
-              <AiBadge feature="home_care" />
             </>
           )}
         </>

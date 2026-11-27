@@ -58,9 +58,6 @@ export function ChatPanel({
     <Stack className="chat-panel" data-testid="chat-panel">
       {picker && (
         <Stack direction="row" className="about">
-          <Typography variant="body2" className="about-label">
-            Asking about
-          </Typography>
           {picker}
         </Stack>
       )}
@@ -96,7 +93,7 @@ export function ChatPanel({
                       onClick={() => onBook(message.reply)}
                       data-testid="book-suggested-button"
                     >
-                      Book a visit
+                      Book visit
                     </Button>
                   </Stack>
                 )}

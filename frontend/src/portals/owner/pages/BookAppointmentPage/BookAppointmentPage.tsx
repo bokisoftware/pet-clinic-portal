@@ -26,7 +26,7 @@ export function BookAppointmentPage() {
   return (
     <Box component="section" className="book-appointment-page" data-testid="book-appointment-page">
       <PageHeader
-        title="Book appointment"
+        title="Book visit"
         back={{
           to: ownerPath.appointments(clinicSlug),
           label: 'Appointments',

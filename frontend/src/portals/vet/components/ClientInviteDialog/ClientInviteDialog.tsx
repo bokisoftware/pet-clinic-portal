@@ -1,3 +1,4 @@
+import { copyText } from '../../../../lib/copyText';
 import './ClientInviteDialog.css';
 import { useState, type FormEvent } from 'react';
 import Alert from '@mui/material/Alert';
@@ -13,12 +14,8 @@ export function ClientInviteDialog({ open, ownerName, link, pending, error, onCl
   async function copy(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!link) return;
-    try {
-      await navigator.clipboard.writeText(link);
-      onCopied();
-    } catch {
-      setCopyFailed(true);
-    }
+    if (await copyText(link)) onCopied();
+    else setCopyFailed(true);
   }
 
   return (

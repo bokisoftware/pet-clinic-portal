@@ -6,8 +6,7 @@ import type { ChartColors } from './useChartColors.types';
 
 export function useChartColors(): ChartColors {
   const accent = useSyncExternalStore(subscribeAccent, currentAccent, currentAccent);
-  const { mode, systemMode } = useColorScheme();
-  const dark = (mode === 'system' ? systemMode : mode) === 'dark';
+  const dark = useColorScheme().mode === 'dark';
   if (dark)
     return {
       primary: ACCENTS[accent].bright,

@@ -7,7 +7,6 @@ import CircularProgress from '@mui/material/CircularProgress';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { errorMessage, SAVE_FAILED } from '../../../../../api/problems';
-import { DemoWarning } from '../../../../../components/ui/DemoWarning';
 import { FormSheet } from '../../../../../components/ui/FormSheet';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
@@ -56,7 +55,6 @@ export function HomeCareSheet({ appointment, open, onClose, onSent }: Props) {
       testId="home-care-sheet"
     >
       <Box className="body">
-        <DemoWarning what="the instructions are written by AI" />
         <Typography variant="body2" className="hint">
           Drafted from this visit's records for {appointment.ownerDisplayName}. Check every medicine and dose
           before you send. It is saved to {appointment.petName}'s records as a note.

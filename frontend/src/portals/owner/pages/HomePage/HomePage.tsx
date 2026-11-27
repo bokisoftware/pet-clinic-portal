@@ -66,7 +66,7 @@ export function HomePage() {
             to={ownerPath.book(clinicSlug)}
             data-testid="home-book-button"
           >
-            Book appointment
+            Book visit
           </Button>
         }
       />
@@ -103,7 +103,7 @@ export function HomePage() {
                     variant="body2"
                     data-testid="home-all-appointments"
                   >
-                    All appointments
+                    All
                   </Link>
                 }
               >
@@ -117,7 +117,7 @@ export function HomePage() {
                   {() => <UpcomingVisitList appointments={upcoming} timeZone={timeZone} />}
                 </QueryView>
               </Panel>
-              <Panel title="Due" testId="home-due">
+              <Panel title="Vaccinations" testId="home-due">
                 <QueryView
                   query={records}
                   loading="Loading vaccinations"

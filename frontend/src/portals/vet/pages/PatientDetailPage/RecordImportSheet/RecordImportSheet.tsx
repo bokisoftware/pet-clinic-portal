@@ -7,7 +7,6 @@ import Stack from '@mui/material/Stack';
 import { errorMessage } from '../../../../../api/problems';
 import { fetchSampleLetter } from '../../../../../lib/demoAssets';
 import { FormSheet } from '../../../../../components/ui/FormSheet';
-import { DemoWarning } from '../../../../../components/ui/DemoWarning';
 import { useAuth } from '../../../../../auth/useAuth';
 import { useMutation } from '@tanstack/react-query';
 import { extractRecordsMutation } from '../../../../../api/generated/@tanstack/react-query.gen';
@@ -95,7 +94,6 @@ export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
     >
       <Stack className="body">
         <AiBadge feature="records_import" />
-        <DemoWarning what="the records are written by AI" />
         <FilePicker
           file={file}
           busy={busy}

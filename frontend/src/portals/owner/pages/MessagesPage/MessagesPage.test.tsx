@@ -90,7 +90,7 @@ describe('owner MessagesPage', { timeout: 20_000 }, () => {
   it('shows the thread with my messages on the right and the vet as the counterpart', async () => {
     renderRoute(null, { route: `/portal/north-paws/messages/${toShortId(CONVERSATION_ID)}`, routes: ROUTES });
     const thread = await screen.findByTestId('conversation-thread');
-    expect(within(thread).getByText(`${vetUser.displayName} · ${clinic.name}`)).toBeInTheDocument();
+    expect(within(thread).getByText(vetUser.displayName)).toBeInTheDocument();
     const messages = within(thread).getAllByTestId('chat-message');
     expect(messages.map((m) => m.dataset['own'])).toEqual(['true', 'false']);
     expect(within(thread).queryByTestId('draft-reply-button')).not.toBeInTheDocument();
@@ -107,7 +107,7 @@ describe('owner MessagesPage', { timeout: 20_000 }, () => {
     await screen.findAllByTestId('conversation-item');
     await user.click(screen.getByTestId('new-message-button'));
     const sheet = await screen.findByTestId('new-conversation-sheet');
-    expect(within(sheet).getByRole('heading', { name: `Message ${clinic.name}` })).toBeInTheDocument();
+    expect(within(sheet).getByRole('heading', { name: 'New message' })).toBeInTheDocument();
     await user.click(within(sheet).getByTestId('send-new-message-button'));
     expect(await within(sheet).findAllByText('Required')).toHaveLength(2);
     await user.type(within(sheet).getByTestId('message-subject-input'), 'Pepper not eating');

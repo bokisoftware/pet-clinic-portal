@@ -17,6 +17,7 @@ export function PetRecords({ petId, records }: Props) {
     <>
       <RecordCategoryView
         className="pet-records"
+        plain
         records={records}
         renderList={(inCategory) => <PetRecordList records={inCategory} emptyMessage="No records" />}
         actions={

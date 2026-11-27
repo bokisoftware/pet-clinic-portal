@@ -334,7 +334,7 @@ describe('owner AssistantPage', { timeout: 20_000 }, () => {
     );
     data.pets = [];
     const { user } = renderAssistant();
-    expect(await screen.findByTestId('assistant-welcome')).toHaveTextContent('Ask anything');
+    expect(await screen.findByTestId('assistant-welcome')).toBeInTheDocument();
     expect(screen.queryByTestId('assistant-pet-select')).not.toBeInTheDocument();
     await user.type(screen.getByTestId('assistant-question-input'), 'How do I keep ticks away?');
     await user.click(screen.getByTestId('assistant-send-button'));

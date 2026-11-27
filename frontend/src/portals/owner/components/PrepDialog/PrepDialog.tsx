@@ -1,4 +1,3 @@
-import { AiBadge } from '../../../../components/ui/AiBadge';
 import './PrepDialog.css';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
@@ -7,16 +6,13 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import Skeleton from '@mui/material/Skeleton';
 import Typography from '@mui/material/Typography';
-import { formatTime } from '../../../../lib/format';
-import { DemoWarning } from '../../../../components/ui/DemoWarning';
-import { formatWeekdayDate } from '../../lib/dates';
 import { useQuery } from '@tanstack/react-query';
 import { getAppointmentPrepOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../../api/queryClient';
 import type { Props } from './PrepDialog.types';
 import { PREP_STALE_MS } from './PrepDialog.constants';
 
-export function PrepDialog({ appointment, timeZone, onClose }: Props) {
+export function PrepDialog({ appointment, onClose }: Props) {
   const prep = useQuery({
     ...getAppointmentPrepOptions({ path: { id: appointment?.id ?? '' } }),
     enabled: appointment !== null,
@@ -34,17 +30,8 @@ export function PrepDialog({ appointment, timeZone, onClose }: Props) {
       maxWidth="xs"
       data-testid="prep-dialog"
     >
-      <DialogTitle className="title">
-        How to prepare <AiBadge feature="visit_prep" />
-      </DialogTitle>
+      <DialogTitle className="title">How to prepare</DialogTitle>
       <DialogContent className="content">
-        {appointment && (
-          <Typography variant="body2" className="when">
-            {appointment.petName}: {appointment.reason}, {formatWeekdayDate(appointment.startsAt, timeZone)}{' '}
-            at {formatTime(appointment.startsAt, timeZone)}
-          </Typography>
-        )}
-        <DemoWarning what="the tips are written by AI" />
         {prep.isPending && (
           <div className="loading" aria-label="Loading tips">
             <Skeleton variant="text" width="90%" />

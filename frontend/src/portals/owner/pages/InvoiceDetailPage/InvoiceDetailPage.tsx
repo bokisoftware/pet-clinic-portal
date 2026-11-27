@@ -5,7 +5,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import { useParams } from 'react-router';
 import { PdfButton } from '../../../../components/files/PdfButton';
-import { formatCalendarDate, formatDate, formatDateTime, formatCents } from '../../../../lib/format';
+import { formatCalendarDate, formatDateTime, formatCents } from '../../../../lib/format';
 import { ObjectHeader } from '../../../../components/ui/ObjectHeader/ObjectHeader';
 import type { ObjectFact } from '../../../../components/ui/ObjectHeader/ObjectHeader.types';
 import { StatusDot } from '../../../../components/ui/StatusDot';
@@ -40,9 +40,6 @@ export function InvoiceDetailPage() {
 
   const facts: ObjectFact[] = invoice.data
     ? [
-        { label: 'Pet', value: invoice.data.petName },
-        { label: 'Visit', value: formatCalendarDate(invoice.data.serviceDate) },
-        ...(invoice.data.issuedAt ? [{ label: 'Issued', value: formatDate(invoice.data.issuedAt) }] : []),
         ...(invoice.data.payment
           ? [
               {
@@ -55,7 +52,6 @@ export function InvoiceDetailPage() {
               },
             ]
           : []),
-        { label: 'Total', value: formatCents(invoice.data.totalCents, invoice.data.currency) },
       ]
     : [];
 
@@ -78,6 +74,7 @@ export function InvoiceDetailPage() {
                   testId="invoice-status"
                 />
               }
+              summary={`${loadedInvoice.petName} · visit ${formatCalendarDate(loadedInvoice.serviceDate)}`}
               facts={facts}
               actions={
                 <>
@@ -94,7 +91,7 @@ export function InvoiceDetailPage() {
                       onClick={() => setPaying(true)}
                       data-testid="pay-invoice-button"
                     >
-                      Pay
+                      Pay {formatCents(loadedInvoice.totalCents, loadedInvoice.currency)}
                     </Button>
                   )}
                 </>

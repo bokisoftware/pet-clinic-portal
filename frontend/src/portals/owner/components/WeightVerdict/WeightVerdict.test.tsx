@@ -11,8 +11,12 @@ describe('WeightVerdict', () => {
   });
 
   it('flags an unusual change as a warning', () => {
-    render(<WeightVerdict trend={{ ...maxWeightTrend, verdict: 'losing', anomaly: true }} />);
-    expect(screen.getByTestId('weight-verdict')).toHaveTextContent('Off trend');
+    render(
+      <WeightVerdict
+        trend={{ ...maxWeightTrend, verdict: 'losing', anomaly: true, lastKg: 28, expectedKg: 31 }}
+      />,
+    );
+    expect(screen.getByTestId('weight-verdict')).toHaveTextContent('Lighter than usual');
     expect(screen.getByTestId('weight-verdict').querySelector('.status-dot')).toHaveClass('warning');
   });
 

@@ -1,3 +1,4 @@
+import { copyText } from '../../../../../lib/copyText';
 import './GeneralSection.css';
 import { appHost, appUrl, ownerPath } from '../../../../../app/paths';
 import { useState } from 'react';
@@ -39,12 +40,7 @@ export function GeneralSection({ clinic, canEdit, onSave }: Props) {
   });
 
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(portalUrl);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
+    setCopied(await copyText(portalUrl));
   }
 
   return (

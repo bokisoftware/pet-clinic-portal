@@ -1,17 +1,15 @@
-import { AiBadge } from '../../../../../components/ui/AiBadge';
+import SparkIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import './AiDraftPanel.css';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import { DemoWarning } from '../../../../../components/ui/DemoWarning';
 import { MAX_GOAL_LENGTH } from '../CampaignEditorPage.constants';
 import type { Props } from './AiDraftPanel.types';
 
 export function AiDraftPanel({ goal, onGoal, onDraft, drafting, error }: Props) {
   return (
     <Stack className="ai-draft-panel">
-      <DemoWarning what="the draft is written by AI" />
       <Stack direction="row" className="row">
         <TextField
           className="goal"
@@ -29,6 +27,7 @@ export function AiDraftPanel({ goal, onGoal, onDraft, drafting, error }: Props) 
           slotProps={{ htmlInput: { maxLength: MAX_GOAL_LENGTH, 'data-testid': 'campaign-goal-input' } }}
         />
         <Button
+          startIcon={<SparkIcon />}
           className="draft"
           onClick={onDraft}
           disabled={!goal.trim() || drafting}
@@ -36,7 +35,6 @@ export function AiDraftPanel({ goal, onGoal, onDraft, drafting, error }: Props) 
         >
           {drafting ? 'Drafting…' : 'Draft'}
         </Button>
-        <AiBadge feature="campaign_drafts" />
       </Stack>
       {error && (
         <Alert severity="error" data-testid="campaign-draft-error">

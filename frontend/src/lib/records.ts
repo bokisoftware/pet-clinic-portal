@@ -23,13 +23,13 @@ export const RECORD_KIND_LABEL: Record<RecordKind, string> = {
 };
 
 export const RECORD_CATEGORIES: readonly RecordCategory[] = [
-  { id: 'alerts', label: 'Alerts', kinds: ['allergy'] },
-  { id: 'clinical', label: 'Clinical notes', kinds: ['visit', 'note'] },
-  { id: 'diagnostics', label: 'Diagnostics', kinds: ['lab', 'imaging'] },
-  { id: 'medications', label: 'Medications', kinds: ['medication'] },
-  { id: 'preventive', label: 'Preventive care', kinds: ['vaccination'] },
-  { id: 'procedures', label: 'Procedures', kinds: ['procedure'] },
-  { id: 'measurements', label: 'Measurements', kinds: ['weight'] },
+  { id: 'alerts', label: 'Alerts', ownerLabel: 'Allergies', kinds: ['allergy'] },
+  { id: 'clinical', label: 'Clinical notes', ownerLabel: 'Notes', kinds: ['visit', 'note'] },
+  { id: 'diagnostics', label: 'Diagnostics', ownerLabel: 'Tests', kinds: ['lab', 'imaging'] },
+  { id: 'medications', label: 'Medications', ownerLabel: 'Medication', kinds: ['medication'] },
+  { id: 'preventive', label: 'Preventive care', ownerLabel: 'Vaccines', kinds: ['vaccination'] },
+  { id: 'procedures', label: 'Procedures', ownerLabel: 'Procedures', kinds: ['procedure'] },
+  { id: 'measurements', label: 'Measurements', ownerLabel: 'Weight', kinds: ['weight'] },
 ];
 
 export function isCategoryId(value: unknown): value is RecordCategory['id'] {

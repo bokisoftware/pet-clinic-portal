@@ -3,6 +3,7 @@ import { type AllergyData, type CreateRecordBody, type PetRecord, type RecordKin
 export type RecordCategory = {
   id: 'clinical' | 'preventive' | 'medications' | 'diagnostics' | 'procedures' | 'measurements' | 'alerts';
   label: string;
+  ownerLabel: string;
   kinds: readonly RecordKind[];
 };
 

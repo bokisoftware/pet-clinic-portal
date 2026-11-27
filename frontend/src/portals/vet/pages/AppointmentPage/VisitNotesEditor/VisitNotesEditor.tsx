@@ -1,4 +1,4 @@
-import { AiBadge } from '../../../../../components/ui/AiBadge';
+import SparkIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import { useAiFeature } from '../../../../../lib/useAiFeature';
 import './VisitNotesEditor.css';
 import { useState } from 'react';
@@ -10,7 +10,6 @@ import Alert from '@mui/material/Alert';
 import { errorMessage, SAVE_FAILED } from '../../../../../api/problems';
 import { RefineNotePanel } from '../../../../../components/records/RefineNotePanel';
 import { useRefineNotes } from '../../../../../lib/useRefineNotes';
-import { DemoWarning } from '../../../../../components/ui/DemoWarning';
 import {
   createRecordMutation,
   structureVisitNotesMutation,
@@ -80,7 +79,6 @@ export function VisitNotesEditor({ appointment }: Props) {
       className="visit-notes-editor"
       data-testid="visit-notes-editor"
     >
-      <DemoWarning what="drafts and refined notes are written by AI" />
       <TextField
         label="Raw notes"
         value={notes}
@@ -110,6 +108,7 @@ export function VisitNotesEditor({ appointment }: Props) {
         {aiOn && (
           <>
             <Button
+              startIcon={<SparkIcon />}
               disabled={!notes.trim() || refining}
               onClick={() => {
                 setRefining(true);
@@ -120,6 +119,7 @@ export function VisitNotesEditor({ appointment }: Props) {
               Refine notes
             </Button>
             <Button
+              startIcon={<SparkIcon />}
               variant="outlined"
               disabled={!canDraft}
               onClick={draftFromNotes}
@@ -127,7 +127,6 @@ export function VisitNotesEditor({ appointment }: Props) {
             >
               {structure.isPending ? 'Drafting…' : 'Draft from notes'}
             </Button>
-            <AiBadge feature="visit_notes" />
           </>
         )}
         {!draft && (

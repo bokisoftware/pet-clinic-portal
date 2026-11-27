@@ -1,12 +1,13 @@
-import { AiBadge } from '../../../../components/ui/AiBadge';
 import { useAiFeature } from '../../../../lib/useAiFeature';
 import './PetRecordList.css';
 import { useState } from 'react';
-import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
+import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
+import SparkIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import { formatDate } from '../../../../lib/format';
 import { RecordExplainPanel } from '../RecordExplainPanel';
 import { RecordKindIcon } from '../../../../components/records/RecordKindIcon';
@@ -27,26 +28,28 @@ export function PetRecordList({ records, emptyMessage }: Props) {
         <ListItem key={record.id} className="item" data-testid="record-item" data-kind={record.kind}>
           <RecordKindIcon kind={record.kind} />
           <Stack className="body">
-            <Typography variant="body1" className="text" data-testid="record-text">
-              {describeRecord(record)}
-            </Typography>
-            <Typography variant="body2" className="kind">
-              {formatDate(record.occurredAt)}
-            </Typography>
+            <Stack direction="row" className="head">
+              <Typography variant="body1" className="text" data-testid="record-text">
+                {describeRecord(record)}
+              </Typography>
+              <Typography variant="body2" className="when">
+                {formatDate(record.occurredAt)}
+              </Typography>
+              {explainOn && record.explainable && !record.summary && explaining !== record.id && (
+                <Tooltip title="Explain">
+                  <IconButton
+                    size="small"
+                    className="explain"
+                    aria-label={`Explain ${describeRecord(record)}`}
+                    onClick={() => setExplaining(record.id)}
+                    data-testid="explain-record-button"
+                  >
+                    <SparkIcon fontSize="inherit" />
+                  </IconButton>
+                </Tooltip>
+              )}
+            </Stack>
             <RecordNotes record={record} />
-            {explainOn && record.explainable && !record.summary && explaining !== record.id && (
-              <span className="explain-row">
-                <Button
-                  size="small"
-                  className="explain"
-                  onClick={() => setExplaining(record.id)}
-                  data-testid="explain-record-button"
-                >
-                  Explain
-                </Button>
-                <AiBadge feature="record_explanations" />
-              </span>
-            )}
             {explaining === record.id && (
               <RecordExplainPanel record={record} onClose={() => setExplaining(null)} />
             )}

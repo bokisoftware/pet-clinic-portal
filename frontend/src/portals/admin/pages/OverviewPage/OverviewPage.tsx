@@ -1,4 +1,3 @@
-import { AiBadge } from '../../../../components/ui/AiBadge';
 import { useAiFeature } from '../../../../lib/useAiFeature';
 import './OverviewPage.css';
 import { QueryView } from '../../../../components/ui/QueryView';
@@ -20,7 +19,7 @@ export function OverviewPage() {
   const sandboxes = demoClinic ? 0 : (clinics.data ?? []).filter((clinic) => clinic.demoSandbox).length;
   return (
     <Box component="section" className="overview-page" data-testid="admin-overview-page">
-      <PageHeader title="Overview" actions={<AiBadge feature="briefing" />} />
+      <PageHeader title="Overview" />
       {sandboxes > 0 && (
         <Typography variant="body2" className="note" data-testid="overview-sandbox-note">
           {sandboxes} demo clinics are left out of the overview.

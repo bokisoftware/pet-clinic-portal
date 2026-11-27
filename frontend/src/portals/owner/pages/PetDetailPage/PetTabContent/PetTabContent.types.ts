@@ -7,4 +7,5 @@ export type Props = {
   queries: PetQueries;
   timeZone: string | undefined;
   userId: string | undefined;
+  onEdit: () => void;
 };

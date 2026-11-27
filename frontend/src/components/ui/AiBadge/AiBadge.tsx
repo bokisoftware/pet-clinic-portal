@@ -3,10 +3,9 @@ import { useState } from 'react';
 import Link from '@mui/material/Link';
 import Popover from '@mui/material/Popover';
 import Typography from '@mui/material/Typography';
-import SparkIcon from '@mui/icons-material/AutoAwesome';
+import SparkIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import clsx from 'clsx';
 import { Link as RouterLink } from 'react-router';
-import { PUBLIC } from '../../../app/paths';
 import { AI_FEATURE_INFO } from '../../../lib/aiFeatures';
 import { useAiFeature } from '../../../lib/useAiFeature';
 import { useAiSettingsHref, useTurnOff } from './AiBadge.hooks';
@@ -35,7 +34,6 @@ export function AiBadge({ feature, className }: Props) {
         data-feature={feature}
       >
         <SparkIcon fontSize="inherit" aria-hidden="true" />
-        AI
       </button>
       <Popover
         open={anchor !== null}
@@ -48,12 +46,9 @@ export function AiBadge({ feature, className }: Props) {
       >
         <span className="ai-badge-text" data-testid="ai-badge-tip">
           <Typography variant="body2" component="span" className="what">
-            <strong>{info.label}</strong> is an AI feature. {info.about}
+            <strong>{info.label}.</strong> {info.about}
           </Typography>
           <span className="links">
-            <Link component={RouterLink} to={PUBLIC.demoAi} onClick={close} data-testid="ai-badge-learn">
-              Learn more
-            </Link>
             {turnOff && (
               <Link
                 component="button"
@@ -64,12 +59,12 @@ export function AiBadge({ feature, className }: Props) {
                 }}
                 data-testid="ai-badge-off"
               >
-                Turn this off
+                Turn off
               </Link>
             )}
             {settings && (
               <Link component={RouterLink} to={settings} onClick={close} data-testid="ai-badge-settings">
-                All AI settings
+                Settings
               </Link>
             )}
           </span>

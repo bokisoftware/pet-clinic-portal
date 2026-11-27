@@ -1,5 +1,5 @@
+import SparkIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import { useUploadsAllowed } from '../../../../lib/useUploadsAllowed';
-import { AiBadge } from '../../../../components/ui/AiBadge';
 import { useAiFeature } from '../../../../lib/useAiFeature';
 import './ThreadComposer.css';
 import { useRef, useState, type KeyboardEvent } from 'react';
@@ -115,11 +115,15 @@ export function ThreadComposer({ conversation, suggestReplies, canSendPhotos, ca
           </>
         )}
         {canDraft && draftsOn && (
-          <Button onClick={requestDraft} disabled={draft.isPending} data-testid="draft-reply-button">
-            {draft.isPending ? 'Drafting' : 'Draft reply'}
+          <Button
+            startIcon={<SparkIcon />}
+            onClick={requestDraft}
+            disabled={draft.isPending}
+            data-testid="draft-reply-button"
+          >
+            {draft.isPending ? 'Drafting' : 'Draft'}
           </Button>
         )}
-        {canDraft && <AiBadge feature="reply_drafts" />}
         <Button
           variant="contained"
           endIcon={<SendIcon />}

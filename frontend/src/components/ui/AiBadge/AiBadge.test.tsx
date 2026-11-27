@@ -16,7 +16,7 @@ describe('AiBadge', () => {
     clearSession();
   });
 
-  it('says what the feature is and links to the explanation and the switches', async () => {
+  it('says what the feature is and links to the switches', async () => {
     setSession('tok', vetUser);
     server.use(
       handleGetAiSettings({
@@ -26,8 +26,7 @@ describe('AiBadge', () => {
     renderWithProviders(<AiBadge feature="reply_drafts" />);
     await userEvent.click(await screen.findByRole('button', { name: 'Reply drafts: AI feature' }));
     const tip = await screen.findByTestId('ai-badge-tip');
-    expect(tip).toHaveTextContent('Reply drafts is an AI feature.');
-    expect(screen.getByTestId('ai-badge-learn')).toHaveAttribute('href', '/demo/ai');
+    expect(tip).toHaveTextContent('Reply drafts.');
     expect(screen.getByTestId('ai-badge-settings')).toHaveAttribute('href', '/clinic/settings?tab=ai');
   });
 

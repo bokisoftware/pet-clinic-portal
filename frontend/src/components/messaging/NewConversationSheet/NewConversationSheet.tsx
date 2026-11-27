@@ -71,12 +71,12 @@ export function NewConversationSheet({ open, title, pets, petId, ownerId, onClos
             <TextField
               {...field}
               select
-              label="About"
+              label="Pet"
               fullWidth
               slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
               data-testid="message-pet-select"
             >
-              <MenuItem value="">No pet in particular</MenuItem>
+              <MenuItem value="">None</MenuItem>
               {pets.map((pet) => (
                 <MenuItem key={pet.id} value={pet.id}>
                   {pet.name}

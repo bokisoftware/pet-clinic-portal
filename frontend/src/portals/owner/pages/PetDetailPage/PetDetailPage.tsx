@@ -26,8 +26,6 @@ import {
   removePetPhotoMutation,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { TABS } from './PetDetailPage.constants';
-import { petSummary } from '../../../../lib/pets';
-import { petFacts } from './PetDetailPage.helpers';
 import { PetActionsMenu } from './PetActionsMenu';
 import { PetTabContent } from './PetTabContent';
 import { PetBadges } from '../../../../components/pets/PetBadges';
@@ -82,14 +80,16 @@ export function PetDetailPage() {
                   {loadedPet.name}
                 </Box>
               }
-              badges={<PetBadges pet={loadedPet} records={records.data} archivedTestId="pet-archived-chip" />}
-              summary={petSummary(loadedPet)}
-              facts={petFacts(loadedPet)}
+              badges={
+                <PetBadges
+                  pet={loadedPet}
+                  records={records.data}
+                  archivedTestId="pet-archived-chip"
+                  showSpecies={false}
+                />
+              }
               actions={
                 <>
-                  <Button variant="outlined" onClick={editing.show} data-testid="edit-pet-button">
-                    Edit
-                  </Button>
                   <Button
                     variant="contained"
                     component={RouterLink}
@@ -132,6 +132,7 @@ export function PetDetailPage() {
               queries={{ records, appointments }}
               timeZone={timeZone}
               userId={user?.id}
+              onEdit={editing.show}
             />
             <PetFormDialog key={editing.key} open={editing.open} pet={loadedPet} onClose={editing.hide} />
             <ConfirmDialog

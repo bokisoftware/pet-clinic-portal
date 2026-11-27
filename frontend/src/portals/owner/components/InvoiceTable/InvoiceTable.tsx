@@ -27,12 +27,6 @@ export function InvoiceTable({ invoices, showPet, searchable, emptyMessage, test
   }
 
   const columns: Column<InvoiceSummaryResponse>[] = [
-    {
-      key: 'number',
-      header: 'Number',
-      sortValue: (invoice) => invoice.number,
-      render: (invoice) => <span className="mono">{invoice.number}</span>,
-    },
     ...(showPet
       ? [
           {
@@ -61,6 +55,12 @@ export function InvoiceTable({ invoices, showPet, searchable, emptyMessage, test
       ),
     },
     { key: 'status', header: 'Status', sortValue: (invoice) => invoice.status, render: status },
+    {
+      key: 'number',
+      header: 'Number',
+      sortValue: (invoice) => invoice.number,
+      render: (invoice) => <span className="mono number">{invoice.number}</span>,
+    },
   ];
 
   return (

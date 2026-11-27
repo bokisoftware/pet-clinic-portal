@@ -1,4 +1,4 @@
-import { AiBadge } from '../../../../../components/ui/AiBadge';
+import SparkIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import { useAiFeature } from '../../../../../lib/useAiFeature';
 import './ArticleBodyEditor.css';
 import { useState } from 'react';
@@ -49,15 +49,15 @@ export function ArticleBodyEditor({
         {draftsOn && (
           <>
             <Button
+              startIcon={<SparkIcon />}
               variant="outlined"
               size="small"
               disabled={!canDraft || drafting}
               onClick={onDraft}
               data-testid="draft-article-button"
             >
-              {drafting ? 'Drafting…' : 'Draft from the title'}
+              {drafting ? 'Drafting…' : 'Draft'}
             </Button>
-            <AiBadge feature="article_drafts" />
           </>
         )}
       </Stack>

@@ -26,8 +26,22 @@
     font-weight: 500;
   }
 
-  .kind {
+  .head {
+    align-items: flex-start;
+    gap: 12px;
+    min-height: 26px;
+  }
+
+  .text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .when {
+    flex: none;
+    padding-top: 2px;
     color: var(--mui-palette-text-secondary);
+    white-space: nowrap;
   }
 
   .detail {
@@ -39,7 +53,9 @@
   }
 
   .explain {
-    align-self: flex-start;
-    margin-top: 6px;
+    flex: none;
+    margin: -2px -4px 0 -6px;
+    color: var(--mui-palette-primary-main);
+    font-size: 16px;
   }
 }

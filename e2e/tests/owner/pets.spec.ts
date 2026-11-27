@@ -39,14 +39,14 @@ test.describe('owner pets', () => {
     await expect(page.getByTestId('pet-form-dialog')).toHaveCount(0);
     const card = page.getByTestId('pet-item').filter({ hasText: name });
     await expect(card).toBeVisible();
-    await expect(card).toContainText('Siamese');
 
     await card.getByTestId('pet-link').click();
     await expect(page.getByTestId('pet-detail-name')).toHaveText(name);
+    await page.getByTestId('tab-about').click();
     await page.getByTestId('edit-pet-button').click();
     await page.getByTestId('pet-breed-input').fill('Ragdoll');
     await page.getByTestId('save-pet-button').click();
-    await expect(page.getByTestId('object-summary')).toContainText('Ragdoll');
+    await expect(page.getByTestId('pet-about')).toContainText('Ragdoll');
 
     await page.getByTestId('pet-actions-button').click();
     await page.getByTestId('archive-pet-button').click();

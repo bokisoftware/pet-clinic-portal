@@ -99,13 +99,13 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
   it('shows the pet facts and an overview of weight, vaccinations and recent records', async () => {
     renderPet(maxPet.id);
     expect(await screen.findByTestId('pet-detail-name')).toHaveTextContent('Max');
-    expect(screen.getByTestId('object-summary')).toHaveTextContent('Labrador');
-    expect(screen.getByTestId('pet-header')).toHaveTextContent('941000024681357');
+    expect(screen.getByTestId('pet-header')).not.toHaveTextContent('941000024681357');
+    expect(screen.queryByTestId('object-summary')).not.toBeInTheDocument();
     expect(await screen.findByTestId('weight-latest')).toHaveTextContent('31.2 kg');
     expect(screen.getByText(/\+1\.2 kg since/)).toBeInTheDocument();
     expect(await screen.findByTestId('weight-verdict')).toHaveTextContent('Gaining');
     expect(screen.getByTestId('vaccination-item')).toHaveAttribute('data-state', 'due');
-    expect(screen.getAllByTestId('record-item')).toHaveLength(4);
+    expect(screen.getAllByTestId('record-item')).toHaveLength(2);
     expect(screen.getByTestId('book-appointment-button')).toHaveAttribute(
       'href',
       `/portal/north-paws/appointments/new?petId=${toShortId(maxPet.id)}`,
@@ -165,7 +165,7 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
     const labItem = items.find((item) => item.dataset['kind'] === 'lab')!;
     await user.click(within(labItem).getByTestId('explain-record-button'));
     expect(await screen.findByTestId('explain-text')).toHaveTextContent(`Explained ${lab.id}`);
-    expect(screen.getByTestId('explain-note')).toHaveTextContent('Your vet is the one to ask');
+    expect(screen.getByTestId('explain-note')).toHaveTextContent('Ask your vet');
     await user.click(screen.getByTestId('explain-close'));
     expect(screen.queryByTestId('record-explain-panel')).not.toBeInTheDocument();
   });
@@ -186,8 +186,19 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
     expect(invoices[0]).toHaveTextContent('NP-2026-0042');
   });
 
+  it('keeps breed, sex, birth date and microchip on the About tab', async () => {
+    const { user } = renderPet(maxPet.id);
+    await user.click(await screen.findByTestId('tab-about'));
+    const about = await screen.findByTestId('pet-about');
+    expect(about).toHaveTextContent('Labrador');
+    expect(about).toHaveTextContent('Dog');
+    expect(screen.getByTestId('pet-microchip')).toHaveTextContent('941000024681357');
+    expect(screen.getByRole('button', { name: 'Copy microchip' })).toBeInTheDocument();
+  });
+
   it('edits the pet and sends the changed values', async () => {
     const { user } = renderPet(maxPet.id);
+    await user.click(await screen.findByTestId('tab-about'));
     await user.click(await screen.findByTestId('edit-pet-button'));
     const name = await screen.findByTestId('pet-name-input');
     await user.clear(name);

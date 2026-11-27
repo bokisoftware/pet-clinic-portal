@@ -1,4 +1,3 @@
-import { AiBadge } from '../../../../components/ui/AiBadge';
 import { useAiFeature } from '../../../../lib/useAiFeature';
 import './AssistantPage.css';
 import { QueryView } from '../../../../components/ui/QueryView';
@@ -77,7 +76,6 @@ export function AssistantPage() {
         title="Assistant"
         actions={
           <>
-            <AiBadge feature="assistant" />
             {phone && (
               <Button
                 startIcon={<HistoryIcon />}

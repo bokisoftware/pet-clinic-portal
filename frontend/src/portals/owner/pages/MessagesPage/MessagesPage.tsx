@@ -35,8 +35,7 @@ export function MessagesPage() {
   const phone = usePhone();
   const clinicName = clinic.data?.name ?? 'Your clinic';
   const hrefFor = (conversation: Conversation) => ownerPath.conversation(clinicSlug, conversation.id);
-  const counterpartOf = (conversation: Conversation) =>
-    conversation.assignedVet ? `${conversation.assignedVet.displayName} · ${clinicName}` : clinicName;
+  const counterpartOf = (conversation: Conversation) => conversation.assignedVet?.displayName ?? clinicName;
 
   const thread =
     selectedId === undefined ? null : (
@@ -86,7 +85,7 @@ export function MessagesPage() {
       <NewConversationSheet
         key={writing.key}
         open={writing.open}
-        title={`Message ${clinicName}`}
+        title="New message"
         pets={(pets.data ?? []).filter((pet) => pet.archivedAt === null)}
         onClose={writing.hide}
         onStarted={(started) => {

@@ -1,4 +1,3 @@
-import { AiBadge } from '../../../../components/ui/AiBadge';
 import './RecordExplainPanel.css';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
@@ -7,6 +6,7 @@ import Paper from '@mui/material/Paper';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import SparkIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import CloseIcon from '@mui/icons-material/Close';
 import { errorMessage } from '../../../../api/problems';
 import { useQuery } from '@tanstack/react-query';
@@ -30,9 +30,7 @@ export function RecordExplainPanel({ record, onClose }: Props) {
       aria-label={`${RECORD_KIND_LABEL[record.kind]} explained`}
     >
       <Stack direction="row" className="head">
-        <Typography variant="subtitle2" className="title">
-          In plain words <AiBadge feature="record_explanations" />
-        </Typography>
+        <SparkIcon className="spark" fontSize="small" aria-hidden="true" />
         <IconButton size="small" aria-label="Close explanation" onClick={onClose} data-testid="explain-close">
           <CloseIcon fontSize="small" />
         </IconButton>
@@ -63,7 +61,7 @@ export function RecordExplainPanel({ record, onClose }: Props) {
         </Typography>
       )}
       <Typography variant="caption" className="note" data-testid="explain-note">
-        Written by AI as general information. Your vet is the one to ask about your pet.
+        AI-written. Ask your vet about your pet.
       </Typography>
     </Paper>
   );

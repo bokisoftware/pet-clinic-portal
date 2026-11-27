@@ -97,7 +97,7 @@ export function AppointmentsPage() {
             to={ownerPath.book(clinicSlug)}
             data-testid="new-appointment-button"
           >
-            Book a visit
+            Book visit
           </Button>
         }
       >
@@ -125,7 +125,7 @@ export function AppointmentsPage() {
           />
         )}
       </QueryView>
-      <PrepDialog appointment={preparing} timeZone={timeZone} onClose={() => setPreparing(null)} />
+      <PrepDialog appointment={preparing} onClose={() => setPreparing(null)} />
       <ConfirmDialog
         open={cancelling !== null}
         title="Cancel this appointment?"

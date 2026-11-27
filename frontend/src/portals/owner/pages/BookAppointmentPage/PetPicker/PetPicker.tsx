@@ -6,10 +6,8 @@ import Typography from '@mui/material/Typography';
 import CheckIcon from '@mui/icons-material/CheckCircle';
 import clsx from 'clsx';
 import { PetAvatar } from '../../../../../components/pets/PetAvatar';
-import { describeAge, speciesLabel } from '../../../../../lib/pets';
 import type { Props } from './PetPicker.types';
 
-import { DotList } from '../../../../../components/ui/DotList/DotList';
 export function PetPicker({ pets, value, onChange }: Props) {
   return (
     <Stack className="pet-picker" role="radiogroup" aria-label="Pet" data-testid="pet-picker">
@@ -27,9 +25,6 @@ export function PetPicker({ pets, value, onChange }: Props) {
             <Stack className="text">
               <Typography variant="subtitle1" noWrap>
                 {pet.name}
-              </Typography>
-              <Typography variant="body2" className="muted">
-                <DotList items={[pet.breed ?? speciesLabel(pet.species), describeAge(pet.birthDate)]} />
               </Typography>
             </Stack>
             {pet.id === value && <CheckIcon className="check" />}

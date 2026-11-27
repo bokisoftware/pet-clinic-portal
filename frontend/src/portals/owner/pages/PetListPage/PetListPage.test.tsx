@@ -64,15 +64,11 @@ describe('owner PetListPage', { timeout: 20_000 }, () => {
     clearSession();
   });
 
-  it('shows a card per pet with kind and facts linking to the pet', async () => {
+  it('shows a card per pet with only its name, linking to the pet', async () => {
     renderPets();
     const cards = await screen.findAllByTestId('pet-item');
     expect(cards).toHaveLength(2);
-    expect([...cards[0]!.querySelectorAll('.kind .dot-list-item')].map((item) => item.textContent)).toEqual([
-      'Dog',
-      'Labrador',
-    ]);
-    expect(cards[0]).toHaveTextContent('Male');
+    expect(cards[0]).toHaveTextContent(/^Max$/);
     expect(screen.getAllByTestId('pet-link')[0]).toHaveAttribute(
       'href',
       `/portal/north-paws/pets/${toShortId(maxPet.id)}`,

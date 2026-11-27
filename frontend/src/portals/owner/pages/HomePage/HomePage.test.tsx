@@ -46,8 +46,8 @@ describe('owner HomePage', () => {
       'href',
       `/portal/north-paws/pets/${toShortId(pepperPet.id)}`,
     );
-    expect(tiles[0]).toHaveTextContent('Labrador');
-    expect(tiles[1]).toHaveTextContent('Cat');
+    expect(tiles[0]).toHaveTextContent(/^Max$/);
+    expect(tiles[1]).toHaveTextContent(/^Pepper$/);
   });
 
   it('lists open upcoming visits soonest first and leaves out past ones', async () => {

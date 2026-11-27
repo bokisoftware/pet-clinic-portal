@@ -6,4 +6,5 @@ export type Props = {
   renderList: (records: PetRecord[]) => ReactNode;
   actions?: ReactNode | undefined;
   className?: string | undefined;
+  plain?: boolean;
 };

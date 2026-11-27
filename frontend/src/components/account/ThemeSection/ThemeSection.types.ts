@@ -1,1 +1,1 @@
-export type Mode = 'light' | 'dark' | 'system';
+export type Mode = 'light' | 'dark';

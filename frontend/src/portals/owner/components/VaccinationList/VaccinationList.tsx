@@ -57,9 +57,10 @@ export function VaccinationList({ vaccinations, pets, bookable = false }: Props)
                   variant="outlined"
                   component={RouterLink}
                   to={bookUrl}
+                  aria-label={`Book ${vaccination.vaccine}${pet ? ` for ${pet.name}` : ''}`}
                   data-testid="book-vaccination-button"
                 >
-                  Book appointment
+                  Book
                 </Button>
               )}
             </Stack>
