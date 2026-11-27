@@ -42,7 +42,7 @@ const RECORD_KINDS_IN_API_ORDER = inOrder(RECORD_KINDS)([
 
 export const RecordKindSchema = StringEnum(RECORD_KINDS_IN_API_ORDER, { title: 'RecordKind' });
 
-export const OWNER_RECORD_KINDS: readonly RecordKind[] = ['weight', 'medication', 'note', 'allergy'];
+export const OWNER_RECORD_KINDS: readonly RecordKind[] = ['weight', 'note'];
 export const EXPLAINABLE_RECORD_KINDS: readonly RecordKind[] = ['lab', 'imaging', 'visit'];
 
 export function withExplainable<T extends { kind: RecordKind }>(record: T): T & { explainable: boolean } {
@@ -91,6 +91,7 @@ function petRecord<const K extends RecordKind, D extends TSchema>(kind: K, title
       occurredAt: DateTimeOut,
       data,
       summary: Nullable(Type.String()),
+      byOwner: Type.Boolean({ description: 'Added by the pet owner, not by the clinic' }),
       explainable: Type.Boolean({
         description: 'Whether GET …/records/{recordId}/explanation answers for this record',
       }),

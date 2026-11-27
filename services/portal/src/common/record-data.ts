@@ -37,7 +37,10 @@ export const VisitData = Type.Object(
 );
 
 export const NoteData = Type.Object(
-  { text: Type.String({ minLength: 1, maxLength: 2000 }) },
+  {
+    text: Type.String({ minLength: 1, maxLength: 2000 }),
+    shared: Type.Optional(Type.Boolean({ description: 'A clinic note the pet owner may read' })),
+  },
   { title: 'NoteData' },
 );
 

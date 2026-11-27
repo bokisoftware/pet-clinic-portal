@@ -1,4 +1,4 @@
-import { index, jsonb, pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { boolean, index, jsonb, pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { idColumn, timestamps } from './_shared.js';
 import { clinics } from './clinics.js';
 import { pets } from './pets.js';
@@ -28,6 +28,7 @@ export const records = pgTable(
     occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull(),
     data: jsonb('data').$type<RecordData>().notNull(),
     summary: text('summary'),
+    byOwner: boolean('by_owner').notNull().default(false),
     ...timestamps,
   },
   (table) => [

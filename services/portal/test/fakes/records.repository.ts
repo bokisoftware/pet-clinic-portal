@@ -18,6 +18,7 @@ export function materializeRecord(row: NewRecord): RecordRow {
     occurredAt: row.occurredAt,
     data: row.data,
     summary: row.summary ?? null,
+    byOwner: row.byOwner ?? false,
     createdAt: row.createdAt ?? base.createdAt,
     updatedAt: row.updatedAt ?? base.updatedAt,
   });

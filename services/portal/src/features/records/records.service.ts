@@ -104,7 +104,8 @@ export class RecordsService {
 
   async listForPet(actor: Actor, petId: string, clinicIdForAdmin: string | undefined): Promise<RecordRow[]> {
     const pet = await this.readablePet(actor, petId, clinicIdForAdmin);
-    return this.deps.records.listByPet(pet.clinicId, pet.id);
+    const rows = await this.deps.records.listByPet(pet.clinicId, pet.id);
+    return actor.role === 'owner' ? rows.filter(ownerMayRead) : rows;
   }
 
   async getById(actor: Actor, recordId: string, clinicIdForAdmin: string | undefined): Promise<RecordRow> {
@@ -145,6 +146,7 @@ export class RecordsService {
       occurredAt,
       data,
       summary,
+      byOwner: actor.role === 'owner',
     });
     if (actor.role === 'vet') {
       const owner = await this.deps.owners.findById(pet.clinicId, pet.ownerId);
@@ -182,4 +184,8 @@ export class RecordsService {
     }
     return pet;
   }
+}
+
+function ownerMayRead(record: RecordRow): boolean {
+  return record.kind !== 'note' || record.byOwner || record.data.shared === true;
 }

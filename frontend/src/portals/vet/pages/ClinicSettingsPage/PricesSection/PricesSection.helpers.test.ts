@@ -13,7 +13,9 @@ async function errorsOf(values: Values) {
 
 describe('price list form', () => {
   it('asks for a missing price on its row', async () => {
-    expect(await errorsOf({ items: [{ code: 'exam', name: 'Exam', price: '' }] })).toMatchObject({
+    expect(
+      await errorsOf({ currency: 'EUR', items: [{ code: 'exam', name: 'Exam', price: '' }] }),
+    ).toMatchObject({
       items: [{ price: { message: 'Required' } }],
     });
   });
@@ -37,7 +39,9 @@ describe('price list form', () => {
   });
 
   it('passes a valid list and sends codes in capitals with prices in cents', async () => {
-    expect(await errorsOf({ items: [{ code: 'vax_1', name: 'Vaccine', price: '12.50' }] })).toEqual({});
+    expect(
+      await errorsOf({ currency: 'EUR', items: [{ code: 'vax_1', name: 'Vaccine', price: '12.50' }] }),
+    ).toEqual({});
     expect(
       toPriceListBody({ currency: 'EUR', items: [{ code: ' vax_1 ', name: ' Vaccine ', price: '12.50' }] }),
     ).toEqual({
