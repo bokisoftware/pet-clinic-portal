@@ -4,4 +4,5 @@ import type { PetFormValues } from '../../../lib/petForm.types';
 export type Props = {
   control: Control<PetFormValues>;
   nameOnly?: boolean;
+  basics?: boolean;
 };

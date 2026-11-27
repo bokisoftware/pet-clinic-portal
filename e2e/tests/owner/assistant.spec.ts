@@ -30,8 +30,7 @@ test.describe('owner assistant', () => {
     await page.getByTestId('book-suggested-button').click();
     await expect(page).toHaveURL(/\/portal\/[^/]+\/appointments\/new\?petId=.*&duration=30/);
     await expect(page.getByTestId('staff-picker')).toBeVisible();
-    await page.getByTestId('staff-item').first().click();
-    await expect(page.getByTestId('duration-select')).toHaveValue('30');
+    await expect(page.getByTestId('staff-any')).toHaveAttribute('aria-checked', 'true');
   });
 
   test('a south-tails owner asking about a rabbit gets the rabbit article, not the dog one', async ({

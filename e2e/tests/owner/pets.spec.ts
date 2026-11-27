@@ -33,9 +33,8 @@ test.describe('owner pets', () => {
     await expect(page.getByTestId('pet-form-dialog')).toBeVisible();
     await page.getByTestId('pet-name-input').fill(name);
     await page.getByTestId('pet-species-select').selectOption('cat');
-    await page.getByTestId('pet-sex-select').selectOption('female');
+    await expect(page.getByTestId('pet-microchip-input')).toHaveCount(0);
     await page.getByTestId('pet-breed-input').fill('Siamese');
-    await page.getByTestId('pet-birth-date-input').fill('02/10/2024');
     await page.getByTestId('save-pet-button').click();
     await expect(page.getByTestId('pet-form-dialog')).toHaveCount(0);
     const card = page.getByTestId('pet-item').filter({ hasText: name });
@@ -59,14 +58,13 @@ test.describe('owner pets', () => {
     await expect(page.getByTestId('pet-item').filter({ hasText: pet('rocky').name })).toHaveCount(1);
   });
 
-  test('shows the API validation error on the field (future birth date)', async ({ page }) => {
+  test('adding a pet without a name is refused on the field', async ({ page }) => {
     await loginViaUi(page, 'noahReed');
     await page.getByTestId('nav-pets').click();
     await page.getByTestId('add-pet-button').click();
-    await page.getByTestId('pet-name-input').fill('Future');
-    await page.getByTestId('pet-birth-date-input').fill('01/01/2999');
     await page.getByTestId('save-pet-button').click();
-    await expect(page.getByTestId('pet-form-dialog')).toContainText('Cannot be in the future');
+    await expect(page.getByTestId('pet-form-dialog')).toBeVisible();
+    await expect(page.getByTestId('pet-name-input')).toHaveAttribute('aria-invalid', 'true');
   });
 
   test("a direct link to another owner's pet shows an error, not the pet", async ({ page }) => {

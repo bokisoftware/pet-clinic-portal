@@ -8,7 +8,7 @@ import { SEXES, SPECIES } from '../../../lib/petForm';
 import type { Props } from './PetFields.types';
 import { capitalize } from './PetFields.helpers';
 
-export function PetFields({ control, nameOnly = false }: Props) {
+export function PetFields({ control, nameOnly = false, basics = false }: Props) {
   return (
     <div className="pet-fields">
       <Controller
@@ -47,25 +47,27 @@ export function PetFields({ control, nameOnly = false }: Props) {
                 </TextField>
               )}
             />
-            <Controller
-              name="sex"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  select
-                  label="Sex"
-                  fullWidth
-                  slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'pet-sex-select' } }}
-                >
-                  {SEXES.map((choice) => (
-                    <option key={choice} value={choice}>
-                      {capitalize(choice)}
-                    </option>
-                  ))}
-                </TextField>
-              )}
-            />
+            {!basics && (
+              <Controller
+                name="sex"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    select
+                    label="Sex"
+                    fullWidth
+                    slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'pet-sex-select' } }}
+                  >
+                    {SEXES.map((choice) => (
+                      <option key={choice} value={choice}>
+                        {capitalize(choice)}
+                      </option>
+                    ))}
+                  </TextField>
+                )}
+              />
+            )}
           </div>
           <Controller
             name="breed"
@@ -79,55 +81,59 @@ export function PetFields({ control, nameOnly = false }: Props) {
               />
             )}
           />
-          <div className="row">
-            <Controller
-              name="birthDate"
-              control={control}
-              render={({ field, fieldState }) => (
-                <PickerField
-                  kind="date"
-                  value={field.value}
-                  onChange={field.onChange}
-                  label="Born"
-                  fullWidth
-                  error={fieldState.invalid}
-                  helperText={fieldState.error?.message}
-                  testId="pet-birth-date-input"
-                />
-              )}
-            />
-            <Controller
-              name="microchip"
-              control={control}
-              render={({ field, fieldState }) => (
-                <TextField
-                  {...field}
-                  label="Microchip"
-                  fullWidth
-                  error={fieldState.invalid}
-                  helperText={fieldState.error?.message}
-                  slotProps={{ htmlInput: { 'data-testid': 'pet-microchip-input' } }}
-                />
-              )}
-            />
-          </div>
-          <Controller
-            name="neutered"
-            control={control}
-            render={({ field }) => (
-              <FormControlLabel
-                className="neutered"
-                label="Neutered"
-                control={
-                  <Checkbox
-                    checked={field.value}
-                    onChange={(event) => field.onChange(event.target.checked)}
-                    data-testid="pet-neutered-checkbox"
+          {!basics && (
+            <div className="row">
+              <Controller
+                name="birthDate"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <PickerField
+                    kind="date"
+                    value={field.value}
+                    onChange={field.onChange}
+                    label="Born"
+                    fullWidth
+                    error={fieldState.invalid}
+                    helperText={fieldState.error?.message}
+                    testId="pet-birth-date-input"
                   />
-                }
+                )}
               />
-            )}
-          />
+              <Controller
+                name="microchip"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <TextField
+                    {...field}
+                    label="Microchip"
+                    fullWidth
+                    error={fieldState.invalid}
+                    helperText={fieldState.error?.message}
+                    slotProps={{ htmlInput: { 'data-testid': 'pet-microchip-input' } }}
+                  />
+                )}
+              />
+            </div>
+          )}
+          {!basics && (
+            <Controller
+              name="neutered"
+              control={control}
+              render={({ field }) => (
+                <FormControlLabel
+                  className="neutered"
+                  label="Neutered"
+                  control={
+                    <Checkbox
+                      checked={field.value}
+                      onChange={(event) => field.onChange(event.target.checked)}
+                      data-testid="pet-neutered-checkbox"
+                    />
+                  }
+                />
+              )}
+            />
+          )}
         </>
       )}
     </div>

@@ -5,6 +5,7 @@ import CardActionArea from '@mui/material/CardActionArea';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import CheckIcon from '@mui/icons-material/CheckCircle';
+import AnyIcon from '@mui/icons-material/GroupsOutlined';
 import clsx from 'clsx';
 import type { Props } from './ClinicStaffPicker.types';
 import { initialsOf } from './ClinicStaffPicker.helpers';
@@ -12,6 +13,28 @@ import { initialsOf } from './ClinicStaffPicker.helpers';
 export function ClinicStaffPicker({ staff, value, onChange }: Props) {
   return (
     <Stack className="clinic-staff-picker" role="radiogroup" aria-label="Vet" data-testid="staff-picker">
+      <Card className={clsx('option', !value && 'selected')}>
+        <CardActionArea
+          className="action"
+          onClick={() => onChange('')}
+          role="radio"
+          aria-checked={!value}
+          data-testid="staff-any"
+        >
+          <Avatar className="avatar">
+            <AnyIcon fontSize="small" />
+          </Avatar>
+          <Stack className="text">
+            <Typography variant="subtitle1" noWrap>
+              Any vet
+            </Typography>
+            <Typography variant="body2" className="muted">
+              Earliest time
+            </Typography>
+          </Stack>
+          {!value && <CheckIcon className="check" />}
+        </CardActionArea>
+      </Card>
       {staff.map((vet) => (
         <Card key={vet.id} className={clsx('option', vet.id === value && 'selected')}>
           <CardActionArea

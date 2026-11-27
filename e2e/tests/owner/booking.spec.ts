@@ -35,7 +35,7 @@ test.describe('owner booking', () => {
       pet('biscuit').id,
     );
     await chooseVetAndDay(page, 'williamClark');
-    await page.getByTestId('duration-select').selectOption('30');
+    await expect(page.getByTestId('duration-select')).toHaveCount(0);
     const slots = page.getByTestId('slot-item');
     await expect(slots.first()).toBeVisible();
     await slots.first().click();

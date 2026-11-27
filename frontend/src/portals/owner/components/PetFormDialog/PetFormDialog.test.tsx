@@ -112,13 +112,15 @@ describe('PetFormDialog', { timeout: 20000 }, () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('submits sex, breed, birth date, microchip and neutered as typed', async () => {
+  it('asks an owner only for name, species and breed when adding a pet', async () => {
     renderWithProviders(<PetFormDialog open onClose={vi.fn()} />);
+    for (const id of ['pet-microchip-input', 'pet-neutered-checkbox', 'pet-sex-select'])
+      expect(screen.queryByTestId(id)).not.toBeInTheDocument();
     await userEvent.type(screen.getByTestId('pet-name-input'), 'Kiwi');
-    await userEvent.click(screen.getByTestId('pet-neutered-checkbox'));
+    await userEvent.type(screen.getByTestId('pet-breed-input'), 'Budgie');
     await userEvent.click(screen.getByTestId('save-pet-button'));
     await waitFor(() =>
-      expect(sent).toContainEqual(expect.objectContaining({ name: 'Kiwi', neutered: true })),
+      expect(sent).toContainEqual({ name: 'Kiwi', species: 'dog', sex: 'unknown', breed: 'Budgie' }),
     );
   });
 });

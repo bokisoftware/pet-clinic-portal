@@ -90,16 +90,21 @@ describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
     await user.click(options[1]!);
     expect(options[1]).toHaveAttribute('aria-checked', 'true');
 
-    expect(screen.queryByTestId('slot-picker')).not.toBeInTheDocument();
+    expect(screen.getByTestId('staff-any')).toHaveAttribute('aria-checked', 'true');
+    expect(screen.queryByTestId('duration-select')).not.toBeInTheDocument();
+    expect(await screen.findAllByTestId('slot-item')).toHaveLength(3);
     const vets = screen.getAllByTestId('staff-item');
     expect(vets[0]).toHaveTextContent('AJ');
     expect(vets[0]).toHaveTextContent('Surgery, dentistry');
     await user.click(vets[1]!);
 
+    await waitFor(() =>
+      expect(screen.getAllByTestId('staff-item')[1]).toHaveAttribute('aria-checked', 'true'),
+    );
     const slots = await screen.findAllByTestId('slot-item');
-    expect(availabilityQueries[0]).toContain(`vetUserId=${vetBen.id}`);
-    expect(availabilityQueries[0]).toContain('date=2026-06-15');
-    expect(availabilityQueries[0]).toContain('durationMinutes=30');
+    expect(availabilityQueries.at(-1)).toContain(`vetUserId=${vetBen.id}`);
+    expect(availabilityQueries.at(-1)).toContain('date=2026-06-15');
+    expect(availabilityQueries.at(-1)).toContain('durationMinutes=30');
     await user.click(slots[1]!);
     expect(slots[1]).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByTestId('book-button')).toBeDisabled();
@@ -121,26 +126,41 @@ describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
     ]);
   });
 
-  it('takes pet, reason and length from the link', async () => {
+  it('books the earliest time with any vet, taking pet, reason and length from the link', async () => {
     const { user } = renderBooking(`?petId=${toShortId(maxPet.id)}&reason=Rabies%20vaccination&duration=60`);
-    await user.click((await screen.findAllByTestId('staff-item'))[0]!);
-    expect(await screen.findByTestId('duration-select')).toHaveValue('60');
-    await user.click(screen.getByTestId('next-day-button'));
-    expect(screen.getByTestId('date-input')).toHaveValue('06/16/2026');
-    await user.click(screen.getByTestId('previous-day-button'));
-    expect(screen.getByTestId('previous-day-button')).toBeDisabled();
-    await user.selectOptions(screen.getByTestId('duration-select'), '15');
-    await user.click((await screen.findAllByTestId('slot-item'))[2]!);
+    await user.click((await screen.findAllByTestId('slot-item'))[0]!);
     expect(screen.getByTestId('reason-input')).toHaveValue('Rabies vaccination');
     await user.click(screen.getByTestId('book-button'));
     await waitFor(() => expect(posted).toHaveLength(1));
     expect(posted[0]).toMatchObject({
       petId: maxPet.id,
-      durationMinutes: 15,
-      startsAt: '2026-06-15T17:30:00.000Z',
+      durationMinutes: 60,
+      startsAt: '2026-06-15T08:00:00.000Z',
       reason: 'Rabies vaccination',
     });
-    expect(availabilityQueries.some((query) => query.includes('date=2026-06-16'))).toBe(true);
+    expect(posted[0]?.vetUserId).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it('moves to the next day by itself when a day has no free times', async () => {
+    server.use(
+      handleGetAvailability(({ request }) => {
+        const url = new URL(request.url);
+        const date = url.searchParams.get('date') ?? '';
+        return HttpResponse.json({
+          date,
+          timezone: 'UTC',
+          vetUserId: url.searchParams.get('vetUserId') ?? '',
+          durationMinutes: 30,
+          slots:
+            date === '2026-06-17'
+              ? [{ startsAt: `${date}T09:00:00.000Z`, endsAt: `${date}T09:30:00.000Z` }]
+              : [],
+        });
+      }),
+    );
+    renderBooking(`?petId=${toShortId(maxPet.id)}`);
+    expect(await screen.findAllByTestId('slot-item')).toHaveLength(1);
+    expect(screen.getByTestId('date-input')).toHaveValue('06/17/2026');
   });
 
   it('clears the slot when the vet changes', async () => {
@@ -162,28 +182,28 @@ describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
     expect(screen.getByTestId('book-button')).toBeDisabled();
   });
 
-  it('shows an empty state for no free times and a retry when free times fail', async () => {
-    let calls = 0;
+  it('offers a retry when free times fail, and says so when three weeks ahead are full', async () => {
+    let failing = true;
     server.use(
       handleGetAvailability(({ request }) => {
-        calls++;
-        const date = new URL(request.url).searchParams.get('date') ?? '';
-        return calls === 1
+        const url = new URL(request.url);
+        return failing
           ? problem(500, 'boom')
           : HttpResponse.json({
-              date,
+              date: url.searchParams.get('date') ?? '',
               timezone: 'UTC',
-              vetUserId: vetBen.id,
+              vetUserId: url.searchParams.get('vetUserId') ?? '',
               durationMinutes: 30,
               slots: [],
             });
       }),
     );
     const { user } = renderBooking(`?petId=${toShortId(maxPet.id)}`);
-    await user.click((await screen.findAllByTestId('staff-item'))[1]!);
     expect(await screen.findByText('Free times could not be loaded.')).toBeInTheDocument();
+    failing = false;
     await user.click(screen.getByTestId('retry-button'));
-    expect(await screen.findByTestId('slot-picker-empty')).toBeInTheDocument();
+    expect(await screen.findByTestId('slot-picker-empty', {}, { timeout: 15_000 })).toBeInTheDocument();
+    expect(screen.getByTestId('date-input')).toHaveValue('07/06/2026');
   });
 
   it('asks to add a pet first when the owner has none', async () => {

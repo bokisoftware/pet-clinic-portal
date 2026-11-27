@@ -10,8 +10,7 @@ export function initialPetId(pets: Pet[], requested: string | null): string {
 export function stepsReady(values: BookingValues): boolean[] {
   return [
     Boolean(values.petId),
-    Boolean(values.vetUserId),
-    Boolean(values.startsAt),
+    Boolean(values.startsAt && values.vetUserId),
     Boolean(values.reason.trim()),
     true,
   ];

@@ -5,6 +5,7 @@ import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Controller, useForm } from 'react-hook-form';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
@@ -38,6 +39,7 @@ export function BookingWizard({ clinicSlug, pets, staff, timeZone, today, durati
     },
     resolver: bodyResolver(zCreateAppointmentBody, toAppointmentBody),
   });
+  const [anyVet, setAnyVet] = useState(true);
   const values = useBookingValues(form.control);
   const ready = stepsReady(values).every(Boolean);
   const reschedule = () => form.setValue('startsAt', '');
@@ -64,44 +66,45 @@ export function BookingWizard({ clinicSlug, pets, staff, timeZone, today, durati
           </Typography>
           <ClinicStaffPicker
             staff={staff}
-            value={values.vetUserId || undefined}
+            value={anyVet ? undefined : values.vetUserId}
             onChange={(id) => {
+              setAnyVet(id === '');
               form.setValue('vetUserId', id);
               reschedule();
             }}
           />
         </section>
-        {values.vetUserId && (
-          <section className="part" aria-labelledby="booking-time">
-            <Typography variant="subtitle2" component="h2" id="booking-time">
-              Time
-            </Typography>
-            <AppointmentTimePicker
-              clinicSlug={clinicSlug}
-              vetUserId={values.vetUserId}
-              date={values.date}
-              durationMinutes={values.durationMinutes}
-              startsAt={values.startsAt || undefined}
-              timeZone={timeZone}
-              onDate={(next) => {
-                form.setValue('date', next);
-                reschedule();
-              }}
-              onDuration={(next) => {
-                form.setValue('durationMinutes', next);
-                reschedule();
-              }}
-              onSlot={(next) => form.setValue('startsAt', next)}
-            />
-          </section>
-        )}
+        <section className="part" aria-labelledby="booking-time">
+          <Typography variant="subtitle2" component="h2" id="booking-time">
+            Time
+          </Typography>
+          <AppointmentTimePicker
+            clinicSlug={clinicSlug}
+            vetUserId={anyVet ? undefined : values.vetUserId}
+            anyOf={staff.map((vet) => vet.id)}
+            hideLength
+            date={values.date}
+            durationMinutes={values.durationMinutes}
+            startsAt={values.startsAt || undefined}
+            timeZone={timeZone}
+            onDate={(next) => {
+              form.setValue('date', next);
+              reschedule();
+            }}
+            onDuration={(next) => form.setValue('durationMinutes', next)}
+            onSlot={(next, vetUserId) => {
+              form.setValue('startsAt', next);
+              form.setValue('vetUserId', vetUserId);
+            }}
+          />
+        </section>
         <Controller
           name="reason"
           control={form.control}
           render={({ field }) => (
             <TextField
               {...field}
-              label="Reason for the visit"
+              label="Reason"
               multiline
               minRows={2}
               fullWidth

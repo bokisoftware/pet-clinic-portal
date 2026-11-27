@@ -26,7 +26,11 @@ export function PetFormDialog({ open, pet, onClose }: Props) {
     const body = toPetInput(values);
     if (pet)
       update.mutate({ path: { id: pet.id }, body: { name: body.name } }, { onSuccess: onClose, onError });
-    else create.mutate({ body }, { onSuccess: onClose, onError });
+    else
+      create.mutate(
+        { body: { name: body.name, species: body.species, sex: 'unknown', breed: body.breed ?? null } },
+        { onSuccess: onClose, onError },
+      );
   }
 
   return (
@@ -42,7 +46,7 @@ export function PetFormDialog({ open, pet, onClose }: Props) {
       submitTestId="save-pet-button"
       testId="pet-form-dialog"
     >
-      <PetFields control={form.control} nameOnly={pet !== undefined} />
+      <PetFields control={form.control} nameOnly={pet !== undefined} basics />
       {rootError && (
         <Alert severity="error" data-testid="pet-form-error">
           {rootError}

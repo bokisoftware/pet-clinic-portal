@@ -7,10 +7,11 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { addDaysIso, todayIso } from '../../../lib/format';
 import { useQuery } from '@tanstack/react-query';
-import { getAvailabilityOptions, getMetaOptions } from '../../../api/generated/@tanstack/react-query.gen';
+import { getMetaOptions } from '../../../api/generated/@tanstack/react-query.gen';
 import { ErrorState } from '../../ui/ErrorState';
 
 import { SlotPicker } from './SlotPicker';
+import { useFreeTimes } from './AppointmentTimePicker.hooks';
 import type { Props } from './AppointmentTimePicker.types';
 
 export function AppointmentTimePicker({
@@ -23,14 +24,11 @@ export function AppointmentTimePicker({
   onDate,
   onDuration,
   onSlot,
+  anyOf,
+  hideLength = false,
 }: Props) {
-  const availability = useQuery({
-    ...getAvailabilityOptions({
-      path: { slug: clinicSlug },
-      query: { vetUserId: vetUserId ?? '', date, durationMinutes },
-    }),
-    enabled: Boolean(vetUserId && date) && durationMinutes > 0,
-  });
+  const times = useFreeTimes({ clinicSlug, vetUserId, anyOf, date, durationMinutes, onDate });
+  const { chooseDate } = times;
   const meta = useQuery({ ...getMetaOptions(), staleTime: Infinity });
   const today = todayIso(timeZone);
 
@@ -41,7 +39,7 @@ export function AppointmentTimePicker({
           <IconButton
             aria-label="Previous day"
             disabled={!date || date <= today}
-            onClick={() => onDate(addDaysIso(date, -1))}
+            onClick={() => chooseDate(addDaysIso(date, -1))}
             data-testid="previous-day-button"
           >
             <ChevronLeftIcon />
@@ -50,44 +48,46 @@ export function AppointmentTimePicker({
             kind="date"
             label="Date"
             value={date}
-            onChange={(next) => next && onDate(next)}
+            onChange={(next) => next && chooseDate(next)}
             min={today}
             testId="date-input"
           />
           <IconButton
             aria-label="Next day"
             disabled={!date}
-            onClick={() => onDate(addDaysIso(date, 1))}
+            onClick={() => chooseDate(addDaysIso(date, 1))}
             data-testid="next-day-button"
           >
             <ChevronRightIcon />
           </IconButton>
         </Stack>
-        <TextField
-          select
-          className="length"
-          label="Length"
-          value={durationMinutes}
-          onChange={(event) => onDuration(Number(event.target.value))}
-          slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'duration-select' } }}
-        >
-          {(meta.data?.appointmentDurations ?? []).map((minutes) => (
-            <option key={minutes} value={minutes}>
-              {minutes} min
-            </option>
-          ))}
-        </TextField>
+        {!hideLength && (
+          <TextField
+            select
+            className="length"
+            label="Length"
+            value={durationMinutes}
+            onChange={(event) => onDuration(Number(event.target.value))}
+            slotProps={{ select: { native: true }, htmlInput: { 'data-testid': 'duration-select' } }}
+          >
+            {(meta.data?.appointmentDurations ?? []).map((minutes) => (
+              <option key={minutes} value={minutes}>
+                {minutes} min
+              </option>
+            ))}
+          </TextField>
+        )}
       </Stack>
       {date &&
-        (availability.isError ? (
-          <ErrorState message="Free times could not be loaded." onRetry={() => void availability.refetch()} />
+        (times.failed ? (
+          <ErrorState message="Free times could not be loaded." onRetry={times.retry} />
         ) : (
           <SlotPicker
-            slots={availability.data?.slots}
-            isPending={availability.isPending}
+            slots={times.slots}
+            isPending={times.pending}
             value={startsAt}
             timeZone={timeZone}
-            onChange={onSlot}
+            onChange={(next) => onSlot(next, times.vetFor(next))}
           />
         ))}
     </Stack>
