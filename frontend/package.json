@@ -42,6 +42,7 @@
     "card-validator": "^10.0.4",
     "clsx": "^2.1.1",
     "dayjs": "^1.11.23",
+    "ics": "3.12.1",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-hook-form": "^7.62.0",

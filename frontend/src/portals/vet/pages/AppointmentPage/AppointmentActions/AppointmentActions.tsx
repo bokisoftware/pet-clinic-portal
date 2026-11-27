@@ -1,3 +1,4 @@
+import { AddToCalendarButton } from '../../../../../components/appointments/AddToCalendarButton';
 import SparkIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import { useAiFeature } from '../../../../../lib/useAiFeature';
 import './AppointmentActions.css';
@@ -53,6 +54,19 @@ export function AppointmentActions({ appointment, isAssigned, actions, onHomeCar
             </>
           )}
         </>
+      )}
+      {open && (
+        <AddToCalendarButton
+          visit={{
+            id: appointment.id,
+            petName: appointment.petName,
+            reason: appointment.reason,
+            vetName: appointment.vetDisplayName,
+            startsAt: appointment.startsAt,
+            endsAt: appointment.endsAt,
+            confirmed: status === 'confirmed',
+          }}
+        />
       )}
       {open && (
         <Button
