@@ -67,7 +67,7 @@ describe('ClinicsPage', () => {
   it('keeps the demo clinics out of the main list and shows them on their own tab', async () => {
     const { user } = renderPage();
     await screen.findAllByTestId('clinic-item');
-    expect(screen.queryByText('Willow Lane Vets')).not.toBeInTheDocument();
+    expect(screen.queryByText('Station Road Vets')).not.toBeInTheDocument();
     expect(screen.getByTestId('clinics-tab')).toHaveTextContent('Clinics (2)');
     expect(screen.getByTestId('demo-clinics-tab')).toHaveTextContent('Demo clinics (1)');
     expect(screen.queryByTestId('demo-clinics-note')).not.toBeInTheDocument();
@@ -75,7 +75,7 @@ describe('ClinicsPage', () => {
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/admin/clinics?view=demo'));
     const rows = screen.getAllByTestId('clinic-item');
     expect(rows.map((row) => within(row).getByTestId('clinic-link').textContent)).toEqual([
-      'Willow Lane Vets',
+      'Station Road Vets',
     ]);
     expect(screen.getByTestId('demo-clinics-note')).toHaveTextContent('Open the demo');
     await user.click(screen.getByTestId('clinics-tab'));

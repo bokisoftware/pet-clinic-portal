@@ -40,7 +40,8 @@ describe('seed runner', () => {
     const result = await runSeed(app.deps.db, new RecordingProvider());
     expect(result.appointments).toBeGreaterThan(800);
     expect(result.appointments).toBeLessThan(3200);
-    expect(result.pet_photos).toBe(result.pets);
+    expect(result.pet_photos).toBe(98);
+    expect(result.pets).toBe(186);
     expect(result.records).toBeGreaterThan(1500);
     expect(result.clinics).toBe(14);
     expect(result.conversations).toBeGreaterThan(55);

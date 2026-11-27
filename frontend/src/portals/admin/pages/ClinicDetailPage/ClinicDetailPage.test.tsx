@@ -143,7 +143,7 @@ describe('ClinicDetailPage', () => {
   it('leads a demo clinic back to the demo clinics tab', async () => {
     server.use(handleListAllClinics(() => HttpResponse.json([...adminClinics, demoClinic])));
     renderPage('', toShortId(demoClinic.id));
-    expect(await screen.findByTestId('clinic-name')).toHaveTextContent('Willow Lane Vets');
+    expect(await screen.findByTestId('clinic-name')).toHaveTextContent('Station Road Vets');
     expect(screen.getByTestId('back-to-clinics-link')).toHaveAttribute('href', '/admin/clinics?view=demo');
     expect(screen.getByTestId('back-to-clinics-link')).toHaveTextContent('Demo clinics');
   });

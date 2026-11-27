@@ -214,8 +214,8 @@ sandbox is reached only through Open the demo. A password someone sets (sign-up,
 invite, a password change, a new staff member) must be at least 10 characters and score 3 of 4 on
 zxcvbn, checked with the person's name and email as known words; the api refuses anything weaker
 and the form shows the strength and the reason while typing.
-Every pet has a photo (`services/portal/src/db/seed/assets/pets`, by breed, sources in its
-`CREDITS.md`), bookings run three months ahead, and every pet with a lab, imaging or vaccination
+About half of the pets have a photo (`services/portal/src/db/seed/assets/pets`, by breed, sources in
+its `CREDITS.md`; the rest show the species icon), bookings run three months ahead, and every pet with a lab, imaging or vaccination
 record has documents, with an X-ray picture next to each imaging report.
 
 | Role | Log in at | Email |
@@ -320,8 +320,8 @@ documents all send telemetry.
 
 ### Sandbox pool
 
-- `tools/seedgen` writes 10 identical sandboxes into `generated.json` under `sandboxes`: Riverside
-  Vets, Willow Lane Vets and 8 more (slugs `demo-01` to `demo-10`), each with two vets (Dr. Mary
+- `tools/seedgen` writes 10 identical sandboxes into `generated.json` under `sandboxes`: Bridge Street
+  Vets, Station Road Vets and 8 more (slugs `demo-01` to `demo-10`), each with two vets (Dr. Mary
   Johnson manages, Dr. Thomas Brown), seven owners, 13 pets and a year of history, a visit
   for each vet today and one or two a day for the rest of the week. Susan Davis owns Biscuit (four
   visits; his weight jumped about 10% three days ago, and a saved assistant chat asks about it) and

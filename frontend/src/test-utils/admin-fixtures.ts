@@ -43,8 +43,8 @@ export const demoClinic: AdminClinic = {
   ...northPaws,
   id: 'dddddddd-dddd-4ddd-8ddd-dddddddd0002',
   slug: 'demo-02',
-  name: 'Willow Lane Vets',
-  address: '12 River Lane',
+  name: 'Station Road Vets',
+  address: '12 Bridge Street',
   demoSandbox: true,
 };
 

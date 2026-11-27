@@ -49,26 +49,28 @@ class SandboxPlans:
     files: list[dict[str, str]] = field(default_factory=list)
 
 
-SANDBOX_NAMES = (
-    "Riverside Vets",
-    "Willow Lane Vets",
-    "Harbour Animal Clinic",
-    "Maple Grove Vets",
-    "Oakfield Pet Clinic",
-    "Brookside Vets",
-    "Hillcrest Animal Hospital",
-    "Meadowview Vets",
-    "Cedar Park Vets",
-    "Lakeside Pet Care",
+SANDBOX_CLINICS = (
+    ("Bridge Street Vets", "12 Bridge Street"),
+    ("Station Road Vets", "48 Station Road"),
+    ("Harrison Animal Hospital", "7 Market Street"),
+    ("Park Road Veterinary Clinic", "31 Park Road"),
+    ("Pearson Veterinary Clinic", "5 Victoria Road"),
+    ("Mill Road Vets", "64 Mill Road"),
+    ("Northgate Animal Hospital", "2 Northgate"),
+    ("Albert Road Vets", "19 Albert Road"),
+    ("Fletcher Veterinary Clinic", "110 High Street"),
+    ("Queens Road Animal Hospital", "23 Queens Road"),
 )
+SANDBOX_NAMES = tuple(name for name, _ in SANDBOX_CLINICS)
 
 
 def sandbox_plan(number: int) -> ClinicPlan:
+    name, address = SANDBOX_CLINICS[number - 1]
     return ClinicPlan(
         f"sandbox{number:02d}",
         f"demo-{number:02d}",
-        SANDBOX_NAMES[number - 1],
-        "12 River Lane",
+        name,
+        address,
         SANDBOX_TIMEZONE,
         DAILY_HOURS,
         0,

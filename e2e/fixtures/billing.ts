@@ -7,7 +7,7 @@ const summary = {
   number: 'RS1-2026-000015',
   status: 'issued',
   clinicId: UUID,
-  clinicName: 'Riverside Vets',
+  clinicName: 'Bridge Street Vets',
   petId: UUID,
   petName: 'Biscuit',
   appointmentId: UUID,

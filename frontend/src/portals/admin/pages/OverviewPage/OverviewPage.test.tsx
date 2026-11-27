@@ -60,7 +60,7 @@ describe('admin OverviewPage', () => {
       http.get('/api/v1/admin/clinics/:id/briefing', ({ params }) =>
         HttpResponse.json({
           clinicId: params['id'],
-          clinicName: 'Riverside Vets',
+          clinicName: 'Bridge Street Vets',
           generatedAt: '2026-10-28T09:00:00.000Z',
           headline: 'A busy week.',
           writtenBy: 'rules',

@@ -409,7 +409,7 @@ describe('CampaignEditorPage', () => {
     expect(screen.getByTestId('recipients-hint')).toHaveTextContent(
       'Choose a clinic to count the recipients.',
     );
-    expect(within(select).queryByText('Riverside Vets')).not.toBeInTheDocument();
+    expect(within(select).queryByText('Bridge Street Vets')).not.toBeInTheDocument();
     await user.type(screen.getByTestId('campaign-goal-input'), 'news');
     await user.click(screen.getByTestId('campaign-draft-button'));
     expect(await screen.findByText('Choose a clinic.')).toBeInTheDocument();

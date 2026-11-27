@@ -48858,9 +48858,9 @@
     ],
     "clinics": [
       {
-        "address": "12 River Lane",
+        "address": "12 Bridge Street",
         "id": "00000000-0000-4000-8000-000110000003",
-        "name": "Riverside Vets",
+        "name": "Bridge Street Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -48874,9 +48874,9 @@
         "timezone": "Europe/London"
       },
       {
-        "address": "12 River Lane",
+        "address": "48 Station Road",
         "id": "00000000-0000-4000-8000-000110000004",
-        "name": "Willow Lane Vets",
+        "name": "Station Road Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -48890,9 +48890,9 @@
         "timezone": "Europe/London"
       },
       {
-        "address": "12 River Lane",
+        "address": "7 Market Street",
         "id": "00000000-0000-4000-8000-000110000005",
-        "name": "Harbour Animal Clinic",
+        "name": "Harrison Animal Hospital",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -48906,9 +48906,9 @@
         "timezone": "Europe/London"
       },
       {
-        "address": "12 River Lane",
+        "address": "31 Park Road",
         "id": "00000000-0000-4000-8000-000110000006",
-        "name": "Maple Grove Vets",
+        "name": "Park Road Veterinary Clinic",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -48922,9 +48922,9 @@
         "timezone": "Europe/London"
       },
       {
-        "address": "12 River Lane",
+        "address": "5 Victoria Road",
         "id": "00000000-0000-4000-8000-000110000007",
-        "name": "Oakfield Pet Clinic",
+        "name": "Pearson Veterinary Clinic",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -48938,9 +48938,9 @@
         "timezone": "Europe/London"
       },
       {
-        "address": "12 River Lane",
+        "address": "64 Mill Road",
         "id": "00000000-0000-4000-8000-000110000008",
-        "name": "Brookside Vets",
+        "name": "Mill Road Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -48954,9 +48954,9 @@
         "timezone": "Europe/London"
       },
       {
-        "address": "12 River Lane",
+        "address": "2 Northgate",
         "id": "00000000-0000-4000-8000-000110000009",
-        "name": "Hillcrest Animal Hospital",
+        "name": "Northgate Animal Hospital",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -48970,9 +48970,9 @@
         "timezone": "Europe/London"
       },
       {
-        "address": "12 River Lane",
+        "address": "19 Albert Road",
         "id": "00000000-0000-4000-8000-000110000010",
-        "name": "Meadowview Vets",
+        "name": "Albert Road Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -48986,9 +48986,9 @@
         "timezone": "Europe/London"
       },
       {
-        "address": "12 River Lane",
+        "address": "110 High Street",
         "id": "00000000-0000-4000-8000-000110000011",
-        "name": "Cedar Park Vets",
+        "name": "Fletcher Veterinary Clinic",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -49002,9 +49002,9 @@
         "timezone": "Europe/London"
       },
       {
-        "address": "12 River Lane",
+        "address": "23 Queens Road",
         "id": "00000000-0000-4000-8000-000110000012",
-        "name": "Lakeside Pet Care",
+        "name": "Queens Road Animal Hospital",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },

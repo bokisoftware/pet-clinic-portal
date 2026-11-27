@@ -175,7 +175,7 @@ describe('AppShell', () => {
     server.use(
       handleGetDemoSession(() =>
         HttpResponse.json({
-          clinicName: 'Riverside Vets',
+          clinicName: 'Bridge Street Vets',
           clinicSlug: 'demo-01',
           expiresAt: '2026-06-15T12:00:00.000Z',
           resetsAt: '2026-06-16T03:00:00.000Z',
@@ -216,7 +216,7 @@ describe('AppShell', () => {
     server.use(
       handleGetDemoSession({
         body: {
-          clinicName: 'Riverside Vets',
+          clinicName: 'Bridge Street Vets',
           clinicSlug: 'demo-01',
           expiresAt: '2026-06-15T12:00:00.000Z',
           resetsAt: '2026-06-16T03:00:00.000Z',
@@ -240,7 +240,7 @@ describe('AppShell', () => {
     server.use(
       handleGetDemoSession(() =>
         HttpResponse.json({
-          clinicName: 'Riverside Vets',
+          clinicName: 'Bridge Street Vets',
           clinicSlug: 'demo-01',
           expiresAt: '2026-06-15T12:00:00.000Z',
           resetsAt: '2026-06-16T03:00:00.000Z',
@@ -272,7 +272,7 @@ describe('AppShell', () => {
     server.use(
       handleGetDemoSession(() =>
         HttpResponse.json({
-          clinicName: 'Riverside Vets',
+          clinicName: 'Bridge Street Vets',
           clinicSlug: 'demo-01',
           expiresAt: '2026-06-15T12:00:00.000Z',
           resetsAt: '2026-06-16T03:00:00.000Z',

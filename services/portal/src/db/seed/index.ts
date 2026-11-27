@@ -123,7 +123,13 @@ function baseRows(manifest: Manifest, generated: GeneratedData, { now, bulk, has
     : NO_ROWS;
   const owners = [...ownerRows(manifest), ...showcase.owners, ...sandbox.owners];
   const allPets = [...petRows(manifest), ...showcase.pets, ...sandbox.pets];
-  const photos = photoRows(allPets, owners, now);
+  const photos = photoRows(allPets, owners, now, {
+    keep: new Set([
+      ...petRows(manifest).map((pet) => pet.id ?? ''),
+      ...(bulk ? generated.sandboxes.pool.map((entry) => entry.anomalyPetId) : []),
+    ]),
+    skip: new Set(bulk ? generated.sandboxes.pool.map((entry) => entry.threadPetId) : []),
+  });
   const withPhoto = new Set(photos.map((photo) => photo.petId));
   return {
     timezoneOf,

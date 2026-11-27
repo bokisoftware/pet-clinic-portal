@@ -119,7 +119,7 @@ describe('AnalyticsPage', () => {
     await user.click(screen.getByTestId('analytics-ask-button'));
     const entry = await screen.findByTestId('analytics-entry');
     await within(entry).findByTestId('analytics-answer');
-    expect(entry).toHaveTextContent('Riverside Vets');
+    expect(entry).toHaveTextContent('Bridge Street Vets');
     expect(entry).not.toHaveTextContent('All clinics');
     expect(asked).toEqual([{ question: 'How many completed?', clinicId: demoAdminUser.clinicId }]);
     expect(clientTicks()['admin.asked']).toBe(true);

@@ -112,7 +112,7 @@ describe('CampaignsPage', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]).toHaveTextContent('Sandbox campaign');
     const filter = screen.getByTestId('campaigns-clinic-filter');
-    expect(filter).toHaveTextContent('Clinic: Riverside Vets');
+    expect(filter).toHaveTextContent('Clinic: Bridge Street Vets');
     await user.click(filter);
     expect(screen.queryByTestId('campaigns-clinic-filter-all')).not.toBeInTheDocument();
     expect(screen.getAllByTestId('campaigns-clinic-filter-option')).toHaveLength(1);

@@ -48,7 +48,7 @@ export const sandboxCampaign: CampaignResponse = {
   ...sentCampaign,
   id: 'cccccccc-cccc-4ccc-8ccc-cccccccc0003',
   clinicId: 'dddddddd-dddd-4ddd-8ddd-dddddddd0001',
-  clinicName: 'Riverside Vets',
+  clinicName: 'Bridge Street Vets',
   name: 'Sandbox campaign',
 };
 
@@ -94,7 +94,7 @@ export const adminClinicList: AdminClinic[] = [
     ...northPaws,
     id: 'dddddddd-dddd-4ddd-8ddd-dddddddd0001',
     slug: 'demo-01',
-    name: 'Riverside Vets',
+    name: 'Bridge Street Vets',
     demoSandbox: true,
   },
 ];

@@ -38,7 +38,7 @@ describe('pet photos', () => {
     await seedAll(app.deps.db);
   });
 
-  it('seeds every pet with a photo of its breed and marks it on the pet; a removed photo is a 404', async () => {
+  it('seeds about half of the pets with a photo of their breed and marks it on the pet; a removed photo is a 404', async () => {
     const list = await app.inject({
       method: 'GET',
       url: '/api/v1/pets',
