@@ -7,7 +7,6 @@ import { useAuth } from '../../../../../auth/useAuth';
 import { stepHref, stepTick } from '../../../../../lib/guide';
 import { moveTutorial } from '../../../../../lib/guide.store';
 import { markScenarioStep } from '../../../../../lib/scenarios';
-import { usePhone } from '../../../../../lib/usePhone';
 import { AUTO_NEXT_MS, NEVER, TARGET_WAIT_MS, TOUR_OPTIONS, TOUR_STYLES } from '../GuideRunner.constants';
 import { TourCard } from '../TourCard';
 import { joyrideSteps, nextFrame, onPage, settleOn } from './RunningGuide.helpers';
@@ -17,7 +16,6 @@ import type { Props } from './RunningGuide.types';
 export function RunningGuide({ tutorial, steps, start, portal, place, onMenu, onEnd }: Props) {
   const navigate = useNavigate();
   const { switchDemo } = useAuth();
-  const phone = usePhone();
   const done = useGuideProgress(steps.some((step) => step.kind === 'do'));
   const [waiting, setWaiting] = useState<number | null>(null);
   const [missing, setMissing] = useState<ReadonlySet<number>>(() => new Set());
@@ -48,8 +46,8 @@ export function RunningGuide({ tutorial, steps, start, portal, place, onMenu, on
   );
 
   const joySteps = useMemo(
-    () => joyrideSteps({ tutorial, steps, done, arrive, phone, missing }),
-    [tutorial, steps, done, arrive, phone, missing],
+    () => joyrideSteps({ tutorial, steps, done, arrive, missing }),
+    [tutorial, steps, done, arrive, missing],
   );
 
   function onEvent(event: EventData) {

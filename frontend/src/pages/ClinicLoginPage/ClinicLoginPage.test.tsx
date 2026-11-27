@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { cleanup, screen, waitFor } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, setSession } from '../../auth/store';
@@ -45,16 +45,18 @@ describe('staff and admin login pages', () => {
     expect(body).toEqual({ email: vetUser.email, password: 'Passw0rd!' });
   });
 
-  it('sends an already signed-in vet straight home but lets an owner see the staff login', () => {
+  it('sends anyone already signed in straight to their own portal', () => {
     setSession('tok', vetUser);
     renderAt('/');
     expect(screen.getByTestId('location')).toHaveTextContent('/clinic/today');
-  });
-
-  it('keeps an owner on the staff login and links to clinic signup', () => {
+    cleanup();
     setSession('tok', ownerUser);
     renderAt('/');
-    expect(screen.getByTestId('clinic-login-page')).toBeInTheDocument();
+    expect(screen.getByTestId('location')).toHaveTextContent('/portal/north-paws/home');
+  });
+
+  it('links to clinic signup', () => {
+    renderAt('/');
     expect(screen.getByTestId('signup-link')).toHaveAttribute('href', '/signup');
   });
 

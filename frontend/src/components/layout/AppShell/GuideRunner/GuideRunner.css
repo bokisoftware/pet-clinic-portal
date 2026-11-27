@@ -17,9 +17,13 @@
   width: 1px;
   height: 1px;
   pointer-events: none;
+}
 
-  @media (width <= 719px) {
-    top: calc(var(--topbar-height) + var(--demo-banner-height, 0px) + 8px);
-    bottom: auto;
+@media (width <= 719px) {
+  body:has(.tour-card.docked) {
+    .app-shell .shell-main,
+    .form-sheet.phone .content {
+      padding-bottom: 260px;
+    }
   }
 }

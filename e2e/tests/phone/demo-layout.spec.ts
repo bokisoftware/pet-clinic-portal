@@ -184,9 +184,7 @@ test.describe('phone: the demo sandbox fits the screen', () => {
     const card = page.getByTestId('tour-card');
     await expect(card).toHaveAttribute('data-kind', 'do');
     await expectInViewport(page, 'tour-card');
-    expect((await card.boundingBox())?.height).toBeLessThanOrEqual(60);
     await expectInViewport(page, 'new-message-button');
-    await page.getByTestId('tour-fold').click();
     await expect(page.getByTestId('tour-next')).toBeVisible();
     await page.getByTestId('tour-skip').click();
     await expect(card).toHaveCount(0);

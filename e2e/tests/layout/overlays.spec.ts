@@ -86,7 +86,7 @@ test.describe('layout: overlays', () => {
       await everyTourStep(page, `guide-${tutorial}`);
     });
 
-  test('a walkthrough that crosses roles: the task card, folded and open', async ({ page }) => {
+  test('a walkthrough that crosses roles: the task card', async ({ page }) => {
     await startDemo(page);
     await page.getByTestId('demo-guide-button').click();
     await page.getByTestId('tutorial-start-messages').click();
@@ -94,9 +94,7 @@ test.describe('layout: overlays', () => {
     await expect(page.getByTestId('tour-card')).toHaveAttribute('data-kind', 'do');
     await settle(page);
     await expectLayoutSound(page, 'guide-task-card', KNOWN, test.info());
-    if (!(await page.getByTestId('tour-next').isVisible())) await page.getByTestId('tour-fold').click();
     await expect(page.getByTestId('tour-next')).toBeVisible();
-    await expectLayoutSound(page, 'guide-task-card-open', KNOWN, test.info());
     await page.getByTestId('tour-skip').click();
   });
 

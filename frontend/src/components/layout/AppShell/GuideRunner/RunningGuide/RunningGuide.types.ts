@@ -12,7 +12,7 @@ export type Props = {
   onEnd: (state: TutorialState) => void;
 };
 
-export type StepData = { kind: 'show' | 'do'; tick: string; done: boolean; phone: boolean };
+export type StepData = { kind: 'show' | 'do'; tick: string; done: boolean };
 
 export type Arrive = (index: number) => Promise<void>;
 
@@ -21,6 +21,5 @@ export type StepSource = {
   steps: GuideStep[];
   done: (tick: string) => boolean;
   arrive: Arrive;
-  phone: boolean;
   missing: ReadonlySet<number>;
 };

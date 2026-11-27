@@ -33,7 +33,7 @@ export function DemoBanner() {
   usePublishedHeight(root, demo);
 
   useEffect(() => {
-    if (user?.demo) markRoute(pathname, user.role);
+    if (user?.demo) markRoute(pathname);
   }, [pathname, user?.demo, user?.role]);
 
   if (!user?.demo) return null;

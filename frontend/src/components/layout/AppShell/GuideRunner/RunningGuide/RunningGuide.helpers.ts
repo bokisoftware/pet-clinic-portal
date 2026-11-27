@@ -4,8 +4,8 @@ import type { GuideStep } from '../../../../../lib/guide.types';
 import { DOCK_ID, STILL_CHECKS, TARGET_POLL_MS } from '../GuideRunner.constants';
 import type { StepData, StepSource } from './RunningGuide.types';
 
-function placementOf(step: GuideStep, phone: boolean): NonNullable<Step['placement']> {
-  if (step.kind === 'do') return phone ? 'bottom-start' : 'top-start';
+function placementOf(step: GuideStep): NonNullable<Step['placement']> {
+  if (step.kind === 'do') return 'top-start';
   if (step.target === undefined) return 'center';
   return step.inMenu ? 'right-start' : 'bottom';
 }
@@ -15,15 +15,15 @@ function withoutTarget(step: GuideStep): GuideStep {
   return rest;
 }
 
-export function joyrideSteps({ tutorial, steps, done, arrive, phone, missing }: StepSource): Step[] {
+export function joyrideSteps({ tutorial, steps, done, arrive, missing }: StepSource): Step[] {
   return steps.map((given, index) => {
     const step = missing.has(index) ? withoutTarget(given) : given;
     const tick = stepTick(tutorial, index, step);
-    const data: StepData = { kind: step.kind ?? 'show', tick, done: done(tick), phone };
+    const data: StepData = { kind: step.kind ?? 'show', tick, done: done(tick) };
     const docked = step.kind === 'do';
     return {
       target: docked ? `#${DOCK_ID}` : (step.target ?? 'body'),
-      placement: placementOf(step, phone),
+      placement: placementOf(step),
       title: step.title,
       content: step.body,
       data,
@@ -55,7 +55,7 @@ export function stepData(value: unknown): StepData | null {
   const { kind, tick, done } = value;
   if ((kind !== 'show' && kind !== 'do') || typeof tick !== 'string' || typeof done !== 'boolean')
     return null;
-  return { kind, tick, done, phone: 'phone' in value && value.phone === true };
+  return { kind, tick, done };
 }
 
 function shownElement(selector: string): Element | undefined {

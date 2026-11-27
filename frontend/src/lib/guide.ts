@@ -531,10 +531,10 @@ export const TUTORIALS: Tutorial[] = [
       {
         role: 'owner',
         kind: 'do',
-        path: '/mail',
+        path: 'home',
         tick: 'admin.campaign.read',
         title: 'Read it as the pet owner',
-        body: 'Open the message in Mail.',
+        body: 'Open the bell at the top and select the message.',
       },
     ],
   },

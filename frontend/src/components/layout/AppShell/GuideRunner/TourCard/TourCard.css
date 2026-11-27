@@ -21,21 +21,4 @@
     width: min(300px, calc(100vw - 32px));
     border: 1px solid var(--mui-palette-divider);
   }
-
-  &.small {
-    width: fit-content;
-    max-width: min(260px, 58vw);
-    padding: 6px 6px 6px 14px;
-
-    .tour-head {
-      align-items: center;
-    }
-
-    .tour-title {
-      overflow: hidden;
-      font-size: 14px;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-  }
 }

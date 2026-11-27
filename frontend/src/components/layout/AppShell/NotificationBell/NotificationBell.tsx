@@ -13,6 +13,7 @@ import {
 } from '../../../../api/generated';
 import { useAuth } from '../../../../auth/useAuth';
 import { linkTarget } from '../../../../lib/campaigns';
+import { markScenarioStep } from '../../../../lib/scenarios';
 import { notificationLink } from '../../../../realtime/notificationLink';
 import { useNotifications } from '../../../../realtime/useNotifications';
 import { NotificationList } from './NotificationList';
@@ -46,8 +47,10 @@ export function NotificationBell() {
   function onSelect(notification: Notification) {
     if (!notification.readAt) markRead.mutate({ path: { id: notification.id } });
     close();
-    if (notification.kind === 'campaign.message') void openCampaignLink(notification.data);
-    else if (user) void navigate(notificationLink(notification, user));
+    if (notification.kind === 'campaign.message') {
+      if (user?.role === 'owner') markScenarioStep('admin.campaign.read');
+      void openCampaignLink(notification.data);
+    } else if (user) void navigate(notificationLink(notification, user));
   }
 
   return (

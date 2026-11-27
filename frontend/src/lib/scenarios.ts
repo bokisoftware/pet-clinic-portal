@@ -1,4 +1,3 @@
-import type { DemoRole } from '../api/generated';
 import type { RouteTick } from './scenarios.types';
 
 const ROUTE_TICKS: RouteTick[] = [
@@ -48,9 +47,6 @@ export function markScenarioStep(...keys: string[]): void {
   }
 }
 
-export function markRoute(pathname: string, role?: DemoRole): void {
+export function markRoute(pathname: string): void {
   for (const tick of ROUTE_TICKS) if (tick.pattern.test(pathname)) markScenarioStep(...tick.keys);
-  if (role === 'owner' && ticks['admin.campaign.sent'] && /^\/mail\/[^/]+/.test(pathname)) {
-    markScenarioStep('admin.campaign.read');
-  }
 }

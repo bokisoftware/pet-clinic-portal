@@ -14,8 +14,7 @@ export function ClinicLoginPage() {
   const { status, user, login } = useAuth();
   const navigate = useNavigate();
 
-  if (status === 'authenticated' && user && user.role !== 'owner')
-    return <Navigate to={homeFor(user)} replace />;
+  if (status === 'authenticated' && user) return <Navigate to={homeFor(user)} replace />;
 
   async function onSubmit(values: LoginCredentials) {
     const me = await login(values);
