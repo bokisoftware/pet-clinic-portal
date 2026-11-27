@@ -44,6 +44,7 @@ export function AiSettingsSection() {
   return (
     <SettingsSection
       id="ai"
+      hideTitle
       title="AI features"
       actions={
         settings.data?.canChange ? (

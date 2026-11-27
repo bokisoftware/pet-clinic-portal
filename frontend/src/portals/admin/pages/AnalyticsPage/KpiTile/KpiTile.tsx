@@ -31,17 +31,21 @@ export function KpiTile({ kpi, highlighted }: Props) {
       <Typography className="value" data-testid={`kpi-${kpi.id}-value`}>
         {formatKpiValue(kpi)}
       </Typography>
-      <Stack direction="row" className="change" data-testid={`kpi-${kpi.id}-change`}>
+      <Stack
+        direction="row"
+        className="change"
+        title={
+          kpi.previous !== null && kpi.change !== null
+            ? `Before: ${formatKpiValue(kpi, kpi.previous)}`
+            : undefined
+        }
+        data-testid={`kpi-${kpi.id}-change`}
+      >
         {change && (
           <Typography variant="body2" component="span" className={clsx('delta', tone)}>
             {kpi.change !== null && kpi.change > 0 && <ArrowUpwardIcon fontSize="inherit" />}
             {kpi.change !== null && kpi.change < 0 && <ArrowDownwardIcon fontSize="inherit" />}
             {change}
-          </Typography>
-        )}
-        {kpi.previous !== null && kpi.change !== null && (
-          <Typography variant="body2" component="span" className="previous">
-            vs {formatKpiValue(kpi, kpi.previous)}
           </Typography>
         )}
       </Stack>

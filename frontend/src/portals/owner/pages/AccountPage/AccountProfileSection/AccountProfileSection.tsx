@@ -26,7 +26,7 @@ export function AccountProfileSection({ profile }: Props) {
   });
 
   return (
-    <SettingsSection id="profile" title="Profile">
+    <SettingsSection id="profile" hideTitle title="Profile">
       <Stack className="account-profile-section">
         <Controller
           name="displayName"

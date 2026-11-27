@@ -2,6 +2,7 @@ import './RequestsSection.css';
 import Button from '@mui/material/Button';
 import List from '@mui/material/List';
 import Typography from '@mui/material/Typography';
+import { useAuth } from '../../../../../auth/useAuth';
 import { EmptyState } from '../../../../../components/ui/EmptyState';
 import { SettingsSection } from '../../../../../components/ui/SettingsSection';
 import { TodayAppointmentRow } from '../TodayAppointmentRow';
@@ -9,6 +10,7 @@ import { REQUESTS_SHOWN } from '../TodayPage.helpers';
 import type { Props } from './RequestsSection.types';
 
 export function RequestsSection({ pending, timeZone, confirming, onConfirm }: Props) {
+  const { user } = useAuth();
   return (
     <SettingsSection id="to-confirm" title="Requests" className="requests-section">
       {pending?.length === 0 && <EmptyState message="No requests" />}
@@ -21,9 +23,11 @@ export function RequestsSection({ pending, timeZone, confirming, onConfirm }: Pr
               timeZone={timeZone}
               withDate
               aside={
-                <Typography variant="caption" className="vet">
-                  {appointment.vetDisplayName}
-                </Typography>
+                appointment.vetUserId === user?.id ? null : (
+                  <Typography variant="caption" className="vet">
+                    {appointment.vetDisplayName}
+                  </Typography>
+                )
               }
               action={
                 <Button

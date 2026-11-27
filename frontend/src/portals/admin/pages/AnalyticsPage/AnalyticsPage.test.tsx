@@ -177,7 +177,7 @@ describe('AnalyticsPage', () => {
     const tiles = await screen.findByTestId('analytics-kpis');
     expect(within(tiles).getByTestId('kpi-appointments-value')).toHaveTextContent('412');
     expect(within(tiles).getByTestId('kpi-appointments-change')).toHaveTextContent('+8%');
-    expect(within(tiles).getByTestId('kpi-appointments-change')).toHaveTextContent('vs 380');
+    expect(within(tiles).getByTestId('kpi-appointments-change')).toHaveAttribute('title', 'Before: 380');
     expect(within(tiles).getByTestId('kpi-completion_rate-value')).toHaveTextContent('81.2%');
     expect(within(tiles).getByTestId('kpi-no_show_rate-change')).toHaveTextContent('+1.6 pts');
     expect(within(tiles).getByTestId('kpi-no_show_rate-change').querySelector('.delta')).toHaveClass('bad');

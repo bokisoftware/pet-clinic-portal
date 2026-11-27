@@ -56,7 +56,6 @@ export function PatientAppointments({ appointments, timeZone }: Props) {
         searchText={(appointment) =>
           `${appointment.reason} ${appointment.vetDisplayName} ${appointment.status}`
         }
-        searchPlaceholder="Search appointments"
         defaultSort={{ key: 'date', direction: 'desc' }}
         emptyMessage="No appointments"
         testId="patient-appointments"

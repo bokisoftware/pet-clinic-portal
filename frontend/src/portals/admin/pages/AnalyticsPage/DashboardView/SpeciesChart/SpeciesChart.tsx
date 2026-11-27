@@ -18,7 +18,6 @@ export function SpeciesChart({ dashboard, highlighted }: ChartProps) {
       <ChartCard
         figure="species_mix"
         title="Species"
-        aside="Visits by species"
         highlighted={highlighted}
         empty={species.length === 0 ? 'No visits in this period.' : null}
         table={{

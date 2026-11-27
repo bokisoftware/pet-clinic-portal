@@ -19,7 +19,6 @@ export function NewPatientsChart({ dashboard, highlighted }: ChartProps) {
       <ChartCard
         figure="new_patients_trend"
         title={title}
-        aside="Pets seen for the first time"
         highlighted={highlighted}
         empty={newPatientsEmpty(buckets.length, total)}
         table={{

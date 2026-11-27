@@ -140,7 +140,6 @@ export function ClinicsPage() {
             getRowId={(clinic) => clinic.id}
             rowHref={clinicHref}
             searchText={(clinic) => `${clinic.name} ${clinic.slug} ${clinic.address}`}
-            searchPlaceholder="Search clinics"
             toolbar={
               <FilterMenu param="status" label="Status" options={STATUS_OPTIONS} testId="status-filter" />
             }

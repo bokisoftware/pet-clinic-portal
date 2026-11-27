@@ -104,7 +104,6 @@ export function AppointmentTable({
             ? (appointment) => `${appointment.reason} ${appointment.petName} ${appointment.vetDisplayName}`
             : undefined
         }
-        searchPlaceholder="Search appointments"
         toolbar={toolbar}
         defaultSort={{ key: 'when', direction: order }}
         emptyMessage={emptyMessage}

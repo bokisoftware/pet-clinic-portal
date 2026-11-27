@@ -1,10 +1,10 @@
 import { useCallback, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { errorMessage } from '../../../api/problems';
-import { type StaffRole } from '../../../api/generated';
+import { type Clinic, type Portal, type StaffRole } from '../../../api/generated';
 import { useAuth } from '../../../auth/useAuth';
 import { homeFor, loginFor } from '../../../auth/store';
-import { NAV_COLLAPSED_KEY } from './AppShell.constants';
+import { FOOTER_PAGES, NAV_COLLAPSED_KEY } from './AppShell.constants';
 import type { ShowMenu } from './GuideRunner/GuideRunner.types';
 
 export function useAccountActions(beforeLeaving: () => void) {
@@ -107,4 +107,9 @@ export function useNavCollapsed() {
   }
 
   return { collapsed, toggle };
+}
+
+export function useFooterClinic(portal: Portal, clinic: Clinic | undefined): Clinic | null {
+  const { pathname } = useLocation();
+  return clinic && portal === 'owner' && FOOTER_PAGES.test(pathname) ? clinic : null;
 }

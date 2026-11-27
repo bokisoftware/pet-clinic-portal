@@ -109,7 +109,6 @@ export function TeamTab({ clinic }: Props) {
             columns={columns}
             getRowId={(member) => member.id}
             searchText={(member) => `${member.displayName} ${member.email} ${member.specialties.join(' ')}`}
-            searchPlaceholder="Search team"
             toolbar={
               <>
                 <FilterMenu param="role" label="Role" options={ROLE_OPTIONS} testId="role-filter" />

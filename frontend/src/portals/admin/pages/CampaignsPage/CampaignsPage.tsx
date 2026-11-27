@@ -120,7 +120,6 @@ export function CampaignsPage() {
           getRowId={(campaign) => campaign.id}
           rowHref={href}
           searchText={(campaign) => `${campaign.name} ${campaign.subject} ${campaign.clinicName ?? ''}`}
-          searchPlaceholder="Search campaigns"
           defaultSort={{ key: 'date', direction: 'desc' }}
           emptyMessage={filtered ? 'No campaigns match' : 'No campaigns yet'}
           testId="campaigns-table"

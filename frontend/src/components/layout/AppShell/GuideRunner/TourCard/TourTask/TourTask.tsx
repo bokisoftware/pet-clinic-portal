@@ -12,7 +12,7 @@ export function TourTask({ done }: Props) {
           <DoneIcon fontSize="inherit" /> Done
         </>
       ) : (
-        'Do it on the page. This step ticks itself off.'
+        'Do it on the page.'
       )}
     </Typography>
   );

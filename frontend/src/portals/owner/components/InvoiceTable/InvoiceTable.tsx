@@ -71,7 +71,6 @@ export function InvoiceTable({ invoices, showPet, searchable, emptyMessage, test
         getRowId={(invoice) => invoice.id}
         rowHref={(invoice) => ownerPath.invoice(clinicSlug, invoice.id)}
         searchText={searchable ? (invoice) => `${invoice.number} ${invoice.petName}` : undefined}
-        searchPlaceholder="Search invoices"
         toolbar={toolbar}
         defaultSort={{ key: 'date', direction: 'desc' }}
         emptyMessage={emptyMessage}

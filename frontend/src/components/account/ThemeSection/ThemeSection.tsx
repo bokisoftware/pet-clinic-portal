@@ -21,7 +21,7 @@ export function ThemeSection() {
   const accentId = useId();
   const accent = useSyncExternalStore(subscribeAccent, currentAccent, currentAccent);
   return (
-    <SettingsSection id="appearance" title="Appearance">
+    <SettingsSection id="appearance" hideTitle title="Appearance">
       <div className="theme-section" data-testid="theme-section">
         <Typography variant="subtitle2" component="h3" id={modeId}>
           Theme

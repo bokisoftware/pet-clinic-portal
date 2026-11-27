@@ -5,7 +5,7 @@ import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import type { Props } from './SettingsSection.types';
 
-export function SettingsSection({ id, title, actions, className, children }: Props) {
+export function SettingsSection({ id, title, hideTitle = false, actions, className, children }: Props) {
   return (
     <Paper
       variant="outlined"
@@ -14,8 +14,11 @@ export function SettingsSection({ id, title, actions, className, children }: Pro
       id={id}
       data-testid={`section-${id}`}
     >
-      <Stack direction="row" className="head">
-        <Typography variant="h6" component="h2">
+      <Stack
+        direction="row"
+        className={clsx('head', hideTitle && 'untitled', hideTitle && !actions && 'bare')}
+      >
+        <Typography variant="h6" component="h2" className="title">
           {title}
         </Typography>
         {actions}

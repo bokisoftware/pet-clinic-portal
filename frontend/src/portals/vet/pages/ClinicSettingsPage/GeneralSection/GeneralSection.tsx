@@ -44,7 +44,7 @@ export function GeneralSection({ clinic, canEdit, onSave }: Props) {
   }
 
   return (
-    <SettingsSection id="general" title="Clinic" className="general-section">
+    <SettingsSection id="general" hideTitle title="Clinic" className="general-section">
       {!canEdit && <Alert severity="info">Only a clinic manager can change these.</Alert>}
       <Controller
         name="name"

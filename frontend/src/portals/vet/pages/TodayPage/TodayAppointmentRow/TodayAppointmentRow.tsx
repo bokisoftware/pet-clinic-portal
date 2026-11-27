@@ -29,9 +29,6 @@ export function TodayAppointmentRow({ appointment, timeZone, withDate, aside, ac
         <Stack className="what">
           <Typography variant="body2" className="pet">
             {appointment.petName}
-            <Typography component="span" className="species">
-              {appointment.petSpecies}
-            </Typography>
           </Typography>
           <Typography variant="caption" className="reason" noWrap>
             {appointment.ownerDisplayName} · {appointment.reason}

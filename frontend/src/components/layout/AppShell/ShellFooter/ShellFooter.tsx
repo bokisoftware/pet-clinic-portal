@@ -7,9 +7,6 @@ import type { Props } from './ShellFooter.types';
 export function ShellFooter({ clinic }: Props) {
   return (
     <Box component="footer" className="shell-footer" data-testid="shell-footer">
-      <Typography variant="body2" className="shell-footer-title">
-        {clinic.name}
-      </Typography>
       <Typography variant="body2" className="shell-footer-line">
         {clinic.address}
       </Typography>

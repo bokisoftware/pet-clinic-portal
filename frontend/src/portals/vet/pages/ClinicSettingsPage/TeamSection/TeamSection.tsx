@@ -117,6 +117,7 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
   return (
     <SettingsSection
       id="team"
+      hideTitle
       title="Team"
       className="team-section"
       actions={

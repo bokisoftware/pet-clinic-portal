@@ -14,7 +14,6 @@ export function WeeklyAppointmentsChart({ dashboard, highlighted }: ChartProps) 
       <ChartCard
         figure="appointments_by_week"
         title="Appointments per week"
-        aside="By outcome, full weeks only"
         wide
         highlighted={highlighted}
         empty={total === 0 ? 'No appointments in this period.' : null}

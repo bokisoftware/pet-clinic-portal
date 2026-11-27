@@ -105,7 +105,6 @@ export function AdministratorsPage() {
             columns={columns}
             getRowId={(row) => row.id}
             searchText={(row) => `${row.displayName} ${row.email}`}
-            searchPlaceholder="Search administrators"
             defaultSort={{ key: 'name', direction: 'asc' }}
             emptyMessage="No administrators match"
             testId="administrators-table"

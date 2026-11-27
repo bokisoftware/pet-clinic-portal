@@ -25,10 +25,11 @@ import { regionalKey } from '../../../lib/regional';
 import { usePhone } from '../../../lib/usePhone';
 import type { Props } from './AppShell.types';
 import { RAIL_QUERY } from './AppShell.constants';
-import { useAccountActions, useNavCollapsed, useTourMenu } from './AppShell.hooks';
+import { useAccountActions, useFooterClinic, useNavCollapsed, useTourMenu } from './AppShell.hooks';
 
 export function AppShell({ title, portal, nav, clinic }: Props) {
   const phone = usePhone();
+  const footer = useFooterClinic(portal, clinic);
   const narrow = useMediaQuery(RAIL_QUERY, { noSsr: true });
   const collapse = useNavCollapsed();
   const rail = narrow || collapse.collapsed;
@@ -98,7 +99,7 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
         <Box component="main" className="shell-content">
           <Outlet key={regionalKey()} />
         </Box>
-        {clinic && portal === 'owner' && <ShellFooter clinic={clinic} />}
+        {footer && <ShellFooter clinic={footer} />}
       </Stack>
 
       <Snackbar

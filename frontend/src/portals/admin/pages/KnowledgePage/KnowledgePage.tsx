@@ -118,7 +118,6 @@ export function KnowledgePage() {
             getRowId={(article) => article.id}
             rowHref={articleHref}
             searchText={(article) => article.title}
-            searchPlaceholder="Search titles"
             toolbar={
               <>
                 <FilterMenu param="scope" label="Scope" options={scopeOptions} testId="scope-filter" />

@@ -1,8 +1,7 @@
 import './VisitReasonsChart.css';
 import { ChartCard } from '../../../../components/ChartCard';
 import { RankedBars } from '../../../../components/RankedBars';
-import { percent, periodLabel } from '../../AnalyticsPage.helpers';
-import { formatCount } from '../../../../../../lib/format';
+import { percent } from '../../AnalyticsPage.helpers';
 import { reasonItems } from '../DashboardView.helpers';
 
 import type { ChartProps } from '../DashboardView.types';
@@ -15,7 +14,6 @@ export function VisitReasonsChart({ dashboard, highlighted }: ChartProps) {
       <ChartCard
         figure="visit_reasons"
         title="Visit reasons"
-        aside={`${formatCount(reasons.total)} visits in the last ${periodLabel(dashboard.period)}`}
         highlighted={highlighted}
         empty={reasons.total === 0 ? 'No visits in this period.' : null}
         table={{

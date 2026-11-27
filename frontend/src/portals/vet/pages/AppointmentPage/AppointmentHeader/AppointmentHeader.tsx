@@ -3,6 +3,7 @@ import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Link from '@mui/material/Link';
 import { vetPath } from '../../../../../app/paths';
+import { useAuth } from '../../../../../auth/useAuth';
 import { PetAvatar } from '../../../../../components/pets/PetAvatar';
 import { ObjectHeader } from '../../../../../components/ui/ObjectHeader/ObjectHeader';
 import type { ObjectFact } from '../../../../../components/ui/ObjectHeader/ObjectHeader.types';
@@ -14,35 +15,32 @@ import type { Props } from './AppointmentHeader.types';
 
 export function AppointmentHeader({ appointment, patient, timeZone, actions, tabs }: Props) {
   const owner = patient?.owner;
-  const facts: ObjectFact[] = [
-    {
-      label: 'When',
-      testId: 'appointment-when',
-      value: `${formatDateTime(appointment.startsAt, timeZone)} – ${formatTime(appointment.endsAt, timeZone)}`,
-    },
-    { label: 'Vet', value: appointment.vetDisplayName },
-    {
-      label: 'Owner',
-      value: (
-        <Box component="span" className="owner">
-          <Box component="span">{appointment.ownerDisplayName}</Box>
-          {owner && (
+  const { user } = useAuth();
+  const facts: ObjectFact[] = [];
+  const summary = (
+    <>
+      <Box component="span" data-testid="appointment-when">
+        {formatDateTime(appointment.startsAt, timeZone)} – {formatTime(appointment.endsAt, timeZone)}
+      </Box>
+      {' · '}
+      <Box component="span" data-testid="appointment-reason">
+        {appointment.reason}
+      </Box>
+      {' · '}
+      <Box component="span" className="owner">
+        {appointment.ownerDisplayName}
+        {owner && (
+          <>
+            {' '}
             <Link href={`tel:${owner.phone.replace(/\s+/g, '')}`} className="contact">
               {owner.phone}
             </Link>
-          )}
-        </Box>
-      ),
-    },
-    {
-      label: 'Reason',
-      value: (
-        <Box component="span" data-testid="appointment-reason">
-          {appointment.reason}
-        </Box>
-      ),
-    },
-  ];
+          </>
+        )}
+      </Box>
+      {appointment.vetUserId !== user?.id && <> · {appointment.vetDisplayName}</>}
+    </>
+  );
   if (appointment.cancelReason)
     facts.push({
       label: 'Cancellation reason',
@@ -83,7 +81,7 @@ export function AppointmentHeader({ appointment, patient, timeZone, actions, tab
             tone={appointmentStatusTone(appointment.status)}
             testId="appointment-status"
           />
-          {appointment.urgency && (
+          {appointment.urgency && appointment.urgency !== 'routine' && (
             <StatusDot
               label={appointment.urgency}
               tone={urgencyTone(appointment.urgency)}
@@ -92,6 +90,7 @@ export function AppointmentHeader({ appointment, patient, timeZone, actions, tab
           )}
         </>
       }
+      summary={summary}
       facts={facts}
       actions={actions}
       tabs={tabs}

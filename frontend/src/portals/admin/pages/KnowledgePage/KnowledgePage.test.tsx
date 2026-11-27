@@ -79,7 +79,7 @@ describe('KnowledgePage', () => {
   it('searches titles', async () => {
     const { user } = renderPage();
     await screen.findAllByTestId('article-item');
-    await user.type(screen.getByRole('textbox', { name: 'Search titles' }), 'vaccin');
+    await user.type(screen.getByRole('textbox', { name: 'Search' }), 'vaccin');
     await waitFor(() => expect(titles()).toEqual(['Vaccination schedule for puppies']));
   });
 

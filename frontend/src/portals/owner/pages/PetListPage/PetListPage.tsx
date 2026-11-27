@@ -70,10 +70,10 @@ export function PetListPage() {
                 hiddenLabel
                 size="small"
                 value={query}
-                placeholder="Search pets"
+                placeholder="Search"
                 onChange={(event) => onSearch(event.target.value)}
                 slotProps={{
-                  htmlInput: { 'aria-label': 'Search pets', 'data-testid': 'pet-search-input' },
+                  htmlInput: { 'aria-label': 'Search', 'data-testid': 'pet-search-input' },
                   input: {
                     startAdornment: (
                       <InputAdornment position="start">
