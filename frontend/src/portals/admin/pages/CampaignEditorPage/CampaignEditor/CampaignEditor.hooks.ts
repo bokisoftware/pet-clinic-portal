@@ -221,7 +221,12 @@ export function useSchedule(data: CampaignResponse | undefined, form: CampaignFo
 
 export function useCampaignSend({ data, form, saving, base }: SendDeps) {
   const admin = useAuth().user?.role === 'admin';
-  const sendCampaign = useMutation(sendCampaignMutation());
+  const sendCampaign = useMutation({
+    ...sendCampaignMutation(),
+    onSuccess: () => {
+      if (admin) markScenarioStep('admin.campaign.drafted', 'admin.campaign.sent');
+    },
+  });
   const cancel = useMutation(cancelCampaignMutation());
   const test = useMutation({ ...sendCampaignTestMutation(), meta: NO_REFRESH });
   const schedule = useSchedule(data, form);
@@ -244,7 +249,6 @@ export function useCampaignSend({ data, form, saving, base }: SendDeps) {
         { path: { id: current.id }, body: { scheduledAt } },
         {
           onSuccess: (result) => {
-            if (admin) markScenarioStep('admin.campaign.drafted', 'admin.campaign.sent');
             saving.leave(`${base}/${toShortId(result.id)}`);
           },
           onError: saving.fail('Sending failed. Try again.'),
