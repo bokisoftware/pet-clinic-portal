@@ -27,21 +27,21 @@
 
   &.primary {
     background: rgb(var(--mui-palette-primary-mainChannel) / 12%);
-    color: var(--mui-palette-primary-main);
+    color: var(--mui-palette-primary-dark);
   }
 
   &.success {
     background: rgb(var(--mui-palette-success-mainChannel) / 14%);
-    color: var(--mui-palette-success-main);
+    color: var(--tag-success);
   }
 
   &.warning {
     background: rgb(var(--mui-palette-warning-mainChannel) / 16%);
-    color: var(--mui-palette-warning-main);
+    color: var(--tag-warning);
   }
 
   &.error {
     background: rgb(var(--mui-palette-error-mainChannel) / 12%);
-    color: var(--mui-palette-error-main);
+    color: var(--tag-error);
   }
 }

@@ -30,6 +30,19 @@ describe('dark surfaces', () => {
     expect(contrast(darkColors.hairline, darkColors.paper)).toBeGreaterThan(1.4);
   });
 
+  it('keeps status tags readable on their own tint in light mode', () => {
+    const mixed = (hex: string, share: number) =>
+      `#${channels(hex)
+        .split(' ')
+        .map((value) => Math.round(Number(value) * share + 255 * (1 - share)))
+        .map((value) => value.toString(16).padStart(2, '0'))
+        .join('')}`;
+    expect(contrast(colors.tagGreen, mixed(colors.green, 0.14))).toBeGreaterThan(4.5);
+    expect(contrast(colors.tagAmber, mixed(colors.amber, 0.16))).toBeGreaterThan(4.5);
+    expect(contrast(colors.tagRed, mixed(colors.red, 0.12))).toBeGreaterThan(4.5);
+    expect(contrast(colors.inkMuted, colors.mist)).toBeGreaterThan(4.5);
+  });
+
   it('keeps text readable on every layer', () => {
     for (const surface of [darkColors.canvas, darkColors.paper, darkColors.raised]) {
       expect(contrast(darkColors.ink, surface)).toBeGreaterThan(7);

@@ -6,7 +6,7 @@
   scroll-margin-top: 72px;
 
   .head {
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
     gap: 12px;
     min-height: 32px;
