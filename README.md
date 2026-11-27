@@ -500,8 +500,8 @@ holds every email the app sent: before setting `BIND_ADDR` to anything but 127.0
   one MUI theme per colour with a light and a dark colour scheme; the choice is saved on the device
   (`localStorage`), not on the account. It is under Settings (clinic, admin) and Account (pet
   owner).
-- **AI mark.** Every AI feature carries a small AI mark (`AiBadge`). Its tooltip names the feature,
-  says what it does and links to the explanation page and to the switches.
+- **AI mark.** Every AI feature carries a small AI mark (`AiBadge`). A click opens a popover
+  that names the feature, says what it does and links to the explanation page and the switches.
 - **AI switches.** `GET` and `PUT /api/v1/ai/settings`. In the clinic portal a manager switches
   each feature for the whole clinic (`clinics.ai_off`); pet owners and admins switch their own
   (`users.preferences.aiOff`). A feature that is off disappears from the screen, and the api
