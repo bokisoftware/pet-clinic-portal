@@ -42,7 +42,7 @@ public sealed class PriceListsController(PriceListService priceLists) : BillingC
         var items = request.Items
             .Select(item => new PriceListItem(item.Code?.Trim() ?? string.Empty, item.Name?.Trim() ?? string.Empty, item.UnitPriceCents))
             .ToList();
-        var priceList = await priceLists.ReplaceItemsAsync(caller.ClinicId!.Value, items, cancellationToken);
+        var priceList = await priceLists.ReplaceItemsAsync(caller.ClinicId!.Value, items, request.Currency, cancellationToken);
         return priceList.ToResponse();
     }
 }

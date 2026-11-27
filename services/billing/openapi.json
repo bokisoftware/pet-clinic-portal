@@ -1524,6 +1524,14 @@
             "items": {
               "$ref": "#/components/schemas/PriceListItemDto"
             }
+          },
+          "currency": {
+            "maxLength": 3,
+            "minLength": 3,
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

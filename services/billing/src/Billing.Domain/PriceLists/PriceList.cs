@@ -62,15 +62,15 @@ public sealed class PriceList
         ClinicTimezone = ClinicTimeZone.Normalize(clinicTimezone) ?? ClinicTimezone;
     }
 
-    public bool CurrencyMatchesTimezone() =>
-        ClinicTimezone is null || Currency == ClinicCurrency.FromTimezone(ClinicTimezone);
-
-    public void AlignCurrencyWithTimezone()
+    public void ChangeCurrency(string currency, DateTimeOffset updatedAt)
     {
-        if (ClinicTimezone is not null)
+        if (!ClinicCurrency.IsSupported(currency))
         {
-            Currency = ClinicCurrency.FromTimezone(ClinicTimezone);
+            throw new DomainValidationException("currency", "Choose one of the listed currencies.");
         }
+
+        Currency = currency;
+        UpdatedAt = updatedAt;
     }
 
     public PriceListItem ItemFor(string code) =>

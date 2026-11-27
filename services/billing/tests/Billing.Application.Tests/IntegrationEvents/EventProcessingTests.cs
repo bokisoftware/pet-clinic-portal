@@ -279,7 +279,7 @@ public sealed class EventProcessingTests
     [Fact]
     public async Task Currency_follows_the_time_zone_until_the_clinic_has_invoices()
     {
-        await _harness.PriceLists.ReplaceItemsAsync(TestEvents.ClinicId, [new PriceListItem(PriceCodes.Consult, "Exam", 6000)], CancellationToken.None);
+        await _harness.PriceLists.ReplaceItemsAsync(TestEvents.ClinicId, [new PriceListItem(PriceCodes.Consult, "Exam", 6000)], null, CancellationToken.None);
         Store.PriceListRows.Single().Currency.ShouldBe("EUR");
 
         await _harness.ProcessAsync(TestEvents.Appointment("completed", Guid.NewGuid(), VisitStart, "America/Chicago"));

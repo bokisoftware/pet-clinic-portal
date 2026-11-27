@@ -103,4 +103,17 @@ public sealed class PriceListTests
 
         spec.ShouldBe(new InvoiceLineSpec(PriceCodes.Vaccine, "Rabies", 1, 3500, "r1"));
     }
+
+    [Fact]
+    public void The_clinic_chooses_its_currency_from_the_supported_list()
+    {
+        var priceList = PriceList.CreateForClinic(Guid.CreateVersion7(), "North Paws", "Europe/Belgrade", Now);
+        priceList.Currency.ShouldBe("EUR");
+
+        priceList.ChangeCurrency("RSD", Now.AddDays(1));
+
+        priceList.Currency.ShouldBe("RSD");
+        priceList.UpdatedAt.ShouldBe(Now.AddDays(1));
+        Should.Throw<DomainValidationException>(() => priceList.ChangeCurrency("XXX", Now)).Field.ShouldBe("currency");
+    }
 }

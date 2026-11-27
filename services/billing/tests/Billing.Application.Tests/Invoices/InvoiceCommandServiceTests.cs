@@ -134,11 +134,11 @@ public sealed class InvoiceCommandServiceTests
         defaults.Items.Count.ShouldBe(7);
         _harness.Store.PriceListRows.ShouldBeEmpty();
 
-        var saved = await _harness.PriceLists.ReplaceItemsAsync(clinicId, [new PriceListItem("CONSULT", "Exam", 5000)], CancellationToken.None);
+        var saved = await _harness.PriceLists.ReplaceItemsAsync(clinicId, [new PriceListItem("CONSULT", "Exam", 5000)], null, CancellationToken.None);
         saved.Items.ShouldHaveSingleItem().Name.ShouldBe("Exam");
         _harness.Store.PriceListRows.ShouldHaveSingleItem();
 
-        await _harness.PriceLists.ReplaceItemsAsync(clinicId, [new PriceListItem("CONSULT", "Exam", 5500)], CancellationToken.None);
+        await _harness.PriceLists.ReplaceItemsAsync(clinicId, [new PriceListItem("CONSULT", "Exam", 5500)], null, CancellationToken.None);
         (await _harness.PriceLists.GetAsync(clinicId, CancellationToken.None)).Items.Single().UnitPriceCents.ShouldBe(5500);
     }
 }

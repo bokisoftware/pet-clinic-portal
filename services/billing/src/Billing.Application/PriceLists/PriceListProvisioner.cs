@@ -21,11 +21,6 @@ public sealed class PriceListProvisioner(IBillingStore store)
         }
 
         existing.UpdateClinic(clinicName, clinicTimezone);
-        if (!existing.CurrencyMatchesTimezone()
-            && !await store.Invoices.AnyForClinicAsync(clinicId, cancellationToken))
-        {
-            existing.AlignCurrencyWithTimezone();
-        }
 
         return existing;
     }
