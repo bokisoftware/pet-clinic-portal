@@ -190,6 +190,23 @@ export const zCancelAppointmentBody = z.object({
     reason: z.string().max(500).optional()
 });
 
+export const zCareArticle = z.object({
+    id: z.uuid(),
+    title: z.string(),
+    species: z.array(z.string()),
+    excerpt: z.string(),
+    updatedAt: z.iso.datetime(),
+    body: z.string()
+});
+
+export const zCareArticleSummary = z.object({
+    id: z.uuid(),
+    title: z.string(),
+    species: z.array(z.string()),
+    excerpt: z.string(),
+    updatedAt: z.iso.datetime()
+});
+
 export const zChangePasswordBody = z.object({
     currentPassword: z.string().min(1).max(128),
     newPassword: z.string().min(10).max(128)
@@ -3131,6 +3148,20 @@ export const zDraftCampaignBody2 = zDraftCampaignBody;
  * Default Response
  */
 export const zDraftCampaignResponse = zCampaignDraft;
+
+/**
+ * Default Response
+ */
+export const zListCareArticlesResponse = z.array(zCareArticleSummary);
+
+export const zGetCareArticlePath = z.object({
+    id: z.uuid()
+});
+
+/**
+ * Default Response
+ */
+export const zGetCareArticleResponse = zCareArticle;
 
 export const zListInvoicesQuery = z.object({
     status: zInvoiceStatus.optional(),

@@ -4,11 +4,13 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import ArticleIcon from '@mui/icons-material/ArticleOutlined';
 import DescriptionIcon from '@mui/icons-material/DescriptionOutlined';
-import { Link as RouterLink } from 'react-router';
+import { Link as RouterLink, useParams } from 'react-router';
+import { ownerPath } from '../../../../../app/paths';
 import type { Props } from './CitationList.types';
 
 import { regionalCitationLabel } from '../../../lib/citations';
 export function CitationList({ citations, recordsHref }: Props) {
+  const { clinicSlug = '' } = useParams();
   if (citations.length === 0) return null;
   return (
     <Stack direction="row" className="citation-list" data-testid="citation-list">
@@ -19,6 +21,22 @@ export function CitationList({ citations, recordsHref }: Props) {
         ) : (
           <DescriptionIcon className="icon" fontSize="inherit" />
         );
+        if (citation.articleId) {
+          return (
+            <Link
+              key={key}
+              component={RouterLink}
+              to={ownerPath.article(clinicSlug, citation.articleId)}
+              variant="caption"
+              className="source"
+            >
+              {icon}
+              <Typography component="span" variant="caption" data-testid="citation-item">
+                {regionalCitationLabel(citation.label)}
+              </Typography>
+            </Link>
+          );
+        }
         if (citation.recordId && recordsHref) {
           return (
             <Link key={key} component={RouterLink} to={recordsHref} variant="caption" className="source">

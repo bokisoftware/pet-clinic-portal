@@ -8,8 +8,6 @@ export type ArticleFormValues = {
   published: boolean;
 };
 
-export type BodyBlock = { kind: 'paragraph'; text: string } | { kind: 'list'; items: string[] };
-
 export type ArticlesLoad = {
   articles: KnowledgeArticle[] | undefined;
   loaded: boolean;

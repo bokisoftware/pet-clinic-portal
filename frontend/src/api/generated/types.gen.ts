@@ -383,6 +383,23 @@ export type CancelAppointmentBody = {
     reason?: string;
 };
 
+export type CareArticle = {
+    id: string;
+    title: string;
+    species: Array<string>;
+    excerpt: string;
+    updatedAt: string;
+    body: string;
+};
+
+export type CareArticleSummary = {
+    id: string;
+    title: string;
+    species: Array<string>;
+    excerpt: string;
+    updatedAt: string;
+};
+
 export type ChangePasswordBody = {
     currentPassword: string;
     /**
@@ -6468,6 +6485,70 @@ export type DraftCampaignResponses = {
 };
 
 export type DraftCampaignResponse = DraftCampaignResponses[keyof DraftCampaignResponses];
+
+export type ListCareArticlesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/articles';
+};
+
+export type ListCareArticlesErrors = {
+    /**
+     * Problem
+     */
+    401: ProblemDetails;
+    /**
+     * Problem
+     */
+    403: ProblemDetails;
+};
+
+export type ListCareArticlesError = ListCareArticlesErrors[keyof ListCareArticlesErrors];
+
+export type ListCareArticlesResponses = {
+    /**
+     * Default Response
+     */
+    200: Array<CareArticleSummary>;
+};
+
+export type ListCareArticlesResponse = ListCareArticlesResponses[keyof ListCareArticlesResponses];
+
+export type GetCareArticleData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/articles/{id}';
+};
+
+export type GetCareArticleErrors = {
+    /**
+     * Problem
+     */
+    401: ProblemDetails;
+    /**
+     * Problem
+     */
+    403: ProblemDetails;
+    /**
+     * Problem
+     */
+    404: ProblemDetails;
+};
+
+export type GetCareArticleError = GetCareArticleErrors[keyof GetCareArticleErrors];
+
+export type GetCareArticleResponses = {
+    /**
+     * Default Response
+     */
+    200: CareArticle;
+};
+
+export type GetCareArticleResponse = GetCareArticleResponses[keyof GetCareArticleResponses];
 
 export type ListInvoicesData = {
     body?: never;

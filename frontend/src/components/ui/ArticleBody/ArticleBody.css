@@ -1,0 +1,15 @@
+.article-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 68ch;
+
+  ul {
+    margin: 0;
+    padding-left: 20px;
+  }
+
+  li {
+    margin: 4px 0;
+  }
+}

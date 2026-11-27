@@ -1,3 +1,4 @@
+import ArticlesIcon from '@mui/icons-material/MenuBookOutlined';
 import { useAiFeature } from '../../../lib/useAiFeature';
 import './OwnerShell.css';
 import { useParams } from 'react-router';
@@ -64,6 +65,12 @@ export function OwnerShell() {
                 },
               ]
             : []),
+          {
+            to: ownerPath.articles(clinicSlug),
+            label: 'Care articles',
+            testId: 'nav-articles',
+            icon: <ArticlesIcon />,
+          },
           {
             to: ownerPath.account(clinicSlug),
             label: 'Account',

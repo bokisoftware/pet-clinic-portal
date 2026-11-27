@@ -31,6 +31,8 @@ export const OWNER = {
   assistant: 'assistant',
   chat: 'assistant/:conversationId',
   account: 'account',
+  articles: 'articles',
+  article: 'articles/:articleId',
 } as const;
 
 export const VET = {
@@ -104,6 +106,9 @@ export const ownerPath = {
   chat: (clinicSlug: string, conversationId: string) =>
     owner(clinicSlug, generatePath(OWNER.chat, { conversationId: toShortId(conversationId) })),
   account: (clinicSlug: string) => owner(clinicSlug, OWNER.account),
+  articles: (clinicSlug: string) => owner(clinicSlug, OWNER.articles),
+  article: (clinicSlug: string, articleId: string) =>
+    owner(clinicSlug, generatePath(OWNER.article, { articleId: toShortId(articleId) })),
 };
 
 export const vetPath = {

@@ -6,6 +6,8 @@ import { OwnerLoginPage } from '../../pages/OwnerLoginPage';
 import { RegisterPage } from '../../pages/RegisterPage';
 import { OwnerShell } from './OwnerShell';
 import { AccountPage } from './pages/AccountPage';
+import { ArticlePage } from './pages/ArticlePage';
+import { ArticlesPage } from './pages/ArticlesPage';
 import { AppointmentsPage } from './pages/AppointmentsPage';
 import { AssistantPage } from './pages/AssistantPage';
 import { BookAppointmentPage } from './pages/BookAppointmentPage';
@@ -38,6 +40,8 @@ export const ownerRoutes: RouteObject[] = [
           { path: OWNER.conversation, Component: MessagesPage },
           { path: OWNER.assistant, Component: AssistantPage },
           { path: OWNER.chat, Component: AssistantPage },
+          { path: OWNER.articles, Component: ArticlesPage },
+          { path: OWNER.article, Component: ArticlePage },
           { path: OWNER.account, Component: AccountPage },
         ],
       },

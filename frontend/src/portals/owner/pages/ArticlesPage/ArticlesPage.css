@@ -1,0 +1,16 @@
+.articles-page {
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--mui-palette-divider);
+  }
+
+  .excerpt {
+    color: var(--mui-palette-text-secondary);
+  }
+}
