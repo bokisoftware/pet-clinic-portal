@@ -32,7 +32,7 @@ export function RunningGuide({ tutorial, steps, start, portal, place, onMenu, on
         return NEVER;
       }
       const href = place ? stepHref(step, place) : null;
-      const moved = href !== null && !onPage(href);
+      const moved = href !== null && !onPage(href, step.under === true);
       if (moved) void navigate(href);
       await onMenu(step.inMenu === true);
       const pointed = step.kind === 'do' ? undefined : step.target;

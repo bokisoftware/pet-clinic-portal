@@ -165,6 +165,7 @@ export function useCampaignSave({ data, form, admin, base }: SaveDeps): Campaign
   }
 
   function created(campaign: CampaignResponse) {
+    markScenarioStep('admin.campaign.drafted');
     queryClient.setQueryData(getCampaignQueryKey({ path: { id: campaign.id } }), campaign);
     leave(`${base}/${toShortId(campaign.id)}/edit`, { replace: true, state: { notice: 'Draft saved' } });
   }
@@ -243,7 +244,7 @@ export function useCampaignSend({ data, form, saving, base }: SendDeps) {
         { path: { id: current.id }, body: { scheduledAt } },
         {
           onSuccess: (result) => {
-            if (admin) markScenarioStep('admin.campaign.sent');
+            if (admin) markScenarioStep('admin.campaign.drafted', 'admin.campaign.sent');
             saving.leave(`${base}/${toShortId(result.id)}`);
           },
           onError: saving.fail('Sending failed. Try again.'),

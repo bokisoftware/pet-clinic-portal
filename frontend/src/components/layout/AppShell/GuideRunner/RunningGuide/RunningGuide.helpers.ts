@@ -41,9 +41,10 @@ export function joyrideSteps({ tutorial, steps, done, arrive, missing }: StepSou
   });
 }
 
-export function onPage(href: string): boolean {
+export function onPage(href: string, under = false): boolean {
   const [path = '', query = ''] = href.split('?');
-  if (window.location.pathname !== path) return false;
+  const here = window.location.pathname;
+  if (here !== path && !(under && here.startsWith(`${path}/`))) return false;
   const wanted = new URLSearchParams(query);
   const current = new URLSearchParams(window.location.search);
   return [...wanted].every(([key, value]) => current.get(key) === value);

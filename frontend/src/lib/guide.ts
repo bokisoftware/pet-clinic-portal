@@ -524,6 +524,7 @@ export const TUTORIALS: Tutorial[] = [
         role: 'admin',
         kind: 'do',
         path: 'campaigns',
+        under: true,
         tick: 'admin.campaign.sent',
         title: 'Send it',
         body: 'Open the draft and send it to your demo clinic’s pet owners.',

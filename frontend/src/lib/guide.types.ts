@@ -8,6 +8,7 @@ export type GuideStep = {
   role: DemoRole;
   kind?: GuideStepKind;
   path?: string;
+  under?: boolean;
   target?: string;
   inMenu?: boolean;
   tick?: string;
