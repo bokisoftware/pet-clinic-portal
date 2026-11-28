@@ -70,7 +70,13 @@ export const StaffDetailResponse = Type.Object(
 export const CreateStaffBody = Type.Object(
   {
     email: Type.String({ format: 'email', maxLength: 254 }),
-    password: Type.String({ minLength: MIN_PASSWORD_LENGTH, maxLength: MAX_PASSWORD_LENGTH }),
+    password: Type.Optional(
+      Type.String({
+        minLength: MIN_PASSWORD_LENGTH,
+        maxLength: MAX_PASSWORD_LENGTH,
+        description: 'Leave out to email the person a link to set their own',
+      }),
+    ),
     displayName: Type.String({ minLength: 1, maxLength: 120 }),
     specialties: Type.Optional(Type.Array(Type.String({ minLength: 1, maxLength: 60 }), { maxItems: 10 })),
     isManager: Type.Optional(Type.Boolean()),

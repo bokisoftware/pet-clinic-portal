@@ -273,7 +273,11 @@ function createServices({
       mailer: mailerFor(config.mail),
       publicBaseUrl: config.mail.publicBaseUrl,
     }),
-    clinics: new ClinicsService(shared),
+    clinics: new ClinicsService({
+      ...shared,
+      mailer: mailerFor(config.mail),
+      publicBaseUrl: config.mail.publicBaseUrl,
+    }),
     clients: new ClientsService(repos.owners, repos.users, repos.clinics, clock),
     medications: new MedicationsService(repos.medications),
     reports: new ReportsService(shared),

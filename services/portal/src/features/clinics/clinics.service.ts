@@ -1,3 +1,5 @@
+import { hashInviteToken, newInviteToken } from '../../common/auth/invite-token.js';
+import type { Mailer } from '../../common/mail/mailer.js';
 import { assertStrongPassword } from '../../common/auth/password-policy.js';
 import { assertClinicScope, forbidInDemo, isDemoAdmin, type Actor } from '../../common/auth/actor.js';
 import {
@@ -65,6 +67,8 @@ export type StaffDeactivationResult = { staff: StaffDetail; cancelledAppointment
 
 export type SlotQuery = { vetUserId: string; date: string; durationMinutes: number };
 
+const STAFF_INVITE_MS = 7 * 24 * 60 * 60 * 1000;
+
 export type ClinicsDeps = {
   clinics: ClinicsRepo;
   users: UsersRepo;
@@ -73,6 +77,8 @@ export type ClinicsDeps = {
   owners: OwnersRepo;
   notifications: NotificationsService;
   clock: Clock;
+  mailer?: Mailer;
+  publicBaseUrl?: string;
 };
 
 export class ClinicsService {
@@ -180,8 +186,7 @@ export class ClinicsService {
     const clinic = await this.getById(clinicId);
     if (!clinic.isActive) throw new ValidationError('Clinic is deactivated');
     const email = normalizeEmail(input.email);
-    assertStrongPassword(input.password, 'password', [email, input.displayName, clinic.name]);
-    const passwordHash = await hashPassword(input.password);
+    const passwordHash = await staffPasswordHash(input, email, clinic.name);
     const returningVet = await this.deps.users.findVetByEmail(email);
     if (returningVet && !returningVet.isActive && returningVet.clinicId === clinic.id) {
       const reactivated = await this.deps.users.update(clinic.id, returningVet.id, {
@@ -192,7 +197,7 @@ export class ClinicsService {
         isManager: input.isManager ?? false,
       });
       if (!reactivated) throw new NotFoundError('Staff member not found');
-      return toStaffDetail(reactivated);
+      return this.welcomed(reactivated, input, clinic.name);
     }
     if (
       returningVet ||
@@ -213,7 +218,28 @@ export class ClinicsService {
       isManager: input.isManager ?? false,
       isActive: true,
     });
+    return this.welcomed(user, input, clinic.name);
+  }
+
+  private async welcomed(user: User, input: CreateStaffInput, clinicName: string): Promise<StaffDetail> {
+    if (input.password === undefined) await this.invite(user, clinicName);
     return toStaffDetail(user);
+  }
+
+  private async invite(user: User, clinicName: string): Promise<void> {
+    const token = newInviteToken();
+    await this.deps.users.updateById(user.id, {
+      inviteTokenHash: hashInviteToken(token),
+      inviteExpiresAt: new Date(this.deps.clock.now().getTime() + STAFF_INVITE_MS),
+    });
+    const link = `${this.deps.publicBaseUrl ?? ''}/reset?token=${encodeURIComponent(token)}`;
+    await this.deps.mailer
+      ?.send({
+        to: user.email,
+        subject: `You were added to ${clinicName} on Pet Portal`,
+        text: `Open this link within seven days to set your password:\n\n${link}`,
+      })
+      .catch(() => undefined);
   }
 
   async updateStaff(
@@ -356,4 +382,14 @@ function toStaffDetail(user: User): StaffDetail {
     isManager: user.isManager,
     clinicId: user.clinicId,
   };
+}
+
+async function staffPasswordHash(
+  input: CreateStaffInput,
+  email: string,
+  clinicName: string,
+): Promise<string> {
+  if (input.password === undefined) return hashPassword(newInviteToken());
+  assertStrongPassword(input.password, 'password', [email, input.displayName, clinicName]);
+  return hashPassword(input.password);
 }
