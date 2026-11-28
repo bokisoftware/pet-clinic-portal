@@ -9,7 +9,7 @@ import { FakeRecordsRepository } from '../../../test/fakes/records.repository.js
 import { FakeUsersRepository } from '../../../test/fakes/users.repository.js';
 import type { Actor } from '../../common/auth/actor.js';
 import { RecordingProvider } from '../../../test/fakes/recording-provider.js';
-import { ForbiddenError, NotFoundError, ValidationError } from '../../common/http/errors.js';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../common/http/errors.js';
 import { RecordsService } from './records.service.js';
 
 const A = 'clinic-a';
@@ -253,6 +253,27 @@ describe('RecordsService', () => {
       await expect(service.refineNotes(mia, maxId, 'x', 'prose')).rejects.toBeInstanceOf(ForbiddenError);
       await expect(service.refineNotes(vetB, maxId, 'x', 'prose')).rejects.toBeInstanceOf(NotFoundError);
       await expect(service.refineNotes(vetA, maxId, ' ', 'prose')).rejects.toBeInstanceOf(ValidationError);
+    });
+  });
+
+  describe('remove', () => {
+    const weight = { kind: 'weight' as const, occurredAt: '2026-06-15T09:00:00.000Z', data: { kg: 30 } };
+
+    it('lets the author delete a record for 24 hours, and nobody else', async () => {
+      const mine = await service.create(mia, maxId, weight);
+      await expect(service.remove(vetA, mine.id)).rejects.toBeInstanceOf(ForbiddenError);
+      await expect(service.remove(admin, mine.id)).rejects.toBeInstanceOf(ForbiddenError);
+      await service.remove(mia, mine.id);
+      expect(records.rows.find((row) => row.id === mine.id)).toBeUndefined();
+    });
+
+    it('refuses after 24 hours', async () => {
+      const mine = await service.create(vetA, maxId, weight);
+      const stored = records.rows.find((row) => row.id === mine.id);
+      if (stored) stored.createdAt = new Date('2026-06-15T10:00:00.000Z');
+      clock.set(new Date('2026-06-16T10:00:01.000Z'));
+      await expect(service.remove(vetA, mine.id)).rejects.toBeInstanceOf(ConflictError);
+      expect(records.rows.some((row) => row.id === mine.id)).toBe(true);
     });
   });
 
