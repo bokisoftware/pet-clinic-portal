@@ -1,3 +1,6 @@
+import { useAuth } from '../../../../../auth/useAuth';
+import { RescheduleDialog } from '../../../../../components/appointments/RescheduleDialog';
+import { useClinicTimeZone } from '../../../../../lib/useClinicTimeZone';
 import { AddToCalendarButton } from '../../../../../components/appointments/AddToCalendarButton';
 import SparkIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import { useAiFeature } from '../../../../../lib/useAiFeature';
@@ -17,6 +20,9 @@ import type { Props } from './AppointmentActions.types';
 
 export function AppointmentActions({ appointment, isAssigned, actions, onHomeCare }: Props) {
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [moving, setMoving] = useState(false);
+  const { user } = useAuth();
+  const timeZone = useClinicTimeZone();
   const [cancelReason, setCancelReason] = useState('');
   const { status } = appointment;
   const open = status === 'requested' || status === 'confirmed';
@@ -67,6 +73,20 @@ export function AppointmentActions({ appointment, isAssigned, actions, onHomeCar
             confirmed: status === 'confirmed',
           }}
         />
+      )}
+      {open && (
+        <>
+          <Button variant="outlined" onClick={() => setMoving(true)} data-testid="reschedule-button">
+            Move
+          </Button>
+          <RescheduleDialog
+            open={moving}
+            appointment={appointment}
+            clinicSlug={user?.clinicSlug ?? ''}
+            timeZone={timeZone}
+            onClose={() => setMoving(false)}
+          />
+        </>
       )}
       {open && (
         <Button

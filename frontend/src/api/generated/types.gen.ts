@@ -1253,6 +1253,11 @@ export type ReplyDraft = {
     draft: string;
 };
 
+export type RescheduleAppointmentBody = {
+    startsAt: string;
+    vetUserId?: string;
+};
+
 export const Role = {
     OWNER: 'owner',
     VET: 'vet',
@@ -5559,6 +5564,49 @@ export type GetAppointmentResponses = {
 };
 
 export type GetAppointmentResponse = GetAppointmentResponses[keyof GetAppointmentResponses];
+
+export type RescheduleAppointmentData = {
+    body: RescheduleAppointmentBody;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/appointments/{id}/reschedule';
+};
+
+export type RescheduleAppointmentErrors = {
+    /**
+     * Problem
+     */
+    400: ProblemDetails;
+    /**
+     * Problem
+     */
+    401: ProblemDetails;
+    /**
+     * Problem
+     */
+    403: ProblemDetails;
+    /**
+     * Problem
+     */
+    404: ProblemDetails;
+    /**
+     * Problem
+     */
+    409: ProblemDetails;
+};
+
+export type RescheduleAppointmentError = RescheduleAppointmentErrors[keyof RescheduleAppointmentErrors];
+
+export type RescheduleAppointmentResponses = {
+    /**
+     * Default Response
+     */
+    200: Appointment;
+};
+
+export type RescheduleAppointmentResponse = RescheduleAppointmentResponses[keyof RescheduleAppointmentResponses];
 
 export type ConfirmAppointmentData = {
     body?: never;

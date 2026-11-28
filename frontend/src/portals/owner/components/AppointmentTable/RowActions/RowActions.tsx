@@ -1,7 +1,10 @@
+import { useState } from 'react';
+import { RescheduleDialog } from '../../../../../components/appointments/RescheduleDialog';
 import './RowActions.css';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
 import Tooltip from '@mui/material/Tooltip';
+import MoveIcon from '@mui/icons-material/EditCalendarOutlined';
 import CancelIcon from '@mui/icons-material/EventBusyOutlined';
 import PrepareIcon from '@mui/icons-material/ChecklistOutlined';
 import { useQuery } from '@tanstack/react-query';
@@ -19,6 +22,7 @@ export function RowActions({ appointment, now, onCancel, onPrepare }: Props) {
   const prepOn = useAiFeature('visit_prep');
   const prepare = onPrepare && upcoming && prepOn;
   const cancel = canOwnerCancel(appointment, now);
+  const [moving, setMoving] = useState(false);
   const { clinicSlug = '' } = useParams();
   const clinic = useQuery({
     ...getClinicOptions({ path: { slug: clinicSlug } }),
@@ -41,6 +45,27 @@ export function RowActions({ appointment, now, onCancel, onPrepare }: Props) {
             address: clinic.data?.address,
           }}
         />
+      )}
+      {cancel && (
+        <>
+          <Tooltip title="Move">
+            <IconButton
+              size="small"
+              aria-label="Move appointment"
+              onClick={() => setMoving(true)}
+              data-testid="reschedule-button"
+            >
+              <MoveIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+          <RescheduleDialog
+            open={moving}
+            appointment={appointment}
+            clinicSlug={clinicSlug}
+            timeZone={clinic.data?.timezone}
+            onClose={() => setMoving(false)}
+          />
+        </>
       )}
       {prepare && (
         <Tooltip title="How to prepare">

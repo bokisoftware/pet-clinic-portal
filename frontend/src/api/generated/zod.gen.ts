@@ -872,6 +872,11 @@ export const zReplyDraft = z.object({
     draft: z.string()
 });
 
+export const zRescheduleAppointmentBody = z.object({
+    startsAt: z.iso.datetime(),
+    vetUserId: z.uuid().optional()
+});
+
 export const zRole = z.enum([
     'owner',
     'vet',
@@ -2939,6 +2944,17 @@ export const zGetAppointmentQuery = z.object({
  * Default Response
  */
 export const zGetAppointmentResponse = zAppointment;
+
+export const zRescheduleAppointmentBody2 = zRescheduleAppointmentBody;
+
+export const zRescheduleAppointmentPath = z.object({
+    id: z.uuid()
+});
+
+/**
+ * Default Response
+ */
+export const zRescheduleAppointmentResponse = zAppointment;
 
 export const zConfirmAppointmentPath = z.object({
     id: z.uuid()
