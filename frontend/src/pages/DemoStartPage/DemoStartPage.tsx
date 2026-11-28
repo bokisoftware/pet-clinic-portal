@@ -26,7 +26,6 @@ export function DemoStartPage() {
   if (status === 'authenticated' && user?.demo) return <Navigate to={homeFor(user)} replace />;
 
   const siteKey = config.data?.turnstileSiteKey ?? null;
-  const resetHour = String(config.data?.resetHourUtc ?? 3).padStart(2, '0');
   const leaseMinutes = config.data?.leaseMinutes ?? 10;
 
   async function start() {
@@ -42,7 +41,7 @@ export function DemoStartPage() {
   }
 
   const facts = [
-    `Closes after ${leaseMinutes} minutes without a click and resets. Every clinic is rebuilt at ${resetHour}:00 UTC.`,
+    `Closes after ${leaseMinutes} minutes without a click and resets.`,
     'Stay in one browser. Another browser or device gets a different clinic.',
     'The data is fictional. Do not enter real personal or medical information.',
   ];

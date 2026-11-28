@@ -6,9 +6,8 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import MoreIcon from '@mui/icons-material/MoreVert';
-import { Link as RouterLink, useNavigate, useParams } from 'react-router';
+import { Link as RouterLink, useParams } from 'react-router';
 import { errorMessage } from '../../../../api/problems';
-import { ConfirmDialog } from '../../../../components/ui/ConfirmDialog';
 import { useAuth } from '../../../../auth/useAuth';
 import { ObjectHeader } from '../../../../components/ui/ObjectHeader/ObjectHeader';
 import { PetFormDialog } from '../../components/PetFormDialog';
@@ -20,7 +19,6 @@ import { useClinicTimeZone } from '../../../../lib/useClinicTimeZone';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import {
   listAppointmentsOptions,
-  archivePetMutation,
   getPetOptions,
   listPetRecordsOptions,
   removePetPhotoMutation,
@@ -40,25 +38,13 @@ export function PetDetailPage() {
   const records = useQuery(listPetRecordsOptions({ path }));
   const appointments = useQuery(listAppointmentsOptions());
   const timeZone = useClinicTimeZone();
-  const archivePet = useMutation(archivePetMutation());
   const removePhoto = useMutation(removePetPhotoMutation());
-  const navigate = useNavigate();
   const tab = useTab(TABS);
   const { user } = useAuth();
   const editing = useSheet();
-  const [archiving, setArchiving] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const listUrl = ownerPath.pets(clinicSlug);
-
-  function onArchive() {
-    archivePet.mutate({ path }, { onSuccess: () => void navigate(listUrl, { replace: true }) });
-  }
-
-  function closeArchive() {
-    setArchiving(false);
-    archivePet.reset();
-  }
 
   function onRemovePhoto() {
     setMenuAnchor(null);
@@ -98,13 +84,15 @@ export function PetDetailPage() {
                   >
                     Book visit
                   </Button>
-                  <IconButton
-                    aria-label="More actions"
-                    onClick={(event) => setMenuAnchor(event.currentTarget)}
-                    data-testid="pet-actions-button"
-                  >
-                    <MoreIcon />
-                  </IconButton>
+                  {loadedPet.photoUpdatedAt && (
+                    <IconButton
+                      aria-label="More actions"
+                      onClick={(event) => setMenuAnchor(event.currentTarget)}
+                      data-testid="pet-actions-button"
+                    >
+                      <MoreIcon />
+                    </IconButton>
+                  )}
                 </>
               }
               tabs={<TabBar tabs={TABS} label="Pet sections" />}
@@ -114,7 +102,6 @@ export function PetDetailPage() {
               hasPhoto={Boolean(loadedPet.photoUpdatedAt)}
               onClose={() => setMenuAnchor(null)}
               onRemovePhoto={onRemovePhoto}
-              onArchive={() => setArchiving(true)}
             />
             {photoError && (
               <Alert
@@ -135,15 +122,6 @@ export function PetDetailPage() {
               onEdit={editing.show}
             />
             <PetFormDialog key={editing.key} open={editing.open} pet={loadedPet} onClose={editing.hide} />
-            <ConfirmDialog
-              open={archiving}
-              title={`Archive ${loadedPet.name}?`}
-              confirmLabel="Archive"
-              busy={archivePet.isPending}
-              error={archivePet.error}
-              onConfirm={onArchive}
-              onClose={closeArchive}
-            />
           </>
         )}
       </QueryView>

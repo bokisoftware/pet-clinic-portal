@@ -14,7 +14,7 @@ export function TrendSummary({ trend }: Props) {
       <Typography variant="h5" component="p" className="latest" data-testid="weight-latest">
         {last ? formatKg(last.kg) : ''}
       </Typography>
-      {trend.slopeKgPerMonth !== null && trend.verdict && (
+      {trend.slopeKgPerMonth !== null && trend.verdict && !trend.anomaly && (
         <Typography variant="body2" className="muted" data-testid="weight-slope">
           {VERDICT_LABEL[trend.verdict]} · {formatSlope(trend.slopeKgPerMonth)}
         </Typography>

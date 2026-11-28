@@ -1,11 +1,9 @@
 import './PetActionsMenu.css';
-import Divider from '@mui/material/Divider';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
-import Typography from '@mui/material/Typography';
 import type { Props } from './PetActionsMenu.types';
 
-export function PetActionsMenu({ anchor, hasPhoto, onClose, onRemovePhoto, onArchive }: Props) {
+export function PetActionsMenu({ anchor, hasPhoto, onClose, onRemovePhoto }: Props) {
   return (
     <Menu
       className="pet-actions-menu"
@@ -20,18 +18,6 @@ export function PetActionsMenu({ anchor, hasPhoto, onClose, onRemovePhoto, onArc
           Remove photo
         </MenuItem>
       )}
-      {hasPhoto && <Divider />}
-      <MenuItem
-        onClick={() => {
-          onClose();
-          onArchive();
-        }}
-        data-testid="archive-pet-button"
-      >
-        <Typography variant="inherit" className="archive">
-          Archive pet
-        </Typography>
-      </MenuItem>
     </Menu>
   );
 }

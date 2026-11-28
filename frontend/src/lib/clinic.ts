@@ -16,5 +16,13 @@ export function describeTodayHours(
   now: Date = new Date(),
 ): string {
   const hours = clinic.openingHours[todayKey(clinic.timezone, now)];
-  return hours ? `Open today ${hours.open}–${hours.close}` : 'Closed today';
+  if (!hours) return 'Closed today';
+  const clock = new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: clinic.timezone,
+  }).format(now);
+  if (clock < hours.open) return `Opens today at ${hours.open}`;
+  return clock < hours.close ? `Open today until ${hours.close}` : 'Closed now';
 }

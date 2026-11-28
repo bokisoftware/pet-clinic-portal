@@ -74,7 +74,7 @@ export function RegionalSection({ preferences, defaultTimeZone }: Props) {
             slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
             data-testid="regional-date-select"
           >
-            <MenuItem value="">Browser default</MenuItem>
+            <MenuItem value="">Automatic</MenuItem>
             {DATE_ORDERS.map((order) => (
               <MenuItem key={order.value} value={order.value}>
                 {order.example}
@@ -94,7 +94,7 @@ export function RegionalSection({ preferences, defaultTimeZone }: Props) {
             slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
             data-testid="regional-clock-select"
           >
-            <MenuItem value="">Browser default</MenuItem>
+            <MenuItem value="">Automatic</MenuItem>
             <MenuItem value="h23">24-hour (14:30)</MenuItem>
             <MenuItem value="h12">12-hour (2:30 PM)</MenuItem>
           </TextField>

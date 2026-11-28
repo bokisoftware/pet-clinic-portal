@@ -7,7 +7,7 @@ export const SECTIONS: Section[] = [
   },
   {
     title: 'Time',
-    body: 'The clinic closes after ten minutes without a click and resets. Every clinic is rebuilt at 03:00 UTC.',
+    body: 'The clinic closes after ten minutes without a click and resets. Every clinic is rebuilt each night.',
   },
   {
     title: 'One browser',

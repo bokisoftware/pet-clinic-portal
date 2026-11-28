@@ -3,5 +3,4 @@ export type Props = {
   hasPhoto: boolean;
   onClose: () => void;
   onRemovePhoto: () => void;
-  onArchive: () => void;
 };

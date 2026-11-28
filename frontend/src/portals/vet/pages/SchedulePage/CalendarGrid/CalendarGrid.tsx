@@ -127,7 +127,7 @@ export function CalendarGrid({ columns, hours, timeZone, risks, showVet, dayTest
                         {showVet ? appointment.vetDisplayName : appointment.reason}
                       </Typography>
                     )}
-                    {appointment.urgency && (
+                    {appointment.urgency && appointment.urgency !== 'routine' && (
                       <Typography component="span" className="sr-only" data-testid="appointment-urgency">
                         {appointment.urgency}
                       </Typography>
