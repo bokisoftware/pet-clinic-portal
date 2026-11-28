@@ -1,5 +1,5 @@
 import fastifyCookie from '@fastify/cookie';
-import { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
+import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import Fastify from 'fastify';
 import { describe, expect, it } from 'vitest';
 import type { AuthResult, AuthService } from './auth.service.js';
