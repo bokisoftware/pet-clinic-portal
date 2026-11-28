@@ -91,14 +91,13 @@ describe('DemoService', () => {
     await expect(service.userFor(sessionId, 'vet')).rejects.toBeInstanceOf(UnauthorizedError);
   });
 
-  it('rebuilds one expired sandbox for the next visitor, ends the old session and leaves the rest to the job', async () => {
+  it('hands the first rebuilt sandbox to the next visitor, ends the old session and rebuilds the rest behind them', async () => {
     const first = await service.start('ip', 'g1', 't');
     await service.start('ip', 'g2', 't');
     clock.advance(LEASE_MS + 1);
     const next = await service.start('ip', 'g3', 't');
-    expect(rebuilt).toEqual(['clinic-a']);
     expect(next.userId).toBe('vet-a');
-    expect(await service.rebuildUsed()).toBe(1);
+    await service.rebuildUsed();
     expect(rebuilt).toEqual(['clinic-a', 'clinic-b']);
     await expect(service.info(first.sessionId)).rejects.toBeInstanceOf(UnauthorizedError);
   });

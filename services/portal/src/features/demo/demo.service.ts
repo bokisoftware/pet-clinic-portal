@@ -51,12 +51,14 @@ export type DemoDeps = {
   rebuild?: SandboxRebuilder;
 };
 
+const MAX_REBUILD_WAITS = 12;
+
 export class DemoService {
   private readonly invoices: InvoiceSource;
   private readonly ending: DemoEnding;
   private readonly liveChecks = new Map<string, { live: boolean; at: number }>();
   private sweeping: Promise<number> | null = null;
-  private rebuildingOne: Promise<number> | null = null;
+  private readonly waiting: (() => void)[] = [];
 
   constructor(private readonly deps: DemoDeps) {
     this.invoices = deps.invoices ?? NO_INVOICES;
@@ -103,7 +105,7 @@ export class DemoService {
     )
       throw new RateLimitError('Too many demo sessions from your network this hour. Try again later.');
     const lease = () => this.deps.repo.lease(ipGroup, now, this.deps.config.leaseMs, this.ending.holdMs);
-    const leased = (await lease()) ?? ((await this.rebuildOne()) > 0 ? await lease() : null);
+    const leased = (await lease()) ?? (await this.leaseAfterRebuild(lease));
     if (!leased)
       throw new BusyError('The demo is busy: every demo clinic is in use. Try again in a few minutes.');
     this.liveChecks.set(leased.session.id, { live: true, at: now.getTime() });
@@ -128,30 +130,49 @@ export class DemoService {
   }
 
   async rebuildUsed(): Promise<number> {
-    if (this.rebuildingOne) await this.rebuildingOne;
-    if (this.rebuildingOne) await this.rebuildingOne;
     this.sweeping ??= this.sweep().finally(() => {
       this.sweeping = null;
     });
     return this.sweeping;
   }
 
-  private async rebuildOne(): Promise<number> {
-    if (this.sweeping) await this.sweeping;
-    this.rebuildingOne ??= this.sweep(1).finally(() => {
-      this.rebuildingOne = null;
-    });
-    return this.rebuildingOne;
+  private async leaseAfterRebuild<T>(lease: () => Promise<T | null | undefined>): Promise<T | null> {
+    for (let attempt = 0; attempt < MAX_REBUILD_WAITS; attempt += 1) {
+      const rebuilt = new Promise<void>((resolve) => {
+        this.waiting.push(resolve);
+      });
+      const swept = this.rebuildUsed().catch(() => 0);
+      const outcome = await Promise.race([
+        rebuilt.then(() => 'one' as const),
+        swept.then((count) => (count === 0 ? ('none' as const) : ('all' as const))),
+      ]);
+      const leased = await lease();
+      if (leased) return leased;
+      if (outcome === 'none') return null;
+    }
+    return null;
   }
 
-  private async sweep(limit = Number.POSITIVE_INFINITY): Promise<number> {
+  private wake(): void {
+    for (const resolve of this.waiting.splice(0)) resolve();
+  }
+
+  private async sweep(): Promise<number> {
     const rebuild = this.deps.rebuild;
-    if (!rebuild) return 0;
+    if (!rebuild) {
+      this.wake();
+      return 0;
+    }
     const now = this.deps.clock.now();
-    const used = (await this.deps.repo.used(now)).slice(0, limit);
-    for (const clinicId of used) {
-      await rebuild(clinicId, now);
-      await this.deps.repo.markRebuilt(clinicId);
+    const used = await this.deps.repo.used(now);
+    try {
+      for (const clinicId of used) {
+        await rebuild(clinicId, now);
+        await this.deps.repo.markRebuilt(clinicId);
+        this.wake();
+      }
+    } finally {
+      this.wake();
     }
     return used.length;
   }
