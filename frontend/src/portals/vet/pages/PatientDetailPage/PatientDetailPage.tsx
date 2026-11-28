@@ -11,9 +11,11 @@ import AddIcon from '@mui/icons-material/Add';
 import EventIcon from '@mui/icons-material/EventOutlined';
 import MoreIcon from '@mui/icons-material/MoreVert';
 import { useParams } from 'react-router';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
+  archivePatientMutation,
   getPatientOptions,
+  restorePatientMutation,
   listAppointmentsOptions,
   listPetRecordsOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
@@ -38,6 +40,8 @@ export function PatientDetailPage() {
   const petId = toUuid(petParam);
   const path = { id: petId };
   const patient = useQuery(getPatientOptions({ path }));
+  const archive = useMutation(archivePatientMutation());
+  const restore = useMutation(restorePatientMutation());
   const records = useQuery(listPetRecordsOptions({ path }));
   const appointments = useQuery({
     ...listAppointmentsOptions({ query: { petId } }),
@@ -110,6 +114,10 @@ export function PatientDetailPage() {
             <PatientActionsMenu
               anchor={menuAnchor}
               owner={loadedPatient.owner}
+              archived={loadedPatient.pet.archivedAt !== null}
+              onArchive={() =>
+                loadedPatient.pet.archivedAt ? restore.mutate({ path, body: null }) : archive.mutate({ path })
+              }
               onClose={() => setMenuAnchor(null)}
               onImport={sheets.importing.show}
               onMessage={sheets.messaging.show}

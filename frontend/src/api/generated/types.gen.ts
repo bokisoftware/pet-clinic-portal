@@ -243,11 +243,6 @@ export const AppointmentStatus = {
 
 export type AppointmentStatus = typeof AppointmentStatus[keyof typeof AppointmentStatus];
 
-export type ArchivePetResult = {
-    pet: Pet;
-    cancelledAppointments: number;
-};
-
 export type AskAssistantBody = {
     question: string;
     conversationId?: string;
@@ -4512,41 +4507,6 @@ export type CreatePetResponses = {
 
 export type CreatePetResponse = CreatePetResponses[keyof CreatePetResponses];
 
-export type ArchivePetData = {
-    body?: never;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/api/v1/pets/{id}';
-};
-
-export type ArchivePetErrors = {
-    /**
-     * Problem
-     */
-    401: ProblemDetails;
-    /**
-     * Problem
-     */
-    403: ProblemDetails;
-    /**
-     * Problem
-     */
-    404: ProblemDetails;
-};
-
-export type ArchivePetError = ArchivePetErrors[keyof ArchivePetErrors];
-
-export type ArchivePetResponses = {
-    /**
-     * Default Response
-     */
-    200: ArchivePetResult;
-};
-
-export type ArchivePetResponse = ArchivePetResponses[keyof ArchivePetResponses];
-
 export type GetPetData = {
     body?: never;
     path: {
@@ -4853,6 +4813,41 @@ export type CreatePatientResponses = {
 
 export type CreatePatientResponse = CreatePatientResponses[keyof CreatePatientResponses];
 
+export type ArchivePatientData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/patients/{id}';
+};
+
+export type ArchivePatientErrors = {
+    /**
+     * Problem
+     */
+    401: ProblemDetails;
+    /**
+     * Problem
+     */
+    403: ProblemDetails;
+    /**
+     * Problem
+     */
+    404: ProblemDetails;
+};
+
+export type ArchivePatientError = ArchivePatientErrors[keyof ArchivePatientErrors];
+
+export type ArchivePatientResponses = {
+    /**
+     * Default Response
+     */
+    200: Patient;
+};
+
+export type ArchivePatientResponse = ArchivePatientResponses[keyof ArchivePatientResponses];
+
 export type GetPatientData = {
     body?: never;
     path: {
@@ -4939,6 +4934,41 @@ export type UpdatePatientResponses = {
 };
 
 export type UpdatePatientResponse = UpdatePatientResponses[keyof UpdatePatientResponses];
+
+export type RestorePatientData = {
+    body: null;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/patients/{id}/restore';
+};
+
+export type RestorePatientErrors = {
+    /**
+     * Problem
+     */
+    401: ProblemDetails;
+    /**
+     * Problem
+     */
+    403: ProblemDetails;
+    /**
+     * Problem
+     */
+    404: ProblemDetails;
+};
+
+export type RestorePatientError = RestorePatientErrors[keyof RestorePatientErrors];
+
+export type RestorePatientResponses = {
+    /**
+     * Default Response
+     */
+    200: Patient;
+};
+
+export type RestorePatientResponse = RestorePatientResponses[keyof RestorePatientResponses];
 
 export type GetPatientPhotoData = {
     body?: never;

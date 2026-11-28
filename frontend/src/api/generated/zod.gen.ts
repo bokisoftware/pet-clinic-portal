@@ -751,11 +751,6 @@ export const zPet = z.object({
     createdAt: z.iso.datetime()
 });
 
-export const zArchivePetResult = z.object({
-    pet: zPet,
-    cancelledAppointments: z.int()
-});
-
 export const zPatient = z.object({
     pet: zPet,
     owner: zPatientOwner
@@ -2670,15 +2665,6 @@ export const zCreatePetBody2 = zCreatePetBody;
  */
 export const zCreatePetResponse = zPet;
 
-export const zArchivePetPath = z.object({
-    id: z.uuid()
-});
-
-/**
- * Default Response
- */
-export const zArchivePetResponse = zArchivePetResult;
-
 export const zGetPetPath = z.object({
     id: z.uuid()
 });
@@ -2754,6 +2740,15 @@ export const zCreatePatientBody2 = zCreatePatientBody;
  */
 export const zCreatePatientResponse = zPatient;
 
+export const zArchivePatientPath = z.object({
+    id: z.uuid()
+});
+
+/**
+ * Default Response
+ */
+export const zArchivePatientResponse = zPatient;
+
 export const zGetPatientPath = z.object({
     id: z.uuid()
 });
@@ -2777,6 +2772,17 @@ export const zUpdatePatientPath = z.object({
  * Default Response
  */
 export const zUpdatePatientResponse = zPatient;
+
+export const zRestorePatientBody = z.null();
+
+export const zRestorePatientPath = z.object({
+    id: z.uuid()
+});
+
+/**
+ * Default Response
+ */
+export const zRestorePatientResponse = zPatient;
 
 export const zGetPatientPhotoPath = z.object({
     id: z.uuid()

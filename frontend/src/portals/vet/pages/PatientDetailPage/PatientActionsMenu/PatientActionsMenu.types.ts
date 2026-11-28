@@ -7,4 +7,6 @@ export type Props = {
   onImport: () => void;
   onMessage: () => void;
   onInvite: () => void;
+  archived: boolean;
+  onArchive: () => void;
 };

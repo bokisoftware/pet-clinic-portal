@@ -19,7 +19,6 @@ import type { OwnerData } from '../../../../test-utils/owner-fixtures.types';
 import { LocationProbe, renderRoute } from '../../../../test-utils/router';
 import { PetDetailPage } from './PetDetailPage';
 import {
-  handleArchivePet,
   handleCreateRecord,
   handleGetPetPhoto,
   handleGetRecordExplanation,
@@ -67,10 +66,6 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
         calls.push({ method: 'PATCH', path: String(params['id']), body });
         data.pets = data.pets.map((p) => (p.id === params['id'] ? { ...p, ...body } : p));
         return HttpResponse.json(data.pets.find((p) => p.id === params['id']));
-      }),
-      handleArchivePet(({ params }) => {
-        calls.push({ method: 'DELETE', path: String(params['id']) });
-        return HttpResponse.json({ ...maxPet, archivedAt: NOW.toISOString() });
       }),
       handleRemovePetPhoto(({ params }) => {
         calls.push({ method: 'DELETE photo', path: String(params['id']) });

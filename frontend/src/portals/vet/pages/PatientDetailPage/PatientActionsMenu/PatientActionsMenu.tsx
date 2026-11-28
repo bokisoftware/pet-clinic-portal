@@ -4,12 +4,22 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
+import ArchiveIcon from '@mui/icons-material/Inventory2Outlined';
 import LinkIcon from '@mui/icons-material/LinkOutlined';
 import MessageIcon from '@mui/icons-material/MailOutlineOutlined';
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
 import type { Props } from './PatientActionsMenu.types';
 
-export function PatientActionsMenu({ anchor, owner, onClose, onImport, onMessage, onInvite }: Props) {
+export function PatientActionsMenu({
+  anchor,
+  owner,
+  archived,
+  onClose,
+  onImport,
+  onMessage,
+  onInvite,
+  onArchive,
+}: Props) {
   const importOn = useAiFeature('records_import');
 
   function choose(action: () => void) {
@@ -48,6 +58,12 @@ export function PatientActionsMenu({ anchor, owner, onClose, onImport, onMessage
           <ListItemText>Portal invite for {owner.displayName}</ListItemText>
         </MenuItem>
       )}
+      <MenuItem onClick={() => choose(onArchive)} data-testid="archive-patient-button">
+        <ListItemIcon>
+          <ArchiveIcon fontSize="small" />
+        </ListItemIcon>
+        <ListItemText>{archived ? 'Restore patient' : 'Archive patient'}</ListItemText>
+      </MenuItem>
     </Menu>
   );
 }
