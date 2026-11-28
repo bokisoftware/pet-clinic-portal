@@ -41,8 +41,7 @@ export function DataTable<T>({
   );
   const { count, page, pageRows } = pageOf(visible, { total, page: table.page, pageSize });
   const searchId = searchTestId ?? (testId ? `${testId}-search` : undefined);
-  const searchable =
-    Boolean(searchText) && (total !== undefined || rows.length > SEARCH_FROM || query !== '');
+  const searchable = worthSearching({ searchText, total, rows: rows.length, query });
 
   return (
     <Stack className="data-table" data-testid={testId}>

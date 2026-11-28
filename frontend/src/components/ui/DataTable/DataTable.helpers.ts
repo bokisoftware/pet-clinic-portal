@@ -1,4 +1,5 @@
 import { SEARCH_FROM } from './DataTable.constants';
+import type { SearchState } from './DataTable.types';
 import type { Column, PageView, Paging, RowOrder, SortDirection } from './DataTable.types';
 
 export function compareValues(first: string | number, second: string | number): number {
@@ -29,12 +30,7 @@ export function toggledSort(key: string, sortKey: string | undefined, sortDirect
   return `${key}:${sortKey === key && sortDirection === 'asc' ? 'desc' : 'asc'}`;
 }
 
-export function worthSearching(table: {
-  searchText: unknown;
-  total: number | undefined;
-  rows: number;
-  query: string;
-}): boolean {
+export function worthSearching(table: SearchState): boolean {
   if (!table.searchText) return false;
   return table.total !== undefined || table.rows > SEARCH_FROM || table.query !== '';
 }

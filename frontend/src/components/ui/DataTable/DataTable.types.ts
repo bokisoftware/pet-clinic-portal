@@ -53,3 +53,5 @@ export type RowOrder<T> = {
 export type Paging = { total: number | undefined; page: number; pageSize: number };
 
 export type PageView<T> = { count: number; page: number; pageRows: T[] };
+
+export type SearchState = { searchText: unknown; total: number | undefined; rows: number; query: string };
