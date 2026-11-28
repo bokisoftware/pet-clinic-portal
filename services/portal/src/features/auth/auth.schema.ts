@@ -120,6 +120,7 @@ export const MeResponse = Type.Object(
     phone: Nullable(Type.String()),
     preferences: PreferencesSchema,
     demo: Type.Boolean(),
+    emailVerified: Type.Boolean(),
   },
   { title: 'Me' },
 );
@@ -140,4 +141,9 @@ export const ForgotPasswordBody = Type.Object(
     clinicSlug: Type.Optional(Type.String({ minLength: 1, maxLength: 80 })),
   },
   { title: 'ForgotPasswordBody' },
+);
+
+export const VerifyEmailBody = Type.Object(
+  { token: Type.String({ minLength: 10, maxLength: 200 }) },
+  { title: 'VerifyEmailBody' },
 );

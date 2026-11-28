@@ -9,6 +9,7 @@ import {
 } from '../../common/auth/auth.js';
 import {
   ActivateBody,
+  VerifyEmailBody,
   ChangeEmailBody,
   ForgotPasswordBody,
   AuthResponse,
@@ -187,6 +188,42 @@ export function authController(
       },
       async (request) =>
         service.updateProfile(request.user.sub, request.body, request.user.role, request.user.demo),
+    );
+
+    app.post(
+      '/auth/verify',
+      {
+        schema: {
+          operationId: 'verifyEmail',
+          tags: ['auth'],
+          summary: 'Confirm an email address with the link that was sent to it',
+          body: VerifyEmailBody,
+          response: { 204: NoBody, ...errorResponses(400) },
+        },
+      },
+      async (request, reply) => {
+        await service.verifyEmail(request.body.token);
+        return reply.status(204).send();
+      },
+    );
+
+    app.post(
+      '/me/verification',
+      {
+        preHandler: requireAuth,
+        schema: {
+          operationId: 'resendVerification',
+          tags: ['auth'],
+          summary: 'Send the email confirmation link again',
+          ...secured,
+          body: NoBody,
+          response: { 204: NoBody, ...errorResponses(401) },
+        },
+      },
+      async (request, reply) => {
+        await service.resendVerification(request.user.sub);
+        return reply.status(204).send();
+      },
     );
 
     app.post(

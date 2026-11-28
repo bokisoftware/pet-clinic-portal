@@ -34,6 +34,8 @@ export const users = pgTable(
     passwordHash: text('password_hash'),
     inviteTokenHash: text('invite_token_hash'),
     inviteExpiresAt: timestamp('invite_expires_at', { withTimezone: true }),
+    emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }).defaultNow(),
+    verifyTokenHash: text('verify_token_hash'),
     role: userRole('role').notNull(),
     displayName: text('display_name').notNull(),
     specialties: text('specialties').array(),

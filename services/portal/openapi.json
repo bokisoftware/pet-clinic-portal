@@ -2939,7 +2939,8 @@
           "isManager",
           "phone",
           "preferences",
-          "demo"
+          "demo",
+          "emailVerified"
         ],
         "properties": {
           "id": {
@@ -2999,6 +3000,9 @@
             "$ref": "#/components/schemas/Preferences"
           },
           "demo": {
+            "type": "boolean"
+          },
+          "emailVerified": {
             "type": "boolean"
           }
         }
@@ -5266,6 +5270,19 @@
           }
         }
       },
+      "VerifyEmailBody": {
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "minLength": 10,
+            "maxLength": 200,
+            "type": "string"
+          }
+        }
+      },
       "VetCount": {
         "type": "object",
         "required": [
@@ -6576,6 +6593,79 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/verify": {
+      "post": {
+        "operationId": "verifyEmail",
+        "summary": "Confirm an email address with the link that was sent to it",
+        "tags": [
+          "auth"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyEmailBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Default Response"
+          },
+          "400": {
+            "description": "Problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/verification": {
+      "post": {
+        "operationId": "resendVerification",
+        "summary": "Send the email confirmation link again",
+        "tags": [
+          "auth"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default Response"
           },
           "401": {
             "description": "Problem",

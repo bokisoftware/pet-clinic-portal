@@ -156,10 +156,40 @@ export class AuthService {
         displayName: input.displayName.trim(),
         specialties: null,
         isActive: true,
+        emailVerifiedAt: null,
       },
       { phone: input.phone.trim() },
     );
+    await this.sendVerification(user);
     return this.issue(user, clinic.slug);
+  }
+
+  async sendVerification(user: User): Promise<void> {
+    if (user.emailVerifiedAt) return;
+    const token = newInviteToken();
+    await this.deps.users.updateById(user.id, { verifyTokenHash: hashInviteToken(token) });
+    const link = `${this.deps.publicBaseUrl ?? ''}/verify?token=${encodeURIComponent(token)}`;
+    await this.deps.mailer
+      ?.send({
+        to: user.email,
+        subject: 'Confirm your email for Pet Portal',
+        text: `Open this link to confirm your email address:\n\n${link}`,
+      })
+      .catch(() => undefined);
+  }
+
+  async resendVerification(userId: string): Promise<void> {
+    await this.sendVerification(await this.activeUser(userId));
+  }
+
+  async verifyEmail(token: string): Promise<void> {
+    const user = await this.deps.users.findByVerifyTokenHash(hashInviteToken(token));
+    if (!user)
+      throw new ValidationError('This link is no longer valid', [{ path: 'token', message: 'Invalid' }]);
+    await this.deps.users.updateById(user.id, {
+      emailVerifiedAt: this.deps.clock.now(),
+      verifyTokenHash: null,
+    });
   }
 
   private async throttleSignup(ip: string): Promise<void> {
@@ -502,5 +532,6 @@ function toMeView(user: User, { role, clinicSlug, phone, demo }: MeContext): MeV
       hourCycle: user.preferences.hourCycle ?? null,
     },
     demo,
+    emailVerified: demo || user.emailVerifiedAt !== null,
   };
 }
