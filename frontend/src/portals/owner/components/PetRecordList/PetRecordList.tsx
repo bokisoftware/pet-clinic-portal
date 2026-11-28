@@ -10,6 +10,7 @@ import Typography from '@mui/material/Typography';
 import SparkIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import { formatDate } from '../../../../lib/format';
 import { RecordExplainPanel } from '../RecordExplainPanel';
+import { RecordDeleteButton } from '../../../../components/records/RecordDeleteButton';
 import { RecordKindIcon } from '../../../../components/records/RecordKindIcon';
 import { describeRecord, ownerTitle } from '../../../../lib/records';
 import { RecordNotes } from '../../../../components/records/RecordNotes';
@@ -59,6 +60,7 @@ export function PetRecordList({ records, emptyMessage }: Props) {
               <RecordExplainPanel record={record} onClose={() => setExplaining(null)} />
             )}
           </Stack>
+          <RecordDeleteButton record={record} />
         </ListItem>
       ))}
     </List>

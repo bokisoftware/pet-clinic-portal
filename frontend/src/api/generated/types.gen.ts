@@ -5367,6 +5367,45 @@ export type GetRecordExplanationResponses = {
 
 export type GetRecordExplanationResponse = GetRecordExplanationResponses[keyof GetRecordExplanationResponses];
 
+export type DeleteRecordData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/records/{id}';
+};
+
+export type DeleteRecordErrors = {
+    /**
+     * Problem
+     */
+    401: ProblemDetails;
+    /**
+     * Problem
+     */
+    403: ProblemDetails;
+    /**
+     * Problem
+     */
+    404: ProblemDetails;
+    /**
+     * Problem
+     */
+    409: ProblemDetails;
+};
+
+export type DeleteRecordError = DeleteRecordErrors[keyof DeleteRecordErrors];
+
+export type DeleteRecordResponses = {
+    /**
+     * Default Response
+     */
+    204: void;
+};
+
+export type DeleteRecordResponse = DeleteRecordResponses[keyof DeleteRecordResponses];
+
 export type GetRecordData = {
     body?: never;
     path: {

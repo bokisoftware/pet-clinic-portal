@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
+import { renderRoute } from '../../../../test-utils/router';
 import { describe, expect, it } from 'vitest';
 import type { PetRecord } from '../../../../api/generated';
 import { RecordList } from './RecordList';
@@ -37,7 +38,7 @@ const records: PetRecord[] = [
 
 describe('RecordList', () => {
   it('describes each record with its kind, medications, follow-up and summary', () => {
-    render(<RecordList records={records} testId="records" />);
+    renderRoute(<RecordList records={records} testId="records" />);
     const items = screen.getAllByTestId('record-item');
     expect(items.map((i) => i.getAttribute('data-kind'))).toEqual(['visit', 'weight', 'vaccination']);
     const visit = within(items[0]!);
@@ -51,7 +52,7 @@ describe('RecordList', () => {
   });
 
   it('groups records under a year heading when asked', () => {
-    render(<RecordList records={records} groupByYear itemTestId="row" />);
+    renderRoute(<RecordList records={records} groupByYear itemTestId="row" />);
     expect(screen.getByText('2026')).toBeInTheDocument();
     expect(screen.getByText('2025')).toBeInTheDocument();
     expect(screen.getAllByTestId('row')).toHaveLength(3);

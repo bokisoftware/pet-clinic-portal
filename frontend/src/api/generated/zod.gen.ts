@@ -2905,6 +2905,15 @@ export const zGetRecordExplanationQuery = z.object({
  */
 export const zGetRecordExplanationResponse = zRecordExplanation;
 
+export const zDeleteRecordPath = z.object({
+    id: z.uuid()
+});
+
+/**
+ * Default Response
+ */
+export const zDeleteRecordResponse = z.void();
+
 export const zGetRecordPath = z.object({
     id: z.uuid()
 });

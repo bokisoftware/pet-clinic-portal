@@ -1,0 +1,1 @@
+export { RecordDeleteButton } from './RecordDeleteButton';

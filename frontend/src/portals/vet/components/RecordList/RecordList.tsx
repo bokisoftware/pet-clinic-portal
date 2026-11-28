@@ -7,6 +7,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { formatDate } from '../../../../lib/format';
+import { RecordDeleteButton } from '../../../../components/records/RecordDeleteButton';
 import { RecordKindIcon } from '../../../../components/records/RecordKindIcon';
 import { describeRecord, labFlag } from '../../../../lib/records';
 import { RecordNotes } from '../../../../components/records/RecordNotes';
@@ -60,6 +61,7 @@ export function RecordList({
                 )}
                 <RecordNotes record={record} />
               </Stack>
+              <RecordDeleteButton record={record} />
             </ListItem>
           </Fragment>
         );
