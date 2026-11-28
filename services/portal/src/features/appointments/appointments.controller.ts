@@ -9,6 +9,7 @@ import {
   AppointmentsQuery,
   BriefResponse,
   CancelAppointmentBody,
+  RescheduleAppointmentBody,
   CreateAppointmentBody,
   HomeCareDraftResponse,
   PrepResponse,
@@ -180,6 +181,24 @@ export function appointmentsController(
       },
       async (request) =>
         toResponse(await service.get(request.user, request.params.id, request.query.clinicId)),
+    );
+
+    app.post(
+      '/:id/reschedule',
+      {
+        preHandler: requireRole('owner', 'vet'),
+        schema: {
+          operationId: 'rescheduleAppointment',
+          tags: ['appointments'],
+          summary:
+            'Move an upcoming appointment to another free time, optionally another vet (owner: own, ≥2h before, back to requested; vet: stays as it was)',
+          ...secured,
+          params: IdParams,
+          body: RescheduleAppointmentBody,
+          response: { 200: AppointmentResponse, ...errorResponses(400, 401, 403, 404, 409) },
+        },
+      },
+      async (request) => toResponse(await service.reschedule(request.user, request.params.id, request.body)),
     );
 
     app.post(

@@ -25,6 +25,7 @@ import {
   confirmedText,
   formatWhen,
   requestedText,
+  movedText,
   type NotificationText,
 } from '../../common/notify-text.js';
 import { silentLogger, type WarnLogger } from '../../common/observability/logger.js';
@@ -40,9 +41,10 @@ import type { NotificationsService } from '../notifications/notifications.servic
 import type { PetsRepo } from '../pets/pets.repository.js';
 import { TriageAgent } from './agents/triage.agent.js';
 import type { AppointmentFilters, AppointmentsRepo, AppointmentView } from './appointments.repository.js';
-import type { CreateAppointmentBody } from './appointments.schema.js';
+import type { CreateAppointmentBody, RescheduleAppointmentBody } from './appointments.schema.js';
 import type { Static } from '@sinclair/typebox';
 
+export type RescheduleInput = Static<typeof RescheduleAppointmentBody>;
 export type CreateAppointmentInput = Static<typeof CreateAppointmentBody>;
 export type ListFilters = {
   mine?: boolean;
@@ -87,7 +89,7 @@ export class AppointmentsService {
     const pet = await this.deps.pets.findById(clinicId, input.petId);
     if (!pet) throw new NotFoundError('Pet not found');
     if (owner && pet.ownerId !== owner.id) throw new ForbiddenError('This pet belongs to another owner');
-    const booking = await this.validateBooking(clinicId, pet, input, byStaff);
+    const booking = await this.validateBooking(clinicId, pet, input, { byStaff });
     const created = await this.deps.appointments.create({
       petId: pet.id,
       clinicId,
@@ -108,7 +110,7 @@ export class AppointmentsService {
     clinicId: string,
     pet: Pet,
     input: CreateAppointmentInput,
-    byStaff: boolean,
+    { byStaff, movingId }: { byStaff: boolean; movingId?: string },
   ): Promise<Booking> {
     if (pet.archivedAt) throw invalid('petId', 'Archived pets cannot be booked', 'Pet is archived');
     const vet = await this.deps.users.findVet(clinicId, input.vetUserId);
@@ -137,7 +139,11 @@ export class AppointmentsService {
     if (!insideOpeningHours(clinic, startsAt, endsAt))
       throw invalid('startsAt', 'Outside the clinic opening hours', 'Clinic is closed at this time');
     const clashes = await this.deps.appointments.findOpenForVetBetween(clinicId, vet.id, startsAt, endsAt);
-    if (clashes.some((clash) => overlaps(startsAt, endsAt, clash.startsAt, clash.endsAt)))
+    if (
+      clashes.some(
+        (clash) => clash.id !== movingId && overlaps(startsAt, endsAt, clash.startsAt, clash.endsAt),
+      )
+    )
       throw new ConflictError('The vet is already booked at this time', [
         { path: 'startsAt', message: 'Slot taken' },
       ]);
@@ -268,6 +274,45 @@ export class AppointmentsService {
       recipient,
       'appointment.cancelled',
       cancelledText(view.petName, when, trimmed || null),
+    );
+    return view;
+  }
+
+  async reschedule(actor: Actor, id: string, input: RescheduleInput): Promise<AppointmentView> {
+    if (actor.role === 'admin') throw new ForbiddenError('Only the clinic moves its appointments');
+    const clinicId = clinicFor(actor, undefined);
+    const current = await this.require(clinicId, id);
+    if (current.status !== 'requested' && current.status !== 'confirmed')
+      throw new ConflictError('Only an upcoming appointment can be moved');
+    const byStaff = actor.role === 'vet';
+    if (!byStaff) await this.assertOwnerMayCancel(actor, clinicId, current);
+    const pet = await this.deps.pets.findById(clinicId, current.petId);
+    if (!pet) throw new NotFoundError('Pet not found');
+    const booking = await this.validateBooking(
+      clinicId,
+      pet,
+      {
+        petId: pet.id,
+        vetUserId: input.vetUserId ?? current.vetUserId,
+        startsAt: input.startsAt,
+        durationMinutes: Math.round((current.endsAt.getTime() - current.startsAt.getTime()) / MINUTE_MS),
+        reason: current.reason,
+      },
+      { byStaff, movingId: current.id },
+    );
+    await this.deps.appointments.update(clinicId, current.id, {
+      vetUserId: booking.vet.id,
+      startsAt: booking.startsAt,
+      endsAt: booking.endsAt,
+      status: byStaff ? current.status : 'requested',
+    });
+    const view = await this.view(clinicId, current.id);
+    const when = formatWhen(view.appointment.startsAt, booking.clinic.timezone);
+    await this.notify(
+      view,
+      byStaff ? view.ownerUserId : view.appointment.vetUserId,
+      byStaff ? 'appointment.confirmed' : 'appointment.requested',
+      movedText(view.petName, when),
     );
     return view;
   }

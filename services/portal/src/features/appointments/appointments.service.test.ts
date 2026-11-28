@@ -415,6 +415,36 @@ describe('AppointmentsService', () => {
     });
   });
 
+  describe('reschedule', () => {
+    it('a vet moves a confirmed visit and it stays confirmed; an owner moves theirs and it is requested again', async () => {
+      const a = await book();
+      await service.confirm(vetA, a.appointment.id, undefined);
+      const moved = await service.reschedule(vetA, a.appointment.id, {
+        startsAt: '2026-06-15T11:00:00.000Z',
+      });
+      expect(moved.appointment).toMatchObject({ status: 'confirmed', vetUserId: vetA.sub });
+      expect(moved.appointment.startsAt.toISOString()).toBe('2026-06-15T11:00:00.000Z');
+      expect(moved.appointment.endsAt.toISOString()).toBe('2026-06-15T11:30:00.000Z');
+      const again = await service.reschedule(mia, a.appointment.id, { startsAt: '2026-06-15T11:15:00.000Z' });
+      expect(again.appointment.status).toBe('requested');
+    });
+
+    it('refuses a time the vet is already booked, a finished visit and the platform admin', async () => {
+      const a = await book();
+      const b = await book({ startsAt: '2026-06-15T09:00:00.000Z' });
+      await expect(
+        service.reschedule(vetA, a.appointment.id, { startsAt: '2026-06-15T09:15:00.000Z' }),
+      ).rejects.toBeInstanceOf(ConflictError);
+      await service.cancel(vetA, b.appointment.id, 'x', undefined);
+      await expect(
+        service.reschedule(vetA, b.appointment.id, { startsAt: '2026-06-15T12:00:00.000Z' }),
+      ).rejects.toBeInstanceOf(ConflictError);
+      await expect(
+        service.reschedule(admin, a.appointment.id, { startsAt: '2026-06-15T12:00:00.000Z' }),
+      ).rejects.toBeInstanceOf(ForbiddenError);
+    });
+  });
+
   describe('cancellation policy', () => {
     it('owners may cancel their own appointment up to 2 hours before the start', async () => {
       const a = await book();

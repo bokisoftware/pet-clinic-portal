@@ -128,3 +128,7 @@ export function messageReceivedText(message: MessageText): NotificationText {
     body: message.preview,
   };
 }
+
+export function movedText(petName: string, when: string): NotificationText {
+  return { title: `Moved: ${petName}, ${when}`, body: `The appointment for ${petName} is now at ${when}.` };
+}

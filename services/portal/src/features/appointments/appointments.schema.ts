@@ -45,6 +45,11 @@ export const CreateAppointmentBody = Type.Object(
   { title: 'CreateAppointmentBody' },
 );
 
+export const RescheduleAppointmentBody = Type.Object(
+  { startsAt: DateTime, vetUserId: Type.Optional(Id) },
+  { title: 'RescheduleAppointmentBody' },
+);
+
 export const CancelAppointmentBody = Type.Object(
   {
     reason: Type.Optional(Type.String({ maxLength: 500 })),
