@@ -9,6 +9,7 @@ import {
 } from '../../common/auth/auth.js';
 import {
   ActivateBody,
+  ChangeEmailBody,
   ForgotPasswordBody,
   AuthResponse,
   ChangePasswordBody,
@@ -186,6 +187,23 @@ export function authController(
       },
       async (request) =>
         service.updateProfile(request.user.sub, request.body, request.user.role, request.user.demo),
+    );
+
+    app.post(
+      '/me/email',
+      {
+        preHandler: requireAuth,
+        schema: {
+          operationId: 'changeEmail',
+          tags: ['auth'],
+          summary: 'Change my email address, confirmed with my current password',
+          ...secured,
+          body: ChangeEmailBody,
+          response: { 200: MeResponse, ...errorResponses(400, 401, 403, 409) },
+        },
+      },
+      async (request) =>
+        service.changeEmail(request.user.sub, request.body, request.user.role, request.user.demo),
     );
 
     app.post(

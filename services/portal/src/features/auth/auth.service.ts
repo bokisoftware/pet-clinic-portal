@@ -282,6 +282,30 @@ export class AuthService {
     return this.me(updated.id, activeRole, demo);
   }
 
+  async changeEmail(
+    userId: string,
+    change: { email: string; currentPassword: string },
+    activeRole?: Role,
+    demo?: string,
+  ): Promise<MeView> {
+    if (demo !== undefined) throw new ForbiddenError(DEMO_BLOCKED);
+    const user = await this.activeUser(userId);
+    if (!(await verifyPassword(change.currentPassword, user.passwordHash)))
+      throw new ValidationError('Invalid password', [{ path: 'currentPassword', message: 'Incorrect' }]);
+    const email = normalizeEmail(change.email);
+    const taken =
+      (await this.deps.users.findAdminByEmail(email)) ??
+      (await this.deps.users.findVetByEmail(email)) ??
+      (user.clinicId ? await this.deps.users.findStaffOrOwnerByEmail(user.clinicId, email) : undefined);
+    if (taken && taken.id !== user.id)
+      throw new ConflictError('An account with this email already exists', [
+        { path: 'email', message: 'Already in use' },
+      ]);
+    const updated = await this.deps.users.updateById(user.id, { email });
+    if (!updated) throw new NotFoundError('Account not found');
+    return this.me(updated.id, activeRole, demo);
+  }
+
   async changePassword(
     userId: string,
     change: PasswordChange,

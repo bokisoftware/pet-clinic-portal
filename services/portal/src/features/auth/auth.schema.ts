@@ -74,6 +74,14 @@ export const ChangePasswordBody = Type.Object(
   { title: 'ChangePasswordBody' },
 );
 
+export const ChangeEmailBody = Type.Object(
+  {
+    email: Type.String({ format: 'email', maxLength: 254 }),
+    currentPassword: Type.String({ minLength: 1, maxLength: 128 }),
+  },
+  { title: 'ChangeEmailBody' },
+);
+
 export const ActivateBody = Type.Object(
   {
     token: Type.String({ minLength: 20, maxLength: 100 }),
