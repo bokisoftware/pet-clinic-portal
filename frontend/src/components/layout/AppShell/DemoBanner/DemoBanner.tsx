@@ -1,11 +1,13 @@
 import './DemoBanner.css';
 import { useEffect, useRef, useState } from 'react';
 import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import SwapIcon from '@mui/icons-material/SwapHorizOutlined';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import GuideIcon from '@mui/icons-material/ExploreOutlined';
+import clsx from 'clsx';
 import { useLocation, useNavigate } from 'react-router';
 import { homeFor } from '../../../../auth/store';
 import { useAuth } from '../../../../auth/useAuth';
@@ -17,8 +19,9 @@ import { roleLabel } from './DemoBanner.constants';
 import { useDemoSession, usePublishedHeight } from './DemoBanner.hooks';
 import { RoleMenu } from './RoleMenu';
 import { aiLabel } from './DemoBanner.helpers';
+import type { Props } from './DemoBanner.types';
 
-export function DemoBanner() {
+export function DemoBanner({ inBar = false }: Props) {
   const { user, switchDemo } = useAuth();
   const navigate = useNavigate();
   const demo = user?.demo === true;
@@ -30,7 +33,7 @@ export function DemoBanner() {
   const { pathname } = useLocation();
   const phone = usePhone();
   const root = useRef<HTMLElement | null>(null);
-  usePublishedHeight(root, demo);
+  usePublishedHeight(root, demo && !inBar);
 
   useEffect(() => {
     if (user?.demo) markRoute(pathname);
@@ -61,29 +64,43 @@ export function DemoBanner() {
       component="aside"
       ref={root}
       direction="row"
-      className="demo-banner"
+      className={clsx('demo-banner', inBar && 'in-bar')}
       data-testid="demo-banner"
       aria-label="Demo"
     >
-      <Typography variant="body2" className="line">
-        <span className="headline">Demo</span>
-        {ai && (
-          <span className="ai" data-testid="demo-ai-left">
-            {' · '}
-            {ai}
-          </span>
-        )}
-      </Typography>
+      {!inBar && (
+        <Typography variant="body2" className="line">
+          <span className="headline">Demo</span>
+          {ai && (
+            <span className="ai" data-testid="demo-ai-left">
+              {' · '}
+              {ai}
+            </span>
+          )}
+        </Typography>
+      )}
       <Stack direction="row" className="actions">
-        <Button
-          size="small"
-          startIcon={<GuideIcon />}
-          onClick={() => setGuide(true)}
-          aria-haspopup="dialog"
-          data-testid="demo-guide-button"
-        >
-          Guide
-        </Button>
+        {inBar ? (
+          <IconButton
+            size="small"
+            aria-label="Guide"
+            aria-haspopup="dialog"
+            onClick={() => setGuide(true)}
+            data-testid="demo-guide-button"
+          >
+            <GuideIcon fontSize="small" />
+          </IconButton>
+        ) : (
+          <Button
+            size="small"
+            startIcon={<GuideIcon />}
+            onClick={() => setGuide(true)}
+            aria-haspopup="dialog"
+            data-testid="demo-guide-button"
+          >
+            Guide
+          </Button>
+        )}
         <Button
           variant="outlined"
           size="small"

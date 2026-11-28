@@ -92,10 +92,11 @@ export function AppShell({ title, portal, nav, clinic }: Props) {
               <MenuIcon />
             </IconButton>
             {brand}
+            <DemoBanner inBar />
             <NotificationBell />
           </Stack>
         )}
-        <DemoBanner />
+        {!phone && <DemoBanner />}
         <Box component="main" className="shell-content">
           <Outlet key={regionalKey()} />
         </Box>
