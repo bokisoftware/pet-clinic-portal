@@ -33,7 +33,7 @@ test.describe('platform: campaigns and email', () => {
     await expect(page.getByTestId('recipients-card')).toHaveAttribute('aria-busy', 'false', {
       timeout: 15_000,
     });
-    await expect(page.getByTestId('recipients-card')).toContainText('Susan Davis');
+    await expect(page.getByTestId('recipients-card')).toContainText('pet owner');
     await expect(page.getByTestId('recipients-count')).not.toHaveText('0');
     const counted = await page.getByTestId('recipients-count').innerText();
 

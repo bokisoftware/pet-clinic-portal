@@ -262,7 +262,7 @@ test.describe('platform: records import', () => {
   }) => {
     await startDemo(page);
     const sheet = await openImport(page);
-    await expect(sheet.getByTestId('choose-import-file-button')).toHaveCount(0);
+    await expect(sheet.getByTestId('choose-import-file-button')).toBeVisible();
     await sheet.getByTestId('use-sample-letter-button').click();
     await expect(sheet.getByTestId('import-file-name')).toHaveText('referral-letter.pdf');
     await expectLetterCandidates(sheet);
