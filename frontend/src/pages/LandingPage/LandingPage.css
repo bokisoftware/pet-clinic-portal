@@ -42,10 +42,10 @@
   .hero {
     display: grid;
     flex: 1;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     align-items: center;
     gap: 64px;
-    padding-top: 32px;
+    padding-top: 24px;
     padding-bottom: 48px;
   }
 
@@ -85,58 +85,25 @@
     list-style: none;
   }
 
-  .topics li {
+  .topic {
     padding: 10px 16px;
     border-left: 1px solid var(--mui-palette-divider);
     font-size: 14px;
     font-weight: 500;
   }
 
-  .topics li:first-child {
+  .topic.first {
     padding-left: 0;
     border-left: 0;
   }
 
-  .picture {
-    position: relative;
-    padding: 28px 0 28px 28px;
-  }
-
-  .photo {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 3;
-    border-radius: 4px;
-    object-fit: cover;
-  }
-
-  .frame {
-    position: absolute;
-    inset: 0 28px 56px 0;
-    border: 1px solid var(--mui-palette-primary-main);
-    border-radius: 4px;
-  }
-
-  .dots {
-    position: absolute;
-    right: -20px;
-    bottom: 0;
-    width: 120px;
-    height: 120px;
-    fill: var(--mui-palette-primary-main);
-    opacity: 0.35;
-  }
-
-  .block {
-    position: absolute;
-    top: 8px;
-    right: -12px;
-    width: 56px;
-    height: 56px;
-    border-radius: 4px;
-    background: var(--mui-palette-primary-main);
+  .panel {
+    align-self: stretch;
+    min-height: 420px;
+    max-height: 640px;
+    border-radius: 6px;
+    background: var(--color-sidebar);
+    overflow: hidden;
   }
 
   .foot {
@@ -171,30 +138,18 @@
       padding-top: 16px;
     }
 
-    .topics li {
+    .topic {
       padding: 10px;
       font-size: 13px;
     }
 
-    .picture {
-      padding: 16px 0 16px 16px;
+    .topic.first {
+      padding-left: 0;
     }
 
-    .frame {
-      right: 16px;
-      bottom: 32px;
-    }
-
-    .dots {
-      right: 0;
-      width: 84px;
-      height: 84px;
-    }
-
-    .block {
-      right: 0;
-      width: 36px;
-      height: 36px;
+    .panel {
+      height: 300px;
+      min-height: 0;
     }
   }
 }

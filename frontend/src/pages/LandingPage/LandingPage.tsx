@@ -5,12 +5,9 @@ import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink, Navigate } from 'react-router';
 import { PUBLIC } from '../../app/paths';
-import photo from '../../assets/landing/vet-with-dog.jpg';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
-
-const PHOTO_SOURCE =
-  'https://commons.wikimedia.org/wiki/File:Close-up_of_a_veterinarian_examining_a_maltese_dog_with_a_stethoscope._(51687314898).jpg';
+import { LandingArt } from './LandingArt';
 
 export function LandingPage() {
   const { status, user } = useAuth();
@@ -39,10 +36,10 @@ export function LandingPage() {
           </Typography>
           <Typography className="lead">Software for vet clinics and their pet owners.</Typography>
           <ul className="topics" aria-label="What it covers">
-            <li>Appointments</li>
-            <li>Records</li>
-            <li>Messages</li>
-            <li>Invoices</li>
+            <li className="topic first">Appointments</li>
+            <li className="topic">Records</li>
+            <li className="topic">Messages</li>
+            <li className="topic">Invoices</li>
           </ul>
           <div className="hero-actions">
             <Button
@@ -56,25 +53,8 @@ export function LandingPage() {
             </Button>
           </div>
         </div>
-        <div className="picture">
-          <svg className="dots" viewBox="0 0 120 120" aria-hidden="true">
-            <defs>
-              <pattern id="landing-dots" width="12" height="12" patternUnits="userSpaceOnUse">
-                <circle cx="2" cy="2" r="1.4" />
-              </pattern>
-            </defs>
-            <rect width="120" height="120" fill="url(#landing-dots)" />
-          </svg>
-          <span className="frame" aria-hidden="true" />
-          <img
-            className="photo"
-            src={photo}
-            alt="A vet in blue scrubs listening to a small white dog with a stethoscope"
-            width={1920}
-            height={1282}
-            data-testid="landing-photo"
-          />
-          <span className="block" aria-hidden="true" />
+        <div className="panel">
+          <LandingArt />
         </div>
       </main>
       <footer className="foot">
@@ -89,13 +69,6 @@ export function LandingPage() {
             Privacy
           </Link>
         </nav>
-        <Typography variant="caption">
-          Photo:{' '}
-          <Link href={PHOTO_SOURCE} target="_blank" rel="noopener noreferrer" color="inherit">
-            Nenad Stojkovic
-          </Link>
-          , CC BY 2.0
-        </Typography>
       </footer>
     </div>
   );
