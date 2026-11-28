@@ -413,7 +413,7 @@ Nothing answers a pet owner's message by itself: it waits in the Inbox for the v
 and manager changes. Sign-up and password login stay on for everyone else, and the seeded accounts
 keep the password the README publishes (see the [threat model](docs/README.md#threat-model)). No email leaves
 the machine: campaigns and transactional email go to Mailpit, and the footer of every email says it
-is a demo. Uploads are off in the demo (pet photos, message photos, patient files, the clinic logo; record import takes only the bundled sample letter). Outside the demo every upload is checked by file signature, scanned by ClamAV, refused if it is an explicit image or a PDF with scripts or attachments, and images are re-encoded without metadata; see `services/documents/README.md`. No payment processor is connected: checkout validates the card in the browser (`card-validator`), sends no card data to the api and marks the invoice paid. A real processor's hosted fields replace the form in `PayDialog`.
+is a demo. Uploads go through one sheet (Uppy, with a crop step for photos). In the demo the sheet opens and a file can be picked, and pressing Upload answers "For security reasons we don't allow image uploads in demo mode." without sending anything; the api refuses with the same sentence (record import takes only the bundled sample letter). Outside the demo every upload is checked by file signature, scanned by ClamAV, refused if it is an explicit image or a PDF with scripts or attachments, and images are re-encoded without metadata; see `services/documents/README.md`. No payment processor is connected: checkout validates the card in the browser (`card-validator`), sends no card data to the api and marks the invoice paid. A real processor's hosted fields replace `CardFields` in `PayDialog`.
 
 ## Email
 
@@ -439,7 +439,18 @@ Collector, Tempo, Loki, Prometheus and Grafana. Grafana is on http://127.0.0.1:7
 with a provisioned Pet Portal dashboard. The api, billing, campaigns, insights and documents export traces,
 metrics and logs whenever `OTEL_EXPORTER_OTLP_ENDPOINT` is set, in development and production
 images. Trace context travels through each service's outbox and the Kafka `traceparent` header, so
-a booking is one trace from the api through billing and insights and back.
+a booking is one trace from the api through billing and insights and back. The gateway gives every
+request an id, sends it to the services as the trace id and returns it to the browser as
+`X-Request-Id`, and writes a JSON access line per request (no query strings, no client address).
+Container logs rotate at 10 MB, three files each.
+
+## Page analytics
+
+`ANALYTICS=1` in the root `.env` starts a self-hosted Umami (its own Postgres) on
+http://127.0.0.1:7445. Create a website there, put its id in `VITE_UMAMI_WEBSITE_ID` and run
+`make serve-app`. The app then reports page views through `/stats/` on its own address: the route
+pattern only (`/clinic/patients/:petId`), a fixed title, and a `demo` or `live` tag. No cookies,
+no user id. Without the id nothing is loaded or sent.
 
 ## Error tracking
 
@@ -467,27 +478,30 @@ holds every email the app sent: before setting `BIND_ADDR` to anything but 127.0
 
 ## What each portal does
 
-- **Owners:** home with pets, next visits and what is due; pet pages with a weight chart (trend
-  and anomalies from insights), records grouped by category with allergy alerts, appointments,
-  invoices (with a PDF) and files they or the clinic uploaded; a booking stepper over the
-  clinic's real free slots, showing the clinic time when the owner lives in another time zone;
-  messages with the clinic, with photos and read receipts; invoices with a card checkout in test mode; an
-  assistant that answers from the pet's records, invoices and the clinic's articles, with sources;
-  account settings with their own time zone, date format and clock, the look of the app and a
-  switch for each AI feature.
+- **Owners:** home with pets, next visits and what is due; a pet page that leads with the name
+  and "Book visit", with breed, sex, birth date and microchip on an About tab (the owner can rename
+  a pet; the clinic keeps the rest); a weight chart, records by category (the owner adds a weight or
+  a note, marked as theirs; a clinic note reaches the owner only when the vet ticks "Visible to the
+  owner"), appointments with "Add to calendar" (.ics, Google, Outlook), invoices (with a PDF) and
+  files; booking on one page with "Any vet" first, opening on the first day that has a free time,
+  the visit length decided by the clinic; messages with the clinic, with photos, edit and delete
+  of your own message for 15 minutes, and Sent, Delivered, Seen; a card checkout section on the
+  invoice in test mode; care articles; an assistant that answers from the pet's records, invoices
+  and the clinic's articles, with links to its sources; account settings with the look of the app
+  and a switch for each AI feature.
 - **Vets:** Today (own visits, requests to confirm, likely no-shows, invoices to issue); a calendar
   with a week grid and per-vet day columns; booking for a patient on the phone or at the desk
   (confirmed straight away, any vet of the clinic, the clinic's real free slots); patients, including
-  adding a patient for an existing or a new client; a portal invite link for a client the clinic
+  adding a patient for an existing or a new client and correcting a patient's details (About tab); a portal invite link for a client the clinic
   added; a shared inbox for owner messages with assignment, close and reopen, and an AI draft
   reply (nothing is answered by itself); patient and appointment pages with the AI history summary, records in categories (visits,
   labs, imaging, procedures, allergies, ...), "Refine notes" for quick notes (prose or SOAP),
   medication search over UK-authorised veterinary medicines, files with X-ray (DICOM) previews,
   visit report PDFs, and records import from PDF; billing with revenue per month for any date
-  range; settings in tabs with a save bar (Clinic, Team, Prices and documents, AI features,
+  range; settings in tabs with a save bar (Clinic, Team, Prices and documents with the clinic's currency, AI features,
   Appearance with the theme and accent colour, Account, and Guide outside the demo); a Today page with the day's
   counts, the day's visits and the next requests to confirm; a side menu that collapses to icons.
-- **Admins:** an overview with a weekly AI briefing per clinic; clinics with the briefing, revenue,
+- **Admins:** an overview with the last 30 days in numbers, a row of figures per clinic and appointments per week; clinics with the briefing, revenue,
   demand forecast, no-show rates, lapsed clients, team, patients and settings; the knowledge base
   editor with AI drafts; analytics for the last 30 days, 90 days, 12 months or any two dates, with
   a console that answers questions with database look-ups; administrators; settings with the look
