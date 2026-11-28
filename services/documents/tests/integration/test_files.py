@@ -94,7 +94,7 @@ async def test_uploads_are_checked(api: ApiHarness) -> None:
     assert (await upload(api, admin(), image_bytes())).status_code == 403
     refused = await upload(api, bearer("vet", demo="session-1"), image_bytes())
     assert refused.status_code == 403
-    assert refused.json()["detail"] == "For security reasons we don’t allow file uploads in demo mode."
+    assert refused.json()["detail"] == "For security reasons we don’t allow file uploads in demo mode."  # noqa: RUF001
     assert (await upload(api, vet(OTHER_CLINIC_ID), image_bytes())).status_code == 404
     assert (await upload(api, owner(OTHER_OWNER_USER_ID), image_bytes())).status_code == 404
     unknown = await api.client.post(
