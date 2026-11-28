@@ -22,7 +22,8 @@ const VISIT_STEPS = ['visit.booked', 'visit.confirmed', 'visit.completed', 'visi
 
 async function openPatient(page: Page, name: string): Promise<void> {
   await page.goto('/clinic/patients');
-  await page.getByTestId('patient-item').filter({ hasText: name }).getByTestId('patient-link').click();
+  await page.getByTestId('patient-search-input').fill(name);
+  await page.getByTestId('patient-link').filter({ hasText: new RegExp(`^${name}$`) }).first().click();
   await expect(page.getByTestId('patient-name')).toHaveText(name);
 }
 
