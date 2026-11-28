@@ -20,6 +20,7 @@ COPY --chown=node:node index.html vite.config.ts tsconfig.json tsconfig.app.json
 COPY --chown=node:node src ./src
 COPY --chown=node:node public ./public
 ARG VITE_SENTRY_DSN=""
+ARG VITE_UMAMI_WEBSITE_ID=""
 RUN pnpm build
 
 FROM nginx:alpine AS runtime

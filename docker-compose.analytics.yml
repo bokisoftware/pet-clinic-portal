@@ -1,0 +1,40 @@
+services:
+  web-dev:
+    environment:
+      VITE_UMAMI_WEBSITE_ID: ${VITE_UMAMI_WEBSITE_ID:-}
+
+  web:
+    build:
+      args:
+        VITE_UMAMI_WEBSITE_ID: ${VITE_UMAMI_WEBSITE_ID:-}
+
+  umami-db:
+    image: postgres:18-alpine
+    profiles: [analytics]
+    environment:
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: umami
+      POSTGRES_DB: umami
+    volumes:
+      - umami_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U umami -d umami"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  umami:
+    image: ghcr.io/umami-software/umami:3.5.0
+    profiles: [analytics]
+    environment:
+      DATABASE_URL: postgresql://umami:umami@umami-db:5432/umami
+      APP_SECRET: ${UMAMI_APP_SECRET:-dev-only-umami-secret-change-me}
+      DISABLE_TELEMETRY: "1"
+      DISABLE_UPDATES: "1"
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${UMAMI_PORT:-7445}:3000"
+    depends_on:
+      umami-db: { condition: service_healthy }
+
+volumes:
+  umami_pgdata:

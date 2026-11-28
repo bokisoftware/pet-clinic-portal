@@ -13,9 +13,10 @@ AI_SERVICES  := $(if $(filter openrouter,$(AI)),,llm embed rerank)
 DEMO_COMPOSE := $(if $(filter 1 true,$(DEMO)),-f docker-compose.demo.yml,)
 TELEMETRY_COMPOSE := $(if $(filter 1 true,$(TELEMETRY)),-f docker-compose.telemetry.yml,)
 ERRORS_COMPOSE := $(if $(filter 1 true,$(ERRORS)),-f docker-compose.errors.yml,)
+ANALYTICS_COMPOSE := $(if $(filter 1 true,$(ANALYTICS)),-f docker-compose.analytics.yml,)
 COMPOSE_BASE := docker compose -f docker-compose.yml
-COMPOSE_DEV  := docker compose -f docker-compose.yml -f docker-compose.dev.yml $(AI_COMPOSE) $(DEMO_COMPOSE) $(TELEMETRY_COMPOSE) $(ERRORS_COMPOSE)
-COMPOSE_SERVE := docker compose -f docker-compose.yml -f docker-compose.serve.yml $(AI_COMPOSE) $(DEMO_COMPOSE) $(TELEMETRY_COMPOSE) $(ERRORS_COMPOSE)
+COMPOSE_DEV  := docker compose -f docker-compose.yml -f docker-compose.dev.yml $(AI_COMPOSE) $(DEMO_COMPOSE) $(TELEMETRY_COMPOSE) $(ERRORS_COMPOSE) $(ANALYTICS_COMPOSE)
+COMPOSE_SERVE := docker compose -f docker-compose.yml -f docker-compose.serve.yml $(AI_COMPOSE) $(DEMO_COMPOSE) $(TELEMETRY_COMPOSE) $(ERRORS_COMPOSE) $(ANALYTICS_COMPOSE)
 COMPOSE_TEST := docker compose -f docker-compose.yml -f docker-compose.test.yml
 TOOLS        := $(COMPOSE_BASE) --profile tools run --rm tools
 OPENAPI_RUN  := $(COMPOSE_BASE) --profile platform run --rm --no-deps --user $(UID):$(GID)
@@ -28,6 +29,7 @@ BILLING_PLAN := services/billing/demo-billing.json
 DOCUMENTS_PLAN := services/documents/demo-files.json
 TELEMETRY_SERVICES := otel-collector tempo loki prometheus grafana
 ERRORS_SERVICES := glitchtip-db glitchtip-valkey glitchtip
+ANALYTICS_SERVICES := umami-db umami
 MAILPIT_HOST := $(if $(filter 0.0.0.0,$(or $(BIND_ADDR),127.0.0.1)),127.0.0.1,$(or $(BIND_ADDR),127.0.0.1))
 MAILPIT_URL  := http://$(MAILPIT_HOST):$(or $(MAILPIT_PORT),7420)/mailpit
 
@@ -47,6 +49,7 @@ services/portal/.env:
 up: services/portal/.env ## dev app (api-dev in watch mode, web-dev with Vite hot reload) next to make serve, on the same database, Kafka and services; starts the shared services only if they are not running; no local models with AI=openrouter
 	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_DEV) --profile telemetry up -d --no-recreate $(TELEMETRY_SERVICES))
 	$(if $(ERRORS_COMPOSE),$(COMPOSE_DEV) --profile errors up -d --no-recreate $(ERRORS_SERVICES))
+	$(if $(ANALYTICS_COMPOSE),$(COMPOSE_DEV) --profile analytics up -d --no-recreate $(ANALYTICS_SERVICES))
 	$(COMPOSE_DEV) --profile ai --profile platform up --build -d --no-recreate db kafka kafka-ui mailpit billing campaigns insights documents clamav $(AI_SERVICES)
 	$(COMPOSE_DEV) --profile dev up --build -d api-dev gateway-dev web-dev openapi-watch merge-watch client-watch
 	-$(MAKE) seed-campaigns
@@ -57,6 +60,7 @@ up: services/portal/.env ## dev app (api-dev in watch mode, web-dev with Vite ho
 serve: services/portal/.env ## production images: the gateway on 0.0.0.0:WEB_PORT in front of the web app, the api and the services, reachable from other devices over Tailscale
 	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_SERVE) --profile telemetry up -d $(TELEMETRY_SERVICES))
 	$(if $(ERRORS_COMPOSE),$(COMPOSE_SERVE) --profile errors up -d $(ERRORS_SERVICES))
+	$(if $(ANALYTICS_COMPOSE),$(COMPOSE_SERVE) --profile analytics up -d $(ANALYTICS_SERVICES))
 	$(COMPOSE_SERVE) --profile ai --profile platform up --build -d db kafka mailpit billing campaigns insights documents clamav $(AI_SERVICES)
 	$(COMPOSE_SERVE) --profile tools run --rm --build migrate
 	$(COMPOSE_SERVE) up --build -d --wait api web gateway
