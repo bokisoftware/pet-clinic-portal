@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router';
 import { getCareArticleOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 import { ownerPath } from '../../../../app/paths';
-import { ArticleBody } from '../../../../components/ui/ArticleBody';
+import { ArticleBody } from './ArticleBody';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { QueryView } from '../../../../components/ui/QueryView';
 import { toUuid } from '../../../../lib/ids';
