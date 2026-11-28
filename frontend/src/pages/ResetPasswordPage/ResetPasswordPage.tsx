@@ -11,7 +11,7 @@ export function ResetPasswordPage() {
   const [params] = useSearchParams();
   const token = params.get('token') ?? '';
   const again = (
-    <Link component={RouterLink} to={PUBLIC.forgot}>
+    <Link component={RouterLink} to={PUBLIC.forgot} underline="always">
       Send a new link
     </Link>
   );
