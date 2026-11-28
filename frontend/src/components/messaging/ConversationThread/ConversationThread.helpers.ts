@@ -1,3 +1,4 @@
+import { formatInstant } from '../../../lib/format';
 import { errorMessage, fieldErrorsOf } from '../../../api/problems';
 import type { ConversationDetail } from '../../../api/generated';
 import type { Receipt } from './ConversationThread.types';
@@ -23,7 +24,5 @@ export function receiptOf(detail: ConversationDetail, viewerIsClinic: boolean): 
 }
 
 export function dayLabel(iso: string): string {
-  return new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' }).format(
-    new Date(iso),
-  );
+  return formatInstant(iso, 'weekdayDayMonth');
 }

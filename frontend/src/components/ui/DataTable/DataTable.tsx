@@ -11,8 +11,7 @@ import { usePhone } from '../../../lib/usePhone';
 import { DataTableCards } from './DataTableCards';
 import { DataTableGrid } from './DataTableGrid';
 import { useTableParams } from './DataTable.hooks';
-import { pageOf, sortedRows, toggledSort } from './DataTable.helpers';
-import { SEARCH_FROM } from './DataTable.constants';
+import { pageOf, sortedRows, toggledSort, worthSearching } from './DataTable.helpers';
 import type { Props } from './DataTable.types';
 
 export function DataTable<T>({
