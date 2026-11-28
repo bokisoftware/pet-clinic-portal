@@ -185,11 +185,11 @@ export function appointmentsController(
     app.post(
       '/:id/confirm',
       {
-        preHandler: requireRole('vet', 'admin'),
+        preHandler: requireRole('vet'),
         schema: {
           operationId: 'confirmAppointment',
           tags: ['appointments'],
-          summary: 'requested → confirmed (vet of the clinic, admin)',
+          summary: 'requested → confirmed (vet of the clinic)',
           ...secured,
           params: IdParams,
           querystring: AppointmentQuery,
@@ -207,7 +207,7 @@ export function appointmentsController(
         schema: {
           operationId: 'cancelAppointment',
           tags: ['appointments'],
-          summary: 'Cancel (owner: own, ≥2h before; vet/admin: always, with a reason)',
+          summary: 'Cancel (owner: own, ≥2h before; vet: always, with a reason)',
           ...secured,
           params: IdParams,
           querystring: AppointmentQuery,
@@ -240,11 +240,11 @@ export function appointmentsController(
     app.post(
       '/:id/no-show',
       {
-        preHandler: requireRole('vet', 'admin'),
+        preHandler: requireRole('vet'),
         schema: {
           operationId: 'markAppointmentNoShow',
           tags: ['appointments'],
-          summary: 'confirmed → no_show (vet of the clinic, admin)',
+          summary: 'confirmed → no_show (vet of the clinic)',
           ...secured,
           params: IdParams,
           querystring: AppointmentQuery,

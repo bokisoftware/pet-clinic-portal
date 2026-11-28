@@ -249,6 +249,7 @@ export class AppointmentsService {
     reason: string | undefined,
     clinicIdForAdmin: string | undefined,
   ): Promise<AppointmentView> {
+    if (actor.role === 'admin') throw new ForbiddenError('Only the clinic cancels its appointments');
     const clinicId = clinicFor(actor, clinicIdForAdmin);
     const current = await this.require(clinicId, id);
     assertTransition(current, 'cancelled');

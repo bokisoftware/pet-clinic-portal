@@ -49,8 +49,6 @@ export function PatientsTab({ clinicId }: Props) {
       sortValue: (row) => row.owner.displayName,
       render: (row) => row.owner.displayName,
     },
-    { key: 'email', header: 'Email', hideOnNarrow: true, render: (row) => row.owner.email },
-    { key: 'phone', header: 'Phone', hideOnNarrow: true, render: (row) => row.owner.phone },
     {
       key: 'status',
       header: 'Status',

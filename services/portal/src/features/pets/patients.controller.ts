@@ -1,3 +1,4 @@
+import type { Actor } from '../../common/auth/actor.js';
 import '../../common/ai/features.js';
 import type { Static } from '@sinclair/typebox';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
@@ -18,14 +19,15 @@ import type { VisitAssistantService } from '../appointments/visit-assistant.serv
 import type { PetPhotosService } from './pet-photos.service.js';
 import type { PatientView, PetsService } from './pets.service.js';
 
-function toPatient(row: PatientView): Static<typeof PatientResponse> {
+function toPatient(row: PatientView, viewer?: Actor): Static<typeof PatientResponse> {
+  const hidden = viewer?.role === 'admin';
   return {
     pet: row.pet,
     owner: {
       id: row.owner.id,
       displayName: row.ownerDisplayName,
-      email: row.ownerEmail,
-      phone: row.owner.phone,
+      email: hidden ? '' : row.ownerEmail,
+      phone: hidden ? '' : row.owner.phone,
       portalActive: row.ownerPortalActive,
     },
   };
@@ -73,7 +75,7 @@ export function patientsController(
           request.query.clinicId,
           request.query.includeArchived ?? false,
         );
-        return rows.map(toPatient);
+        return rows.map((row) => toPatient(row, request.user));
       },
     );
 
@@ -130,7 +132,10 @@ export function patientsController(
         },
       },
       async (request) =>
-        toPatient(await service.getPatient(request.user, request.params.id, request.query.clinicId)),
+        toPatient(
+          await service.getPatient(request.user, request.params.id, request.query.clinicId),
+          request.user,
+        ),
     );
 
     app.get(
