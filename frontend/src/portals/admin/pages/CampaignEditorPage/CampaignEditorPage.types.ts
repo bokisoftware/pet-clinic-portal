@@ -7,6 +7,7 @@ export type CampaignFormValues = {
   vaccinationDue: TriState;
   noVisitForMonths: string;
   upcomingAppointment: TriState;
+  ownerUserIds: string[];
   inApp: boolean;
   email: boolean;
   subject: string;
@@ -22,7 +23,7 @@ export type FieldErrors = Partial<Record<FieldKey, string>>;
 
 export type AudienceValues = Pick<
   CampaignFormValues,
-  'species' | 'vaccinationDue' | 'noVisitForMonths' | 'upcomingAppointment'
+  'species' | 'vaccinationDue' | 'noVisitForMonths' | 'upcomingAppointment' | 'ownerUserIds'
 >;
 
 export type ScheduleBounds = { min: string; max: string };

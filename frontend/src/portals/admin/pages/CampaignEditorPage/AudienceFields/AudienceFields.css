@@ -38,3 +38,7 @@
     }
   }
 }
+
+.audience-fields .mode {
+  align-self: flex-start;
+}

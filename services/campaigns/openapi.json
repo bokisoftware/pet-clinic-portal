@@ -1326,6 +1326,17 @@
               "null",
               "boolean"
             ]
+          },
+          "ownerUserIds": {
+            "maxItems": 500,
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
       },

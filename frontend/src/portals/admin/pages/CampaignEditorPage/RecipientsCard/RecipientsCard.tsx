@@ -47,7 +47,12 @@ export function RecipientsCard({ preview, hint, loading, stale, error }: Props) 
         <Typography variant="body2" className="muted">
           Nobody matches this audience.
         </Typography>
-      ) : null}
+      ) : (
+        <Typography variant="body2" className="muted names" data-testid="recipients-names">
+          {preview.sample.map((owner) => owner.displayName).join(', ')}
+          {count > preview.sample.length && ` and ${count - preview.sample.length} more`}
+        </Typography>
+      )}
     </Stack>
   );
 }

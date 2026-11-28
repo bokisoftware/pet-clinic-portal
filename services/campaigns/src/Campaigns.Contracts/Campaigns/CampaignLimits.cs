@@ -8,4 +8,6 @@ public static class CampaignLimits
     public const int CtaLabel = 40;
     public const int CtaUrl = 2000;
     public const int NoVisitForMonths = 120;
+
+    public const int ChosenOwners = 500;
 }

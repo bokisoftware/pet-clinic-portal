@@ -56,7 +56,12 @@ export function CampaignMain({ editor, flat }: EditorPartProps) {
             {editor.clinicName}
           </Typography>
         )}
-        <AudienceFields values={values} onChange={form.set} error={errors.audience ?? editor.audienceError} />
+        <AudienceFields
+          values={values}
+          clinicId={values.clinicId}
+          onChange={form.set}
+          error={errors.audience ?? editor.audienceError}
+        />
       </EditorSection>
       <EditorSection flat={flat} id="campaign-message" title="Message">
         <MessageSection form={form} />

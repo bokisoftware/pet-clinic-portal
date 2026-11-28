@@ -416,6 +416,7 @@ export type Citation = {
 
 export type Client = {
     id: string;
+    userId: string;
     displayName: string;
     email: string;
     phone: string;
@@ -1797,6 +1798,7 @@ export type AudienceFilter = {
     vaccinationDue?: null | boolean;
     noVisitForMonths?: null | number;
     upcomingAppointment?: null | boolean;
+    ownerUserIds?: null | Array<string>;
 };
 
 export type AudiencePreview = {

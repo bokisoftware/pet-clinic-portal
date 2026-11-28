@@ -14,6 +14,7 @@ import type { ClientsService, ClientView } from './clients.service.js';
 function toClient(row: ClientView): Static<typeof ClientResponse> {
   return {
     id: row.owner.id,
+    userId: row.owner.userId,
     displayName: row.displayName,
     email: row.email,
     phone: row.owner.phone,

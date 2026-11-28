@@ -225,6 +225,7 @@ export const zCitation = z.object({
 
 export const zClient = z.object({
     id: z.uuid(),
+    userId: z.uuid(),
     displayName: z.string(),
     email: z.string(),
     phone: z.string(),
@@ -1621,7 +1622,8 @@ export const zAudienceFilter = z.object({
     species: z.array(z.string()).nullish(),
     vaccinationDue: z.boolean().nullish(),
     noVisitForMonths: z.int().gte(1).lte(120).nullish(),
-    upcomingAppointment: z.boolean().nullish()
+    upcomingAppointment: z.boolean().nullish(),
+    ownerUserIds: z.array(z.uuid()).max(500).nullish()
 });
 
 export const zAudienceSample = z.object({

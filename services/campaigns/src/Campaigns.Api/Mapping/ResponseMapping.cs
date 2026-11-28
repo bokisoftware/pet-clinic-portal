@@ -77,6 +77,7 @@ public static class ResponseMapping
             VaccinationDue = audience.VaccinationDue,
             NoVisitForMonths = audience.NoVisitForMonths,
             UpcomingAppointment = audience.UpcomingAppointment,
+            OwnerUserIds = audience.OwnerUserIds,
         };
     }
 
@@ -89,5 +90,6 @@ public static class ResponseMapping
                 VaccinationDue = audience.VaccinationDue,
                 NoVisitForMonths = audience.NoVisitForMonths,
                 UpcomingAppointment = audience.UpcomingAppointment,
+            OwnerUserIds = audience.OwnerUserIds,
             };
 }

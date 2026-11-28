@@ -11,6 +11,7 @@ export type AudienceFilter = {
   vaccinationDue?: boolean;
   noVisitForMonths?: number;
   upcomingAppointment?: boolean;
+  ownerUserIds?: string[];
 };
 
 export type AudienceQuery = {
@@ -37,6 +38,8 @@ export class CampaignAudienceRepository implements CampaignAudienceRepo {
       eq(users.isActive, true),
     ];
     const { filter } = query;
+    if (filter.ownerUserIds !== undefined && filter.ownerUserIds.length > 0)
+      conditions.push(inArray(users.id, filter.ownerUserIds));
     if (filter.species !== undefined)
       conditions.push(
         filter.species.length === 0

@@ -34,6 +34,7 @@ export function emptyValues(clinicId: string): CampaignFormValues {
     vaccinationDue: 'any',
     noVisitForMonths: '',
     upcomingAppointment: 'any',
+    ownerUserIds: [],
     inApp: true,
     email: true,
     subject: '',
@@ -78,6 +79,7 @@ export function audienceValues(audience: AudienceFilter): AudienceValues {
         ? ''
         : String(audience.noVisitForMonths),
     upcomingAppointment: triOf(audience.upcomingAppointment),
+    ownerUserIds: audience.ownerUserIds ?? [],
   };
 }
 
@@ -90,6 +92,7 @@ export function audienceOf(values: CampaignFormValues): AudienceFilter {
   if (values.noVisitForMonths !== '') audience.noVisitForMonths = Number(values.noVisitForMonths);
   const upcomingAppointment = boolOf(values.upcomingAppointment);
   if (upcomingAppointment !== undefined) audience.upcomingAppointment = upcomingAppointment;
+  if (values.ownerUserIds.length > 0) return { ownerUserIds: values.ownerUserIds };
   return audience;
 }
 
@@ -99,6 +102,7 @@ export function audienceKey(audience: AudienceFilter): string {
     audience.vaccinationDue ?? null,
     audience.noVisitForMonths ?? null,
     audience.upcomingAppointment ?? null,
+    [...(audience.ownerUserIds ?? [])].sort(),
   ]);
 }
 

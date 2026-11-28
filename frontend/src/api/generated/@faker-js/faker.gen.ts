@@ -328,6 +328,7 @@ export const fakeClient = (options?: Options): Client => {
     const f = options?.faker ?? faker;
     return {
         id: f.string.uuid(),
+        userId: f.string.uuid(),
         displayName: f.string.sample(),
         email: f.internet.email(),
         phone: f.phone.number(),
@@ -2292,7 +2293,8 @@ export const fakeAudienceFilter = (options?: Options): AudienceFilter => {
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { species: f.datatype.boolean() ? f.helpers.multiple(() => f.string.sample()) : null },
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { vaccinationDue: f.datatype.boolean() ? f.datatype.boolean() : null },
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { noVisitForMonths: f.datatype.boolean() ? f.number.int({ min: 1, max: 120 }) : null },
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { upcomingAppointment: f.datatype.boolean() ? f.datatype.boolean() : null }
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { upcomingAppointment: f.datatype.boolean() ? f.datatype.boolean() : null },
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { ownerUserIds: f.datatype.boolean() ? f.helpers.multiple(() => f.string.uuid(), { count: { min: 0, max: 500 } }) : null }
     };
 };
 

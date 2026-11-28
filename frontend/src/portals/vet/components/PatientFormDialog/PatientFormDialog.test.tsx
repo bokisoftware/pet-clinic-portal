@@ -13,6 +13,7 @@ import { problem } from '../../../../test-utils/problems';
 
 const mia: Client = {
   id: '11111111-1111-4111-8111-111111111111',
+  userId: '11111111-1111-4111-8111-11111111111a',
   displayName: 'Mia Owner',
   email: 'mia@test.com',
   phone: '+381 60 123 4567',
@@ -21,6 +22,7 @@ const mia: Client = {
 };
 const linda: Client = {
   id: '12121212-1212-4121-8121-121212121212',
+  userId: '12121212-1212-4121-8121-12121212121a',
   displayName: 'Linda Parker',
   email: 'linda@test.com',
   phone: '+49 30 1234',

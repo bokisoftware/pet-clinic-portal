@@ -4,6 +4,7 @@ import { AdminClinicId, DateTimeOut, Id } from '../../common/schema.js';
 export const ClientResponse = Type.Object(
   {
     id: Id,
+    userId: Id,
     displayName: Type.String(),
     email: Type.String(),
     phone: Type.String(),

@@ -66,6 +66,7 @@ export const AudienceFilterSchema = Type.Object(
     vaccinationDue: Type.Optional(Type.Boolean()),
     noVisitForMonths: Type.Optional(Type.Integer({ minimum: 1, maximum: 120 })),
     upcomingAppointment: Type.Optional(Type.Boolean()),
+    ownerUserIds: Type.Optional(Type.Array(Id, { maxItems: 500, uniqueItems: true })),
   },
   { additionalProperties: false, title: 'CampaignAudienceFilter' },
 );

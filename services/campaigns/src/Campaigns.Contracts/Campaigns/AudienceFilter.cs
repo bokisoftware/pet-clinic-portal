@@ -12,4 +12,7 @@ public sealed record AudienceFilter
     public int? NoVisitForMonths { get; init; }
 
     public bool? UpcomingAppointment { get; init; }
+
+    [MaxLength(CampaignLimits.ChosenOwners)]
+    public IReadOnlyList<Guid>? OwnerUserIds { get; init; }
 }
