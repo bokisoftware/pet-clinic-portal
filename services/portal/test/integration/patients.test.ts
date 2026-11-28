@@ -105,8 +105,8 @@ describe('patients API (vet, admin)', () => {
   it('GET /patients?includeArchived: archived pets are hidden by default and shown on request', async () => {
     await app.inject({
       method: 'DELETE',
-      url: `/api/v1/pets/${seedPet('max').id}`,
-      headers: authHeader(app, 'miaWalker'),
+      url: `/api/v1/patients/${seedPet('max').id}`,
+      headers: authHeader(app, 'annJames'),
     });
     const hidden = await app.inject({
       method: 'GET',
