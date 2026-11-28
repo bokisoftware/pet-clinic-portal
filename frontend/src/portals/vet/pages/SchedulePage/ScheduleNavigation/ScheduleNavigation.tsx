@@ -9,7 +9,7 @@ import Typography from '@mui/material/Typography';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { DateCalendar } from '@mui/x-date-pickers/DateCalendar';
-import { toDay, toIso } from '../../../../../components/ui/DateRangeFilter/DateRangeFilter.helpers';
+import { toDay, toIso } from './ScheduleNavigation.helpers';
 import { rangeLabel, shiftDays } from '../SchedulePage.helpers';
 import type { Props } from './ScheduleNavigation.types';
 
