@@ -177,7 +177,7 @@ test.describe('layout: overlays', () => {
     await page.keyboard.press('Escape');
   });
 
-  test('the calendar menu, the move dialog, the checkout section and a message menu', async ({ page }) => {
+  test('the calendar menu, the move dialog and a message menu', async ({ page }) => {
     await startDemo(page);
     await switchTo(page, 'owner');
     await page.goto(`/portal/${sandboxSlug(page)}/appointments`);
@@ -191,18 +191,6 @@ test.describe('layout: overlays', () => {
     await settle(page);
     await expectLayoutSound(page, 'reschedule-dialog', KNOWN, test.info());
     await page.getByTestId('cancel-button').click();
-    await page.goto(`/portal/${sandboxSlug(page)}/invoices?status=issued`);
-    await page.getByTestId('invoice-item').first().click();
-    await page.getByTestId('pay-invoice-button').click();
-    await expect(page.getByTestId('card-form')).toBeVisible();
-    await page.getByTestId('confirm-pay-button').click();
-    await settle(page);
-    await expectLayoutSound(page, 'pay-invoice-errors', KNOWN, test.info());
-    await page.getByTestId('use-test-card-button').click();
-    await page.getByTestId('confirm-pay-button').click();
-    await expect(page.getByTestId('payment-done')).toBeVisible();
-    await settle(page);
-    await expectLayoutSound(page, 'payment-done', KNOWN, test.info());
     await page.goto(`/portal/${sandboxSlug(page)}/messages`);
     await page.locator('a[href*="/messages/"]').first().click();
     await page.getByTestId('reply-input').fill('Thank you.');
@@ -307,5 +295,62 @@ test.describe('layout: overlays', () => {
       await mine.getByTestId('cancel-button').click();
     }
     await owner.close();
+  });
+
+  test('the payment page: card errors, and the receipt', async ({ page }) => {
+    const invoice = {
+      id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1',
+      number: 'NP-2026-000042',
+      status: 'issued',
+      clinicId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+      clinicName: 'North Paws Veterinary Clinic',
+      petId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+      petName: 'Max',
+      ownerUserId: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+      appointmentId: 'ffffffff-ffff-4fff-8fff-ffffffffffff',
+      followUpOfInvoiceId: null,
+      serviceDate: '2026-05-02',
+      totalCents: 8500,
+      currency: 'EUR',
+      createdAt: '2026-05-02T10:00:00.000Z',
+      issuedAt: '2026-05-02T10:00:00.000Z',
+      paidAt: null,
+      voidedAt: null,
+      lines: [
+        {
+          id: 'b1',
+          code: null,
+          description: 'Dental cleaning under sedation',
+          quantity: 1,
+          unitPriceCents: 7000,
+          totalCents: 7000,
+        },
+        {
+          id: 'b2',
+          code: null,
+          description: 'Chlorhexidine gel',
+          quantity: 3,
+          unitPriceCents: 500,
+          totalCents: 1500,
+        },
+      ],
+      payment: null,
+    };
+    await page.route(`**/api/billing/invoices/${invoice.id}`, (route) => route.fulfill({ json: invoice }));
+    await page.route(`**/api/billing/invoices/${invoice.id}/pay`, (route) =>
+      route.fulfill({ json: { ...invoice, status: 'paid', paidAt: '2026-05-03T09:00:00.000Z' } }),
+    );
+    await startDemo(page);
+    await switchTo(page, 'owner');
+    await page.goto(`/portal/${sandboxSlug(page)}/invoices/${invoice.id}/pay`);
+    await expect(page.getByTestId('card-form')).toBeVisible();
+    await page.getByTestId('confirm-pay-button').click();
+    await settle(page);
+    await expectLayoutSound(page, 'pay-invoice-errors', KNOWN, test.info());
+    await page.getByTestId('use-test-card-button').click();
+    await page.getByTestId('confirm-pay-button').click();
+    await expect(page.getByTestId('payment-done')).toBeVisible();
+    await settle(page);
+    await expectLayoutSound(page, 'payment-done', KNOWN, test.info());
   });
 });
