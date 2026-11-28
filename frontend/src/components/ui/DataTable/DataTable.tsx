@@ -12,6 +12,7 @@ import { DataTableCards } from './DataTableCards';
 import { DataTableGrid } from './DataTableGrid';
 import { useTableParams } from './DataTable.hooks';
 import { pageOf, sortedRows, toggledSort } from './DataTable.helpers';
+import { SEARCH_FROM } from './DataTable.constants';
 import type { Props } from './DataTable.types';
 
 export function DataTable<T>({
@@ -41,12 +42,13 @@ export function DataTable<T>({
   );
   const { count, page, pageRows } = pageOf(visible, { total, page: table.page, pageSize });
   const searchId = searchTestId ?? (testId ? `${testId}-search` : undefined);
+  const searchable = Boolean(searchText) && (total !== undefined || rows.length > SEARCH_FROM || query !== '');
 
   return (
     <Stack className="data-table" data-testid={testId}>
-      {(searchText || toolbar) && (
+      {(searchable || toolbar) && (
         <Stack direction="row" className="toolbar">
-          {searchText && (
+          {searchable && (
             <TextField
               className="search"
               hiddenLabel
