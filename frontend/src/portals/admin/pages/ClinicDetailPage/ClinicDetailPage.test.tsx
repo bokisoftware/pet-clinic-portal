@@ -103,7 +103,7 @@ describe('ClinicDetailPage', () => {
       handleGetClinicBriefing(({ request }) =>
         HttpResponse.json(
           new URL(request.url).searchParams.get('refresh') === 'true'
-            ? { ...briefing, headline: 'Rewritten.' }
+            ? { ...briefing, items: [{ ...briefing.items[0]!, text: 'Rewritten.' }] }
             : briefing,
         ),
       ),
