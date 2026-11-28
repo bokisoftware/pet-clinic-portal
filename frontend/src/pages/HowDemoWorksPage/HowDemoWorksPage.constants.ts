@@ -7,7 +7,7 @@ export const SECTIONS: Section[] = [
   },
   {
     title: 'Time',
-    body: 'The clinic closes after ten minutes without a click and resets. Every clinic is rebuilt each night.',
+    body: 'The clinic closes after ten minutes without a click and resets.',
   },
   {
     title: 'One browser',
@@ -20,6 +20,6 @@ export const SECTIONS: Section[] = [
   },
   {
     title: 'Data',
-    body: 'Everything is fictional. Payments run in test mode and no email is sent.',
+    body: 'Everything is fictional. Payments run in test mode and email goes to a test inbox you can open from the guide.',
   },
 ];

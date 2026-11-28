@@ -15,9 +15,6 @@ export function AiFeaturesPage() {
       <Typography variant="h4" component="h1">
         AI in this app
       </Typography>
-      <Typography variant="body1" className="lead">
-        How the AI features work, what happens to your data, how to turn them off, and where each one lives.
-      </Typography>
       {EXPLAINERS.map((explainer) => (
         <section key={explainer.id} className="section" data-testid={`ai-explainer-${explainer.id}`}>
           <Typography variant="h6" component="h2">
@@ -46,9 +43,6 @@ export function AiFeaturesPage() {
               </Typography>
               <Chip size="small" label={ROLE_LABEL[feature.role]} className={`role role-${feature.role}`} />
             </Stack>
-            <Typography variant="body2" className="where">
-              {feature.where}
-            </Typography>
             <Typography variant="body1" className="body">
               {feature.body}
             </Typography>

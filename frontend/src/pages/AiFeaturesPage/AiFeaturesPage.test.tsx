@@ -14,17 +14,14 @@ describe('AiFeaturesPage', () => {
     for (const feature of AI_FEATURES) {
       const item = items.find((element) => within(element).queryByText(feature.title) !== null);
       expect(item, feature.title).toBeDefined();
-      expect(within(item!).getByText(feature.where)).toBeInTheDocument();
     }
     expect(screen.getByText('Explain a record')).toBeInTheDocument();
     expect(screen.getByText('Dictation')).toBeInTheDocument();
     expect(screen.getAllByText('Pet owner').length).toBeGreaterThan(0);
     expect(screen.getByTestId('ai-explainer-how')).toHaveTextContent('small AI mark');
-    expect(screen.getByTestId('ai-explainer-data')).toHaveTextContent(
-      'does not train any model on your records, messages or questions',
-    );
-    expect(screen.getByTestId('ai-explainer-data')).toHaveTextContent('zero data retention');
-    expect(screen.getByTestId('ai-explainer-control')).toHaveTextContent('Settings, AI features');
+    expect(screen.getByTestId('ai-explainer-data')).toHaveTextContent('No model is trained on your records');
+    expect(screen.getByTestId('ai-explainer-data')).toHaveTextContent('keep nothing after answering');
+    expect(screen.getByTestId('ai-explainer-control')).toHaveTextContent('in their own settings');
     expect(screen.getByTestId('ai-start-demo')).toHaveAttribute('href', '/demo');
     expect(screen.getByRole('link', { name: 'How the demo works' })).toHaveAttribute(
       'href',
