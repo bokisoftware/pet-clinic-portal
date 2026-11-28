@@ -626,4 +626,67 @@ describe('AuthService', () => {
       expect(result.user.id).toBe(account.id);
     });
   });
+
+  describe('email address', () => {
+    it('a new pet owner confirms the address with the emailed link', async () => {
+      const mailer = new NoMailer();
+      const withMail = new AuthService({
+        users,
+        owners,
+        clinics,
+        tokens,
+        clock: new FakeClock(),
+        rateLimits: new FakeRateLimitsRepository(),
+        mailer,
+        publicBaseUrl: 'http://app.test',
+      });
+      const registered = await withMail.register({
+        clinicSlug: 'a',
+        email: 'new.owner@example.com',
+        password: 'tall-otter-sails-42',
+        displayName: 'New Owner',
+        phone: '+44 20 7946 0000',
+      });
+      expect(registered.user.emailVerified).toBe(false);
+      const link = /http:\/\/app\.test\/verify\?token=(\S+)/.exec(mailer.sent[0]?.text ?? '');
+      expect(link).not.toBeNull();
+      await expect(withMail.verifyEmail('not-the-token')).rejects.toBeInstanceOf(ValidationError);
+      await withMail.verifyEmail(decodeURIComponent(link?.[1] ?? ''));
+      expect((await withMail.me(registered.user.id)).emailVerified).toBe(true);
+    });
+
+    it('changes with the current password and refuses an address that is taken', async () => {
+      const first = await service.register({
+        clinicSlug: 'a',
+        email: 'first@example.com',
+        password: 'tall-otter-sails-42',
+        displayName: 'First',
+        phone: '+44 20 7946 0001',
+      });
+      await service.register({
+        clinicSlug: 'a',
+        email: 'second@example.com',
+        password: 'tall-otter-sails-42',
+        displayName: 'Second',
+        phone: '+44 20 7946 0002',
+      });
+      await expect(
+        service.changeEmail(first.user.id, {
+          email: 'moved@example.com',
+          currentPassword: 'wrong-password-1',
+        }),
+      ).rejects.toBeInstanceOf(ValidationError);
+      await expect(
+        service.changeEmail(first.user.id, {
+          email: 'second@example.com',
+          currentPassword: 'tall-otter-sails-42',
+        }),
+      ).rejects.toBeInstanceOf(ConflictError);
+      const moved = await service.changeEmail(first.user.id, {
+        email: 'Moved@Example.com',
+        currentPassword: 'tall-otter-sails-42',
+      });
+      expect(moved.email).toBe('moved@example.com');
+    });
+  });
 });

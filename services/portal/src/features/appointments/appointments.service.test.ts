@@ -387,6 +387,34 @@ describe('AppointmentsService', () => {
       expect((await service.complete(vetA, a.appointment.id)).appointment.status).toBe('completed');
     });
 
+    it('a visit is completed only after something was recorded for the pet', async () => {
+      const written = new FakeRecordsRepository();
+      const strict = new AppointmentsService({
+        appointments,
+        pets,
+        users,
+        clinics,
+        owners,
+        notifications: notifications.service,
+        provider: new RecordingProvider(),
+        clock,
+        records: written,
+      });
+      const a = await book();
+      await strict.confirm(vetA, a.appointment.id, undefined);
+      await expect(strict.complete(vetA, a.appointment.id)).rejects.toBeInstanceOf(ValidationError);
+      await written.create({
+        petId: a.appointment.petId,
+        clinicId: clinicA,
+        authorUserId: vetA.sub,
+        kind: 'note',
+        occurredAt: clock.now(),
+        data: { text: 'Examined, no findings.' },
+        byOwner: false,
+      });
+      expect((await strict.complete(vetA, a.appointment.id)).appointment.status).toBe('completed');
+    });
+
     it('confirmed → no_show by a vet of the clinic or an admin; not from requested', async () => {
       const a = await book();
       await expect(service.noShow(vetA, a.appointment.id, undefined)).rejects.toBeInstanceOf(ConflictError);
