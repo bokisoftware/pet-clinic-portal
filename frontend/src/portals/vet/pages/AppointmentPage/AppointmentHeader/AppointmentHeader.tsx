@@ -1,6 +1,6 @@
+import Typography from '@mui/material/Typography';
 import './AppointmentHeader.css';
 import Box from '@mui/material/Box';
-import Chip from '@mui/material/Chip';
 import Link from '@mui/material/Link';
 import { vetPath } from '../../../../../app/paths';
 import { useAuth } from '../../../../../auth/useAuth';
@@ -75,7 +75,9 @@ export function AppointmentHeader({ appointment, patient, timeZone, actions, tab
       }
       badges={
         <>
-          <Chip label={speciesLabel(appointment.petSpecies)} size="small" variant="outlined" />
+          <Typography variant="body2" component="span" className="species">
+            {speciesLabel(appointment.petSpecies)}
+          </Typography>
           <StatusDot
             label={appointmentStatusLabel(appointment.status)}
             tone={appointmentStatusTone(appointment.status)}

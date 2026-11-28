@@ -1,3 +1,4 @@
+import Typography from '@mui/material/Typography';
 import { ReactivateStaffButton } from '../../../../../components/team/ReactivateStaffButton';
 import { specialtyLabel } from '../../../../../lib/specialties';
 import './TeamSection.css';
@@ -6,7 +7,6 @@ import { memberLabel, memberTone } from './TeamSection.helpers';
 import { useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
@@ -72,11 +72,9 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
       header: 'Specialties',
       hideOnNarrow: true,
       render: (member) => (
-        <Stack direction="row" className="chips">
-          {member.specialties.map((specialty) => (
-            <Chip key={specialty} label={specialtyLabel(specialty)} size="small" variant="outlined" />
-          ))}
-        </Stack>
+        <Typography variant="body2" component="span">
+          {member.specialties.map(specialtyLabel).join(', ')}
+        </Typography>
       ),
     },
     {

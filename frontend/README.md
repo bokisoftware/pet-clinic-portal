@@ -120,7 +120,7 @@ the text contrast (7:1 primary, 4.5:1 secondary) breaks.
 and round photos. No pills.
 
 **Colour.** One accent (indigo by default, nine alternatives), used for the primary button, links,
-the selected tab and focus. Status is a small squared tag (`StatusDot`): grey for neutral, the
+the selected tab and focus. Status is plain text with a small coloured dot before it (`StatusDot`), never a boxed tag: no dot for neutral, the
 accent for in progress, green, amber and red for what they usually mean. No gradients, no glows, no
 tinted icon tiles, no coloured stripe on the edge of a row or card.
 
