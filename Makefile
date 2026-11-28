@@ -37,7 +37,7 @@ MAILPIT_URL  := http://$(MAILPIT_HOST):$(or $(MAILPIT_PORT),7420)/mailpit
         openapi-portal openapi-billing openapi-campaigns openapi-insights openapi-documents openapi-gateway contract contract-check \
         job-vaccination-reminders job-appointment-reminders reindex-knowledge test test-int test-web test-e2e test-all ui-tour \
         typecheck lint depcruise components audit check format prod-build lock lock-api lock-web lock-e2e clean-deps \
-        coverage demo-reset seed-campaigns seed-documents seed-report mail mail-clear dotnet-openapi campaigns-openapi demo-assets seedgen seedgen-check meddata meddata-check \
+        coverage demo-reset errors-setup seed-campaigns seed-documents seed-report mail mail-clear dotnet-openapi campaigns-openapi demo-assets seedgen seedgen-check meddata meddata-check \
         kube-images kube-check kube-up kube-down podman-images podman-up podman-down
 
 help: ## list targets
@@ -256,6 +256,9 @@ campaigns-openapi dotnet-openapi: openapi-billing openapi-campaigns ## aliases o
 
 demo-assets: ## render the sample referral letter the demo offers for records import
 	$(COMPOSE_DEV) run --rm --no-deps --user 0 -v $(CURDIR)/tools/demo-assets:/assets -v $(CURDIR)/frontend/public/samples:/out --entrypoint sh documents -c "python -c \"from weasyprint import HTML; HTML('/assets/referral-letter.html').write_pdf('/out/referral-letter.pdf')\" && chown $(UID):$(GID) /out/referral-letter.pdf"
+
+errors-setup: ## create the GlitchTip admin, organisation and the api and web projects; prints the admin login once and the two DSN lines for .env (needs ERRORS=1 and a running stack)
+	@$(COMPOSE_SERVE) --profile errors exec -T glitchtip ./manage.py shell < scripts/glitchtip-setup.py 2>/dev/null | awk -f scripts/glitchtip-dsn.awk
 
 seedgen: ## regenerate generated.json and the demo plans of campaigns, billing and documents from tools/seedgen (then make format)
 	$(PYTHON_TOOL) "cd /repo/tools/seedgen && PYTHONPATH=src python -m seedgen --manifest /repo/$(SEED_DIR)/manifest.json --out /repo/$(SEED_DIR)/generated.json --campaigns-out /repo/$(CAMPAIGNS_PLAN) --billing-out /repo/$(BILLING_PLAN) --documents-out /repo/$(DOCUMENTS_PLAN) && chown $(UID):$(GID) /repo/$(SEED_DIR)/generated.json /repo/$(CAMPAIGNS_PLAN) /repo/$(BILLING_PLAN) /repo/$(DOCUMENTS_PLAN)"

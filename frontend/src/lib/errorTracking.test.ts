@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 const sentry = vi.hoisted(() => ({ init: vi.fn(), captureException: vi.fn() }));
 vi.mock('@sentry/react', () => sentry);
 
-import { initErrorTracking, reportError, scrubEvent } from './errorTracking';
+import { initErrorTracking, reportError, scrubEvent, tunnelFor } from './errorTracking';
 
 describe('error tracking', () => {
   it('stays off without a DSN and reports nothing', async () => {
@@ -47,5 +47,11 @@ describe('error tracking', () => {
         breadcrumbs: [{ message: 'click' }],
       }),
     ).toEqual({ type: undefined, request: { url: 'https://demo.example.com/portal/x' }, user: { id: 'u1' } });
+  });
+
+  it('sends through the gateway when the address is the bundled error tracker, and directly otherwise', () => {
+    expect(tunnelFor('http://abc123@localhost:7450/2')).toBe('/errors/api/2/envelope/?sentry_key=abc123');
+    expect(tunnelFor('https://abc123@o1.ingest.sentry.io/77')).toBeNull();
+    expect(tunnelFor('not a dsn')).toBeNull();
   });
 });
