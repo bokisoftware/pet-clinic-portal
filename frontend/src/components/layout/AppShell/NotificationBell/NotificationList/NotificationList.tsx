@@ -6,7 +6,16 @@ import { LoadingState } from '../../../../ui/LoadingState';
 import { NotificationItem } from './NotificationItem';
 import type { Props } from './NotificationList.types';
 
-export function NotificationList({ items, isPending, isError, unreadCount, onSelect, onMarkAllRead }: Props) {
+export function NotificationList({
+  items,
+  isPending,
+  isError,
+  unreadCount,
+  onSelect,
+  onMarkAllRead,
+  hasEarlier,
+  onEarlier,
+}: Props) {
   return (
     <div className="notification-list">
       <div className="header">
@@ -34,6 +43,11 @@ export function NotificationList({ items, isPending, isError, unreadCount, onSel
           <NotificationItem key={notification.id} notification={notification} onSelect={onSelect} />
         ))}
       </ul>
+      {hasEarlier && (
+        <Button className="earlier" size="small" onClick={onEarlier} data-testid="notification-earlier">
+          Show earlier
+        </Button>
+      )}
     </div>
   );
 }

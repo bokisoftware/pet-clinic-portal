@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo, useState } from 'react';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type NotificationPage, type UnreadNotificationCount } from '../api/generated';
 import {
   getUnreadNotificationCountOptions,
@@ -14,13 +14,16 @@ import { useAuth } from '../auth/useAuth';
 import { socket } from './socket';
 import type { NotificationPush } from './useNotifications.types';
 
-const LIST = { query: { limit: 20 } };
+const PAGE = 20;
+const MOST = 100;
 
 export function useNotifications() {
   const { status } = useAuth();
   const enabled = status === 'authenticated';
   const queryClient = useQueryClient();
-  const list = useQuery({ ...listNotificationsOptions(LIST), enabled });
+  const [limit, setLimit] = useState(PAGE);
+  const LIST = useMemo(() => ({ query: { limit } }), [limit]);
+  const list = useQuery({ ...listNotificationsOptions(LIST), enabled, placeholderData: keepPreviousData });
   const unread = useQuery({ ...getUnreadNotificationCountOptions(), enabled });
 
   useEffect(() => {
@@ -54,7 +57,7 @@ export function useNotifications() {
       socket.off('notification:unread-count', onCount);
       socket.off('connect', onConnect);
     };
-  }, [enabled, queryClient]);
+  }, [enabled, queryClient, LIST]);
 
   const markRead = useMutation({
     ...markNotificationReadMutation(),
@@ -87,6 +90,8 @@ export function useNotifications() {
     isPending: list.isPending,
     isError: list.isError,
     unreadCount: unread.data?.count ?? 0,
+    hasEarlier: Boolean(list.data?.nextCursor) && limit < MOST,
+    showEarlier: () => setLimit((current) => Math.min(current + PAGE, MOST)),
     markRead,
     markAllRead,
   };

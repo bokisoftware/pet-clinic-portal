@@ -21,7 +21,8 @@ import { BADGE_TEST_ID, MENU_TEST_ID } from './NotificationBell.constants';
 
 export function NotificationBell() {
   const { user } = useAuth();
-  const { items, isPending, isError, unreadCount, markRead, markAllRead } = useNotifications();
+  const { items, isPending, isError, unreadCount, markRead, markAllRead, hasEarlier, showEarlier } =
+    useNotifications();
   const navigate = useNavigate();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const phone = usePhone();
@@ -83,6 +84,8 @@ export function NotificationBell() {
           unreadCount={unreadCount}
           onSelect={onSelect}
           onMarkAllRead={() => markAllRead.mutate({})}
+          hasEarlier={hasEarlier}
+          onEarlier={showEarlier}
         />
       </Menu>
     </div>

@@ -7,4 +7,6 @@ export type Props = {
   unreadCount: number;
   onSelect: (notification: Notification) => void;
   onMarkAllRead: () => void;
+  hasEarlier: boolean;
+  onEarlier: () => void;
 };
