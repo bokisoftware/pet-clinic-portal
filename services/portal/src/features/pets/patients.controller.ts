@@ -98,6 +98,39 @@ export function patientsController(
       },
     );
 
+    app.delete(
+      '/:id',
+      {
+        preHandler: requireRole('vet'),
+        schema: {
+          operationId: 'archivePatient',
+          tags: ['patients'],
+          summary: 'Archive a patient of my clinic; cancels its future appointments',
+          ...secured,
+          params: IdParams,
+          response: { 200: PatientResponse, ...errorResponses(401, 403, 404) },
+        },
+      },
+      async (request) => toPatient((await service.archivePatient(request.user, request.params.id)).row),
+    );
+
+    app.post(
+      '/:id/restore',
+      {
+        preHandler: requireRole('vet'),
+        schema: {
+          operationId: 'restorePatient',
+          tags: ['patients'],
+          summary: 'Bring an archived patient of my clinic back',
+          ...secured,
+          params: IdParams,
+          body: NoBody,
+          response: { 200: PatientResponse, ...errorResponses(401, 403, 404) },
+        },
+      },
+      async (request) => toPatient(await service.restorePatient(request.user, request.params.id)),
+    );
+
     app.patch(
       '/:id',
       {

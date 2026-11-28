@@ -5,7 +5,6 @@ import { photoReply } from './photo-reply.js';
 import { readUpload } from '../../common/http/upload.js';
 import { errorResponses, IdParams, NoBody, secured } from '../../common/schema.js';
 import {
-  ArchivePetResponse,
   CreatePetBody,
   PetListResponse,
   PetResponse,
@@ -84,25 +83,6 @@ export function petsController(
         },
       },
       async (request) => service.update(request.user, request.params.id, request.body),
-    );
-
-    app.delete(
-      '/:id',
-      {
-        preHandler: requireRole('owner'),
-        schema: {
-          operationId: 'archivePet',
-          tags: ['pets'],
-          summary: 'Archive one of my pets; cancels its future appointments',
-          ...secured,
-          params: IdParams,
-          response: { 200: ArchivePetResponse, ...errorResponses(401, 403, 404) },
-        },
-      },
-      async (request) => {
-        const result = await service.archive(request.user, request.params.id);
-        return { pet: result.pet, cancelledAppointments: result.cancelledAppointments.length };
-      },
     );
 
     app.get(

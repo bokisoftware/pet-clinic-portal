@@ -128,6 +128,37 @@ export class PetsService {
     return { pet: archived, cancelledAppointments };
   }
 
+  async archivePatient(
+    actor: Actor,
+    petId: string,
+  ): Promise<{ row: PatientRow; cancelledAppointments: number }> {
+    if (actor.role !== 'vet') throw new ForbiddenError('Only clinic staff archive patients');
+    const clinicId = clinicFor(actor, undefined);
+    const current = await this.pets.findPatient(clinicId, petId);
+    if (!current) throw new NotFoundError('Patient not found');
+    const now = this.clock.now();
+    if (!current.pet.archivedAt) await this.pets.update(clinicId, petId, { archivedAt: now });
+    const cancelled = await this.appointments.cancelOpen(
+      clinicId,
+      { petId, startingFrom: now },
+      { byUserId: actor.sub, reason: 'Patient archived by the clinic' },
+    );
+    const row = await this.pets.findPatient(clinicId, petId);
+    if (!row) throw new NotFoundError('Patient not found');
+    return { row, cancelledAppointments: cancelled.length };
+  }
+
+  async restorePatient(actor: Actor, petId: string): Promise<PatientRow> {
+    if (actor.role !== 'vet') throw new ForbiddenError('Only clinic staff restore patients');
+    const clinicId = clinicFor(actor, undefined);
+    const current = await this.pets.findPatient(clinicId, petId);
+    if (!current) throw new NotFoundError('Patient not found');
+    await this.pets.update(clinicId, petId, { archivedAt: null });
+    const row = await this.pets.findPatient(clinicId, petId);
+    if (!row) throw new NotFoundError('Patient not found');
+    return row;
+  }
+
   async listPatients(
     actor: Actor,
     clinicIdForAdmin: string | undefined,
