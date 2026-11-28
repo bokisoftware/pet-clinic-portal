@@ -21,3 +21,9 @@ export function receiptOf(detail: ConversationDetail, viewerIsClinic: boolean): 
   if (reached(detail.otherDeliveredAt)) return { messageId: lastOwn.id, state: 'delivered' };
   return { messageId: lastOwn.id, state: 'sent' };
 }
+
+export function dayLabel(iso: string): string {
+  return new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' }).format(
+    new Date(iso),
+  );
+}

@@ -9,4 +9,9 @@
   @media (width <= 719px) {
     padding-inline: 16px;
   }
+
+  .day {
+    align-self: center;
+    color: var(--mui-palette-text-secondary);
+  }
 }

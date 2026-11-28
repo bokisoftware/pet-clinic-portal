@@ -1,8 +1,9 @@
 import './ThreadMessages.css';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
-import { receiptOf } from '../ConversationThread.helpers';
+import Typography from '@mui/material/Typography';
+import { dayLabel, receiptOf } from '../ConversationThread.helpers';
 import { MessageBubble } from './MessageBubble';
 import type { Props } from './ThreadMessages.types';
 
@@ -22,16 +23,24 @@ export function ThreadMessages({ detail, viewerIsClinic }: Props) {
       {detail.messages.map((message, index) => {
         const own = message.author.fromClinic === viewerIsClinic;
         const previous = detail.messages[index - 1];
+        const day = dayLabel(message.createdAt);
+        const newDay = previous === undefined || dayLabel(previous.createdAt) !== day;
         return (
-          <MessageBubble
-            key={message.id}
-            conversationId={id}
-            message={message}
-            own={own}
-            showAuthor={!own && previous?.author.id !== message.author.id}
-            receipt={receipt?.messageId === message.id ? receipt.state : null}
-            now={now}
-          />
+          <Fragment key={message.id}>
+            {newDay && (
+              <Typography variant="caption" className="day" role="separator" data-testid="thread-day">
+                {day}
+              </Typography>
+            )}
+            <MessageBubble
+              conversationId={id}
+              message={message}
+              own={own}
+              showAuthor={!own && previous?.author.id !== message.author.id}
+              receipt={receipt?.messageId === message.id ? receipt.state : null}
+              now={now}
+            />
+          </Fragment>
         );
       })}
       <Box ref={end} className="end" />

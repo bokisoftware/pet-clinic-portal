@@ -125,7 +125,23 @@ export function allergiesOf(records: readonly PetRecord[]): Allergy[] {
 }
 
 export function ownerTitle(record: AnyRecord): string {
+  if (record.kind === 'vaccination') return vaccineName(record.data.vaccine);
   if (record.kind !== 'lab') return describeRecord(record);
   const flag = labFlag(record);
   return `${record.data.test}: ${flag ?? 'in range'}`;
+}
+
+const VACCINE_NAMES: Record<string, string> = {
+  DHPP: 'Distemper, hepatitis, parvovirus, parainfluenza',
+  DHP: 'Distemper, hepatitis, parvovirus',
+  FVRCP: 'Cat flu and panleukopenia',
+  FELV: 'Feline leukaemia',
+  RHDV: 'Rabbit haemorrhagic disease',
+};
+
+export function vaccineName(code: string): string {
+  return code
+    .split(',')
+    .map((part) => VACCINE_NAMES[part.trim().toUpperCase()] ?? part.trim())
+    .join(', ');
 }

@@ -1,3 +1,4 @@
+import { vaccineName } from '../../../../lib/records';
 import './VaccinationList.css';
 import Button from '@mui/material/Button';
 import List from '@mui/material/List';
@@ -39,7 +40,7 @@ export function VaccinationList({ vaccinations, pets, bookable = false }: Props)
             {pet && <PetAvatar pet={pet} size="sm" className="avatar" />}
             <Stack className="text">
               <Typography variant="body1" className="name">
-                <DotList items={[pet?.name, vaccination.vaccine]} />
+                <DotList items={[pet?.name, vaccineName(vaccination.vaccine)]} />
               </Typography>
               <Typography variant="body2" className="date">
                 {formatCalendarDate(vaccination.nextDueAt)}
