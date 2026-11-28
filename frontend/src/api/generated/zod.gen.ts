@@ -2475,6 +2475,15 @@ export const zDeactivateClinicPath = z.object({
  */
 export const zDeactivateClinicResponse = zDeactivateClinicResult;
 
+export const zReactivateClinicPath = z.object({
+    id: z.uuid()
+});
+
+/**
+ * Default Response
+ */
+export const zReactivateClinicResponse = zClinic;
+
 export const zListClinicStaffPath = z.object({
     slug: z.string().min(1).max(60)
 });
@@ -2525,6 +2534,16 @@ export const zDeactivateStaffMemberPath = z.object({
  * Default Response
  */
 export const zDeactivateStaffMemberResponse = zDeactivateStaffMemberResult;
+
+export const zReactivateStaffMemberPath = z.object({
+    id: z.uuid(),
+    userId: z.uuid()
+});
+
+/**
+ * Default Response
+ */
+export const zReactivateStaffMemberResponse = zStaffDetail;
 
 export const zGetAvailabilityPath = z.object({
     slug: z.string().min(1).max(60)
@@ -3164,6 +3183,15 @@ export const zAskClinicDataBody2 = zAskClinicDataBody;
  * Default Response
  */
 export const zAskClinicDataResponse = zClinicDataAnswer;
+
+export const zDeleteKnowledgeArticlePath = z.object({
+    id: z.uuid()
+});
+
+/**
+ * Default Response
+ */
+export const zDeleteKnowledgeArticleResponse = z.void();
 
 export const zUpdateKnowledgeArticleBody2 = zUpdateKnowledgeArticleBody;
 

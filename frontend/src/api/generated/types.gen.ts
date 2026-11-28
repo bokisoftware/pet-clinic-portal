@@ -3729,6 +3729,41 @@ export type DeactivateClinicResponses = {
 
 export type DeactivateClinicResponse = DeactivateClinicResponses[keyof DeactivateClinicResponses];
 
+export type ReactivateClinicData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/clinics/{id}/reactivate';
+};
+
+export type ReactivateClinicErrors = {
+    /**
+     * Problem
+     */
+    401: ProblemDetails;
+    /**
+     * Problem
+     */
+    403: ProblemDetails;
+    /**
+     * Problem
+     */
+    404: ProblemDetails;
+};
+
+export type ReactivateClinicError = ReactivateClinicErrors[keyof ReactivateClinicErrors];
+
+export type ReactivateClinicResponses = {
+    /**
+     * Default Response
+     */
+    200: Clinic;
+};
+
+export type ReactivateClinicResponse = ReactivateClinicResponses[keyof ReactivateClinicResponses];
+
 export type ListClinicStaffData = {
     body?: never;
     path: {
@@ -3909,6 +3944,42 @@ export type DeactivateStaffMemberResponses = {
 };
 
 export type DeactivateStaffMemberResponse = DeactivateStaffMemberResponses[keyof DeactivateStaffMemberResponses];
+
+export type ReactivateStaffMemberData = {
+    body?: never;
+    path: {
+        id: string;
+        userId: string;
+    };
+    query?: never;
+    url: '/api/v1/clinics/{id}/staff/{userId}/reactivate';
+};
+
+export type ReactivateStaffMemberErrors = {
+    /**
+     * Problem
+     */
+    401: ProblemDetails;
+    /**
+     * Problem
+     */
+    403: ProblemDetails;
+    /**
+     * Problem
+     */
+    404: ProblemDetails;
+};
+
+export type ReactivateStaffMemberError = ReactivateStaffMemberErrors[keyof ReactivateStaffMemberErrors];
+
+export type ReactivateStaffMemberResponses = {
+    /**
+     * Default Response
+     */
+    200: StaffDetail;
+};
+
+export type ReactivateStaffMemberResponse = ReactivateStaffMemberResponses[keyof ReactivateStaffMemberResponses];
 
 export type GetAvailabilityData = {
     body?: never;
@@ -6446,6 +6517,41 @@ export type AskClinicDataResponses = {
 };
 
 export type AskClinicDataResponse = AskClinicDataResponses[keyof AskClinicDataResponses];
+
+export type DeleteKnowledgeArticleData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/knowledge/{id}';
+};
+
+export type DeleteKnowledgeArticleErrors = {
+    /**
+     * Problem
+     */
+    401: ProblemDetails;
+    /**
+     * Problem
+     */
+    403: ProblemDetails;
+    /**
+     * Problem
+     */
+    404: ProblemDetails;
+};
+
+export type DeleteKnowledgeArticleError = DeleteKnowledgeArticleErrors[keyof DeleteKnowledgeArticleErrors];
+
+export type DeleteKnowledgeArticleResponses = {
+    /**
+     * Default Response
+     */
+    204: void;
+};
+
+export type DeleteKnowledgeArticleResponse = DeleteKnowledgeArticleResponses[keyof DeleteKnowledgeArticleResponses];
 
 export type UpdateKnowledgeArticleData = {
     body: UpdateKnowledgeArticleBody;

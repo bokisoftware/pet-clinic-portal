@@ -5,4 +5,5 @@ export type Props = {
   onEdit: () => void;
   onToggleManager: () => void;
   onDeactivate: () => void;
+  onReactivate: () => void;
 };

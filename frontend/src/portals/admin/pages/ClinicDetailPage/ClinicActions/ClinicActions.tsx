@@ -9,12 +9,16 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { ConfirmDialog } from '../../../../../components/ui/ConfirmDialog';
 import { useMutation } from '@tanstack/react-query';
-import { deactivateClinicMutation } from '../../../../../api/generated/@tanstack/react-query.gen';
+import {
+  deactivateClinicMutation,
+  reactivateClinicMutation,
+} from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './ClinicActions.types';
 import { ownerPath } from '../../../../../app/paths';
 
 export function ClinicActions({ clinic }: Props) {
   const deactivate = useMutation(deactivateClinicMutation());
+  const reactivate = useMutation(reactivateClinicMutation());
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [confirming, setConfirming] = useState(false);
 
@@ -36,6 +40,16 @@ export function ClinicActions({ clinic }: Props) {
       >
         Open portal
       </Button>
+      {!clinic.isActive && (
+        <Button
+          variant="contained"
+          disabled={reactivate.isPending}
+          onClick={() => reactivate.mutate({ path: { id: clinic.id } })}
+          data-testid="reactivate-clinic-button"
+        >
+          Reactivate clinic
+        </Button>
+      )}
       {clinic.isActive && (
         <>
           <IconButton

@@ -20,6 +20,7 @@ import { articleValuesOf, toArticleInput } from '../ArticleEditorPage.helpers';
 import { useArticleSave } from './ArticleEditor.hooks';
 import type { ArticleFormValues } from '../ArticleEditorPage.types';
 import { ArticleBodyEditor } from '../ArticleBodyEditor';
+import { ArticleDelete } from '../ArticleDelete';
 import { ArticleDetails } from '../ArticleDetails';
 import { saveLabel } from './ArticleEditor.helpers';
 import type { Props } from './ArticleEditor.types';
@@ -58,14 +59,17 @@ export function ArticleEditor({ article, clinics }: Props) {
           back={{ to: adminPath.knowledge(), label: 'Knowledge', testId: 'back-to-knowledge-link' }}
           title={isNew ? 'New article' : title.trim() || article?.title || 'Article'}
           actions={
-            <Button
-              type="submit"
-              variant="contained"
-              disabled={saving || (!isNew && !isDirty)}
-              data-testid="save-article-button"
-            >
-              {saveLabel(isNew, saving)}
-            </Button>
+            <>
+              {article && <ArticleDelete articleId={article.id} title={article.title} />}
+              <Button
+                type="submit"
+                variant="contained"
+                disabled={saving || (!isNew && !isDirty)}
+                data-testid="save-article-button"
+              >
+                {saveLabel(isNew, saving)}
+              </Button>
+            </>
           }
         />
         <div className="layout">

@@ -1,0 +1,1 @@
+export { ArticleDelete } from './ArticleDelete';

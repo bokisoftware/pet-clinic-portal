@@ -19,6 +19,7 @@ import { TeamMemberMenu } from './TeamMemberMenu';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   deactivateStaffMemberMutation,
+  reactivateStaffMemberMutation,
   listClinicTeamOptions,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './TeamTab.types';
@@ -29,6 +30,7 @@ import { useSheetFor } from '../../../../../lib/useSheet';
 export function TeamTab({ clinic }: Props) {
   const team = useQuery(listClinicTeamOptions({ path: { id: clinic.id } }));
   const deactivate = useMutation(deactivateStaffMemberMutation());
+  const reactivate = useMutation(reactivateStaffMemberMutation());
   const [params] = useSearchParams();
   const staffSheet = useSheetFor<StaffDetail | 'new'>();
   const changingRole = useSheetFor<StaffDetail>();
@@ -46,6 +48,7 @@ export function TeamTab({ clinic }: Props) {
       member={member}
       onEdit={() => staffSheet.show(member)}
       onToggleManager={() => changingRole.show(member)}
+      onReactivate={() => reactivate.mutate({ path: { id: clinic.id, userId: member.id } })}
       onDeactivate={() => setRemoving(member)}
     />
   );

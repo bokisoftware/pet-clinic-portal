@@ -3,7 +3,7 @@
 
 import { http, type HttpHandler, HttpResponse, type HttpResponseResolver, type RequestHandlerOptions as RequestHandlerOptions2 } from 'msw';
 
-import type { ActivateAccountData, ActivateAccountResponses, AddAdministratorData, AddAdministratorResponses, AddClientData, AddClientResponses, AddInvoiceLineData, AddInvoiceLineResponses, ArchivePatientResponses, AskAssistantData, AskAssistantGenerallyData, AskAssistantGenerallyResponses, AskAssistantResponses, AskClinicDataData, AskClinicDataResponses, CancelAppointmentData, CancelAppointmentResponses, CancelCampaignResponses, ChangeEmailData, ChangeEmailResponses, ChangePasswordData, ChangePasswordResponses, ClientOptions, CompleteAppointmentResponses, ConfirmAppointmentResponses, CreateAppointmentData, CreateAppointmentResponses, CreateCampaignData, CreateCampaignResponses, CreateClientInviteResponses, CreateClinicData, CreateClinicResponses, CreateKnowledgeArticleData, CreateKnowledgeArticleResponses, CreatePatientData, CreatePatientResponses, CreatePetData, CreatePetResponses, CreateRecordData, CreateRecordResponses, CreateStaffMemberData, CreateStaffMemberResponses, CreateTemplateData, CreateTemplateResponses, DeactivateClinicResponses, DeactivateStaffMemberResponses, DeleteAssistantConversationResponses, DeleteFileResponses, DeleteLetterheadLogoResponses, DeleteMessageResponses, DeleteRecordResponses, DeleteTemplateResponses, DraftCampaignData, DraftCampaignResponses, DraftConversationReplyResponses, DraftHomeCareResponses, DraftKnowledgeArticleData, DraftKnowledgeArticleResponses, EditMessageData, EditMessageResponses, EndDemoResponses, ExtractRecordsData, ExtractRecordsResponses, ForgotPasswordData, ForgotPasswordResponses, GetAiSettingsResponses, GetAnalyticsDashboardResponses, GetAnalyticsInsightsResponses, GetAppointmentBriefResponses, GetAppointmentPrepResponses, GetAppointmentResponses, GetAppointmentSynopsisResponses, GetAssistantConversationResponses, GetAvailabilityResponses, GetCampaignResponses, GetCampaignStatsResponses, GetCareArticleResponses, GetClinicBriefingResponses, GetClinicForecastResponses, GetClinicNoShowStatsResponses, GetClinicResponses, GetClinicRetentionResponses, GetClinicWeeklyAnomaliesResponses, GetConversationResponses, GetDemoConfigResponses, GetDemoScenarioProgressResponses, GetDemoSessionResponses, GetFileContentResponses, GetFilePreviewResponses, GetFileThumbnailResponses, GetInvoicePdfResponses, GetInvoiceResponses, GetLetterheadLogoResponses, GetLetterheadResponses, GetMeResponses, GetMessageAttachmentResponses, GetMetaResponses, GetModelMetadataResponses, GetPatientPhotoResponses, GetPatientResponses, GetPatientSynopsisResponses, GetPetPhotoResponses, GetPetResponses, GetPetWeightTrendResponses, GetPriceListResponses, GetRecordExplanationResponses, GetRecordResponses, GetRevenueSummaryResponses, GetUnreadConversationCountResponses, GetUnreadNotificationCountResponses, GetVisitReportPdfResponses, IssueInvoiceResponses, ListAdministratorsResponses, ListAllClinicsResponses, ListAppointmentFilesResponses, ListAppointmentRisksResponses, ListAppointmentsResponses, ListAssistantConversationsResponses, ListCampaignsResponses, ListCareArticlesResponses, ListClientsResponses, ListClinicStaffResponses, ListClinicTeamResponses, ListConversationsResponses, ListInvoicesResponses, ListKnowledgeArticlesResponses, ListNotificationsResponses, ListPatientsResponses, ListPetFilesResponses, ListPetInvoicesResponses, ListPetRecordsResponses, ListPetsResponses, ListTemplatesResponses, LogInData, LogInResponses, LogOutResponses, MarkAllNotificationsReadResponses, MarkAppointmentNoShowResponses, MarkConversationReadResponses, MarkNotificationReadResponses, PayInvoiceData, PayInvoiceResponses, PreviewAudienceResponses, PreviewCampaignAudienceResponses, PreviewTemplatePdfResponses, RecordDeliveryClickData, RecordDeliveryClickResponses, RefineNotesData, RefineNotesResponses, RefreshSessionResponses, RegisterOwnerData, RegisterOwnerResponses, RemoveAdministratorResponses, RemoveInvoiceLineResponses, RemovePetPhotoResponses, ReplaceLetterheadLogoData, ReplaceLetterheadLogoResponses, ReplacePetPhotoData, ReplacePetPhotoResponses, ReplacePriceListData, ReplacePriceListResponses, RescheduleAppointmentData, RescheduleAppointmentResponses, ResendVerificationData, ResendVerificationResponses, RestorePatientData, RestorePatientResponses, SaveDemoTutorialData, SaveDemoTutorialResponses, SaveLetterheadData, SaveLetterheadResponses, SearchMedicationsResponses, SendCampaignData, SendCampaignResponses, SendCampaignTestResponses, SendImageData, SendImageResponses, SendMessageData, SendMessageResponses, SignUpClinicData, SignUpClinicResponses, StartConversationData, StartConversationResponses, StartDemoData, StartDemoResponses, StructureVisitNotesData, StructureVisitNotesResponses, SuggestQuickRepliesResponses, SwitchDemoRoleData, SwitchDemoRoleResponses, SwitchRoleData, SwitchRoleResponses, UpdateAiSettingsData, UpdateAiSettingsResponses, UpdateCampaignData, UpdateCampaignResponses, UpdateClinicData, UpdateClinicResponses, UpdateConversationData, UpdateConversationResponses, UpdateKnowledgeArticleData, UpdateKnowledgeArticleResponses, UpdateMeData, UpdateMeResponses, UpdatePatientData, UpdatePatientResponses, UpdatePetData, UpdatePetResponses, UpdateStaffMemberData, UpdateStaffMemberResponses, UpdateTemplateData, UpdateTemplateResponses, UploadFileData, UploadFileResponses, VerifyEmailData, VerifyEmailResponses, VoidInvoiceResponses } from './types.gen';
+import type { ActivateAccountData, ActivateAccountResponses, AddAdministratorData, AddAdministratorResponses, AddClientData, AddClientResponses, AddInvoiceLineData, AddInvoiceLineResponses, ArchivePatientResponses, AskAssistantData, AskAssistantGenerallyData, AskAssistantGenerallyResponses, AskAssistantResponses, AskClinicDataData, AskClinicDataResponses, CancelAppointmentData, CancelAppointmentResponses, CancelCampaignResponses, ChangeEmailData, ChangeEmailResponses, ChangePasswordData, ChangePasswordResponses, ClientOptions, CompleteAppointmentResponses, ConfirmAppointmentResponses, CreateAppointmentData, CreateAppointmentResponses, CreateCampaignData, CreateCampaignResponses, CreateClientInviteResponses, CreateClinicData, CreateClinicResponses, CreateKnowledgeArticleData, CreateKnowledgeArticleResponses, CreatePatientData, CreatePatientResponses, CreatePetData, CreatePetResponses, CreateRecordData, CreateRecordResponses, CreateStaffMemberData, CreateStaffMemberResponses, CreateTemplateData, CreateTemplateResponses, DeactivateClinicResponses, DeactivateStaffMemberResponses, DeleteAssistantConversationResponses, DeleteFileResponses, DeleteKnowledgeArticleResponses, DeleteLetterheadLogoResponses, DeleteMessageResponses, DeleteRecordResponses, DeleteTemplateResponses, DraftCampaignData, DraftCampaignResponses, DraftConversationReplyResponses, DraftHomeCareResponses, DraftKnowledgeArticleData, DraftKnowledgeArticleResponses, EditMessageData, EditMessageResponses, EndDemoResponses, ExtractRecordsData, ExtractRecordsResponses, ForgotPasswordData, ForgotPasswordResponses, GetAiSettingsResponses, GetAnalyticsDashboardResponses, GetAnalyticsInsightsResponses, GetAppointmentBriefResponses, GetAppointmentPrepResponses, GetAppointmentResponses, GetAppointmentSynopsisResponses, GetAssistantConversationResponses, GetAvailabilityResponses, GetCampaignResponses, GetCampaignStatsResponses, GetCareArticleResponses, GetClinicBriefingResponses, GetClinicForecastResponses, GetClinicNoShowStatsResponses, GetClinicResponses, GetClinicRetentionResponses, GetClinicWeeklyAnomaliesResponses, GetConversationResponses, GetDemoConfigResponses, GetDemoScenarioProgressResponses, GetDemoSessionResponses, GetFileContentResponses, GetFilePreviewResponses, GetFileThumbnailResponses, GetInvoicePdfResponses, GetInvoiceResponses, GetLetterheadLogoResponses, GetLetterheadResponses, GetMeResponses, GetMessageAttachmentResponses, GetMetaResponses, GetModelMetadataResponses, GetPatientPhotoResponses, GetPatientResponses, GetPatientSynopsisResponses, GetPetPhotoResponses, GetPetResponses, GetPetWeightTrendResponses, GetPriceListResponses, GetRecordExplanationResponses, GetRecordResponses, GetRevenueSummaryResponses, GetUnreadConversationCountResponses, GetUnreadNotificationCountResponses, GetVisitReportPdfResponses, IssueInvoiceResponses, ListAdministratorsResponses, ListAllClinicsResponses, ListAppointmentFilesResponses, ListAppointmentRisksResponses, ListAppointmentsResponses, ListAssistantConversationsResponses, ListCampaignsResponses, ListCareArticlesResponses, ListClientsResponses, ListClinicStaffResponses, ListClinicTeamResponses, ListConversationsResponses, ListInvoicesResponses, ListKnowledgeArticlesResponses, ListNotificationsResponses, ListPatientsResponses, ListPetFilesResponses, ListPetInvoicesResponses, ListPetRecordsResponses, ListPetsResponses, ListTemplatesResponses, LogInData, LogInResponses, LogOutResponses, MarkAllNotificationsReadResponses, MarkAppointmentNoShowResponses, MarkConversationReadResponses, MarkNotificationReadResponses, PayInvoiceData, PayInvoiceResponses, PreviewAudienceResponses, PreviewCampaignAudienceResponses, PreviewTemplatePdfResponses, ReactivateClinicResponses, ReactivateStaffMemberResponses, RecordDeliveryClickData, RecordDeliveryClickResponses, RefineNotesData, RefineNotesResponses, RefreshSessionResponses, RegisterOwnerData, RegisterOwnerResponses, RemoveAdministratorResponses, RemoveInvoiceLineResponses, RemovePetPhotoResponses, ReplaceLetterheadLogoData, ReplaceLetterheadLogoResponses, ReplacePetPhotoData, ReplacePetPhotoResponses, ReplacePriceListData, ReplacePriceListResponses, RescheduleAppointmentData, RescheduleAppointmentResponses, ResendVerificationData, ResendVerificationResponses, RestorePatientData, RestorePatientResponses, SaveDemoTutorialData, SaveDemoTutorialResponses, SaveLetterheadData, SaveLetterheadResponses, SearchMedicationsResponses, SendCampaignData, SendCampaignResponses, SendCampaignTestResponses, SendImageData, SendImageResponses, SendMessageData, SendMessageResponses, SignUpClinicData, SignUpClinicResponses, StartConversationData, StartConversationResponses, StartDemoData, StartDemoResponses, StructureVisitNotesData, StructureVisitNotesResponses, SuggestQuickRepliesResponses, SwitchDemoRoleData, SwitchDemoRoleResponses, SwitchRoleData, SwitchRoleResponses, UpdateAiSettingsData, UpdateAiSettingsResponses, UpdateCampaignData, UpdateCampaignResponses, UpdateClinicData, UpdateClinicResponses, UpdateConversationData, UpdateConversationResponses, UpdateKnowledgeArticleData, UpdateKnowledgeArticleResponses, UpdateMeData, UpdateMeResponses, UpdatePatientData, UpdatePatientResponses, UpdatePetData, UpdatePetResponses, UpdateStaffMemberData, UpdateStaffMemberResponses, UpdateTemplateData, UpdateTemplateResponses, UploadFileData, UploadFileResponses, VerifyEmailData, VerifyEmailResponses, VoidInvoiceResponses } from './types.gen';
 
 export type RequestHandlerOptions = RequestHandlerOptions2 & {
     baseUrl?: ClientOptions['baseUrl'];
@@ -735,6 +735,37 @@ export function handleDeactivateClinic(response?: HandleDeactivateClinicResponse
     }, options);
 }
 
+export type HandleReactivateClinicResponse = {
+    body: ReactivateClinicResponses[200];
+    status?: 200;
+};
+
+/**
+ * Handler for the `POST /api/v1/clinics/{id}/reactivate` operation.
+ */
+export function handleReactivateClinic(response?: HandleReactivateClinicResponse | HttpResponseResolver<{
+    id: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+    return http.post<{
+        id: string;
+    }, never>(`${options?.baseUrl ?? '*'}/api/v1/clinics/:id/reactivate`, info => {
+        if (typeof response === 'function') {
+            return response(info);
+        }
+        const body = response?.body;
+        if (body !== undefined) {
+            return HttpResponse.json(body, { status: response?.status ?? 200 });
+        }
+        if (options?.responseFallback === 'passthrough') {
+            return;
+        }
+        return new Response('Not Implemented', {
+            status: 501,
+            statusText: 'Not Implemented'
+        });
+    }, options);
+}
+
 export type HandleListClinicStaffResponse = {
     body: ListClinicStaffResponses[200];
     status?: 200;
@@ -877,6 +908,39 @@ export function handleDeactivateStaffMember(response?: HandleDeactivateStaffMemb
         id: string;
         userId: string;
     }, never>(`${options?.baseUrl ?? '*'}/api/v1/clinics/:id/staff/:userId/deactivate`, info => {
+        if (typeof response === 'function') {
+            return response(info);
+        }
+        const body = response?.body;
+        if (body !== undefined) {
+            return HttpResponse.json(body, { status: response?.status ?? 200 });
+        }
+        if (options?.responseFallback === 'passthrough') {
+            return;
+        }
+        return new Response('Not Implemented', {
+            status: 501,
+            statusText: 'Not Implemented'
+        });
+    }, options);
+}
+
+export type HandleReactivateStaffMemberResponse = {
+    body: ReactivateStaffMemberResponses[200];
+    status?: 200;
+};
+
+/**
+ * Handler for the `POST /api/v1/clinics/{id}/staff/{userId}/reactivate` operation.
+ */
+export function handleReactivateStaffMember(response?: HandleReactivateStaffMemberResponse | HttpResponseResolver<{
+    id: string;
+    userId: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+    return http.post<{
+        id: string;
+        userId: string;
+    }, never>(`${options?.baseUrl ?? '*'}/api/v1/clinics/:id/staff/:userId/reactivate`, info => {
         if (typeof response === 'function') {
             return response(info);
         }
@@ -2883,6 +2947,37 @@ export function handleAskClinicData(response?: HandleAskClinicDataResponse | Htt
     }, options);
 }
 
+export type HandleDeleteKnowledgeArticleResponse = {
+    body: DeleteKnowledgeArticleResponses[204];
+    status?: 204;
+};
+
+/**
+ * Handler for the `DELETE /api/v1/admin/knowledge/{id}` operation.
+ */
+export function handleDeleteKnowledgeArticle(response?: HandleDeleteKnowledgeArticleResponse | HttpResponseResolver<{
+    id: string;
+}, never>, options?: RequestHandlerOptions): HttpHandler {
+    return http.delete<{
+        id: string;
+    }, never>(`${options?.baseUrl ?? '*'}/api/v1/admin/knowledge/:id`, info => {
+        if (typeof response === 'function') {
+            return response(info);
+        }
+        const body = response?.body;
+        if (body !== undefined) {
+            return new HttpResponse(body, { status: response?.status ?? 204 });
+        }
+        if (options?.responseFallback === 'passthrough') {
+            return;
+        }
+        return new Response('Not Implemented', {
+            status: 501,
+            statusText: 'Not Implemented'
+        });
+    }, options);
+}
+
 export type HandleUpdateKnowledgeArticleResponse = {
     body: UpdateKnowledgeArticleResponses[200];
     status?: 200;
@@ -4787,6 +4882,10 @@ export type MswHandlerFactories = {
      */
     deactivateClinic: typeof handleDeactivateClinic;
     /**
+     * Handler for the `POST /api/v1/clinics/{id}/reactivate` operation.
+     */
+    reactivateClinic: typeof handleReactivateClinic;
+    /**
      * Handler for the `GET /api/v1/clinics/{slug}/staff` operation.
      */
     listClinicStaff: typeof handleListClinicStaff;
@@ -4806,6 +4905,10 @@ export type MswHandlerFactories = {
      * Handler for the `POST /api/v1/clinics/{id}/staff/{userId}/deactivate` operation.
      */
     deactivateStaffMember: typeof handleDeactivateStaffMember;
+    /**
+     * Handler for the `POST /api/v1/clinics/{id}/staff/{userId}/reactivate` operation.
+     */
+    reactivateStaffMember: typeof handleReactivateStaffMember;
     /**
      * Handler for the `GET /api/v1/clinics/{slug}/availability` operation.
      */
@@ -5074,6 +5177,10 @@ export type MswHandlerFactories = {
      * Handler for the `POST /api/v1/admin/ask` operation.
      */
     askClinicData: typeof handleAskClinicData;
+    /**
+     * Handler for the `DELETE /api/v1/admin/knowledge/{id}` operation.
+     */
+    deleteKnowledgeArticle: typeof handleDeleteKnowledgeArticle;
     /**
      * Handler for the `PATCH /api/v1/admin/knowledge/{id}` operation.
      */
@@ -5357,11 +5464,13 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
         getClinic: wrap(handleGetClinic),
         updateClinic: wrap(handleUpdateClinic),
         deactivateClinic: wrap(handleDeactivateClinic),
+        reactivateClinic: wrap(handleReactivateClinic),
         listClinicStaff: wrap(handleListClinicStaff),
         createStaffMember: wrap(handleCreateStaffMember),
         listClinicTeam: wrap(handleListClinicTeam),
         updateStaffMember: wrap(handleUpdateStaffMember),
         deactivateStaffMember: wrap(handleDeactivateStaffMember),
+        reactivateStaffMember: wrap(handleReactivateStaffMember),
         getAvailability: wrap(handleGetAvailability),
         listClients: wrap(handleListClients),
         addClient: wrap(handleAddClient),
@@ -5429,6 +5538,7 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
         createKnowledgeArticle: wrap(handleCreateKnowledgeArticle),
         draftKnowledgeArticle: wrap(handleDraftKnowledgeArticle),
         askClinicData: wrap(handleAskClinicData),
+        deleteKnowledgeArticle: wrap(handleDeleteKnowledgeArticle),
         updateKnowledgeArticle: wrap(handleUpdateKnowledgeArticle),
         getAnalyticsDashboard: wrap(handleGetAnalyticsDashboard),
         getAnalyticsInsights: wrap(handleGetAnalyticsInsights),
@@ -5501,6 +5611,7 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
         const overrides = options.pick ?? {};
         return [
             invoke(pick.deactivateStaffMember, overrides.deactivateStaffMember),
+            invoke(pick.reactivateStaffMember, overrides.reactivateStaffMember),
             invoke(pick.getRecordExplanation, overrides.getRecordExplanation),
             invoke(pick.getClinicBriefing, overrides.getClinicBriefing),
             invoke(pick.previewCampaignAudience, overrides.previewCampaignAudience),
@@ -5524,6 +5635,7 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
             invoke(pick.getAnalyticsInsights, overrides.getAnalyticsInsights),
             invoke(pick.saveDemoTutorial, overrides.saveDemoTutorial),
             invoke(pick.removeAdministrator, overrides.removeAdministrator),
+            invoke(pick.deleteKnowledgeArticle, overrides.deleteKnowledgeArticle),
             invoke(pick.updateKnowledgeArticle, overrides.updateKnowledgeArticle),
             invoke(pick.deleteAssistantConversation, overrides.deleteAssistantConversation),
             invoke(pick.getAssistantConversation, overrides.getAssistantConversation),
@@ -5531,6 +5643,7 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
             invoke(pick.getCampaign, overrides.getCampaign),
             invoke(pick.updateCampaign, overrides.updateCampaign),
             invoke(pick.deactivateClinic, overrides.deactivateClinic),
+            invoke(pick.reactivateClinic, overrides.reactivateClinic),
             invoke(pick.listClinicStaff, overrides.listClinicStaff),
             invoke(pick.createStaffMember, overrides.createStaffMember),
             invoke(pick.listClinicTeam, overrides.listClinicTeam),
