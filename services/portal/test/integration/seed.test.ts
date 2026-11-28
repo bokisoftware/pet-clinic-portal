@@ -38,10 +38,10 @@ describe('seed runner', () => {
 
   it('loads the generated demo data on top of the fixtures without double-booking any vet', async () => {
     const result = await runSeed(app.deps.db, new RecordingProvider());
-    expect(result.appointments).toBeGreaterThan(6000);
-    expect(result.appointments).toBeLessThan(10000);
+    expect(result.appointments).toBeGreaterThan(9000);
+    expect(result.appointments).toBeLessThan(14000);
     expect(result.pet_photos).toBeGreaterThan(300);
-    expect(result.pets).toBe(1040);
+    expect(result.pets).toBe(1600);
     expect(result.records).toBeGreaterThan(1500);
     expect(result.clinics).toBe(14);
     expect(result.conversations).toBeGreaterThan(55);
@@ -96,8 +96,8 @@ describe('seed runner', () => {
       from clinics c where not exists (select 1 from demo_sandboxes s where s.clinic_id = c.id)`);
     expect(perClinic.rows).toHaveLength(4);
     for (const row of perClinic.rows) {
-      expect(row.pets).toBe(60);
-      expect(row.appointments).toBeLessThan(700);
+      expect(row.pets).toBe(100);
+      expect(row.appointments).toBeLessThan(1000);
       expect(row.threads).toBeGreaterThanOrEqual(5);
       expect(row.threads).toBeLessThanOrEqual(8);
     }

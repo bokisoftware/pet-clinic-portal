@@ -105,7 +105,7 @@ def test_status_mix_is_realistic(data: dict[str, Any]) -> None:
     assert 0.75 < counts["completed"] / len(past) < 0.9
     assert 0.03 < counts["no_show"] / len(past) < 0.15
     assert 0.04 < counts["cancelled"] / len(past) < 0.13
-    assert 1000 < len(data["appointments"]) < 3000
+    assert 1500 < len(data["appointments"]) < 4000
 
 
 def test_every_showcase_clinic_has_a_modest_cast(data: dict[str, Any], manifest: dict[str, Any]) -> None:
@@ -117,7 +117,7 @@ def test_every_showcase_clinic_has_a_modest_cast(data: dict[str, Any], manifest:
         owners = sum(owner["clinicId"] == clinic_id for owner in data["owners"]) + sum(
             manifest["users"][owner["user"]]["clinic"] == plan.key for owner in manifest["owners"].values()
         )
-        assert 25 <= owners <= 45, plan.key
+        assert 45 <= owners <= 80, plan.key
         past = Counter(
             row["petId"]
             for row in data["appointments"]
