@@ -16,7 +16,7 @@ import {
   ToolResult,
   UpdateArticleBody,
 } from './admin.schema.js';
-import { errorResponses, IdParams, secured } from '../../common/schema.js';
+import { errorResponses, IdParams, NoBody, secured } from '../../common/schema.js';
 import type { AdminService, ArticleWithChunks } from './admin.service.js';
 
 function toArticle(stored: ArticleWithChunks): Static<typeof ArticleResponse> {
@@ -141,6 +141,25 @@ export function adminController(service: AdminService): FastifyPluginAsyncTypebo
       },
       async (request) =>
         toArticle(await service.updateArticle(request.user, request.params.id, request.body)),
+    );
+
+    app.delete(
+      '/knowledge/:id',
+      {
+        preHandler: requireRole('admin'),
+        schema: {
+          operationId: 'deleteKnowledgeArticle',
+          tags: ['admin'],
+          summary: 'Delete an article and its search index entries (admin)',
+          ...secured,
+          params: IdParams,
+          response: { 204: NoBody, ...errorResponses(401, 403, 404) },
+        },
+      },
+      async (request, reply) => {
+        await service.deleteArticle(request.user, request.params.id);
+        return reply.status(204).send();
+      },
     );
   };
 }

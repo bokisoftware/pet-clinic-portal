@@ -80,6 +80,11 @@ export class FakeUsersRepository implements UsersRepo {
     if (losesRole && managers.length <= 1 && managers.some((m) => m.id === userId)) return 'last-manager';
     return this.update(clinicId, userId, patch);
   }
+  async reactivateInClinicSince(clinicId: string, since: Date): Promise<number> {
+    const rows = this.rows.filter((u) => u.clinicId === clinicId && !u.isActive && u.updatedAt >= since);
+    for (const row of rows) row.isActive = true;
+    return rows.length;
+  }
   async deactivateAllInClinic(clinicId: string): Promise<string[]> {
     const ids: string[] = [];
     this.rows = this.rows.map((u) => {

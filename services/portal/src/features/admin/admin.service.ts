@@ -121,6 +121,12 @@ export class AdminService {
     return { article, chunkCount };
   }
 
+  async deleteArticle(actor: Actor, id: string): Promise<void> {
+    forbidInDemo(actor);
+    if (!(await this.deps.knowledge.findById(id))) throw new NotFoundError('Article not found');
+    await this.deps.knowledge.remove(id);
+  }
+
   async updateArticle(actor: Actor, id: string, patch: Partial<ArticleInput>): Promise<ArticleWithChunks> {
     forbidInDemo(actor);
     const existing = await this.deps.knowledge.findById(id);

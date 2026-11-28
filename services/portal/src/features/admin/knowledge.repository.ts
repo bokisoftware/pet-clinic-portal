@@ -23,6 +23,7 @@ export interface KnowledgeRepo {
   create(row: NewKnowledgeArticle): Promise<KnowledgeArticle>;
   update(id: string, patch: Partial<NewKnowledgeArticle>): Promise<KnowledgeArticle | undefined>;
   replaceChunks(articleId: string, chunks: ChunkInput[]): Promise<number>;
+  remove(id: string): Promise<void>;
   countChunks(articleId: string): Promise<number>;
   countChunksByArticle(): Promise<Map<string, number>>;
   searchChunks(
@@ -60,6 +61,13 @@ export class KnowledgeRepository implements KnowledgeRepo {
       .where(eq(knowledgeArticles.id, id))
       .returning();
     return updated;
+  }
+
+  async remove(id: string): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      await tx.delete(knowledgeChunks).where(eq(knowledgeChunks.articleId, id));
+      await tx.delete(knowledgeArticles).where(eq(knowledgeArticles.id, id));
+    });
   }
 
   async replaceChunks(articleId: string, chunks: ChunkInput[]): Promise<number> {

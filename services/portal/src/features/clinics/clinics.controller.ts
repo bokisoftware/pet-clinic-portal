@@ -88,6 +88,22 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
       },
     );
 
+    app.post(
+      '/:id/reactivate',
+      {
+        preHandler: requireRole('admin'),
+        schema: {
+          operationId: 'reactivateClinic',
+          tags: ['clinics'],
+          summary: 'Reactivate a clinic and the accounts that were switched off with it (admin)',
+          ...secured,
+          params: IdParams,
+          response: { 200: ClinicResponse, ...errorResponses(401, 403, 404) },
+        },
+      },
+      async (request) => service.reactivate(request.params.id, request.user),
+    );
+
     app.get(
       '/:slug/staff',
       {
@@ -171,6 +187,22 @@ export function clinicsController(service: ClinicsService): FastifyPluginAsyncTy
         const result = await service.deactivateStaff(request.params.id, request.params.userId, request.user);
         return { staff: result.staff, cancelledAppointments: result.cancelledAppointments.length };
       },
+    );
+
+    app.post(
+      '/:id/staff/:userId/reactivate',
+      {
+        preHandler: requireRole('admin', 'vet'),
+        schema: {
+          operationId: 'reactivateStaffMember',
+          tags: ['clinics'],
+          summary: 'Let a deactivated vet sign in again (admin or clinic manager)',
+          ...secured,
+          params: StaffParams,
+          response: { 200: StaffDetailResponse, ...errorResponses(401, 403, 404) },
+        },
+      },
+      async (request) => service.reactivateStaff(request.params.id, request.params.userId, request.user),
     );
 
     app.get(

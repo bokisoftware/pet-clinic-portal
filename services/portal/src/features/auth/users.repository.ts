@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, or, sql } from 'drizzle-orm';
+import { and, eq, gte, inArray, isNull, or, sql } from 'drizzle-orm';
 import type { Db } from '../../db/connection.js';
 import { users, type NewUser, type User } from '../../db/schema/users.js';
 import { inClinic } from '../../db/scoped.js';
@@ -25,6 +25,7 @@ export interface UsersRepo {
     patch: Partial<NewUser>,
   ): Promise<User | undefined | 'last-manager'>;
   deactivateAllInClinic(clinicId: string): Promise<string[]>;
+  reactivateInClinicSince(clinicId: string, since: Date): Promise<number>;
   listAdministrators(): Promise<User[]>;
   setAdminKeepingOne(userId: string, isAdmin: boolean): Promise<User | undefined | 'last-admin'>;
 }
@@ -170,6 +171,15 @@ export class UsersRepository implements UsersRepo {
         .returning();
       return updated;
     });
+  }
+
+  async reactivateInClinicSince(clinicId: string, since: Date): Promise<number> {
+    const rows = await this.db
+      .update(users)
+      .set({ isActive: true })
+      .where(inClinic(users, clinicId, and(eq(users.isActive, false), gte(users.updatedAt, since))))
+      .returning({ id: users.id });
+    return rows.length;
   }
 
   async deactivateAllInClinic(clinicId: string): Promise<string[]> {

@@ -179,6 +179,29 @@ export class ClinicsService {
     return { clinic, deactivatedUsers, cancelledAppointments };
   }
 
+  async reactivate(id: string, actor: Actor): Promise<Clinic> {
+    forbidInDemo(actor);
+    const current = await this.getById(id);
+    if (current.isActive) return current;
+    const clinic = await this.deps.clinics.update(id, { isActive: true });
+    if (!clinic) throw new NotFoundError('Clinic not found');
+    await this.deps.users.reactivateInClinicSince(id, current.updatedAt);
+    return clinic;
+  }
+
+  async reactivateStaff(clinicId: string, userId: string, actor: Actor): Promise<StaffDetail> {
+    forbidInDemo(actor);
+    assertClinicScope(actor, clinicId);
+    await this.requireManager(actor, clinicId);
+    const clinic = await this.getById(clinicId);
+    if (!clinic.isActive) throw new ValidationError('Clinic is deactivated');
+    const existing = await this.deps.users.findVet(clinicId, userId);
+    if (!existing) throw new NotFoundError('Staff member not found');
+    const updated = await this.deps.users.update(clinicId, userId, { isActive: true });
+    if (!updated) throw new NotFoundError('Staff member not found');
+    return toStaffDetail(updated);
+  }
+
   async createStaff(clinicId: string, input: CreateStaffInput, actor: Actor): Promise<StaffDetail> {
     assertClinicScope(actor, clinicId);
     forbidInDemo(actor);

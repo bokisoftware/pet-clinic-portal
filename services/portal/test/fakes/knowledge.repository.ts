@@ -45,6 +45,10 @@ export class FakeKnowledgeRepository implements KnowledgeRepo {
     this.rows[idx] = updated;
     return updated;
   }
+  async remove(id: string): Promise<void> {
+    this.rows = this.rows.filter((a) => a.id !== id);
+    this.chunks.delete(id);
+  }
   async replaceChunks(articleId: string, chunks: ChunkInput[]): Promise<number> {
     this.chunks.set(articleId, chunks);
     return chunks.length;
