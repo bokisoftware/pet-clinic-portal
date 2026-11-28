@@ -13,7 +13,7 @@ import { renderRoute } from '../../../../test-utils/router';
 import { PayInvoicePage } from './PayInvoicePage';
 import { cardLabel } from './PayInvoicePage.helpers';
 
-vi.mock('./PayInvoicePage.constants', () => ({ MIN_PROCESSING_MS: 150 }));
+vi.mock('./PayInvoicePage.constants', () => ({ MIN_PROCESSING_MS: 800 }));
 
 const renderPay = () =>
   renderRoute(<PayInvoicePage />, {

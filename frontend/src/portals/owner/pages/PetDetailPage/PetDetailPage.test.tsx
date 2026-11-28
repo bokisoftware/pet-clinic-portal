@@ -173,9 +173,7 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
     const rows = await screen.findAllByTestId('appointment-item');
     expect(rows).toHaveLength(2);
     expect(rows[0]).toHaveTextContent(upcomingCheckup.reason);
-    await user.click(within(rows[0]!).getByTestId('cancel-appointment-button'));
-    expect(await screen.findByTestId('confirm-dialog')).toBeInTheDocument();
-    await user.click(screen.getByTestId('cancel-button'));
+    expect(within(rows[0]!).getByTestId('appointment-link')).toBeInTheDocument();
     await user.click(screen.getByTestId('tab-invoices'));
     const invoices = await screen.findAllByTestId('invoice-item');
     expect(invoices).toHaveLength(1);

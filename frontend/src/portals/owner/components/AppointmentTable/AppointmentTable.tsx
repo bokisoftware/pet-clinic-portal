@@ -13,13 +13,11 @@ import { PetAvatar } from '../../../../components/pets/PetAvatar';
 import { StatusDot } from '../../../../components/ui/StatusDot';
 import { appointmentStatusLabel, appointmentStatusTone } from '../../../../lib/status';
 import { formatWeekdayDate } from '../../lib/dates';
-import { RowActions } from './RowActions';
 import type { Props } from './AppointmentTable.types';
 
 export function AppointmentTable({
   appointments,
   pets,
-  now,
   timeZone,
   order,
   showPet,
@@ -27,8 +25,6 @@ export function AppointmentTable({
   testId,
   toolbar,
   searchable = true,
-  onCancel,
-  onPrepare,
 }: Props) {
   const { clinicSlug = '' } = useParams();
   const petsById = new Map(pets.map((pet) => [pet.id, pet]));
@@ -41,10 +37,6 @@ export function AppointmentTable({
         testId="appointment-status"
       />
     );
-  }
-
-  function actions(appointment: Appointment) {
-    return <RowActions appointment={appointment} now={now} onCancel={onCancel} onPrepare={onPrepare} />;
   }
 
   function reasonLink(appointment: Appointment) {
@@ -106,7 +98,6 @@ export function AppointmentTable({
       hideOnNarrow: true,
     },
     { key: 'status', header: 'Status', sortValue: (appointment) => appointment.status, render: status },
-    { key: 'actions', header: '', align: 'right', render: actions },
   ];
 
   return (
@@ -147,7 +138,6 @@ export function AppointmentTable({
                 {showPet && ' · '}
                 {appointment.vetDisplayName}
               </Typography>
-              {actions(appointment)}
             </Stack>
           </Stack>
         )}

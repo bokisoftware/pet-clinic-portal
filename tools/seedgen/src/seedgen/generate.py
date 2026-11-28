@@ -277,7 +277,8 @@ class Generator:
 
     def pet_name(self, clinic_key: str) -> str:
         taken = self.pet_names[clinic_key]
-        name = self.rng.choice([name for name in RANDOM_PET_NAMES if name not in taken])
+        free = [name for name in RANDOM_PET_NAMES if name not in taken]
+        name = self.rng.choice(free or list(RANDOM_PET_NAMES))
         taken.add(name)
         return name
 

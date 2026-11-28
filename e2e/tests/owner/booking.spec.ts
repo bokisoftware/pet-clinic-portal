@@ -45,8 +45,10 @@ test.describe('owner booking', () => {
     await expect(mine).toHaveCount(1);
     await expect(mine.getByTestId('appointment-status')).toHaveText('requested');
 
-    await mine.getByTestId('cancel-appointment-button').click();
+    await mine.getByTestId('appointment-link').click();
+    await page.getByTestId('visit-cancel').click();
     await page.getByTestId('confirm-button').click();
+    await expect(page.getByTestId('appointments-page')).toBeVisible();
     await expect(mine).toHaveCount(0);
 
     await page.getByTestId('tab-past').click();

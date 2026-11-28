@@ -44,6 +44,11 @@
 
   .name {
     font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .pet {
+    color: var(--mui-palette-text-secondary);
   }
 
   .date {

@@ -4,7 +4,6 @@ import type { Appointment, Pet } from '../../../../api/generated';
 export type Props = {
   appointments: Appointment[];
   pets: Pet[];
-  now: number;
   timeZone: string | undefined;
   order: 'asc' | 'desc';
   showPet: boolean;
@@ -12,6 +11,4 @@ export type Props = {
   testId: string;
   toolbar?: ReactNode;
   searchable?: boolean;
-  onCancel: (appointment: Appointment) => void;
-  onPrepare?: (appointment: Appointment) => void;
 };

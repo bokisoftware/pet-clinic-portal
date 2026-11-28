@@ -8,8 +8,13 @@
   }
 
   .day {
-    align-items: center;
+    align-items: flex-end;
     gap: 4px;
+  }
+
+  .day > .MuiIconButton-root {
+    width: 36px;
+    height: 36px;
   }
 
   .length {

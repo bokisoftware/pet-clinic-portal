@@ -5,7 +5,7 @@ import { LineChart } from '@mui/x-charts/LineChart';
 import { formatInstant, formatKg } from '../../../../../lib/format';
 import { useChartColors } from '../../../../../lib/useChartColors';
 import { HEIGHT } from './WeightTrendChart.constants';
-import { trendSeries } from './WeightTrendChart.helpers';
+import { trendSeries, weightAxis } from './WeightTrendChart.helpers';
 import type { Props } from './WeightTrendChart.types';
 import { TrendLegend } from './TrendLegend';
 import { TrendSummary } from './TrendSummary';
@@ -34,7 +34,7 @@ export function WeightTrendChart({ trend }: Props) {
                 ),
             },
           ]}
-          yAxis={[{ width: 52, valueFormatter: (value: number) => formatKg(value) }]}
+          yAxis={[{ ...weightAxis(plot), width: 52, valueFormatter: (value: number) => formatKg(value) }]}
           series={[
             {
               id: 'trend',

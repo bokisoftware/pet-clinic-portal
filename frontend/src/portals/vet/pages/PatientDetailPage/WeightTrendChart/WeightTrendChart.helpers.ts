@@ -1,6 +1,6 @@
 import type { WeightTrendResponse } from '../../../../../api/generated';
 import { DAY_MS, formatNumber, signOf } from '../../../../../lib/format';
-import { DAYS_PER_MONTH } from './WeightTrendChart.constants';
+import { AXIS_HEADROOM, DAYS_PER_MONTH, MIN_AXIS_SHARE } from './WeightTrendChart.constants';
 import type { TrendSeries } from './WeightTrendChart.types';
 
 export function formatSlope(kgPerMonth: number): string {
@@ -34,4 +34,16 @@ export function trendSeries(trend: WeightTrendResponse): TrendSeries {
     hasProjection: projection.size > 1,
     now: anchorTime ?? null,
   };
+}
+
+export function weightAxis(series: TrendSeries): { min: number; max: number } | Record<string, never> {
+  const values = [...series.measured, ...series.trendLine, ...series.projection].filter(
+    (value): value is number => value !== null,
+  );
+  if (values.length === 0) return {};
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const middle = (low + high) / 2;
+  const half = Math.max((high - low) / 2, middle * MIN_AXIS_SHARE) * AXIS_HEADROOM;
+  return { min: Math.max(0, middle - half), max: middle + half };
 }

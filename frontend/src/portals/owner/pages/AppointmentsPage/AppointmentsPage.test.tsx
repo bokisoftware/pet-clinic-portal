@@ -16,12 +16,7 @@ import {
 import type { OwnerData } from '../../../../test-utils/owner-fixtures.types';
 import { renderRoute } from '../../../../test-utils/router';
 import { AppointmentsPage } from './AppointmentsPage';
-import {
-  handleCancelAppointment,
-  handleGetAppointmentPrep,
-  handleListAppointments,
-} from '../../../../api/generated/msw.gen';
-import type { Cancellation } from './AppointmentsPage.test.types';
+import { handleListAppointments } from '../../../../api/generated/msw.gen';
 import { problem } from '../../../../test-utils/problems';
 
 const renderAppointments = (search = '') =>
@@ -32,7 +27,6 @@ const renderAppointments = (search = '') =>
 
 describe('owner AppointmentsPage', { timeout: 20_000 }, () => {
   let data: OwnerData;
-  let cancelled: Cancellation[];
 
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
   afterAll(() => server.close());
@@ -41,17 +35,7 @@ describe('owner AppointmentsPage', { timeout: 20_000 }, () => {
     vi.setSystemTime(NOW);
     setSession('tok', ownerUser);
     data = ownerData();
-    cancelled = [];
-    server.use(
-      handleCancelAppointment(async ({ params, request }) => {
-        cancelled.push({ id: String(params['id']), body: await request.json() });
-        data.appointments = data.appointments.map((a) =>
-          a.id === params['id'] ? { ...a, status: 'cancelled' as const } : a,
-        );
-        return HttpResponse.json({ ...upcomingCheckup, status: 'cancelled' });
-      }),
-      ...ownerHandlers(data),
-    );
+    server.use(...ownerHandlers(data));
   });
   afterEach(() => {
     cleanup();
@@ -61,36 +45,19 @@ describe('owner AppointmentsPage', { timeout: 20_000 }, () => {
     vi.unstubAllGlobals();
   });
 
-  it('lists upcoming visits soonest first and only offers cancel outside the two hour cutoff', async () => {
+  it('lists upcoming visits soonest first, each linking to its own page', async () => {
     renderAppointments();
     const rows = await screen.findAllByTestId('appointment-item');
     expect(rows).toHaveLength(2);
     expect(rows[0]).toHaveTextContent('Limping on the left paw');
-    expect(within(rows[0]!).queryByTestId('cancel-appointment-button')).not.toBeInTheDocument();
-    expect(within(rows[1]!).getByTestId('cancel-appointment-button')).toBeInTheDocument();
+    expect(within(rows[1]!).getByTestId('appointment-link')).toHaveAttribute(
+      'href',
+      `/portal/north-paws/appointments/${toShortId(upcomingCheckup.id)}`,
+    );
     expect(screen.getByTestId('new-appointment-button')).toHaveAttribute(
       'href',
       '/portal/north-paws/appointments/new',
     );
-  });
-
-  it('cancels an appointment after confirmation and drops it from upcoming', async () => {
-    const { user } = renderAppointments();
-    const rows = await screen.findAllByTestId('appointment-item');
-    await user.click(within(rows[1]!).getByTestId('cancel-appointment-button'));
-    await user.click(within(await screen.findByTestId('confirm-dialog')).getByTestId('confirm-button'));
-    await waitFor(() => expect(screen.getAllByTestId('appointment-item')).toHaveLength(1));
-    expect(cancelled).toEqual([{ id: upcomingCheckup.id, body: {} }]);
-    await waitFor(() => expect(screen.queryByTestId('confirm-dialog')).not.toBeInTheDocument());
-  });
-
-  it('keeps the confirmation open with the reason when cancelling fails', async () => {
-    server.use(handleCancelAppointment(() => problem(409, 'Too late to cancel online')));
-    const { user } = renderAppointments();
-    const rows = await screen.findAllByTestId('appointment-item');
-    await user.click(within(rows[1]!).getByTestId('cancel-appointment-button'));
-    await user.click(await screen.findByTestId('confirm-button'));
-    expect(await screen.findByTestId('confirm-error')).toHaveTextContent('Too late to cancel online');
   });
 
   it('switches to past visits newest first and keeps the tab in the URL', async () => {
@@ -128,50 +95,11 @@ describe('owner AppointmentsPage', { timeout: 20_000 }, () => {
     expect(await screen.findByText('Nothing booked')).toBeInTheDocument();
   });
 
-  it('shows phone cards with the pet and a cancel button', async () => {
+  it('shows phone cards with the pet', async () => {
     setPhone(true);
     renderAppointments();
     const cards = await screen.findAllByTestId('appointment-item');
     expect(within(cards[1]!).getByTestId('appointment-pet')).toHaveTextContent('Max');
-    expect(within(cards[1]!).getByTestId('cancel-appointment-button')).toBeInTheDocument();
-  });
-
-  it('opens how to prepare for an upcoming visit with the AI lines, not for past visits', async () => {
-    const asked: string[] = [];
-    server.use(
-      handleGetAppointmentPrep(({ params }) => {
-        asked.push(String(params['id']));
-        return HttpResponse.json({
-          lines: [
-            'No food from midnight; water is fine.',
-            'Bring the vaccination record.',
-            'Arrive ten minutes early.',
-          ],
-        });
-      }),
-    );
-    setSession('tok', { ...ownerUser, demo: true });
-    const { user } = renderAppointments();
-    const rows = await screen.findAllByTestId('appointment-item');
-    await user.click(await within(rows[1]!).findByTestId('prepare-button'));
-    const dialog = await screen.findByTestId('prep-dialog');
-    expect(await within(dialog).findAllByTestId('prep-line')).toHaveLength(3);
-    expect(asked).toEqual([upcomingCheckup.id]);
-    await user.click(within(dialog).getByTestId('prep-close-button'));
-    await waitFor(() => expect(screen.queryByTestId('prep-dialog')).not.toBeInTheDocument());
-    await user.click(screen.getByTestId('tab-past'));
-    await screen.findByTestId('appointments-past');
-    expect(screen.queryByTestId('prepare-button')).not.toBeInTheDocument();
-  });
-
-  it('offers a retry when the preparation lines cannot be written', async () => {
-    server.use(handleGetAppointmentPrep(() => problem(502, 'down')));
-    const { user } = renderAppointments();
-    const rows = await screen.findAllByTestId('appointment-item');
-    await user.click(await within(rows[0]!).findByTestId('prepare-button'));
-    expect(await screen.findByTestId('prep-error', {}, { timeout: 10_000 })).toHaveTextContent(
-      'could not be written',
-    );
   });
 
   it('offers a retry when appointments fail to load', async () => {

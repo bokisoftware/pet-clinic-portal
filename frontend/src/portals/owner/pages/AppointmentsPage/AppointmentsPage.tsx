@@ -1,12 +1,9 @@
 import './AppointmentsPage.css';
 import { QueryView } from '../../../../components/ui/QueryView';
 import { useNow } from '../../../../lib/useNow';
-import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
-import type { Appointment } from '../../../../api/generated';
-import { ConfirmDialog } from '../../../../components/ui/ConfirmDialog';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { TabBar } from '../../../../components/ui/TabBar';
 import { useTab } from '../../../../components/ui/TabBar/TabBar.hooks';
@@ -14,14 +11,12 @@ import { appointmentStatusLabel } from '../../../../lib/status';
 import { toShortId, toUuid } from '../../../../lib/ids';
 import { AppointmentTable } from '../../components/AppointmentTable';
 import { FilterSelect } from '../../components/FilterSelect';
-import { PrepDialog } from '../../components/PrepDialog';
 import { pastAppointments, upcomingAppointments } from '../../lib/appointments';
 import { useClinicTimeZone } from '../../../../lib/useClinicTimeZone';
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import {
   listPetsOptions,
   listAppointmentsOptions,
-  cancelAppointmentMutation,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { TABS, STATUSES } from './AppointmentsPage.constants';
 import { ownerPath } from '../../../../app/paths';
@@ -33,19 +28,7 @@ export function AppointmentsPage() {
   const appointments = useQuery(listAppointmentsOptions());
   const pets = useQuery(listPetsOptions());
   const timeZone = useClinicTimeZone();
-  const cancel = useMutation(cancelAppointmentMutation());
-  const [cancelling, setCancelling] = useState<Appointment | null>(null);
-  const [preparing, setPreparing] = useState<Appointment | null>(null);
   const now = useNow();
-
-  function closeCancel() {
-    setCancelling(null);
-    cancel.reset();
-  }
-
-  function onConfirmCancel() {
-    if (cancelling) cancel.mutate({ path: { id: cancelling.id }, body: {} }, { onSuccess: closeCancel });
-  }
 
   const petFilter = toUuid(params.get('pet') ?? '');
   const all = appointments.data ?? [];
@@ -64,7 +47,7 @@ export function AppointmentsPage() {
 
   const toolbar = (
     <>
-      {petsList.length > 1 && (
+      {petsList.length > 1 && inView.length > 1 && (
         <FilterSelect
           param="pet"
           label="Pet"
@@ -113,28 +96,15 @@ export function AppointmentsPage() {
             key={view}
             appointments={rows}
             pets={petsList}
-            now={now}
             timeZone={timeZone}
             order={view === 'upcoming' ? 'asc' : 'desc'}
             showPet
             toolbar={toolbar}
             emptyMessage={view === 'upcoming' ? 'Nothing booked' : 'No past visits'}
             testId={view === 'upcoming' ? 'appointments-upcoming' : 'appointments-past'}
-            onCancel={setCancelling}
-            {...(view === 'upcoming' ? { onPrepare: setPreparing } : {})}
           />
         )}
       </QueryView>
-      <PrepDialog appointment={preparing} onClose={() => setPreparing(null)} />
-      <ConfirmDialog
-        open={cancelling !== null}
-        title="Cancel this appointment?"
-        confirmLabel="Cancel appointment"
-        busy={cancel.isPending}
-        error={cancel.error}
-        onConfirm={onConfirmCancel}
-        onClose={closeCancel}
-      />
     </Box>
   );
 }

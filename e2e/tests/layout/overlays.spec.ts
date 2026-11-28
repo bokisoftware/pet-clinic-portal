@@ -181,12 +181,13 @@ test.describe('layout: overlays', () => {
     await startDemo(page);
     await switchTo(page, 'owner');
     await page.goto(`/portal/${sandboxSlug(page)}/appointments`);
+    await page.getByTestId('appointment-link').first().click();
     await page.getByTestId('add-to-calendar-button').first().click();
     await expect(page.getByTestId('add-to-calendar-menu')).toBeVisible();
     await settle(page);
     await expectLayoutSound(page, 'add-to-calendar-menu', KNOWN, test.info());
     await page.keyboard.press('Escape');
-    await page.getByTestId('reschedule-button').first().click();
+    await page.getByTestId('visit-move').click();
     await expect(page.getByTestId('slot-item').first()).toBeVisible();
     await settle(page);
     await expectLayoutSound(page, 'reschedule-dialog', KNOWN, test.info());
