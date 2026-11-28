@@ -11,14 +11,12 @@ import { PasswordSection } from '../../../../components/account/PasswordSection'
 import { AiSettingsSection } from '../../../../components/account/AiSettingsSection';
 import { ThemeSection } from '../../../../components/account/ThemeSection';
 import { AccountProfileSection } from './AccountProfileSection';
-import { useClinicTimeZone } from '../../../../lib/useClinicTimeZone';
 import { useQuery } from '@tanstack/react-query';
 import { getMeOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 
 export function AccountPage() {
   const profile = useQuery(getMeOptions());
   const { user } = useAuth();
-  const clinicTimeZone = useClinicTimeZone();
   return (
     <Box component="section" className="account-page" data-testid="account-page">
       <PageHeader title="Account" />
@@ -35,12 +33,7 @@ export function AccountPage() {
                   content: (
                     <>
                       <AccountProfileSection profile={loadedProfile} />
-                      {user && (
-                        <RegionalSection
-                          preferences={user.preferences}
-                          defaultTimeZone={clinicTimeZone ?? 'UTC'}
-                        />
-                      )}
+                      {user && <RegionalSection preferences={user.preferences} />}
                       {!user?.demo && <PasswordSection />}
                     </>
                   ),

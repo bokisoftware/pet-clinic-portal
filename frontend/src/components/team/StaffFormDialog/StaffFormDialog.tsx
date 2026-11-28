@@ -1,3 +1,4 @@
+import { SpecialtiesField } from '../SpecialtiesField';
 import './StaffFormDialog.css';
 import { Controller, useForm } from 'react-hook-form';
 import TextField from '@mui/material/TextField';
@@ -24,7 +25,7 @@ export function StaffFormDialog({ open, clinicId, staff, onClose }: Props) {
     defaultValues: {
       email: '',
       displayName: staff?.displayName ?? '',
-      specialties: staff?.specialties.join(', ') ?? '',
+      specialties: staff?.specialties ?? [],
       isManager: false,
     },
     resolver: staff
@@ -96,12 +97,7 @@ export function StaffFormDialog({ open, clinicId, staff, onClose }: Props) {
         name="specialties"
         control={form.control}
         render={({ field }) => (
-          <TextField
-            {...field}
-            label="Specialties"
-            fullWidth
-            slotProps={{ htmlInput: { 'data-testid': 'staff-specialties-input' } }}
-          />
+          <SpecialtiesField value={field.value} onChange={field.onChange} testId="staff-specialties-input" />
         )}
       />
       {!staff && (

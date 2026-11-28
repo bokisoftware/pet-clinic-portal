@@ -3,7 +3,7 @@ import type { StaffMember } from '../../../api/generated';
 export type StaffFormValues = {
   email: string;
   displayName: string;
-  specialties: string;
+  specialties: string[];
   isManager: boolean;
 };
 

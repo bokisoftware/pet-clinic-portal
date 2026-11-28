@@ -1,3 +1,4 @@
+import { specialtyLabel } from '../../../../../lib/specialties';
 import './TeamSection.css';
 import { QueryView } from '../../../../../components/ui/QueryView';
 import { memberLabel, memberTone } from './TeamSection.helpers';
@@ -71,7 +72,7 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
       render: (member) => (
         <Stack direction="row" className="chips">
           {member.specialties.map((specialty) => (
-            <Chip key={specialty} label={specialty} size="small" variant="outlined" />
+            <Chip key={specialty} label={specialtyLabel(specialty)} size="small" variant="outlined" />
           ))}
         </Stack>
       ),

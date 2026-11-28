@@ -7,25 +7,18 @@ import { handleCreateStaffMember, handleUpdateStaffMember } from '../../../api/g
 import type { StaffMember } from '../../../api/generated';
 import { renderRoute } from '../../../test-utils/router';
 import { StaffFormDialog } from '.';
-import { splitSpecialties, toCreateStaffInput, toUpdateStaffInput } from './StaffFormDialog.helpers';
+import { toCreateStaffInput, toUpdateStaffInput } from './StaffFormDialog.helpers';
 
 describe('StaffFormDialog mapping', () => {
-  it('splits and trims comma-separated specialties', () => {
-    expect(splitSpecialties(' surgery, dentistry ,, ')).toEqual(['surgery', 'dentistry']);
-    expect(splitSpecialties('')).toEqual([]);
-  });
-
   it('builds create and update bodies', () => {
     const v = {
       email: ' New@X.com ',
-      password: 'tall-otter-sails-42',
       displayName: ' Dr New ',
-      specialties: 'exotics',
+      specialties: ['exotics'],
       isManager: true,
     };
     expect(toCreateStaffInput(v)).toEqual({
       email: 'New@X.com',
-      password: 'tall-otter-sails-42',
       displayName: 'Dr New',
       specialties: ['exotics'],
       isManager: true,
@@ -51,7 +44,7 @@ describe('StaffFormDialog', { timeout: 20000 }, () => {
   });
   afterEach(() => server.resetHandlers());
 
-  it('validates required fields and password length before creating', async () => {
+  it('validates required fields and invites without a password', async () => {
     server.use(
       handleCreateStaffMember(async ({ request }) => {
         created.push(await request.json());
@@ -62,29 +55,20 @@ describe('StaffFormDialog', { timeout: 20000 }, () => {
     const { user } = renderRoute(<StaffFormDialog open clinicId="c1" onClose={onClose} />);
     expect(screen.getByRole('heading', { name: 'New staff member' })).toBeInTheDocument();
     await user.click(screen.getByTestId('save-staff-button'));
-    expect(await screen.findAllByText('Required')).toHaveLength(3);
+    expect(await screen.findAllByText('Required')).toHaveLength(2);
     await user.type(screen.getByTestId('staff-name-input'), 'Dr New');
     await user.type(screen.getByTestId('staff-email-input'), 'new@test.com');
-    await user.type(screen.getByTestId('staff-password-input'), 'short');
-    await user.click(screen.getByTestId('save-staff-button'));
-    expect(await screen.findByText('At least 10 characters')).toBeInTheDocument();
-    await user.clear(screen.getByTestId('staff-password-input'));
-    await user.type(screen.getByTestId('staff-password-input'), 'aaaaaaaaaa');
-    await user.click(screen.getByTestId('save-staff-button'));
-    expect(await screen.findByText(/Too easy to guess/)).toBeInTheDocument();
-    expect(await screen.findByTestId('staff-password-input-strength')).toHaveAttribute('data-score', '0');
-    await user.clear(screen.getByTestId('staff-password-input'));
-    await user.type(screen.getByTestId('staff-password-input'), 'tall-otter-sails-42');
-    await user.type(screen.getByTestId('staff-specialties-input'), 'exotics, birds');
+    expect(screen.getByTestId('staff-invite-note')).toBeInTheDocument();
+    await user.click(screen.getByTestId('staff-specialties-input'));
+    await user.click(await screen.findByRole('option', { name: 'Exotics' }));
     await user.click(screen.getByTestId('staff-manager-switch'));
     await user.click(screen.getByTestId('save-staff-button'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(created).toEqual([
       {
         email: 'new@test.com',
-        password: 'tall-otter-sails-42',
         displayName: 'Dr New',
-        specialties: ['exotics', 'birds'],
+        specialties: ['exotics'],
         isManager: true,
       },
     ]);
@@ -102,7 +86,8 @@ describe('StaffFormDialog', { timeout: 20000 }, () => {
     expect(screen.getByRole('heading', { name: 'Edit Dr Ben' })).toBeInTheDocument();
     expect(screen.queryByTestId('staff-email-input')).not.toBeInTheDocument();
     expect(screen.queryByTestId('staff-manager-switch')).not.toBeInTheDocument();
-    expect(screen.getByTestId('staff-specialties-input')).toHaveValue('surgery, dentistry');
+    expect(screen.getByText('Surgery')).toBeInTheDocument();
+    expect(screen.getByText('Dentistry')).toBeInTheDocument();
     await user.clear(screen.getByTestId('staff-name-input'));
     await user.type(screen.getByTestId('staff-name-input'), 'Dr Benjamin');
     await user.click(screen.getByRole('button', { name: 'Save' }));
@@ -121,7 +106,6 @@ describe('StaffFormDialog', { timeout: 20000 }, () => {
     const { user } = renderRoute(<StaffFormDialog open clinicId="c1" onClose={onClose} />);
     await user.type(screen.getByTestId('staff-name-input'), 'Dr New');
     await user.type(screen.getByTestId('staff-email-input'), 'new@test.com');
-    await user.type(screen.getByTestId('staff-password-input'), 'tall-otter-sails-42');
     await user.click(screen.getByTestId('save-staff-button'));
     expect(await screen.findByText('Email already in use')).toBeInTheDocument();
     await user.click(screen.getByTestId('save-staff-button'));

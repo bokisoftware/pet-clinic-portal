@@ -1,3 +1,4 @@
+import { specialtyLabel } from '../../../../../lib/specialties';
 import './TeamTab.css';
 import { QueryView } from '../../../../../components/ui/QueryView';
 import { useState } from 'react';
@@ -72,7 +73,7 @@ export function TeamTab({ clinic }: Props) {
       hideOnNarrow: true,
       render: (member) => (
         <Typography component="span" variant="body2" className="muted">
-          {member.specialties.join(', ') || '–'}
+          {member.specialties.map(specialtyLabel).join(', ') || '–'}
         </Typography>
       ),
     },

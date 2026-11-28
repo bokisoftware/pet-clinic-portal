@@ -1,3 +1,4 @@
+import { specialtyLabel } from '../../../../../lib/specialties';
 import './ClinicStaffPicker.css';
 import Avatar from '@mui/material/Avatar';
 import Card from '@mui/material/Card';
@@ -52,7 +53,7 @@ export function ClinicStaffPicker({ staff, value, onChange }: Props) {
               </Typography>
               {vet.specialties.length > 0 && (
                 <Typography variant="body2" className="muted">
-                  {vet.specialties.join(', ').replace(/^./, (letter) => letter.toUpperCase())}
+                  {vet.specialties.map(specialtyLabel).join(', ')}
                 </Typography>
               )}
             </Stack>

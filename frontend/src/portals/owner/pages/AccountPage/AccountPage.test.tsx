@@ -54,14 +54,13 @@ describe('owner AccountPage', { timeout: 20_000 }, () => {
     clearSession();
   });
 
-  it('offers a time zone that defaults to the clinic time', async () => {
+  it('has no time zone field: times follow the clinic', async () => {
     renderRoute(<AccountPage />, {
       path: '/portal/:clinicSlug/account',
       route: '/portal/north-paws/account',
     });
-    await waitFor(() =>
-      expect(screen.getByTestId('regional-timezone-input')).toHaveValue(`Clinic time (${clinic.timezone})`),
-    );
+    expect(await screen.findByTestId('regional-date-select')).toBeInTheDocument();
+    expect(screen.queryByTestId('regional-timezone-input')).not.toBeInTheDocument();
   });
 
   it('shows the profile with a read-only email and no save bar until something changes', async () => {

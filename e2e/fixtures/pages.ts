@@ -14,6 +14,7 @@ export const PUBLIC: PortalPage[] = [
   { key: 'public/privacy', path: '/privacy', ready: 'privacy-page' },
   { key: 'public/forgot', path: '/forgot', ready: 'forgot-password-page' },
   { key: 'public/reset', path: '/reset', ready: 'reset-password-page' },
+  { key: 'public/verify', path: '/verify', ready: 'verify-email-page' },
   { key: 'public/not-found', path: '/no-such-page', ready: 'not-found-page' },
   { key: 'demo/start', path: '/demo', ready: 'demo-start-page' },
   { key: 'demo/how-it-works', path: '/demo/how-it-works', ready: 'how-demo-works-page' },

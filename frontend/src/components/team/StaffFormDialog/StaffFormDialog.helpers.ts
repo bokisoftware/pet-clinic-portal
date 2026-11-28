@@ -5,18 +5,11 @@ export function toCreateStaffInput(values: StaffFormValues): CreateStaffMemberBo
   return {
     email: values.email.trim(),
     displayName: values.displayName.trim(),
-    specialties: splitSpecialties(values.specialties),
+    specialties: values.specialties,
     isManager: values.isManager,
   };
 }
 
 export function toUpdateStaffInput(values: StaffFormValues): UpdateStaffMemberBody {
-  return { displayName: values.displayName.trim(), specialties: splitSpecialties(values.specialties) };
-}
-
-export function splitSpecialties(value: string): string[] {
-  return value
-    .split(',')
-    .map((specialty) => specialty.trim())
-    .filter(Boolean);
+  return { displayName: values.displayName.trim(), specialties: values.specialties };
 }
