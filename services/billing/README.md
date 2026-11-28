@@ -48,9 +48,9 @@ top-level type, or a source file has a comment.
 - Other appointment statuses create no invoice.
 - The first appointment event of a clinic creates its price list: `CONSULT` 4500,
   `VACCINE` 3500, `MEDICATION` 1500, `NO_SHOW` 2500, `LAB` 4000, `IMAGING` 9000, `PROCEDURE` 12000 cents, `USD` for `America/*` timezones and
-  `EUR` otherwise. A price list a vet saved before any event starts in `EUR`; the next
-  appointment event corrects the currency from the time zone as long as the clinic has no
-  invoices. Codes missing from an edited price list fall back to these prices.
+  `EUR` otherwise. The clinic manager changes the currency with the price list (one of the
+  supported codes); a time zone change never changes it afterwards. Codes missing from an edited
+  price list fall back to these prices.
 - Invoice numbers are `PREFIX-YYYY-NNNNNN`: a clinic prefix, the year of the appointment and a
   per-clinic, per-year sequence. The prefix is the initials of up to three words of the
   clinic name, skipping `the`, `and`, `of`, `animal`, `veterinary`, `clinic`, `hospital`,
@@ -159,7 +159,11 @@ bytes are zero-padded, which gives the same HMAC), no issuer or audience, 30 s c
 Claims `sub`, `role` (`owner`, `vet`, `admin`, `service`), `clinicId` and `demo`.
 
 - Owners see their own invoices (`ownerUserId == sub`) and never drafts; they pay.
-- Vets see and manage every invoice of their clinic and edit its price list.
+- Vets see every invoice of their clinic, add and remove lines on a draft and issue it. Replacing the
+  price list and voiding an invoice need the clinic manager: the access token carries `mgr: true`
+  for managers and the `billing:clinic-manager` policy requires it.
+- A deleted record (`petportal.record.deleted.v1`) takes its line off a draft invoice; an issued or
+  paid invoice keeps it.
 - Admins and service tokens see everything, optionally filtered by `clinicId`.
 - A demo admin (admin token with a `demo` claim) sees only the token's `clinicId`; naming or opening
   another clinic's data is a 404.

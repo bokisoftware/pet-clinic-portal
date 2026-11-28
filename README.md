@@ -317,6 +317,9 @@ per-session budget and the canned answers as the fallback. The prompts are in
 Grafana is on http://127.0.0.1:7440 (localhost only); the dashboard is under Dashboards → "Pet
 Portal: demo health, events and AI". The api (production and dev), billing, campaigns, insights and
 documents all send telemetry.
+A second dashboard, "Pet Portal: logs of every service", shows the output of every container of the
+stack (Alloy reads it through the Docker socket and sends it to Loki): lines and errors per service,
+gateway requests answered with 5xx, and the lines themselves, filtered by service and by text.
 
 ### Sandbox pool
 
@@ -455,14 +458,16 @@ no user id. Without the id nothing is loaded or sent.
 ## Error tracking
 
 `ERRORS=1` in the root `.env` adds GlitchTip (Sentry-compatible) on http://127.0.0.1:7450
-(`GLITCHTIP_PORT`), with its own Postgres and Valkey. Register (the first account is the admin),
-create an organisation and one project for the api and one for the web, and put the DSNs in
-`.env`:
+(`GLITCHTIP_PORT`), with its own Postgres and Valkey. With the stack running, `make errors-setup`
+creates the admin, the organisation and one project each for the api and the web app, prints the
+admin login the first time, and prints the two lines to put in `.env`:
 
-- `SENTRY_DSN` for the api. The api runs in Docker, so use the container name as the host:
+- `SENTRY_DSN` for the api. The api runs in Docker, so the host is the container name:
   `http://<key>@glitchtip:8000/<id>`.
-- `VITE_SENTRY_DSN` for the web app, as GlitchTip shows it (`http://<key>@localhost:7450/<id>`).
-  It is a build argument, so rebuild the web image after changing it.
+- `VITE_SENTRY_DSN` for the web app (`http://<key>@localhost:7450/<id>`). It is a build argument,
+  so rebuild the web image after changing it. When the address points at the bundled GlitchTip the
+  browser sends its reports to `/errors/` on the gateway, which forwards them, so they arrive from
+  any device that can open the app. Any other address is used directly.
 
 The api reports server errors (5xx, except "demo is busy") and the web app reports crashes; neither
 sends request bodies, headers, query strings or IP addresses. With empty DSNs nothing is sent.

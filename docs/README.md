@@ -325,23 +325,25 @@ The sandbox pool and leases, per-session and per-IP-group AI counters, AI calls 
 ## 7. Business Rules (live in services)
 
 ### Clinics & staff
-- Admins create clinics; `POST /auth/signup` creates a clinic with its first vet as manager. Admins and clinic managers create staff; a vet email is unique across clinics, and adding a vet whose account was deactivated at the same clinic reactivates it.
+- Admins create clinics; `POST /auth/signup` creates a clinic with its first vet as manager. Admins and clinic managers create staff without typing a password: the new vet gets an emailed link, valid for 7 days, to set their own (`CreateStaffBody.password` stays optional for scripts). A vet email is unique across clinics. A manager or admin reactivates a deactivated vet (`POST /clinics/:id/staff/:userId/reactivate`), and an admin reactivates a clinic together with the accounts that were switched off with it (`POST /clinics/:id/reactivate`).
 - Managers (and admins) edit the clinic settings, including its portal name (slug), which stays unique, and the team. A vet edits their own profile. A clinic always keeps at least one manager.
 - Deactivating a clinic deactivates its staff and owners, ends their sessions and cancels its open appointments. Deactivating a vet ends their sessions and cancels that vet's open appointments; owners are notified (`appointment.cancelled`).
 - Every owner and vet action is confined to their own clinic. Services compare `clinicId` from the token with the target's `clinic_id` and throw `ForbiddenError` or `NotFoundError` on mismatch. The clinic is never taken from the request for owner and vet requests; admins pass it explicitly. Repositories for clinic-scoped tables take `clinicId` as the first argument on every read and write, except methods suffixed `AllClinics`, used by jobs (section 12.6).
 
 ### Owners and clients
-- Owners register against a clinic (`clinicSlug`). The email must be unused within that clinic; the same email at another clinic is a different account.
+- Owners register against a clinic (`clinicSlug`). The email must be unused within that clinic; the same email at another clinic is a different account. Registration emails a link that confirms the address (`POST /auth/verify`); until then the portal shows a notice with "Send again" (`POST /me/verification`). `Me.emailVerified` carries the state; accounts made by the clinic or the seed count as confirmed.
+- Anyone signed in changes their own email with their current password (`POST /me/email`); a forgotten password is reset by an emailed link valid for 1 hour (`POST /auth/forgot`).
 - Clinic staff add clients; a client without portal access gets a one-time invite link valid for 7 days, and `POST /auth/activate` sets the password.
 - An owner sees only their own pets, records, appointments, invoices, files, conversations and notifications.
 
 ### Pets
 - A pet belongs to exactly one owner; its clinic is the owner's clinic, copied at creation, never changed. Staff add patients for clients of their clinic.
-- Readable by the owner, any vet of the same clinic and admins. Archiving cancels the pet's future appointments. Microchip is unique within a clinic. `birth_date` cannot be in the future.
+- Readable by the owner, any vet of the same clinic and admins. The owner adds a pet with name, species and breed and later changes only its name; the clinic edits the identity fields (`PATCH /patients/:id`), archives a patient, which cancels its future appointments, and restores it. Microchip is unique within a clinic. `birth_date` cannot be in the future.
 - Photos: JPEG, PNG, WebP or AVIF by magic bytes, at most 5 MB, re-encoded on the server; served with an ETag.
 
 ### Records
-- Owners create `weight`, `medication`, `note` and `allergy`; vets create every kind. `occurred_at` cannot be in the future.
+- Owners create `weight` and `note`, stored with `by_owner` and shown apart from the clinic's records; vets create every kind. `occurred_at` cannot be in the future. A vet's note reaches the owner only when it is marked `shared`.
+- The person who added a record deletes it within 24 hours (`DELETE /records/:id`). The delete emits `petportal.record.deleted.v1`: billing takes the line off a draft invoice and leaves issued invoices alone, insights drops a deleted weight.
 - `data` per kind: weight `{ kg > 0 }`; vaccination `{ vaccine, nextDueAt? }`; medication `{ name, dosage, durationDays? }`; visit `{ diagnosis, medications[], followUpAt? }`; note `{ text }`; lab `{ test, result, unit?, referenceRange?, flag? }`; imaging `{ modality, region, findings }`; procedure `{ procedure, notes? }`; allergy `{ substance, reaction?, severity }`.
 - A visit record gets an owner-facing `summary` from `records.agent` on create; a failed summary leaves it null.
 - A record created by a vet notifies the owner (`record.created`).
@@ -350,12 +352,13 @@ The sandbox pool and leases, per-session and per-IP-group AI counters, AI calls 
 - Always at the pet's clinic. Owners book their own pets (`requested`); staff book a patient of their clinic (`confirmed`). The vet must be active staff of that clinic, the pet not archived, the clinic active.
 - Inside the clinic's opening hours in its time zone; in the future; owners at least 1 hour ahead (staff have no lead time). Duration 15, 30 or 60 minutes. No overlap per vet (the database constraint enforces it; the service checks first for a clean error).
 - Status transitions: `requested → confirmed | cancelled`, `confirmed → completed | cancelled | no_show`. Anything else is a `ConflictError`.
-- Owners may cancel up to 2 hours before the start; staff and admins cancel any time with a reason. Only the assigned vet completes.
+- Owners may cancel or move a visit up to 2 hours before the start (a moved visit goes back to `requested`); staff cancel or move any time. Admins change nothing on a clinic's appointments. Only the assigned vet completes, and only after something was recorded for the pet since 12 hours before the visit (a note is enough); otherwise the answer is a 400 naming `records`.
+- An owner books with a chosen vet or with any vet at the earliest time; the visit length comes from the clinic, and the picker opens on the first day that has a free time.
 - An owner's booking runs `triage.agent` with an 8 s deadline; on failure the booking is saved without an urgency.
 
 ### Messaging
 - Owners start conversations with their clinic; staff start them with a client. Staff close, reopen and assign conversations; a reply reopens a closed one. Images: JPEG, PNG, WebP or AVIF up to 5 MB, re-encoded.
-- Every message pushes `message:new` to the owner and the clinic's vets; the other side gets a `message.received` notification. Read markers drive unread counts and read receipts.
+- Every message pushes `message:new` to the owner and the clinic's vets; the other side gets a `message.received` notification. Read markers drive unread counts; delivery and read markers drive the Sent, Delivered and Seen receipt. The author edits or deletes a message for 15 minutes; a deleted message stays as a tombstone.
 - AI: a reply draft for staff, quick replies, and an inbox triage per conversation. In demo mode an owner's message gets a reply from the sandbox vet after a short delay.
 
 ### Notifications
@@ -367,7 +370,7 @@ The sandbox pool and leases, per-session and per-IP-group AI counters, AI calls 
 ### Assistant (owner portal)
 - Scope is always `{ ownerId, petId }`. Retrieval includes the pet's 20 most recent records and knowledge chunks of the pet's clinic plus global ones, filtered by species; scope arguments are required at the type level. It also answers from the pet's invoices.
 - The response includes `citations` and, when the model suggests a visit, `suggestedAppointment: { urgency, durationMinutes }`. Conversations are saved and can be deleted.
-- Limit: `ASSISTANT_DAILY_LIMIT` (20) questions per owner per day, counted in memory per API process.
+- Limit: `ASSISTANT_DAILY_LIMIT` (20) questions per owner per UTC day, counted in `rate_limit_hits` (bucket `assistant`), so it holds across restarts and API processes.
 
 ### Other AI features
 Vet: pre-visit brief (reason, triage note, last records, due vaccinations, weight trend; not stored), patient synopsis, visit-notes structuring, note refinement, home-care instructions after a completed visit, record explanations. Owner: visit preparation (cached for a day), record explanations. Admin: knowledge article drafts, analytics questions (`analytics.agent` with read-only tools `countAppointments`, `noShowRate`, `appointmentsByVet`, `patientsByClinic`, `revenueProxy`, at most 5 tool calls), dashboard insights, weekly clinic briefings from billing and insights figures. Admins and managers: campaign drafts. Drafts (structured visit notes, refined notes, replies, home care, articles, campaigns) are saved only when a person accepts them.
@@ -409,27 +412,30 @@ All routes under `/api/v1`. Every route declares request and response schemas, s
 GET    /health                                   public  { status, db }
 
 POST   /auth/register | /auth/signup | /auth/activate | /auth/login | /auth/refresh | /auth/logout
+POST   /auth/forgot                              public → emails a reset link, always 204
+POST   /auth/verify                              public { token } → confirms an email address
 POST   /auth/role                                vet ⇄ admin
-GET    /me    PATCH /me    POST /me/password
+GET    /me    PATCH /me    POST /me/password | /me/email | /me/verification
 
 POST   /clinics                                  admin
 GET    /clinics/:slug                            public
 PATCH  /clinics/:id                              admin, clinic manager
-POST   /clinics/:id/deactivate                   admin
+POST   /clinics/:id/deactivate | reactivate      admin
 GET    /clinics/:slug/staff                      public → active vets
 GET    /clinics/:id/team                         admin, clinic staff
 POST   /clinics/:id/staff                        admin, clinic manager
 PATCH  /clinics/:id/staff/:userId                admin, clinic manager, the vet themself
-POST   /clinics/:id/staff/:userId/deactivate     admin, clinic manager
+POST   /clinics/:id/staff/:userId/deactivate | reactivate   admin, clinic manager
 GET    /clinics/:slug/availability               public → free slots (vetUserId, date, durationMinutes)
 
 GET    /clients    POST /clients    POST /clients/:id/invite             vet (own clinic); admin reads with ?clinicId
-GET    /patients   POST /patients   GET /patients/:id   GET /patients/:id/synopsis
+GET    /patients   POST /patients   GET|PATCH|DELETE /patients/:id   GET /patients/:id/synopsis
+POST   /patients/:id/restore                     vet (own clinic; DELETE archives)
 GET|PUT /patients/:id/photo                      vet (own clinic), admin with ?clinicId
 
-GET    /pets   POST /pets   GET|PATCH|DELETE /pets/:id                    owner (own; DELETE archives)
+GET    /pets   POST /pets   GET|PATCH /pets/:id                           owner (own; PATCH renames)
 GET|PUT|DELETE /pets/:id/photo                   owner (own)
-GET    /pets/:id/records   POST /pets/:id/records   GET /records/:id
+GET    /pets/:id/records   POST /pets/:id/records   GET|DELETE /records/:id   (DELETE: the author, for 24 hours)
 POST   /pets/:id/visit-notes/structure           vet → structured visit draft, not saved
 POST   /pets/:id/notes/refine                    vet → refined note, not saved
 GET    /pets/:id/records/:recordId/explanation   same readers as the pet
@@ -437,7 +443,7 @@ POST   /pets/:id/assistant                       owner (own) { question } → { 
 GET    /assistant/conversations   GET|DELETE /assistant/conversations/:id   owner
 
 GET    /appointments   POST /appointments   GET /appointments/:id
-POST   /appointments/:id/confirm | cancel | complete | no-show
+POST   /appointments/:id/confirm | cancel | complete | no-show | reschedule
 GET    /appointments/:id/brief | synopsis        vet
 GET    /appointments/:id/home-care/draft         vet
 GET    /appointments/:id/prep                    owner, vet
@@ -446,6 +452,7 @@ GET    /conversations   POST /conversations   GET /conversations/unread-count
 GET|PATCH /conversations/:id
 GET    /conversations/:id/quick-replies
 POST   /conversations/:id/messages | images | read | draft-reply
+PATCH|DELETE /conversations/:id/messages/:messageId   the author, for 15 minutes
 GET    /conversations/:id/attachments/:attachmentId
 
 GET    /notifications   GET /notifications/unread-count
@@ -454,7 +461,8 @@ POST   /notifications/:id/read   POST /notifications/read-all
 GET    /medications?q=                           vet, owner
 
 GET    /admin/clinics
-GET|POST /admin/knowledge   PATCH /admin/knowledge/:id   POST /admin/knowledge/draft
+GET|POST /admin/knowledge   PATCH|DELETE /admin/knowledge/:id   POST /admin/knowledge/draft
+GET    /articles   GET /articles/:id             owner, vet → published articles of the clinic and global ones
 POST   /admin/ask                                { question } → { answer, toolCalls[] }
 GET    /admin/analytics/dashboard | insights
 GET    /admin/clinics/:id/briefing
@@ -834,7 +842,7 @@ Nothing is run on the host except `docker`, `docker compose`, `make` and `git`. 
 - `docker-compose.dev.yml`: bind mounts and watch mode; dev API on host port 7402 (inspector 7403), dev web on 7401.
 - `docker-compose.serve.yml`: production images for `make serve`, the gateway on `0.0.0.0:WEB_PORT`.
 - `docker-compose.test.yml`: `db-test` on tmpfs, `backend-test`, the e2e stack (`api-e2e`, `web-e2e`, `gateway-e2e`, `e2e`) and the platform stack (`*-e2e` services, a stub model server, `e2e-platform`).
-- `docker-compose.openrouter.yml`, `docker-compose.demo.yml`, `docker-compose.telemetry.yml` (collector, Tempo, Loki, Prometheus, Grafana on 7440), `docker-compose.errors.yml` (GlitchTip on 7450): added by the Makefile from the root `.env` switches.
+- `docker-compose.openrouter.yml`, `docker-compose.demo.yml`, `docker-compose.telemetry.yml` (collector, Tempo, Loki, Alloy, Prometheus, Grafana on 7440), `docker-compose.errors.yml` (GlitchTip on 7450): added by the Makefile from the root `.env` switches.
 
 ### Makefile
 ```
@@ -1157,6 +1165,14 @@ What follows from it:
 - Queries carry a short comment; Postgres ignores it.
 - One trace follows a booking from the browser through the api, the outbox and Kafka into billing
   and back.
+- **Logs of every service.** With `TELEMETRY=1` an Alloy container reads the output of every
+  container of the compose project through the Docker socket (mounted read-only) and pushes it to
+  Loki with the labels `service`, `container` and `source="container"`. The dashboard
+  `deploy/telemetry/grafana/dashboards/petportal-logs.json` reads those streams. Every service
+  writes one line per request and none for health probes: the gateway (`log_format json`), the api
+  (`common/observability/request-log.ts`, with the gateway's `X-Request-Id` as `reqId`), the .NET
+  services (`RequestLog` in `PetPortal.Hosting.AspNetCore`) and the Python services (uvicorn's
+  access line, with probes filtered in `petportal_service.logging_setup`).
 
 ### One gateway, one error format, one merged contract
 
