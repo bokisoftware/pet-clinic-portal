@@ -1,3 +1,4 @@
+import { usePhone } from '../../../../lib/usePhone';
 import SparkIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import { useAiFeature } from '../../../../lib/useAiFeature';
 import './ThreadComposer.css';
@@ -48,8 +49,11 @@ export function ThreadComposer({ conversation, suggestReplies, canSendPhotos, ca
     draft.mutate({ path: { id } }, { onSuccess: (result) => setBody(result.draft) });
   }
 
+  const phone = usePhone();
+
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
+    if (!phone || event.ctrlKey || event.metaKey) {
       event.preventDefault();
       send();
     }
