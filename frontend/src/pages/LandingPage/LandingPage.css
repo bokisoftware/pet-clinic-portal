@@ -1,16 +1,18 @@
 .landing-page {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
-  background: var(--mui-palette-background-default);
+  background: var(--mui-palette-background-paper);
   color: var(--mui-palette-text-primary);
 
   .bar,
   .hero,
-  .features,
   .foot {
     width: 100%;
-    max-width: 1120px;
+    max-width: 1200px;
     margin: 0 auto;
-    padding: 0 24px;
+    padding-right: 32px;
+    padding-left: 32px;
   }
 
   .bar {
@@ -18,7 +20,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    height: 64px;
+    height: 72px;
   }
 
   .brand {
@@ -38,75 +40,103 @@
   }
 
   .hero {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding-top: 56px;
-    padding-bottom: 40px;
-  }
-
-  .headline {
-    max-width: 720px;
-    font-size: clamp(32px, 5vw, 48px);
-    font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-  }
-
-  .lead {
-    max-width: 620px;
-    color: var(--mui-palette-text-secondary);
-    font-size: 18px;
-    line-height: 1.5;
-  }
-
-  .shot {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: 1px solid var(--mui-palette-divider);
-    border-radius: 8px;
-    box-shadow: 0 24px 48px rgb(var(--color-black-channel) / 10%);
-  }
-
-  .hero .shot {
-    margin-top: 24px;
-  }
-
-  .features {
-    display: flex;
-    flex-direction: column;
-    gap: 72px;
-    padding-top: 48px;
-    padding-bottom: 72px;
-  }
-
-  .feature {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    flex: 1;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     align-items: center;
-    gap: 48px;
+    gap: 64px;
+    padding-top: 32px;
+    padding-bottom: 48px;
   }
 
   .words {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    align-items: flex-start;
+    gap: 20px;
   }
 
-  .feature:nth-child(even) .words {
-    order: 2;
+  .rule {
+    width: 56px;
+    height: 3px;
+    background: var(--mui-palette-primary-main);
   }
 
-  .feature .text {
+  .headline {
+    font-size: clamp(40px, 6vw, 68px);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .lead {
     color: var(--mui-palette-text-secondary);
-    font-size: 16px;
-    line-height: 1.5;
+    font-size: 19px;
+    line-height: 1.45;
   }
 
-  .feature .shot.phone {
-    max-width: 280px;
-    margin: 0 auto;
+  .topics {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--mui-palette-divider);
+    border-bottom: 1px solid var(--mui-palette-divider);
+    list-style: none;
+  }
+
+  .topics li {
+    padding: 10px 16px;
+    border-left: 1px solid var(--mui-palette-divider);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .topics li:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .picture {
+    position: relative;
+    padding: 28px 0 28px 28px;
+  }
+
+  .photo {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: 4px;
+    object-fit: cover;
+  }
+
+  .frame {
+    position: absolute;
+    inset: 0 28px 56px 0;
+    border: 1px solid var(--mui-palette-primary-main);
+    border-radius: 4px;
+  }
+
+  .dots {
+    position: absolute;
+    right: -20px;
+    bottom: 0;
+    width: 120px;
+    height: 120px;
+    fill: var(--mui-palette-primary-main);
+    opacity: 0.35;
+  }
+
+  .block {
+    position: absolute;
+    top: 8px;
+    right: -12px;
+    width: 56px;
+    height: 56px;
+    border-radius: 4px;
+    background: var(--mui-palette-primary-main);
   }
 
   .foot {
@@ -115,8 +145,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding-top: 24px;
-    padding-bottom: 32px;
+    padding-top: 20px;
+    padding-bottom: 24px;
     border-top: 1px solid var(--mui-palette-divider);
     color: var(--mui-palette-text-secondary);
   }
@@ -124,33 +154,47 @@
   .foot-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 16px;
+    gap: 20px;
   }
 
-  @media (width <= 719px) {
+  @media (width <= 899px) {
     .bar,
     .hero,
-    .features,
     .foot {
       padding-right: 16px;
       padding-left: 16px;
     }
 
     .hero {
-      padding-top: 32px;
-    }
-
-    .feature {
       grid-template-columns: minmax(0, 1fr);
-      gap: 20px;
+      gap: 32px;
+      padding-top: 16px;
     }
 
-    .feature:nth-child(even) .words {
-      order: 0;
+    .topics li {
+      padding: 10px;
+      font-size: 13px;
     }
 
-    .features {
-      gap: 48px;
+    .picture {
+      padding: 16px 0 16px 16px;
+    }
+
+    .frame {
+      right: 16px;
+      bottom: 32px;
+    }
+
+    .dots {
+      right: 0;
+      width: 84px;
+      height: 84px;
+    }
+
+    .block {
+      right: 0;
+      width: 36px;
+      height: 36px;
     }
   }
 }

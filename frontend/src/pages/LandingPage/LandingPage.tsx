@@ -5,10 +5,12 @@ import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink, Navigate } from 'react-router';
 import { PUBLIC } from '../../app/paths';
-import clinicSchedule from '../../assets/landing/clinic-schedule.png';
+import photo from '../../assets/landing/vet-with-dog.jpg';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
-import { FEATURES } from './LandingPage.constants';
+
+const PHOTO_SOURCE =
+  'https://commons.wikimedia.org/wiki/File:Close-up_of_a_veterinarian_examining_a_maltese_dog_with_a_stethoscope._(51687314898).jpg';
 
 export function LandingPage() {
   const { status, user } = useAuth();
@@ -29,15 +31,19 @@ export function LandingPage() {
           </Button>
         </nav>
       </header>
-      <main>
-        <section className="hero">
+      <main className="hero">
+        <div className="words">
+          <span className="rule" aria-hidden="true" />
           <Typography component="h1" className="headline">
-            One place for a vet clinic and its pet owners
+            Pet Portal
           </Typography>
-          <Typography className="lead">
-            Appointments, records, messages and invoices. The clinic works in one portal, pet owners in
-            another, and both see the same visit.
-          </Typography>
+          <Typography className="lead">Software for vet clinics and their pet owners.</Typography>
+          <ul className="topics" aria-label="What it covers">
+            <li>Appointments</li>
+            <li>Records</li>
+            <li>Messages</li>
+            <li>Invoices</li>
+          </ul>
           <div className="hero-actions">
             <Button
               component={RouterLink}
@@ -48,50 +54,48 @@ export function LandingPage() {
             >
               Open the demo
             </Button>
-            <Button component={RouterLink} to={PUBLIC.clinicLogin} size="large">
-              Log in
-            </Button>
           </div>
+        </div>
+        <div className="picture">
+          <svg className="dots" viewBox="0 0 120 120" aria-hidden="true">
+            <defs>
+              <pattern id="landing-dots" width="12" height="12" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="1.4" />
+              </pattern>
+            </defs>
+            <rect width="120" height="120" fill="url(#landing-dots)" />
+          </svg>
+          <span className="frame" aria-hidden="true" />
           <img
-            className="shot"
-            src={clinicSchedule}
-            alt="The clinic’s weekly schedule with booked visits"
-            width={1280}
-            height={800}
+            className="photo"
+            src={photo}
+            alt="A vet in blue scrubs listening to a small white dog with a stethoscope"
+            width={1920}
+            height={1282}
+            data-testid="landing-photo"
           />
-        </section>
-        <section className="features" aria-label="What it does">
-          {FEATURES.map((feature) => (
-            <article key={feature.id} className="feature" data-testid="landing-feature">
-              <div className="words">
-                <Typography variant="h5" component="h2">
-                  {feature.title}
-                </Typography>
-                <Typography className="text">{feature.text}</Typography>
-              </div>
-              <img
-                className={feature.phone ? 'shot phone' : 'shot'}
-                src={feature.image}
-                alt={feature.alt}
-                loading="lazy"
-              />
-            </article>
-          ))}
-        </section>
+          <span className="block" aria-hidden="true" />
+        </div>
       </main>
       <footer className="foot">
-        <Typography variant="body2">The demo data is fictional.</Typography>
         <nav className="foot-links" aria-label="More">
-          <Link component={RouterLink} to={PUBLIC.demoAi} variant="body2">
-            What the AI does
-          </Link>
           <Link component={RouterLink} to={PUBLIC.demoHow} variant="body2">
             How the demo works
+          </Link>
+          <Link component={RouterLink} to={PUBLIC.demoAi} variant="body2">
+            AI
           </Link>
           <Link component={RouterLink} to={PUBLIC.privacy} variant="body2">
             Privacy
           </Link>
         </nav>
+        <Typography variant="caption">
+          Photo:{' '}
+          <Link href={PHOTO_SOURCE} target="_blank" rel="noopener noreferrer" color="inherit">
+            Nenad Stojkovic
+          </Link>
+          , CC BY 2.0
+        </Typography>
       </footer>
     </div>
   );
