@@ -60,8 +60,8 @@ describe('admin OverviewPage', () => {
     renderRoute(<OverviewPage />);
     const rows = await screen.findAllByTestId('overview-clinic');
     expect(rows).toHaveLength(adminClinics.filter((clinic) => clinic.isActive).length + 1);
-    expect(await within(rows[0]!).findByText('€1,620.00')).toBeInTheDocument();
-    expect(within(rows[0]!).getByTestId('overview-drafts')).toHaveTextContent('Drafts2');
+    expect(await within(rows[0]!).findByTestId('overview-drafts')).toHaveTextContent('Drafts2');
+    expect(rows[0]).not.toHaveTextContent('€1,620.00');
     expect(rows[0]).not.toHaveTextContent('Quiet week.');
     expect(within(rows[0]!).getByRole('link')).toHaveAttribute(
       'href',
