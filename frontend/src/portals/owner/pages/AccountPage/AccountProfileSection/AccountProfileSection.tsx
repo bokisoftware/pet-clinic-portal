@@ -1,3 +1,4 @@
+import { EmailField } from '../../../../../components/account/EmailField';
 import './AccountProfileSection.css';
 import { Controller, useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
@@ -57,12 +58,7 @@ export function AccountProfileSection({ profile }: Props) {
             />
           )}
         />
-        <TextField
-          label="Email"
-          value={profile.email}
-          disabled
-          slotProps={{ htmlInput: { 'data-testid': 'account-email' } }}
-        />
+        <EmailField email={profile.email} />
         {form.formState.errors.root && (
           <Alert severity="error" data-testid="profile-error">
             {form.formState.errors.root.message}

@@ -207,6 +207,11 @@ export const zCareArticleSummary = z.object({
     updatedAt: z.iso.datetime()
 });
 
+export const zChangeEmailBody = z.object({
+    email: z.email().max(254),
+    currentPassword: z.string().min(1).max(128)
+});
+
 export const zChangePasswordBody = z.object({
     currentPassword: z.string().min(1).max(128),
     newPassword: z.string().min(10).max(128)
@@ -2400,6 +2405,13 @@ export const zUpdateMeBody2 = zUpdateMeBody;
  * Default Response
  */
 export const zUpdateMeResponse = zMe;
+
+export const zChangeEmailBody2 = zChangeEmailBody;
+
+/**
+ * Default Response
+ */
+export const zChangeEmailResponse = zMe;
 
 export const zChangePasswordBody2 = zChangePasswordBody;
 

@@ -1,3 +1,4 @@
+import { EmailField } from '../../../../../components/account/EmailField';
 import './ProfileSection.css';
 import { Controller, useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
@@ -63,7 +64,7 @@ export function ProfileSection({ me, onSave }: Props) {
           />
         )}
       />
-      <TextField label="Email" value={me.email} disabled />
+      <EmailField email={me.email} testId="profile-email" />
       {form.formState.errors.root && <Alert severity="error">{form.formState.errors.root.message}</Alert>}
     </SettingsSection>
   );

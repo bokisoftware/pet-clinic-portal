@@ -1,0 +1,15 @@
+.email-field {
+  align-items: flex-end;
+  gap: 8px;
+
+  .value {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+.email-change-sheet .content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

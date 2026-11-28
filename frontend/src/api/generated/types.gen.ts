@@ -395,6 +395,11 @@ export type CareArticleSummary = {
     updatedAt: string;
 };
 
+export type ChangeEmailBody = {
+    email: string;
+    currentPassword: string;
+};
+
 export type ChangePasswordBody = {
     currentPassword: string;
     /**
@@ -3460,6 +3465,43 @@ export type UpdateMeResponses = {
 };
 
 export type UpdateMeResponse = UpdateMeResponses[keyof UpdateMeResponses];
+
+export type ChangeEmailData = {
+    body: ChangeEmailBody;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/email';
+};
+
+export type ChangeEmailErrors = {
+    /**
+     * Problem
+     */
+    400: ProblemDetails;
+    /**
+     * Problem
+     */
+    401: ProblemDetails;
+    /**
+     * Problem
+     */
+    403: ProblemDetails;
+    /**
+     * Problem
+     */
+    409: ProblemDetails;
+};
+
+export type ChangeEmailError = ChangeEmailErrors[keyof ChangeEmailErrors];
+
+export type ChangeEmailResponses = {
+    /**
+     * Default Response
+     */
+    200: Me;
+};
+
+export type ChangeEmailResponse = ChangeEmailResponses[keyof ChangeEmailResponses];
 
 export type ChangePasswordData = {
     body: ChangePasswordBody;
