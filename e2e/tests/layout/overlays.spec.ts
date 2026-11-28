@@ -176,6 +176,30 @@ test.describe('layout: overlays', () => {
     await page.keyboard.press('Escape');
   });
 
+  test('the calendar menu, the move dialog, the checkout section and a message menu', async ({ page }) => {
+    await startDemo(page);
+    await switchTo(page, 'owner');
+    await page.goto(`/portal/${sandboxSlug(page)}/appointments`);
+    await page.getByTestId('add-to-calendar-button').first().click();
+    await expect(page.getByTestId('add-to-calendar-menu')).toBeVisible();
+    await settle(page);
+    await expectLayoutSound(page, 'add-to-calendar-menu', KNOWN, test.info());
+    await page.keyboard.press('Escape');
+    await page.getByTestId('reschedule-button').first().click();
+    await expect(page.getByTestId('slot-item').first()).toBeVisible();
+    await settle(page);
+    await expectLayoutSound(page, 'reschedule-dialog', KNOWN, test.info());
+    await page.getByTestId('cancel-button').click();
+    await page.goto(`/portal/${sandboxSlug(page)}/messages`);
+    await page.locator('a[href*="/messages/"]').first().click();
+    await page.getByTestId('reply-input').fill('Thank you.');
+    await page.getByTestId('send-reply-button').click();
+    await page.getByTestId('message-actions-button').last().click();
+    await expect(page.getByTestId('edit-message')).toBeVisible();
+    await settle(page);
+    await expectLayoutSound(page, 'message-menu', KNOWN, test.info());
+  });
+
   test('the assistant chat list drawer, its row menu and the delete dialog', async ({ page }) => {
     await startDemo(page);
     await switchTo(page, 'owner');

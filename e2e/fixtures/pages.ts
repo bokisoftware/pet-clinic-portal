@@ -26,6 +26,7 @@ export const OWNER: PortalPage[] = [
   { key: 'owner/invoices', path: 'invoices', ready: 'invoices-page' },
   { key: 'owner/messages', path: 'messages', ready: 'owner-shell' },
   { key: 'owner/assistant', path: 'assistant', ready: 'owner-shell' },
+  { key: 'owner/articles', path: 'articles', ready: 'articles-page' },
   { key: 'owner/account', path: 'account', ready: 'owner-shell' },
   { key: 'owner/account-appearance', path: 'account?tab=appearance', ready: 'theme-section' },
   { key: 'owner/account-ai', path: 'account?tab=ai', ready: 'ai-settings-section' },
