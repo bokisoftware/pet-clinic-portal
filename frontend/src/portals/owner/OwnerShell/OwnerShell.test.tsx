@@ -71,7 +71,6 @@ describe('OwnerShell', () => {
     expect(screen.getByTestId('nav-pets')).toHaveAttribute('href', '/portal/north-paws/pets');
     expect(screen.getByTestId('nav-account')).toHaveAttribute('href', '/portal/north-paws/account');
     expect(screen.getByTestId('shell-user-name')).toHaveTextContent('Mia Owner');
-    expect(screen.getByTestId('footer-hours')).toHaveTextContent('Open today 08:00–17:00');
   });
 
   it('navigates through the nav and logs out to the clinic login', async () => {

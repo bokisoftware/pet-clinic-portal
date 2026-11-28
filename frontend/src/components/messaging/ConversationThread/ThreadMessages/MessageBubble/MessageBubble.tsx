@@ -1,12 +1,8 @@
 import './MessageBubble.css';
 import { useState } from 'react';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
-import Menu from '@mui/material/Menu';
-import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import MoreIcon from '@mui/icons-material/MoreHoriz';
 import { useMutation } from '@tanstack/react-query';
@@ -16,9 +12,11 @@ import {
   editMessageMutation,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { errorMessage } from '../../../../../api/problems';
-import { when } from '../../../ConversationList/ConversationList.helpers';
 import { RECEIPT_LABEL } from '../../ConversationThread.constants';
 import { MessageImage } from '../../MessageImage';
+import { metaLine } from './MessageBubble.helpers';
+import { MessageEditor } from './MessageEditor';
+import { MessageMenu } from './MessageMenu';
 import type { Props } from './MessageBubble.types';
 
 export function MessageBubble({ conversationId, message, own, showAuthor, receipt, now }: Props) {
@@ -43,9 +41,7 @@ export function MessageBubble({ conversationId, message, own, showAuthor, receip
       data-own={own}
     >
       <Typography variant="caption" className="meta">
-        {showAuthor && `${message.author.displayName} · `}
-        {when(message.createdAt)}
-        {message.editedAt && !message.deleted && ' · edited'}
+        {metaLine(message, showAuthor)}
       </Typography>
       <Stack direction="row" className="row">
         {changeable && draft === null && (
@@ -68,32 +64,13 @@ export function MessageBubble({ conversationId, message, own, showAuthor, receip
             <MessageImage conversationId={conversationId} attachment={message.attachment} />
           )}
           {draft !== null && (
-            <div className="edit">
-              <TextField
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                multiline
-                autoFocus
-                hiddenLabel
-                slotProps={{
-                  htmlInput: { 'aria-label': 'Edit message', 'data-testid': 'edit-message-input' },
-                }}
-              />
-              <Stack direction="row" className="edit-actions">
-                <Button size="small" onClick={() => setDraft(null)}>
-                  Cancel
-                </Button>
-                <Button
-                  size="small"
-                  variant="contained"
-                  disabled={edit.isPending}
-                  onClick={save}
-                  data-testid="save-message-button"
-                >
-                  Save
-                </Button>
-              </Stack>
-            </div>
+            <MessageEditor
+              value={draft}
+              busy={edit.isPending}
+              onChange={setDraft}
+              onCancel={() => setDraft(null)}
+              onSave={save}
+            />
           )}
           {draft === null && message.body && (
             <Typography variant="body2" className="text">
@@ -112,28 +89,13 @@ export function MessageBubble({ conversationId, message, own, showAuthor, receip
           {RECEIPT_LABEL[receipt]}
         </Typography>
       )}
-      <Menu anchorEl={anchor} open={anchor !== null} onClose={() => setAnchor(null)}>
-        {message.body && (
-          <MenuItem
-            onClick={() => {
-              setAnchor(null);
-              setDraft(message.body);
-            }}
-            data-testid="edit-message"
-          >
-            Edit
-          </MenuItem>
-        )}
-        <MenuItem
-          onClick={() => {
-            setAnchor(null);
-            remove.mutate({ path });
-          }}
-          data-testid="delete-message"
-        >
-          Delete
-        </MenuItem>
-      </Menu>
+      <MessageMenu
+        anchor={anchor}
+        canEdit={message.body !== ''}
+        onClose={() => setAnchor(null)}
+        onEdit={() => setDraft(message.body)}
+        onDelete={() => remove.mutate({ path })}
+      />
     </Stack>
   );
 }

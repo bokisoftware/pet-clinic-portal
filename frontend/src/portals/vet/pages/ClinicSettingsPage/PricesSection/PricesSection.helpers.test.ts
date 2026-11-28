@@ -20,7 +20,7 @@ describe('price list form', () => {
     });
   });
 
-  it('marks a malformed code and a repeated code on the row that has it', async () => {
+  it('marks a malformed code and a repeated code on the item name of the row that has it', async () => {
     expect(
       await errorsOf({
         currency: 'EUR',
@@ -33,8 +33,8 @@ describe('price list form', () => {
     ).toMatchObject({
       items: [
         null,
-        { code: { message: 'Codes must be unique' } },
-        { code: { message: 'Not in the expected format' } },
+        { name: { message: 'This item is already on the list' } },
+        { name: { message: 'Not in the expected format' } },
       ],
     });
   });
@@ -47,6 +47,7 @@ describe('price list form', () => {
       toPriceListBody({ currency: 'EUR', items: [{ code: ' vax_1 ', name: ' Vaccine ', price: '12.50' }] }),
     ).toEqual({
       items: [{ code: 'VAX_1', name: 'Vaccine', unitPriceCents: 1250 }],
+      currency: 'EUR',
     });
   });
 });

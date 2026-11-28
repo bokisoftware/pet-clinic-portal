@@ -209,15 +209,11 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
     expect(calls[0]).toMatchObject({ method: 'PATCH', path: maxPet.id, body: { name: 'Maximus' } });
   });
 
-  it('archives the pet after confirmation and returns to the list', async () => {
-    const { user } = renderPet(maxPet.id);
-    await user.click(await screen.findByTestId('pet-actions-button'));
-    expect(screen.queryByTestId('remove-photo-button')).not.toBeInTheDocument();
-    await user.click(await screen.findByTestId('archive-pet-button'));
-    expect(screen.getByText('Archive Max?')).toBeInTheDocument();
-    await user.click(screen.getByTestId('confirm-button'));
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/portal/north-paws/pets'));
-    expect(calls).toEqual([{ method: 'DELETE', path: maxPet.id }]);
+  it('offers the owner no way to archive the clinic’s patient', async () => {
+    renderPet(maxPet.id);
+    expect(await screen.findByTestId('pet-detail-name')).toHaveTextContent('Max');
+    expect(screen.queryByTestId('archive-pet-button')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('pet-actions-button')).not.toBeInTheDocument();
   });
 
   it('shows why removing the photo failed and lets the owner dismiss it', async () => {

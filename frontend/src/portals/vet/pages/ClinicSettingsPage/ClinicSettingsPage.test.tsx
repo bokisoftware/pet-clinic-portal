@@ -162,7 +162,7 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
     ).toBeInTheDocument();
     expect(screen.queryByTestId('add-vet-button')).not.toBeInTheDocument();
     expect(screen.queryByTestId('add-price-button')).not.toBeInTheDocument();
-    for (const input of within(screen.getByTestId('section-prices')).getAllByLabelText('Code'))
+    for (const input of within(screen.getByTestId('section-prices')).getAllByLabelText('Item'))
       expect(input).toBeDisabled();
     expect(await screen.findByTestId('profile-name-input')).toBeEnabled();
     expect(screen.queryByTestId('save-bar')).not.toBeInTheDocument();
@@ -317,14 +317,13 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
     expect(calls.clinicPatches).toEqual([]);
   });
 
-  it('replaces the price list with trimmed upper-case codes and cents', async () => {
+  it('replaces the price list, deriving the code of a new item from its name', async () => {
     const { user } = renderAs(managerUser, 'documents');
     await sectionLoaded();
     await user.click(screen.getByTestId('add-price-button'));
     const rows = screen.getAllByTestId('price-row');
     expect(rows).toHaveLength(3);
     const added = within(rows[2]!);
-    await user.type(added.getByLabelText('Code'), ' xray ');
     await user.type(added.getByLabelText('Item'), 'X-ray');
     const price = added.getByLabelText('Price');
     await user.clear(price);
@@ -334,19 +333,18 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
     await waitFor(() => expect(calls.prices).toHaveLength(1));
     expect(calls.prices[0]).toEqual([
       { code: 'EXAM', name: 'General examination', unitPriceCents: 3500 },
-      { code: 'XRAY', name: 'X-ray', unitPriceCents: 4250 },
+      { code: 'X_RAY', name: 'X-ray', unitPriceCents: 4250 },
     ]);
   });
 
-  it('rejects duplicate price codes', async () => {
+  it('rejects an item that is already on the list', async () => {
     const { user } = renderAs(managerUser, 'documents');
     await sectionLoaded();
     await user.click(screen.getByTestId('add-price-button'));
     const added = within(screen.getAllByTestId('price-row')[2]!);
-    await user.type(added.getByLabelText('Code'), 'exam');
-    await user.type(added.getByLabelText('Item'), 'Again');
+    await user.type(added.getByLabelText('Item'), 'Exam');
     await user.click(await screen.findByTestId('save-bar-save'));
-    expect((await screen.findAllByText('Codes must be unique')).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('This item is already on the list')).length).toBeGreaterThan(0);
     expect(calls.prices).toEqual([]);
   });
 

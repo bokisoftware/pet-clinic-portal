@@ -39,5 +39,6 @@ export function toPriceListBody(values: Values): ReplacePriceListRequest {
 export function priceField(path: readonly PropertyKey[]): string | undefined {
   const [head, index, key] = path;
   if (head !== 'items' || typeof index !== 'number') return undefined;
-  return `items.${String(index)}.${key === 'unitPriceCents' ? 'price' : String(key)}`;
+  const field = key === 'unitPriceCents' ? 'price' : key === 'code' ? 'name' : String(key);
+  return `items.${String(index)}.${field}`;
 }

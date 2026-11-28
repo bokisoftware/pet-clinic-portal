@@ -20,7 +20,13 @@ describe('clinic hours', () => {
   it('describes open and closed days', () => {
     const sat = new Date('2026-10-17T10:00:00Z');
     const sun = new Date('2026-10-18T10:00:00Z');
-    expect(describeTodayHours({ openingHours, timezone: 'UTC' }, sat)).toBe('Open today 09:00–13:00');
+    expect(describeTodayHours({ openingHours, timezone: 'UTC' }, sat)).toBe('Open today until 13:00');
+    expect(describeTodayHours({ openingHours, timezone: 'UTC' }, new Date('2026-10-17T07:00:00Z'))).toBe(
+      'Opens today at 09:00',
+    );
+    expect(describeTodayHours({ openingHours, timezone: 'UTC' }, new Date('2026-10-17T20:00:00Z'))).toBe(
+      'Closed now',
+    );
     expect(describeTodayHours({ openingHours, timezone: 'UTC' }, sun)).toBe('Closed today');
   });
   it('falls back to the local weekday for an unknown zone', () => {

@@ -225,8 +225,7 @@ describe('CampaignEditorPage', () => {
       ctaLabel: 'Book a visit',
     });
     expect(await screen.findByTestId('recipients-count')).toHaveTextContent('7');
-    expect(screen.getByText('Susan Davis')).toBeInTheDocument();
-    expect(screen.getByText('and 5 more')).toBeInTheDocument();
+    expect(screen.queryByText('Susan Davis')).not.toBeInTheDocument();
     expect(await screen.findByText('Draft saved')).toBeInTheDocument();
   });
 

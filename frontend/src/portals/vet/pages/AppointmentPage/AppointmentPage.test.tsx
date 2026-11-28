@@ -305,7 +305,10 @@ describe('AppointmentPage', { timeout: 20000 }, () => {
     await user.type(screen.getByTestId('home-care-text-input'), 'Rest and a quiet week.');
     await user.click(screen.getByTestId('send-home-care-button'));
     expect(await screen.findByTestId('home-care-sent')).toBeInTheDocument();
-    expect((posted.at(-1)?.body as CreateRecordBody).data).toEqual({ text: 'Rest and a quiet week.' });
+    expect((posted.at(-1)?.body as CreateRecordBody).data).toEqual({
+      text: 'Rest and a quiet week.',
+      shared: true,
+    });
     cleanup();
     current = { ...current, status: 'confirmed' };
     renderAs(vetUser);

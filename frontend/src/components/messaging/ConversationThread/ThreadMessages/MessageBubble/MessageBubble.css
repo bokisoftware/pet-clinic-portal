@@ -45,18 +45,6 @@
     overflow-wrap: anywhere;
   }
 
-  .edit {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-width: min(360px, 70vw);
-  }
-
-  .edit-actions {
-    justify-content: flex-end;
-    gap: 8px;
-  }
-
   .receipt {
     color: var(--mui-palette-text-secondary);
   }

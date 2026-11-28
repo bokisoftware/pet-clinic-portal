@@ -114,7 +114,7 @@ describe('ClinicsPage', () => {
   it('opens a clinic when its row is clicked', async () => {
     const { user } = renderPage();
     const rows = await screen.findAllByTestId('clinic-item');
-    await user.click(within(rows[1]!).getByText('/portal/south-tails'));
+    await user.click(within(rows[1]!).getByText(southTails.name));
     expect(screen.getByTestId('location')).toHaveTextContent(`/admin/clinics/${toShortId(southTails.id)}`);
   });
 

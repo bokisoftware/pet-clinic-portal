@@ -1,0 +1,11 @@
+.message-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: min(360px, 70vw);
+
+  .actions {
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}

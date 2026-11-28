@@ -197,7 +197,7 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
     expect(upcoming).toHaveLength(1);
     expect(upcoming[0]).toHaveTextContent('Booster');
     expect(await screen.findByTestId('weight-latest')).toHaveTextContent('31.4 kg');
-    expect(screen.getByTestId('weight-slope')).toHaveTextContent('Gaining');
+    expect(screen.queryByTestId('weight-slope')).not.toBeInTheDocument();
     expect(screen.getByTestId('weight-anomaly')).toHaveTextContent('expected 30.9 kg');
     expect(screen.getByText('Next 90 days')).toBeInTheDocument();
   });

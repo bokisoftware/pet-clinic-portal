@@ -57,7 +57,7 @@ describe('ConversationThread', () => {
     expect(screen.getByTestId('read-receipt')).toHaveTextContent('Seen');
   });
 
-  it('shows no receipt when my last message is newer than their last read', () => {
+  it('shows Sent when my last message is newer than their last read', () => {
     renderWithProviders(
       <ConversationThread
         detail={detail(base, [clinicReply, ownerMessage], '2026-06-15T10:30:00.000Z')}
@@ -67,7 +67,7 @@ describe('ConversationThread', () => {
         canDraft={false}
       />,
     );
-    expect(screen.queryByTestId('read-receipt')).not.toBeInTheDocument();
+    expect(screen.getByTestId('read-receipt')).toHaveAttribute('data-state', 'sent');
   });
 
   it('loads photos with the session and opens the upload sheet for a new one', async () => {

@@ -65,7 +65,7 @@ describe('RegionalSection', () => {
     );
     expect(screen.queryByTestId('regional-timezone-input')).not.toBeInTheDocument();
     await user.click(within(screen.getByTestId('regional-date-select')).getByRole('combobox'));
-    await user.click(await screen.findByRole('option', { name: 'Browser default' }));
+    await user.click(await screen.findByRole('option', { name: 'Automatic' }));
     await user.click(await screen.findByTestId('save-bar-save'));
     await waitFor(() => expect(patches).toEqual([{ preferences: { dateOrder: null, hourCycle: null } }]));
   });
