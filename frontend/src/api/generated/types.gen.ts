@@ -862,6 +862,7 @@ export type Me = {
     phone: string | null;
     preferences: Preferences;
     demo: boolean;
+    emailVerified: boolean;
 };
 
 export type Medication = {
@@ -1514,6 +1515,10 @@ export type VaccinationRecordBody = {
     kind: 'vaccination';
     occurredAt: string;
     data: VaccinationData;
+};
+
+export type VerifyEmailBody = {
+    token: string;
 };
 
 export type VetCount = {
@@ -3465,6 +3470,56 @@ export type UpdateMeResponses = {
 };
 
 export type UpdateMeResponse = UpdateMeResponses[keyof UpdateMeResponses];
+
+export type VerifyEmailData = {
+    body: VerifyEmailBody;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/verify';
+};
+
+export type VerifyEmailErrors = {
+    /**
+     * Problem
+     */
+    400: ProblemDetails;
+};
+
+export type VerifyEmailError = VerifyEmailErrors[keyof VerifyEmailErrors];
+
+export type VerifyEmailResponses = {
+    /**
+     * Default Response
+     */
+    204: void;
+};
+
+export type VerifyEmailResponse = VerifyEmailResponses[keyof VerifyEmailResponses];
+
+export type ResendVerificationData = {
+    body: null;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/verification';
+};
+
+export type ResendVerificationErrors = {
+    /**
+     * Problem
+     */
+    401: ProblemDetails;
+};
+
+export type ResendVerificationError = ResendVerificationErrors[keyof ResendVerificationErrors];
+
+export type ResendVerificationResponses = {
+    /**
+     * Default Response
+     */
+    204: void;
+};
+
+export type ResendVerificationResponse = ResendVerificationResponses[keyof ResendVerificationResponses];
 
 export type ChangeEmailData = {
     body: ChangeEmailBody;

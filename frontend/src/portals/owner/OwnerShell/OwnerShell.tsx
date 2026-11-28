@@ -1,3 +1,4 @@
+import { VerifyNotice } from './VerifyNotice';
 import ArticlesIcon from '@mui/icons-material/MenuBookOutlined';
 import { useAiFeature } from '../../../lib/useAiFeature';
 import './OwnerShell.css';
@@ -29,6 +30,7 @@ export function OwnerShell() {
   useConversationUpdates();
   return (
     <div className="owner-shell">
+      <VerifyNotice />
       <AppShell
         portal="owner"
         title={clinic.data?.name ?? 'Pet Portal'}

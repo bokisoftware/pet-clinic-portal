@@ -12,6 +12,7 @@ export const ownerUser: Me = {
   phone: '+381 60 123 4567',
   preferences: { timeZone: null, dateOrder: null, hourCycle: null },
   demo: false,
+  emailVerified: true,
 };
 
 export const vetUser: Me = {
@@ -26,6 +27,7 @@ export const vetUser: Me = {
   phone: null,
   preferences: { timeZone: null, dateOrder: null, hourCycle: null },
   demo: false,
+  emailVerified: true,
 };
 
 export const managerUser: Me = {
@@ -48,6 +50,7 @@ export const adminUser: Me = {
   phone: null,
   preferences: { timeZone: null, dateOrder: null, hourCycle: null },
   demo: false,
+  emailVerified: true,
 };
 
 export const clinic: Clinic = {
@@ -76,4 +79,5 @@ export const demoAdminUser: Me = {
   clinicId: 'dddddddd-dddd-4ddd-8ddd-dddddddd0001',
   clinicSlug: 'demo-01',
   demo: true,
+  emailVerified: true,
 };

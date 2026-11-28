@@ -14,6 +14,7 @@ const owner: Me = {
   phone: null,
   preferences: { timeZone: null, dateOrder: null, hourCycle: null },
   demo: false,
+  emailVerified: true,
 };
 const vet: Me = { ...owner, id: 'v1', role: 'vet' };
 const admin: Me = { ...owner, id: 'a1', role: 'admin', clinicId: null, clinicSlug: null };

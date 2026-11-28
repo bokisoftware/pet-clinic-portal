@@ -904,7 +904,8 @@ export const zMe = z.object({
     isManager: z.boolean(),
     phone: z.string().nullable(),
     preferences: zPreferences,
-    demo: z.boolean()
+    demo: z.boolean(),
+    emailVerified: z.boolean()
 });
 
 export const zScenarioProgress = z.record(z.string(), z.boolean());
@@ -1229,6 +1230,10 @@ export const zVaccinationRecordBody = z.object({
     kind: z.enum(['vaccination']),
     occurredAt: z.iso.datetime(),
     data: zVaccinationData
+});
+
+export const zVerifyEmailBody = z.object({
+    token: z.string().min(10).max(200)
 });
 
 export const zVetCount = z.object({
@@ -2405,6 +2410,20 @@ export const zUpdateMeBody2 = zUpdateMeBody;
  * Default Response
  */
 export const zUpdateMeResponse = zMe;
+
+export const zVerifyEmailBody2 = zVerifyEmailBody;
+
+/**
+ * Default Response
+ */
+export const zVerifyEmailResponse = z.void();
+
+export const zResendVerificationBody = z.null();
+
+/**
+ * Default Response
+ */
+export const zResendVerificationResponse = z.void();
 
 export const zChangeEmailBody2 = zChangeEmailBody;
 

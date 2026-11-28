@@ -59,6 +59,7 @@ const vet = {
   phone: null,
   preferences: { timeZone: null, dateOrder: null, hourCycle: null },
   demo: false,
+  emailVerified: true,
 };
 const n = (id: string, content: NotificationContent, fields: NotificationFields = {}): Notification =>
   notification(content, { id, recipientUserId: 'v1', title: `Booking ${id}`, ...fields });
