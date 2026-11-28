@@ -30,6 +30,7 @@ export const OWNER = {
   appointment: 'appointments/:appointmentId',
   invoices: 'invoices',
   invoice: 'invoices/:invoiceId',
+  payInvoice: 'invoices/:invoiceId/pay',
   messages: 'messages',
   conversation: 'messages/:conversationId',
   assistant: 'assistant',
@@ -104,6 +105,8 @@ export const ownerPath = {
     withSearch(owner(clinicSlug, OWNER.invoices), { pet: shortOrNothing(pet) }),
   invoice: (clinicSlug: string, invoiceId: string) =>
     owner(clinicSlug, generatePath(OWNER.invoice, { invoiceId: toShortId(invoiceId) })),
+  payInvoice: (clinicSlug: string, invoiceId: string) =>
+    owner(clinicSlug, generatePath(OWNER.payInvoice, { invoiceId: toShortId(invoiceId) })),
   messages: (clinicSlug: string) => owner(clinicSlug, OWNER.messages),
   conversation: (clinicSlug: string, conversationId: string) =>
     owner(clinicSlug, generatePath(OWNER.conversation, { conversationId: toShortId(conversationId) })),

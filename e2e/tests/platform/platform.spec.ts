@@ -150,7 +150,9 @@ test.describe('platform: billing', () => {
     await page.getByTestId('card-cvc-input').fill('123');
     await page.getByTestId('card-name-input').fill('Susan Davis');
     await page.getByTestId('confirm-pay-button').click();
-    await expect(page.getByTestId('pay-dialog')).toBeHidden();
+    await expect(page.getByTestId('confirm-pay-button')).toContainText('Processing payment');
+    await expect(page.getByTestId('payment-done')).toContainText('Visa ending 4242');
+    await page.getByTestId('back-to-invoice-button').click();
     await expect(page.getByTestId('invoice-status')).toHaveText('Paid');
     await expect(page.getByTestId('pay-invoice-button')).toHaveCount(0);
 

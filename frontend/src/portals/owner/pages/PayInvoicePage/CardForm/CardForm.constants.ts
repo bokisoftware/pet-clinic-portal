@@ -1,6 +1,6 @@
 import valid from 'card-validator';
 import * as z from 'zod';
-import type { CardValues } from './PayDialog.types';
+import type { CardValues } from './CardForm.types';
 
 export const EMPTY_CARD: CardValues = { name: '', number: '', expiry: '', cvc: '' };
 

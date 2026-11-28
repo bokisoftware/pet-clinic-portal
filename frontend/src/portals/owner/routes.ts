@@ -16,6 +16,7 @@ import { HomePage } from './pages/HomePage';
 import { InvoiceDetailPage } from './pages/InvoiceDetailPage';
 import { InvoicesPage } from './pages/InvoicesPage';
 import { MessagesPage } from './pages/MessagesPage';
+import { PayInvoicePage } from './pages/PayInvoicePage';
 import { PetDetailPage } from './pages/PetDetailPage';
 import { PetListPage } from './pages/PetListPage';
 import { OWNER } from '../../app/paths';
@@ -38,6 +39,7 @@ export const ownerRoutes: RouteObject[] = [
           { path: OWNER.appointment, Component: AppointmentPage },
           { path: OWNER.invoices, Component: InvoicesPage },
           { path: OWNER.invoice, Component: InvoiceDetailPage },
+          { path: OWNER.payInvoice, Component: PayInvoicePage },
           { path: OWNER.messages, Component: MessagesPage },
           { path: OWNER.conversation, Component: MessagesPage },
           { path: OWNER.assistant, Component: AssistantPage },

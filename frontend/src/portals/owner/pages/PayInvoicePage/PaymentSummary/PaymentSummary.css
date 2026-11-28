@@ -1,0 +1,39 @@
+.payment-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+
+  .about {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .lines {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 12px 0;
+    border-top: 1px solid var(--mui-palette-divider);
+    border-bottom: 1px solid var(--mui-palette-divider);
+    list-style: none;
+  }
+
+  .line,
+  .total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .what {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .total > * {
+    font-weight: 600;
+  }
+}

@@ -3,7 +3,7 @@ import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
 import CardIcon from '@mui/icons-material/CreditCardOutlined';
 import { Controller, useWatch } from 'react-hook-form';
-import { cardBrand, formatCardNumber, formatExpiry } from '../PayDialog.helpers';
+import { cardBrand, formatCardNumber, formatExpiry } from '../CardForm.helpers';
 import type { Props } from './CardFields.types';
 
 export function CardFields({ control }: Props) {

@@ -1,1 +1,0 @@
-export { PayDialog } from './PayDialog';

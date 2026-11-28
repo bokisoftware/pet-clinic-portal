@@ -1,0 +1,44 @@
+.payment-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 480px;
+  margin: 48px auto 0;
+  padding: 32px 24px;
+  text-align: center;
+
+  .mark {
+    color: var(--mui-palette-success-main);
+    font-size: 48px;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 24px;
+    width: 100%;
+    margin: 16px 0;
+    padding: 16px 0;
+    border-top: 1px solid var(--mui-palette-divider);
+    border-bottom: 1px solid var(--mui-palette-divider);
+    text-align: left;
+  }
+
+  .facts dt {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .facts dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+}

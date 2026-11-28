@@ -1,0 +1,19 @@
+.pay-invoice-page {
+  .checkout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    align-items: start;
+    gap: 24px;
+    max-width: 920px;
+  }
+
+  @media (width <= 899px) {
+    .checkout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .checkout .payment-summary {
+      order: -1;
+    }
+  }
+}

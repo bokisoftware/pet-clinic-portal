@@ -191,6 +191,18 @@ test.describe('layout: overlays', () => {
     await settle(page);
     await expectLayoutSound(page, 'reschedule-dialog', KNOWN, test.info());
     await page.getByTestId('cancel-button').click();
+    await page.goto(`/portal/${sandboxSlug(page)}/invoices?status=issued`);
+    await page.getByTestId('invoice-item').first().click();
+    await page.getByTestId('pay-invoice-button').click();
+    await expect(page.getByTestId('card-form')).toBeVisible();
+    await page.getByTestId('confirm-pay-button').click();
+    await settle(page);
+    await expectLayoutSound(page, 'pay-invoice-errors', KNOWN, test.info());
+    await page.getByTestId('use-test-card-button').click();
+    await page.getByTestId('confirm-pay-button').click();
+    await expect(page.getByTestId('payment-done')).toBeVisible();
+    await settle(page);
+    await expectLayoutSound(page, 'payment-done', KNOWN, test.info());
     await page.goto(`/portal/${sandboxSlug(page)}/messages`);
     await page.locator('a[href*="/messages/"]').first().click();
     await page.getByTestId('reply-input').fill('Thank you.');
