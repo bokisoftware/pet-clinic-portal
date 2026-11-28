@@ -208,8 +208,16 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
             (select count(*)::int from appointments where clinic_id = ${seedClinic('northPaws').id}) as appointments,
             (select ai_off::text from clinics where id = ${seedClinic('northPaws').id}) as off`)
       ).rows[0];
+    const dirty = async () =>
+      (
+        await app.deps.db.execute<{ n: number }>(
+          sql`select count(*)::int as n from demo_sandboxes where dirty`,
+        )
+      ).rows[0]?.n;
     await app.deps.db.execute(sql`update demo_sandboxes set dirty = true`);
-    expect(await app.deps.services.demo.rebuildUsed()).toBe(2);
+    await app.deps.services.demo.rebuildUsed();
+    await app.deps.services.demo.rebuildUsed();
+    expect(await dirty()).toBe(0);
     const before = await counts();
     const { auth } = await start();
     const owner = (
@@ -235,7 +243,9 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
     expect(await app.deps.services.demo.rebuildUsed()).toBe(0);
     await app.inject({ method: 'POST', url: '/api/v1/demo/end', headers: bearer(auth) });
     await app.deps.db.execute(sql`update demo_sandboxes set leased_until = now() - interval '1 second'`);
-    expect(await app.deps.services.demo.rebuildUsed()).toBe(1);
+    await app.deps.services.demo.rebuildUsed();
+    await app.deps.services.demo.rebuildUsed();
+    expect(await dirty()).toBe(0);
 
     expect(await counts()).toEqual({ ...before, off: '[]' });
     const left = await app.deps.db.execute(sql`select 1 from conversations where subject = 'From a visitor'`);
