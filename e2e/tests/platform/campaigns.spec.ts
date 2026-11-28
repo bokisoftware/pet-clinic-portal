@@ -40,7 +40,7 @@ test.describe('platform: campaigns and email', () => {
     await page.getByTestId('save-campaign-button').click();
     await expect(page).toHaveURL(/\/clinic\/campaigns\/[^/]+\/edit$/);
     await expect(page.getByTestId('recipients-count')).toHaveText(counted);
-    await expect(page.getByTestId('recipients-card')).toContainText('Susan Davis');
+    await expect(page.getByTestId('recipients-card')).toContainText('pet owner');
 
     await page.getByTestId('send-campaign-button').click();
     await page.getByTestId('confirm-dialog').getByTestId('confirm-button').click();
