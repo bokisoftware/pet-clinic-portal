@@ -1,7 +1,7 @@
 import { useAiFeature } from '../../../../../lib/useAiFeature';
 import './OverviewTab.css';
 import Stack from '@mui/material/Stack';
-import { PeriodToggle } from '../../../../../components/ui/PeriodToggle';
+import { PeriodPicker } from '../../../../../components/ui/PeriodPicker';
 import { BriefingPanel } from './BriefingPanel';
 import { ForecastPanel } from './ForecastPanel';
 import { NoShowPanel } from './NoShowPanel';
@@ -15,7 +15,7 @@ export function OverviewTab({ clinic }: Props) {
   return (
     <div className="overview-tab" data-testid="overview-tab">
       <div className="period">
-        <PeriodToggle testId="clinic" />
+        <PeriodPicker testId="clinic" />
       </div>
       <Stack className="column">
         {briefingOn && <BriefingPanel clinicId={clinic.id} />}

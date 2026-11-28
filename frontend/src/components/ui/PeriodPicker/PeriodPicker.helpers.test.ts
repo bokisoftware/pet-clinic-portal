@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { periodDates } from './PeriodToggle.helpers';
+import { periodDates } from './PeriodPicker.helpers';
 
 describe('periodDates', () => {
   beforeEach(() => {

@@ -1,5 +1,5 @@
 import './RevenueSection.css';
-import { PeriodToggle } from '../../../../../components/ui/PeriodToggle';
+import { PeriodPicker } from '../../../../../components/ui/PeriodPicker';
 import { REVENUE_PERIOD } from '../BillingPage.constants';
 import { SettingsSection } from '../../../../../components/ui/SettingsSection';
 import { RevenueChart } from '../RevenueChart';
@@ -11,7 +11,7 @@ export function RevenueSection({ currency, months }: Props) {
       id="revenue"
       title="Revenue"
       className="revenue revenue-section"
-      actions={<PeriodToggle defaultPeriod={REVENUE_PERIOD} endDaysAgo={0} testId="billing" />}
+      actions={<PeriodPicker defaultPeriod={REVENUE_PERIOD} endDaysAgo={0} testId="billing" />}
     >
       {months && (
         <RevenueChart

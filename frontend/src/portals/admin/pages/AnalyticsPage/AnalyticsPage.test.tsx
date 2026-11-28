@@ -249,7 +249,8 @@ describe('AnalyticsPage', () => {
   it('refetches the dashboard and the analysis when the period or clinic changes', async () => {
     const { user } = renderPage();
     await screen.findByTestId('analytics-kpis');
-    await user.click(screen.getByTestId('analytics-period-90d'));
+    await user.click(screen.getByTestId('analytics-range'));
+    await user.click(await screen.findByTestId('analytics-period-90d'));
     await waitFor(() => expect(dashboardQueries).toContain('?period=90d'));
     await waitFor(() => expect(insightQueries).toContain('?period=90d'));
     await user.click(screen.getByTestId('analytics-clinic-filter'));
@@ -257,7 +258,8 @@ describe('AnalyticsPage', () => {
     const scoped = `?clinicId=${northPaws.id}&period=90d`;
     await waitFor(() => expect(dashboardQueries).toContain(scoped));
     await waitFor(() => expect(insightQueries).toContain(scoped));
-    await user.click(screen.getByTestId('analytics-period-30d'));
+    await user.click(screen.getByTestId('analytics-range'));
+    await user.click(await screen.findByTestId('analytics-period-30d'));
     await waitFor(() => expect(dashboardQueries).toContain(`?clinicId=${northPaws.id}&period=30d`));
   });
 

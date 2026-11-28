@@ -1,0 +1,64 @@
+.period-picker {
+  flex: none;
+  white-space: nowrap;
+}
+
+.period-picker-panel {
+  display: flex;
+  max-width: calc(100vw - 32px);
+
+  .quick {
+    flex: none;
+    min-width: 168px;
+    padding: 8px;
+    border-right: 1px solid var(--mui-palette-divider);
+  }
+
+  .calendar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 12px;
+    overflow-x: auto;
+  }
+
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  [class~='rdp-root'] {
+    --rdp-accent-color: var(--mui-palette-primary-main);
+    --rdp-accent-background-color: rgb(var(--mui-palette-primary-mainChannel) / 12%);
+    --rdp-day-height: 34px;
+    --rdp-day-width: 34px;
+
+    font-size: 13px;
+  }
+
+  @media (width <= 719px) {
+    flex-direction: column;
+
+    .quick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-width: 0;
+      border-right: 0;
+      border-bottom: 1px solid var(--mui-palette-divider);
+    }
+  }
+}
+
+.period-picker-panel [class~='rdp-selected'] {
+  font-size: 13px;
+  font-weight: 500;
+}

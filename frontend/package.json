@@ -44,6 +44,7 @@
     "dayjs": "^1.11.23",
     "ics": "3.12.1",
     "react": "^19.1.1",
+    "react-day-picker": "^10.0.2",
     "react-dom": "^19.1.1",
     "react-hook-form": "^7.62.0",
     "react-joyride": "^3.2.0",

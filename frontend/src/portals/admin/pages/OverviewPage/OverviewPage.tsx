@@ -10,7 +10,7 @@ import {
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
-import { PeriodToggle } from '../../../../components/ui/PeriodToggle';
+import { PeriodPicker } from '../../../../components/ui/PeriodPicker';
 import { toShortId, toUuid } from '../../../../lib/ids';
 import { FilterMenu } from '../../components/FilterMenu';
 import { analyticsScope } from '../AnalyticsPage/AnalyticsPage.helpers';
@@ -51,7 +51,7 @@ export function OverviewPage() {
                 testId="overview-clinic-filter"
               />
             )}
-            <PeriodToggle testId="overview" />
+            <PeriodPicker testId="overview" />
           </>
         }
       >

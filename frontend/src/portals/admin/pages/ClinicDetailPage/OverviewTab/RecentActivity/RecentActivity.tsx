@@ -3,7 +3,7 @@ import { useState } from 'react';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import { useSearchParams } from 'react-router';
-import { periodDates } from '../../../../../../components/ui/PeriodToggle/PeriodToggle.helpers';
+import { periodDates } from '../../../../../../components/ui/PeriodPicker/PeriodPicker.helpers';
 import { EmptyState } from '../../../../../../components/ui/EmptyState';
 import { QueryView } from '../../../../../../components/ui/QueryView';
 import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../../lib/status';

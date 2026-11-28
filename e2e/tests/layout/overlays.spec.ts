@@ -166,12 +166,11 @@ test.describe('layout: overlays', () => {
     await startDemo(page);
     await switchTo(page, 'admin');
     await page.goto('/admin/analytics?period=custom&from=2026-01-01&to=2026-01-31');
-    await expect(page.getByTestId('analytics-dates')).toBeVisible();
     await expect(page.getByTestId('analytics-kpis')).toBeVisible();
     await settle(page);
     await expectLayoutSound(page, 'analytics-custom', KNOWN, test.info());
-    await page.getByTestId('analytics-dates').getByRole('button').first().click();
-    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.getByTestId('analytics-range').click();
+    await expect(page.getByTestId('analytics-dates')).toBeVisible();
     await settle(page);
     await expectLayoutSound(page, 'analytics-calendar', KNOWN, test.info());
     await page.keyboard.press('Escape');

@@ -2,8 +2,8 @@ import { signOf, formatDate, formatCalendar, formatCentsShort, formatCount } fro
 import { DEFAULT_CURRENCY } from '../../../../lib/format.constants';
 import type { AnalyticsPeriod, Kpi } from '../../../../api/generated';
 import { toShortId } from '../../../../lib/ids';
-import { DEFAULT_PERIOD } from '../../../../components/ui/PeriodToggle/PeriodToggle.constants';
-import { parsePeriod } from '../../../../components/ui/PeriodToggle/PeriodToggle.helpers';
+import { DEFAULT_PERIOD } from '../../../../components/ui/PeriodPicker/PeriodPicker.constants';
+import { parsePeriod } from '../../../../components/ui/PeriodPicker/PeriodPicker.helpers';
 import type { AnalyticsScope, ChangeTone } from './AnalyticsPage.types';
 
 export function figureElement(figure: string): HTMLElement | null {

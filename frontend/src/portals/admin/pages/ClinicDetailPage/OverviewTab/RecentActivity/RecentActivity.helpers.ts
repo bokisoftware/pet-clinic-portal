@@ -1,7 +1,7 @@
 import { minutesIn } from '../../../../../../lib/format';
 import type { Appointment } from '../../../../../../api/generated';
 import { STATUS_ORDER } from './RecentActivity.constants';
-import type { PeriodDates } from '../../../../../../components/ui/PeriodToggle/PeriodToggle.types';
+import type { PeriodDates } from '../../../../../../components/ui/PeriodPicker/PeriodPicker.types';
 import type { StatusCount, VetCount, DateRange } from './RecentActivity.types';
 
 export function countByStatus(items: readonly Pick<Appointment, 'status'>[]): StatusCount[] {

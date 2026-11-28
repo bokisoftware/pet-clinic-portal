@@ -1,4 +1,4 @@
-import { parsePeriod, periodLabel } from '../../../../components/ui/PeriodToggle/PeriodToggle.helpers';
+import { parsePeriod, periodLabel } from '../../../../components/ui/PeriodPicker/PeriodPicker.helpers';
 import { describe, expect, it } from 'vitest';
 import type { Kpi } from '../../../../api/generated';
 import { changeTone, formatChange, formatKpiValue, hourLabel } from './AnalyticsPage.helpers';
