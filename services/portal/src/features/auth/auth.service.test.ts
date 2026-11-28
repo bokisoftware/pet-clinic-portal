@@ -689,4 +689,64 @@ describe('AuthService', () => {
       expect(moved.email).toBe('moved@example.com');
     });
   });
+
+  describe('login link', () => {
+    it('emails a link that logs in once, and says nothing for an unknown address', async () => {
+      const mailer = new NoMailer();
+      const clock = new FakeClock();
+      const withMail = new AuthService({
+        users,
+        owners,
+        clinics,
+        tokens,
+        clock,
+        rateLimits: new FakeRateLimitsRepository(),
+        mailer,
+        publicBaseUrl: 'http://app.test',
+      });
+      await withMail.sendLoginLink({ email: 'nobody@test.com' });
+      expect(mailer.sent).toEqual([]);
+      const account = await users.create({
+        clinicId: clinicA,
+        email: 'link.me@test.com',
+        passwordHash: 'x',
+        displayName: 'Dr Link',
+        role: 'vet',
+        isActive: true,
+      });
+      await withMail.sendLoginLink({ email: 'Link.Me@test.com' });
+      const token = decodeURIComponent(
+        /http:\/\/app\.test\/login-link\?token=(\S+)/.exec(mailer.sent[0]?.text ?? '')?.[1] ?? '',
+      );
+      expect((await withMail.loginWithLink(token)).user.id).toBe(account.id);
+      await expect(withMail.loginWithLink(token)).rejects.toBeInstanceOf(ValidationError);
+    });
+
+    it('stops working after 15 minutes', async () => {
+      const mailer = new NoMailer();
+      const clock = new FakeClock();
+      const withMail = new AuthService({
+        users,
+        owners,
+        clinics,
+        tokens,
+        clock,
+        rateLimits: new FakeRateLimitsRepository(),
+        mailer,
+        publicBaseUrl: 'http://app.test',
+      });
+      await users.create({
+        clinicId: clinicA,
+        email: 'slow@test.com',
+        passwordHash: 'x',
+        displayName: 'Dr Slow',
+        role: 'vet',
+        isActive: true,
+      });
+      await withMail.sendLoginLink({ email: 'slow@test.com' });
+      const token = decodeURIComponent(/token=(\S+)/.exec(mailer.sent[0]?.text ?? '')?.[1] ?? '');
+      clock.advance(15 * 60 * 1000 + 1);
+      await expect(withMail.loginWithLink(token)).rejects.toBeInstanceOf(ValidationError);
+    });
+  });
 });

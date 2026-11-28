@@ -15,6 +15,7 @@ export const PUBLIC = {
   forgot: '/forgot',
   reset: '/reset',
   verify: '/verify',
+  loginLink: '/login-link',
 } as const;
 
 export const MOUNT = { owner: '/portal/:clinicSlug', vet: '/clinic', admin: '/admin' } as const;

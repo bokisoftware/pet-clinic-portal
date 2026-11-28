@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import {
   activateAccount,
   logIn,
+  loginWithLink,
   logOut,
   registerOwner,
   signUpClinic,
@@ -46,6 +47,10 @@ export function useAuth() {
     return start(await activateAccount({ body: input }));
   }
 
+  async function loginWithToken(token: string) {
+    return start(await loginWithLink({ body: { token } }));
+  }
+
   async function switchRole(role: SwitchRoleBody['role']) {
     return start(await requestRole({ body: { role } }));
   }
@@ -65,5 +70,16 @@ export function useAuth() {
     queryClient.clear();
   }
 
-  return { ...state, login, register, signup, activate, switchRole, startDemo, switchDemo, logout };
+  return {
+    ...state,
+    login,
+    loginWithToken,
+    register,
+    signup,
+    activate,
+    switchRole,
+    startDemo,
+    switchDemo,
+    logout,
+  };
 }

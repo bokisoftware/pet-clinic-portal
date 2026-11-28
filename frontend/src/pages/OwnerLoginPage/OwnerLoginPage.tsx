@@ -57,6 +57,7 @@ export function OwnerLoginPage() {
             <LoginForm
               onSubmit={onSubmit}
               disabled={!loadedClinic.isActive}
+              clinicSlug={clinicSlug}
               forgotHref={`${PUBLIC.forgot}?clinic=${clinicSlug}`}
             />
             {loadedClinic.isActive && (

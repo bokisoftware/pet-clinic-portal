@@ -482,6 +482,10 @@ export const zLabRecordBody = z.object({
     data: zLabData
 });
 
+export const zLoginLinkBody = z.object({
+    token: z.string().min(10).max(200)
+});
+
 export const zLogoutResult = z.object({
     ok: z.literal(true)
 });
@@ -2369,6 +2373,20 @@ export const zForgotPasswordBody2 = zForgotPasswordBody;
  * Default Response
  */
 export const zForgotPasswordResponse = z.void();
+
+export const zSendLoginLinkBody = zForgotPasswordBody;
+
+/**
+ * Default Response
+ */
+export const zSendLoginLinkResponse = z.void();
+
+export const zLoginWithLinkBody = zLoginLinkBody;
+
+/**
+ * Default Response
+ */
+export const zLoginWithLinkResponse = zSession;
 
 export const zActivateAccountBody2 = zActivateAccountBody;
 

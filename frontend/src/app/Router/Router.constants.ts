@@ -1,3 +1,4 @@
+import { LoginLinkPage } from '../../pages/LoginLinkPage';
 import { VerifyEmailPage } from '../../pages/VerifyEmailPage';
 import { ForgotPasswordPage } from '../../pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '../../pages/ResetPasswordPage';
@@ -30,6 +31,7 @@ export const ROUTES: RouteObject[] = [
       { path: PUBLIC.forgot, Component: ForgotPasswordPage },
       { path: PUBLIC.reset, Component: ResetPasswordPage },
       { path: PUBLIC.verify, Component: VerifyEmailPage },
+      { path: PUBLIC.loginLink, Component: LoginLinkPage },
       { path: MOUNT.owner, children: ownerRoutes },
       { path: MOUNT.vet, children: vetRoutes },
       { path: MOUNT.admin, children: adminRoutes },

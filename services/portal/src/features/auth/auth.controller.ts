@@ -9,6 +9,7 @@ import {
 } from '../../common/auth/auth.js';
 import {
   ActivateBody,
+  LoginLinkBody,
   VerifyEmailBody,
   ChangeEmailBody,
   ForgotPasswordBody,
@@ -79,6 +80,38 @@ export function authController(
         await service.forgotPassword(request.body);
         return reply.status(204).send();
       },
+    );
+
+    app.post(
+      '/auth/link',
+      {
+        schema: {
+          operationId: 'sendLoginLink',
+          tags: ['auth'],
+          summary:
+            'Email a single-use login link (valid 15 minutes). Always answers 204, whether or not the account exists',
+          body: ForgotPasswordBody,
+          response: { 204: NoBody, ...errorResponses(400) },
+        },
+      },
+      async (request, reply) => {
+        await service.sendLoginLink(request.body);
+        return reply.status(204).send();
+      },
+    );
+
+    app.post(
+      '/auth/link/login',
+      {
+        schema: {
+          operationId: 'loginWithLink',
+          tags: ['auth'],
+          summary: 'Log in with the token from an emailed login link',
+          body: LoginLinkBody,
+          response: { 200: AuthResponse, ...errorResponses(400) },
+        },
+      },
+      async (request, reply) => send(reply, 200, await service.loginWithLink(request.body.token)),
     );
 
     app.post(

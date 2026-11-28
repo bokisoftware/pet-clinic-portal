@@ -654,6 +654,81 @@
         }
       }
     },
+    "/api/v1/auth/link": {
+      "post": {
+        "operationId": "sendLoginLink",
+        "summary": "Email a single-use login link (valid 15 minutes). Always answers 204, whether or not the account exists",
+        "tags": [
+          "auth"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Default Response"
+          },
+          "400": {
+            "description": "Problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/link/login": {
+      "post": {
+        "operationId": "loginWithLink",
+        "summary": "Log in with the token from an emailed login link",
+        "tags": [
+          "auth"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginLinkBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/activate": {
       "post": {
         "operationId": "activateAccount",
@@ -15916,6 +15991,19 @@
           "password": {
             "minLength": 1,
             "maxLength": 128,
+            "type": "string"
+          }
+        }
+      },
+      "LoginLinkBody": {
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "minLength": 10,
+            "maxLength": 200,
             "type": "string"
           }
         }

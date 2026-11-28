@@ -1,21 +1,23 @@
 import Link from '@mui/material/Link';
 import { Link as RouterLink } from 'react-router';
 import './LoginForm.css';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
 import Alert from '@mui/material/Alert';
 import { isProblem } from '../../../api/problems';
+import { LinkLogin } from './LinkLogin';
 import type { LoginCredentials, Props } from './LoginForm.types';
 import { bodyResolver } from '../../../lib/bodyResolver';
 import { zLogInBody } from '../../../api/generated/zod.gen';
 
-export function LoginForm({ onSubmit, disabled = false, forgotHref }: Props) {
+export function LoginForm({ onSubmit, disabled = false, forgotHref, clinicSlug }: Props) {
   const form = useForm<LoginCredentials>({
     defaultValues: { email: '', password: '' },
     resolver: bodyResolver(zLogInBody),
   });
   const rootError = form.formState.errors.root?.message;
+  const email = useWatch({ control: form.control, name: 'email' });
 
   async function submit(values: LoginCredentials) {
     try {
@@ -76,6 +78,7 @@ export function LoginForm({ onSubmit, disabled = false, forgotHref }: Props) {
       >
         Log in
       </Button>
+      <LinkLogin email={email} clinicSlug={clinicSlug} disabled={disabled} />
       {forgotHref && (
         <Link component={RouterLink} to={forgotHref} variant="body2" data-testid="forgot-password-link">
           Forgot password?

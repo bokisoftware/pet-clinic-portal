@@ -63,6 +63,7 @@ export const MAX_SIGNUPS_PER_WINDOW = 10;
 export const SIGNUP_WINDOW_MS = HOUR_MS;
 export const RESET_WINDOW_MS = HOUR_MS;
 export const RESET_LINK_MS = HOUR_MS;
+export const LOGIN_LINK_MS = 15 * MINUTE_MS;
 export const MAX_RESET_REQUESTS = 3;
 const SLUG_MAX_LENGTH = 48;
 const MAX_SLUG_ATTEMPTS = 50;
@@ -243,13 +244,8 @@ export class AuthService {
     const key = `${input.clinicSlug ?? ''}:${email}`;
     if ((await this.resetRequests.count(key)) >= MAX_RESET_REQUESTS) return;
     await this.resetRequests.add(key);
-    const clinic =
-      input.clinicSlug === undefined ? null : await this.deps.clinics.findBySlug(input.clinicSlug);
-    const user = clinic
-      ? await this.deps.users.findOwnerByEmail(clinic.id, email)
-      : ((await this.deps.users.findAdminByEmail(email)) ?? (await this.deps.users.findVetByEmail(email)));
-    if (!user || !user.isActive) return;
-    if (user.clinicId !== null && (await this.isSandbox(user.clinicId))) return;
+    const user = await this.accountFor(email, input.clinicSlug);
+    if (!user) return;
     const token = newInviteToken();
     await this.deps.users.updateById(user.id, {
       inviteTokenHash: hashInviteToken(token),
@@ -263,6 +259,54 @@ export class AuthService {
         text: `Open this link within an hour to set a new password:\n\n${link}\n\nIf you did not ask for it, ignore this email.`,
       })
       .catch(() => undefined);
+  }
+
+  async sendLoginLink(input: { email: string; clinicSlug?: string | undefined }): Promise<void> {
+    const email = normalizeEmail(input.email);
+    const key = `link:${input.clinicSlug ?? ''}:${email}`;
+    if ((await this.resetRequests.count(key)) >= MAX_RESET_REQUESTS) return;
+    await this.resetRequests.add(key);
+    const user = await this.accountFor(email, input.clinicSlug);
+    if (!user) return;
+    const token = newInviteToken();
+    await this.deps.users.updateById(user.id, {
+      loginTokenHash: hashInviteToken(token),
+      loginExpiresAt: new Date(this.deps.clock.now().getTime() + LOGIN_LINK_MS),
+    });
+    const link = `${this.deps.publicBaseUrl ?? ''}/login-link?token=${encodeURIComponent(token)}`;
+    await this.deps.mailer
+      ?.send({
+        to: user.email,
+        subject: 'Your Pet Portal login link',
+        text: `Open this link within 15 minutes to log in. It works once:\n\n${link}\n\nIf you did not ask for it, ignore this email.`,
+      })
+      .catch(() => undefined);
+  }
+
+  async loginWithLink(token: string): Promise<AuthResult> {
+    const user = await this.deps.users.findByLoginTokenHash(hashInviteToken(token));
+    const expiresAt = user?.loginExpiresAt?.getTime() ?? 0;
+    if (!user || !user.isActive || expiresAt <= this.deps.clock.now().getTime())
+      throw new ValidationError('This login link is no longer valid; ask for a new one', [
+        { path: 'token', message: 'Invalid or expired' },
+      ]);
+    const updated = await this.deps.users.updateById(user.id, {
+      loginTokenHash: null,
+      loginExpiresAt: null,
+      emailVerifiedAt: user.emailVerifiedAt ?? this.deps.clock.now(),
+    });
+    if (!updated) throw new NotFoundError('Account not found');
+    return this.issue(updated, await this.slugFor(updated));
+  }
+
+  private async accountFor(email: string, clinicSlug: string | undefined): Promise<User | undefined> {
+    const clinic = clinicSlug === undefined ? null : await this.deps.clinics.findBySlug(clinicSlug);
+    const user = clinic
+      ? await this.deps.users.findOwnerByEmail(clinic.id, email)
+      : ((await this.deps.users.findAdminByEmail(email)) ?? (await this.deps.users.findVetByEmail(email)));
+    if (!user || !user.isActive) return undefined;
+    if (user.clinicId !== null && (await this.isSandbox(user.clinicId))) return undefined;
+    return user;
   }
 
   async activate(input: ActivationInput): Promise<AuthResult> {

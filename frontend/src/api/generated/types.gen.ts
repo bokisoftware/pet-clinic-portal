@@ -843,6 +843,10 @@ export type LogInBody = {
     password: string;
 };
 
+export type LoginLinkBody = {
+    token: string;
+};
+
 export type LogoutResult = {
     ok: true;
 };
@@ -3286,6 +3290,56 @@ export type ForgotPasswordResponses = {
 };
 
 export type ForgotPasswordResponse = ForgotPasswordResponses[keyof ForgotPasswordResponses];
+
+export type SendLoginLinkData = {
+    body: ForgotPasswordBody;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/link';
+};
+
+export type SendLoginLinkErrors = {
+    /**
+     * Problem
+     */
+    400: ProblemDetails;
+};
+
+export type SendLoginLinkError = SendLoginLinkErrors[keyof SendLoginLinkErrors];
+
+export type SendLoginLinkResponses = {
+    /**
+     * Default Response
+     */
+    204: void;
+};
+
+export type SendLoginLinkResponse = SendLoginLinkResponses[keyof SendLoginLinkResponses];
+
+export type LoginWithLinkData = {
+    body: LoginLinkBody;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/link/login';
+};
+
+export type LoginWithLinkErrors = {
+    /**
+     * Problem
+     */
+    400: ProblemDetails;
+};
+
+export type LoginWithLinkError = LoginWithLinkErrors[keyof LoginWithLinkErrors];
+
+export type LoginWithLinkResponses = {
+    /**
+     * Default Response
+     */
+    200: Session;
+};
+
+export type LoginWithLinkResponse = LoginWithLinkResponses[keyof LoginWithLinkResponses];
 
 export type ActivateAccountData = {
     body: ActivateAccountBody;

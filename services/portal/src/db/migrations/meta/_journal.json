@@ -246,6 +246,13 @@
       "when": 1795900001000,
       "tag": "0034_record_deleted_event",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1795900002000,
+      "tag": "0035_login_links",
+      "breakpoints": true
     }
   ]
 }

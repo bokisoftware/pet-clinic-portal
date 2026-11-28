@@ -147,3 +147,8 @@ export const VerifyEmailBody = Type.Object(
   { token: Type.String({ minLength: 10, maxLength: 200 }) },
   { title: 'VerifyEmailBody' },
 );
+
+export const LoginLinkBody = Type.Object(
+  { token: Type.String({ minLength: 10, maxLength: 200 }) },
+  { title: 'LoginLinkBody' },
+);
