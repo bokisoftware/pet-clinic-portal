@@ -33,7 +33,8 @@ export const JOB_NAMES = [
 export type JobName = (typeof JOB_NAMES)[number];
 
 export const EVENT_RETENTION_MS = 7 * DAY_MS;
-export const RATE_LIMIT_RETENTION_MS = Math.max(FAILED_LOGIN_WINDOW_MS, SIGNUP_WINDOW_MS);
+const DAILY_QUOTA_MS = 25 * 60 * 60 * 1000;
+export const RATE_LIMIT_RETENTION_MS = Math.max(FAILED_LOGIN_WINDOW_MS, SIGNUP_WINDOW_MS, DAILY_QUOTA_MS);
 
 export const JOB_SCHEDULES: Record<JobName, string> = {
   'vaccination-reminders': '0 * * * *',
