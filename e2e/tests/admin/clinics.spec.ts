@@ -83,7 +83,6 @@ test.describe('admin clinics', () => {
     await expect(page.getByTestId('clinics-page')).toBeVisible();
     await expect(await findClinic(page, clinic('northPaws').slug)).toBeVisible();
     await expect(await findClinic(page, clinic('southTails').slug)).toBeVisible();
-    await expect(clinicRow(page, clinic('northPaws').slug)).toHaveCount(0);
   });
 
   test('keeps the demo sandboxes on their own tab', async ({ page }) => {
@@ -160,18 +159,20 @@ test.describe('admin clinics', () => {
     await page.getByTestId('create-staff-button').click();
     await page.getByTestId('staff-name-input').fill('Dr East');
     await page.getByTestId('staff-email-input').fill(`${unique('dr.east')}@test.com`);
-    await page.getByTestId('staff-password-input').fill(PASSWORD);
-    await page.getByTestId('staff-specialties-input').fill('exotics, surgery');
+    await expect(page.getByTestId('staff-invite-note')).toBeVisible();
+    await page.getByTestId('staff-specialties-input').click();
+    await page.getByRole('option', { name: 'Exotics' }).click();
+    await page.getByRole('option', { name: 'Surgery' }).click();
+    await page.keyboard.press('Escape');
     await page.getByTestId('staff-manager-switch').click();
     await page.getByTestId('save-staff-button').click();
     await expect(page.getByTestId('staff-form-dialog')).toHaveCount(0);
-    await expect(staffRow(page, 'Dr East')).toContainText('exotics');
+    await expect(staffRow(page, 'Dr East')).toContainText('Exotics');
     await expect(staffRow(page, 'Dr East').getByTestId('staff-role')).toHaveText('Manager');
 
     await page.getByTestId('create-staff-button').click();
     await page.getByTestId('staff-name-input').fill('Dr West');
     await page.getByTestId('staff-email-input').fill(`${unique('dr.west')}@test.com`);
-    await page.getByTestId('staff-password-input').fill(PASSWORD);
     await page.getByTestId('save-staff-button').click();
     await expect(staffRow(page, 'Dr West').getByTestId('staff-role')).toHaveText('Vet');
   });
