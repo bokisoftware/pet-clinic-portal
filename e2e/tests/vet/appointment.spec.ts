@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { apiAs } from '../../fixtures/api.js';
 import { loginViaUi } from '../../fixtures/auth.js';
 import { manifest, pet } from '../../fixtures/seed.js';
 
@@ -14,6 +15,11 @@ test.describe('vet appointment actions', () => {
     await expect(page.getByTestId('appointment-status')).toHaveText('confirmed');
     await expect(page.getByTestId('tab-visit-notes')).toBeVisible();
     await expect(page.getByTestId('tab-invoice')).toHaveCount(0);
+    const ann = await apiAs('annJames');
+    const noted = await ann.post(`/api/v1/pets/${pet('max').id}/records`, {
+      data: { kind: 'note', occurredAt: new Date().toISOString(), data: { text: 'Examined, no findings.' } },
+    });
+    expect(noted.status()).toBe(201);
     await page.getByTestId('complete-button').click();
     await expect(page.getByTestId('appointment-status')).toHaveText('completed');
     await expect(page.getByTestId('confirm-button')).toHaveCount(0);

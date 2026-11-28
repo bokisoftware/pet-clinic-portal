@@ -41,6 +41,7 @@ import {
   handleGetInvoice,
   handleGetPriceList,
   handleListPetInvoices,
+  handleListPetRecords,
 } from '../../../../api/generated/msw.gen';
 import { type PostedAction, type ResolverInfo } from './AppointmentPage.test.types';
 import { problem } from '../../../../test-utils/problems';
@@ -119,6 +120,7 @@ describe('AppointmentPage', { timeout: 20000 }, () => {
     server.use(
       handleGetClinic(() => HttpResponse.json(clinic)),
       handleGetAppointment(() => HttpResponse.json(current)),
+      handleListPetRecords(() => HttpResponse.json([])),
       handleGetAppointmentBrief(() => HttpResponse.json(brief(current))),
       handleGetAppointmentSynopsis(() => HttpResponse.json({ lines: ['Healthy adult dog'] })),
       handleGetPatient(() => HttpResponse.json(patient(PET_ID))),

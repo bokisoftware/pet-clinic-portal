@@ -355,11 +355,21 @@ describe('appointments API', () => {
           })
         ).statusCode,
       ).toBe(403);
-      const ok = await app.inject({
+      const complete = () =>
+        app.inject({ method: 'POST', url: url(`/${luna}/complete`), headers: authHeader(app, 'benCarter') });
+      expect((await complete()).statusCode).toBe(400);
+      const noted = await app.inject({
         method: 'POST',
-        url: url(`/${luna}/complete`),
+        url: `/api/v1/pets/${seedPet('luna').id}/records`,
+        payload: {
+          kind: 'note',
+          occurredAt: new Date().toISOString(),
+          data: { text: 'Examined, no findings.' },
+        },
         headers: authHeader(app, 'benCarter'),
       });
+      expect(noted.statusCode).toBe(201);
+      const ok = await complete();
       expect(ok.statusCode).toBe(200);
       expect(ok.json().status).toBe('completed');
     });

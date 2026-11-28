@@ -22,6 +22,11 @@ test.describe('api: appointment status machine', () => {
     expect((await ben.post(`/api/v1/appointments/${id}/no-show`)).status()).toBe(409);
     expect((await ben.post(`/api/v1/appointments/${id}/confirm`)).status()).toBe(200);
     expect((await ben.post(`/api/v1/appointments/${id}/confirm`)).status()).toBe(409);
+    expect((await ben.post(`/api/v1/appointments/${id}/complete`)).status()).toBe(400);
+    const noted = await ben.post(`/api/v1/pets/${pet('max').id}/records`, {
+      data: { kind: 'note', occurredAt: new Date().toISOString(), data: { text: 'Examined, no findings.' } },
+    });
+    expect(noted.status()).toBe(201);
     const done = await ben.post(`/api/v1/appointments/${id}/complete`);
     expect(done.status()).toBe(200);
     expect(((await done.json()) as { status: string }).status).toBe('completed');

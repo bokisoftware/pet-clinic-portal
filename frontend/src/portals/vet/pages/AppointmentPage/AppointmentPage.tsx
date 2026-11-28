@@ -22,6 +22,7 @@ import { AppointmentHeader } from './AppointmentHeader';
 import { AppointmentInvoice } from './AppointmentInvoice';
 import { BriefPanel } from './BriefPanel';
 import { HomeCareSheet } from './HomeCareSheet';
+import { VisitRecords } from './VisitRecords';
 import { VisitNotesEditor } from './VisitNotesEditor';
 import { tabsFor } from './AppointmentPage.helpers';
 import { useAppointmentActions } from './AppointmentPage.hooks';
@@ -89,7 +90,12 @@ export function AppointmentPage() {
               </Alert>
             )}
             {tab === 'brief' && <BriefPanel appointment={visit} />}
-            {tab === 'visit-notes' && <VisitNotesEditor appointment={visit} />}
+            {tab === 'visit-notes' && (
+              <>
+                {visit.status !== 'completed' && <VisitNotesEditor appointment={visit} />}
+                <VisitRecords appointment={visit} />
+              </>
+            )}
             {tab === 'invoice' && <AppointmentInvoice appointmentId={visit.id} petId={visit.petId} />}
             {tab === 'files' && (
               <FileGallery

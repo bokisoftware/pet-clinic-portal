@@ -43,8 +43,15 @@ class Charts:
         return record_id
 
     def add_visit_records(
-        self, pet: PetState, vet: Vet, day: date, start: int, condition: Condition | None
+        self,
+        pet: PetState,
+        vet: Vet,
+        at: Slot,
+        condition: Condition | None,
+        reason: str = "",
     ) -> None:
+        day, start = at.day, at.minute
+        before = len(self.world.output["records"])
         minute = start + self.world.rng.randint(5, 20)
         if pet.species in ("dog", "cat", "rabbit") or self.world.rng.random() < WEIGHED_OTHER_SPECIES_SHARE:
             self.record(pet, vet, Slot(day, minute), "weight", {"kg": weight_on(pet, day, self.world.rng)})
@@ -78,6 +85,18 @@ class Charts:
         if self.world.rng.random() < NOTE_SHARE:
             self.record(pet, vet, Slot(day, minute + 3), "note", {"text": self.world.rng.choice(NOTES)})
         self.add_clinical_records(pet, vet, day, minute + 4, condition)
+        self.match_reason(pet, vet, Slot(day, minute + 2), reason, before)
+
+    def match_reason(self, pet: PetState, vet: Vet, slot: Slot, reason: str, before: int) -> None:
+        added = self.world.output["records"][before:]
+        vaccines = () if pet.has_fixture_vaccinations else VACCINES[pet.species]
+        if reason == "Vaccination" and vaccines and not any(row["kind"] == "vaccination" for row in added):
+            next_due = slot.day + timedelta(days=365)
+            pet.vaccines_due[vaccines[0]] = next_due
+            data = {"vaccine": vaccines[0], "nextDueAt": next_due.isoformat()}
+            self.record(pet, vet, slot, "vaccination", data)
+        elif not added:
+            self.record(pet, vet, slot, "note", {"text": NOTES[before % len(NOTES)]})
 
     def add_clinical_records(
         self, pet: PetState, vet: Vet, day: date, minute: int, condition: Condition | None

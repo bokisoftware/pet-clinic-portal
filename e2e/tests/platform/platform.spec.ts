@@ -109,6 +109,17 @@ test.describe('platform: billing', () => {
     await page.getByTestId('confirm-button').click();
     await expect(page.getByTestId('appointment-status')).toHaveText('confirmed');
     await page.getByTestId('complete-button').click();
+    await expect(page.getByTestId('appointment-error')).toContainText('Record what was done');
+    expect(
+      (
+        await postAs(page, vet, `/api/v1/pets/${petId}/records`, {
+          kind: 'note',
+          occurredAt: new Date().toISOString(),
+          data: { text: 'Examined, no findings.' },
+        })
+      ).status(),
+    ).toBe(201);
+    await page.getByTestId('complete-button').click();
     await expect(page.getByTestId('appointment-status')).toHaveText('completed');
 
     let draft: Invoice | undefined;

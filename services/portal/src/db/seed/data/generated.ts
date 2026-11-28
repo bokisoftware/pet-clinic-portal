@@ -254,18 +254,51 @@ export function generatedRows(
   };
 }
 
+type ShortDay = { times: string[] };
+
+const SANDBOX_SUNDAY: ShortDay = {
+  times: [
+    '10:00',
+    '10:30',
+    '11:00',
+    '11:30',
+    '12:00',
+    '12:30',
+    '13:00',
+    '13:30',
+    '14:00',
+    '14:30',
+    '15:00',
+    '15:30',
+  ],
+};
+
 export function sandboxRows(data: SandboxData, context: SeedContext): Omit<GeneratedRows, 'managerIds'> {
-  return shiftedRows(data, dayShiftDays(data.anchor, context.now), context, []);
+  return shiftedRows(
+    data,
+    dayShiftDays(data.anchor, context.now),
+    { ...context, sunday: SANDBOX_SUNDAY },
+    [],
+  );
 }
 
 function shiftedRows(
   data: RowData,
   shift: number,
-  { now, timezoneOf, passwordHash }: SeedContext,
+  { now, timezoneOf, passwordHash, sunday }: SeedContext & { sunday?: ShortDay },
   fixedAppointments: NewAppointment[],
 ): Omit<GeneratedRows, 'managerIds'> {
   const at = (clinicId: string, date: string, time: string) =>
     zonedTimeToUtc(addDaysIso(date, shift), time, timezoneOf(clinicId));
+  const sundayTaken = new Set<string>();
+  const visitTime = (appointment: { vetUserId: string; date: string; time: string }): string => {
+    const day = addDaysIso(appointment.date, shift);
+    if (!sunday || new Date(`${day}T00:00:00Z`).getUTCDay() !== 0) return appointment.time;
+    const free = sunday.times.find((time) => !sundayTaken.has(`${appointment.vetUserId}|${day}|${time}`));
+    const time = free ?? sunday.times[0] ?? appointment.time;
+    sundayTaken.add(`${appointment.vetUserId}|${day}|${time}`);
+    return time;
+  };
 
   const fixedByVet = new Map<string, { startsAt: Date; endsAt: Date }[]>();
   for (const fixed of fixedAppointments) {
@@ -278,7 +311,7 @@ function shiftedRows(
   const appointments: NewAppointment[] = [];
   const keptVisits = new Set<string>();
   for (const appointment of data.appointments) {
-    const startsAt = at(appointment.clinicId, appointment.date, appointment.time);
+    const startsAt = at(appointment.clinicId, appointment.date, visitTime(appointment));
     const span = { startsAt, endsAt: addMinutes(startsAt, appointment.minutes) };
     const isFuture = appointment.status === 'requested' || appointment.status === 'confirmed';
     const inProgress = isFuture && span.startsAt <= now && span.endsAt > now;

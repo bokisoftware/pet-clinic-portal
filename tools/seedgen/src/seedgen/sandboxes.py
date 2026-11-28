@@ -38,7 +38,10 @@ SANDBOX_BISCUIT_THREAD = "Weight plan"
 SANDBOX_TIMEZONE = "Europe/London"
 DEMO_CHAT_MINUTES = 2 * 24 * 60 + 5 * 60
 MISO_CHAT_MINUTES = 5 * 24 * 60
-DAILY_HOURS: Hours = {day: ("08:00", "18:00") for day in ("mon", "tue", "wed", "thu", "fri", "sat", "sun")}
+DAILY_HOURS: Hours = {
+    **{day: ("08:00", "18:00") for day in ("mon", "tue", "wed", "thu", "fri", "sat")},
+    "sun": ("10:00", "16:00"),
+}
 PEPPER_OUTCOMES = ("no_show", "completed", "no_show", "no_show", "completed", "no_show", "no_show")
 BISCUIT_ANOMALY_KG = 13.8
 SANDBOX_PHONE_COUNTRY = "44"

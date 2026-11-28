@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 from typing import Any
 
-from seedgen.catalog import CANCEL_REASONS, CHECKUP_REASONS, CONDITIONS, Condition
+from seedgen.catalog import CANCEL_REASONS, CHECKUP_REASONS, CONDITIONS, VACCINES, Condition
 from seedgen.charts import Charts
 from seedgen.fixed import ScriptedVisit
 from seedgen.rules import (
@@ -14,6 +14,7 @@ from seedgen.rules import (
     Booking,
     BookingAsk,
     PetState,
+    Slot,
     Vet,
     World,
     lead_days_for,
@@ -68,6 +69,8 @@ class Bookings:
                 urgency = condition.urgency
             else:
                 reason = self.world.rng.choice(CHECKUP_REASONS)
+                if reason == "Vaccination" and not VACCINES[pet.species]:
+                    reason = "Annual check-up"
                 urgency = "routine"
         else:
             urgency = "routine"
@@ -98,7 +101,7 @@ class Bookings:
         }
         self.world.output["appointments"].append(appointment)
         if status == "completed":
-            self.charts.add_visit_records(pet, vet, day, start, condition)
+            self.charts.add_visit_records(pet, vet, Slot(day, start), condition, reason)
         return appointment, condition
 
     def book_scripted(self, pet: PetState, vet: Vet, visit: ScriptedVisit) -> str:

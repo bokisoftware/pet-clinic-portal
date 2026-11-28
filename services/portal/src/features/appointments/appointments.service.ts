@@ -1,3 +1,4 @@
+import type { RecordsRepo } from '../records/records.repository.js';
 import { type Actor, clinicFor, requireOwner } from '../../common/auth/actor.js';
 import type { ModelProvider } from '../../common/ai/provider.js';
 import { mayMove, statusesThatMayMoveTo } from '../../common/appointment-status.js';
@@ -55,6 +56,8 @@ export type ListFilters = {
 };
 export type AppointmentDetail = AppointmentView;
 
+const VISIT_RECORD_WINDOW_MS = 12 * 60 * 60 * 1000;
+
 export type AppointmentsDeps = {
   appointments: AppointmentsRepo;
   pets: PetsRepo;
@@ -65,6 +68,7 @@ export type AppointmentsDeps = {
   provider: ModelProvider;
   clock: Clock;
   log?: WarnLogger;
+  records?: Pick<RecordsRepo, 'listByPet'>;
 };
 
 type Booking = { clinic: Clinic; pet: Pet; vet: User; startsAt: Date; endsAt: Date; reason: string };
@@ -333,6 +337,8 @@ export class AppointmentsService {
     const current = await this.require(clinicId, id);
     if (current.vetUserId !== actor.sub)
       throw new ForbiddenError('Only the assigned vet can complete an appointment');
+    assertTransition(current, 'completed');
+    await this.requireSomethingRecorded(clinicId, current);
     const view = await this.apply(clinicId, current, { status: 'completed' });
     await this.notify(
       view,
@@ -346,6 +352,17 @@ export class AppointmentsService {
   async noShow(actor: Actor, id: string, clinicIdForAdmin: string | undefined): Promise<AppointmentView> {
     const clinicId = clinicFor(actor, clinicIdForAdmin);
     return this.apply(clinicId, await this.require(clinicId, id), { status: 'no_show' });
+  }
+
+  private async requireSomethingRecorded(clinicId: string, visit: Appointment): Promise<void> {
+    if (!this.deps.records) return;
+    const from = Math.min(visit.startsAt.getTime(), this.deps.clock.now().getTime()) - VISIT_RECORD_WINDOW_MS;
+    const rows = await this.deps.records.listByPet(clinicId, visit.petId, 50);
+    const recorded = rows.some((row) => !row.byOwner && row.occurredAt.getTime() >= from);
+    if (!recorded)
+      throw new ValidationError('Record what was done before completing the visit', [
+        { path: 'records', message: 'Add at least a note' },
+      ]);
   }
 
   private async require(clinicId: string, id: string): Promise<Appointment> {
