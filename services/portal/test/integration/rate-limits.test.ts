@@ -87,7 +87,7 @@ describe('rate limits in Postgres', () => {
 
   it('the retention job removes hits older than the longest window and keeps recent ones', async () => {
     const now = app.deps.clock.now();
-    await app.deps.repos.rateLimits.add('failed-login', 'x', new Date(now.getTime() - 2 * 60 * MINUTE_MS));
+    await app.deps.repos.rateLimits.add('failed-login', 'x', new Date(now.getTime() - 26 * 60 * MINUTE_MS));
     await app.deps.repos.rateLimits.add('failed-login', 'x', now);
     const result = await runJob(
       'rate-limit-retention',
