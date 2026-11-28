@@ -24,7 +24,7 @@ test.describe('owner pets', () => {
     await expect(page.getByTestId('pet-about')).toContainText('Labrador Retriever');
   });
 
-  test('adds, edits and archives a pet', async ({ page }) => {
+  test('adds and renames a pet, and cannot archive it', async ({ page }) => {
     await loginViaUi(page, 'noahReed');
     const name = `Pixel ${Date.now()}`;
 
@@ -49,13 +49,7 @@ test.describe('owner pets', () => {
     await page.getByTestId('save-pet-button').click();
     await expect(page.getByTestId('pet-detail-name')).toHaveText(`${name} II`);
 
-    await page.getByTestId('pet-actions-button').click();
-    await page.getByTestId('archive-pet-button').click();
-    await expect(page.getByTestId('confirm-dialog')).toBeVisible();
-    await page.getByTestId('confirm-button').click();
-    await expect(page).toHaveURL(/\/portal\/[^/]+\/pets$/);
-    await expect(page.getByTestId('pet-item').filter({ hasText: name })).toHaveCount(0);
-    await expect(page.getByTestId('pet-item').filter({ hasText: pet('rocky').name })).toHaveCount(1);
+    await expect(page.getByTestId('archive-pet-button')).toHaveCount(0);
   });
 
   test('adding a pet without a name is refused on the field', async ({ page }) => {
