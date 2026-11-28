@@ -125,7 +125,9 @@ export function ClinicsPage() {
             rowHref={clinicHref}
             searchText={(clinic) => `${clinic.name} ${clinic.slug} ${clinic.address}`}
             toolbar={
-              <FilterMenu param="status" label="Status" options={STATUS_OPTIONS} testId="status-filter" />
+              (status !== null || new Set(rows.map((clinic) => clinic.isActive)).size > 1) && (
+                <FilterMenu param="status" label="Status" options={STATUS_OPTIONS} testId="status-filter" />
+              )
             }
             defaultSort={{ key: 'name', direction: 'asc' }}
             emptyMessage={demo ? 'No demo clinics match.' : 'No clinics match.'}
