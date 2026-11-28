@@ -120,6 +120,10 @@ export class DemoService {
     this.rebuildBehind();
   }
 
+  async idle(): Promise<void> {
+    await this.sweeping?.catch(() => 0);
+  }
+
   private rebuildBehind(): void {
     void this.rebuildUsed().catch(() => 0);
   }

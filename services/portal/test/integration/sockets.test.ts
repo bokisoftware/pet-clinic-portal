@@ -35,6 +35,7 @@ describe('Socket.IO notifications', () => {
     await app.close();
   });
   beforeEach(async () => {
+    await app.deps.services.demo.idle();
     await seedAll(app.deps.db);
   });
 
@@ -125,6 +126,7 @@ describe('Socket.IO in the public demo', () => {
     await app.close();
   });
   beforeEach(async () => {
+    await app.deps.services.demo.idle();
     await seedAll(app.deps.db);
     await app.deps.db.insert(schema.demoSandboxes).values({
       clinicId: seedClinic('northPaws').id,

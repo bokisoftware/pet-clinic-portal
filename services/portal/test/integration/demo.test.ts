@@ -30,6 +30,7 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
     await app.close();
   });
   beforeEach(async () => {
+    await app.deps.services.demo.idle();
     await seedAll(app.deps.db);
     await app.deps.db.insert(schema.demoSandboxes).values([
       {
@@ -459,6 +460,7 @@ describe('public demo: the admin role is scoped to the sandbox clinic', () => {
     await app.close();
   });
   beforeEach(async () => {
+    await app.deps.services.demo.idle();
     await seedAll(app.deps.db);
     await app.deps.db.execute(sql`update users set is_manager = true where id = ${seedUser('benCarter').id}`);
     await app.deps.db.insert(schema.demoSandboxes).values([

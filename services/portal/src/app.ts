@@ -208,6 +208,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     }, deps.clock),
   );
   app.addHook('onClose', async () => {
+    await deps.services.demo.idle();
     await errorTracker.flush();
     await deps.closeDb();
   });
