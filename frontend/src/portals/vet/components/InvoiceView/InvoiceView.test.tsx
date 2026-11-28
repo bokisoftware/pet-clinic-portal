@@ -168,7 +168,7 @@ describe('InvoiceView', () => {
   it('offers Void to the clinic manager only', async () => {
     setSession('tok', vetUser);
     renderView(invoiceDetail(INVOICE_ID));
-    expect(await screen.findByTestId('issue-invoice-button')).toBeInTheDocument();
+    expect(await screen.findByTestId('invoice-number')).toBeInTheDocument();
     expect(screen.queryByTestId('void-invoice-button')).not.toBeInTheDocument();
   });
 });
