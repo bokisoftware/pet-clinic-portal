@@ -163,8 +163,11 @@ class Generator:
         )
         return vet
 
+    phone_country: str | None = None
+
     def phone_number(self) -> str:
-        country = self.rng.choice(("49", "1", "31", "44"))
+        drawn = self.rng.choice(("49", "1", "31", "44"))
+        country = self.phone_country or drawn
         return f"+{country} {self.rng.randint(100, 999)} {self.rng.randint(1_000_000, 9_999_999)}"
 
     def next_microchip(self) -> str:

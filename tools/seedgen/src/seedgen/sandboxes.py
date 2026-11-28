@@ -41,6 +41,7 @@ MISO_CHAT_MINUTES = 5 * 24 * 60
 DAILY_HOURS: Hours = {day: ("08:00", "18:00") for day in ("mon", "tue", "wed", "thu", "fri", "sat", "sun")}
 PEPPER_OUTCOMES = ("no_show", "completed", "no_show", "no_show", "completed", "no_show", "no_show")
 BISCUIT_ANOMALY_KG = 13.8
+SANDBOX_PHONE_COUNTRY = "44"
 
 
 @dataclass
@@ -94,6 +95,7 @@ class SandboxBuilder:
         self.plan = sandbox_plan(number)
         self.gen = Generator(manifest, seed + 2)
         self.gen.ids = ids
+        self.gen.phone_country = SANDBOX_PHONE_COUNTRY
         self.gen.plans = {self.plan.key: self.plan}
         self.gen.new_clinic_ids = {self.plan.key: ids.next("clinics")}
         self.clinic_id = self.gen.new_clinic_ids[self.plan.key]
