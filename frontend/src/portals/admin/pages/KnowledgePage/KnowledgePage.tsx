@@ -64,6 +64,7 @@ export function KnowledgePage() {
     },
     {
       key: 'scope',
+      hideWhenSame: true,
       header: 'Scope',
       sortValue: (article) => (article.clinicId === null ? '' : clinicName(article.clinicId)),
       render: (article) => clinicName(article.clinicId),
@@ -88,6 +89,7 @@ export function KnowledgePage() {
     },
     {
       key: 'status',
+      hideWhenSame: true,
       header: 'Status',
       sortValue: (article) => (article.published ? 0 : 1),
       render: (article) => <ArticleStatus article={article} />,

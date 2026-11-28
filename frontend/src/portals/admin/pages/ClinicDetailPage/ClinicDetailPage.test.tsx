@@ -192,7 +192,8 @@ describe('ClinicDetailPage', () => {
   it('overview opens with the weekly briefing and lists lapsed clients with their pets', async () => {
     const { user } = renderPage();
     const panel = await screen.findByTestId('briefing-panel');
-    expect(await within(panel).findByTestId('briefing-headline')).toHaveTextContent('Drafts are piling up.');
+    await within(panel).findAllByTestId('briefing-item');
+    expect(within(panel).queryByTestId('briefing-headline')).not.toBeInTheDocument();
     expect(
       within(panel)
         .getAllByTestId('briefing-item')

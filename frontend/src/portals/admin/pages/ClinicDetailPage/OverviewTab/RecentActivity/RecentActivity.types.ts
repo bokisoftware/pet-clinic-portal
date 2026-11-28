@@ -1,6 +1,6 @@
 import type { AppointmentStatus, ListAppointmentsData } from '../../../../../../api/generated';
 
-export type Props = { clinicId: string };
+export type Props = { clinicId: string; timeZone?: string | undefined };
 
 export type StatusCount = { status: AppointmentStatus; count: number };
 

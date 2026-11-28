@@ -30,6 +30,7 @@ from seedgen.rules import (
 
 SANDBOX_COUNT = 10
 SANDBOX_HISTORY_DAYS = 365
+STEADY_PAST_SEED = 900
 SANDBOX_PETS = 13
 SANDBOX_EVERY_VET_DAYS = 1
 SANDBOX_FUTURE_DAYS = 7
@@ -259,6 +260,7 @@ def generate_sandboxes(
         builders.append(builder)
     for builder in builders:
         builder.gen.histories.add_far_future(builder.plan, SANDBOX_FUTURE_DAYS, seed)
+        builder.gen.histories.add_steady_past(builder.plan, seed + STEADY_PAST_SEED)
     for builder in builders:
         campaigns.append(builder.campaigns)
         plans.unpaid.extend(builder.gen.unpaid)

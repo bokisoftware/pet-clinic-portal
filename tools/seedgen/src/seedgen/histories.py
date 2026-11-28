@@ -21,6 +21,7 @@ from seedgen.rules import (
     RECENT_FUTURE_DAYS,
     RECENT_PAST_DAYS,
     RECENT_VISITS_PER_DAY,
+    STEADY_PAST_DAYS,
     UNPAID_PER_CLINIC,
     UNPAID_WINDOW_DAYS,
     BookingAsk,
@@ -138,6 +139,20 @@ class Histories:
             per_day = LATER_VISITS_PER_DAY if offset >= EVERY_VET_DAYS else RECENT_VISITS_PER_DAY
             for pet in picker.least_booked(self.world.rng.randint(*per_day)):
                 self.bookings.book(pet, [picker.new_face(pet)], day, BookingAsk(past=offset < 0))
+
+    def add_steady_past(self, plan: ClinicPlan, seed: int) -> None:
+        kept = self.world.rng
+        self.world.rng = Random(seed)
+        try:
+            picker = RecentPicker.for_clinic(self.world, plan)
+            for offset in range(-STEADY_PAST_DAYS, -RECENT_PAST_DAYS):
+                day = ANCHOR + timedelta(days=offset)
+                if plan.hours[weekday_key(day)] is None:
+                    continue
+                for pet in picker.least_booked(self.world.rng.randint(*FAR_VISITS_PER_DAY)):
+                    self.bookings.book(pet, [picker.new_face(pet)], day, BookingAsk(past=True))
+        finally:
+            self.world.rng = kept
 
     def add_far_future(self, plan: ClinicPlan, from_days: int, seed: int) -> None:
         kept = self.world.rng

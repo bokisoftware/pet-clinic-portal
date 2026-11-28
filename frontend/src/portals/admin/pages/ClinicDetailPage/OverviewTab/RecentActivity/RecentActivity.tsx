@@ -10,8 +10,8 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { listAppointmentsOptions } from '../../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './RecentActivity.types';
 
-export function RecentActivity({ clinicId }: Props) {
-  const [range] = useState(() => lastDaysRange(30));
+export function RecentActivity({ clinicId, timeZone }: Props) {
+  const [range] = useState(() => lastDaysRange(30, timeZone));
   const appointments = useQuery({
     ...listAppointmentsOptions({ query: { clinicId, ...range } }),
     placeholderData: keepPreviousData,
@@ -20,7 +20,7 @@ export function RecentActivity({ clinicId }: Props) {
 
   return (
     <OverviewPanel
-      title="Last 30 days"
+      title="Last 30 days, to yesterday"
       aside={appointments.isSuccess && items.length > 0 ? `${items.length} appointments` : undefined}
       testId="recent-activity"
     >

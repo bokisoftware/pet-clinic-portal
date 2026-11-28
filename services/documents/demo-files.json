@@ -577,70 +577,6 @@
       "kind": "lab"
     },
     {
-      "appointmentId": "00000000-0000-4000-8000-000610000297",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000300",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000301",
-      "kind": "lab"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000302",
-      "kind": "imaging"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000302",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000305",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000306",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000309",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000312",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000314",
-      "kind": "imaging"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000314",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000316",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000318",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000321",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000322",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000323",
-      "kind": "vaccination"
-    },
-    {
       "appointmentId": "00000000-0000-4000-8000-000610000326",
       "kind": "lab"
     },
@@ -675,70 +611,6 @@
     {
       "appointmentId": "00000000-0000-4000-8000-000610000353",
       "kind": "lab"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000368",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000371",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000372",
-      "kind": "lab"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000373",
-      "kind": "imaging"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000373",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000376",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000377",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000380",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000383",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000385",
-      "kind": "imaging"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000385",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000387",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000389",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000392",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000393",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000394",
-      "kind": "vaccination"
     },
     {
       "appointmentId": "00000000-0000-4000-8000-000610000397",
@@ -777,70 +649,6 @@
       "kind": "lab"
     },
     {
-      "appointmentId": "00000000-0000-4000-8000-000610000439",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000442",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000443",
-      "kind": "lab"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000444",
-      "kind": "imaging"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000444",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000447",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000448",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000451",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000454",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000456",
-      "kind": "imaging"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000456",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000458",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000460",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000463",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000464",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000465",
-      "kind": "vaccination"
-    },
-    {
       "appointmentId": "00000000-0000-4000-8000-000610000468",
       "kind": "lab"
     },
@@ -875,70 +683,6 @@
     {
       "appointmentId": "00000000-0000-4000-8000-000610000495",
       "kind": "lab"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000510",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000513",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000514",
-      "kind": "lab"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000515",
-      "kind": "imaging"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000515",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000518",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000519",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000522",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000525",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000527",
-      "kind": "imaging"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000527",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000529",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000531",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000534",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000535",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000536",
-      "kind": "vaccination"
     },
     {
       "appointmentId": "00000000-0000-4000-8000-000610000539",
@@ -977,70 +721,6 @@
       "kind": "lab"
     },
     {
-      "appointmentId": "00000000-0000-4000-8000-000610000581",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000584",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000585",
-      "kind": "lab"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000586",
-      "kind": "imaging"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000586",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000589",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000590",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000593",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000596",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000598",
-      "kind": "imaging"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000598",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000600",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000602",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000605",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000606",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000607",
-      "kind": "vaccination"
-    },
-    {
       "appointmentId": "00000000-0000-4000-8000-000610000610",
       "kind": "lab"
     },
@@ -1075,70 +755,6 @@
     {
       "appointmentId": "00000000-0000-4000-8000-000610000637",
       "kind": "lab"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000652",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000655",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000656",
-      "kind": "lab"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000657",
-      "kind": "imaging"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000657",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000660",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000661",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000664",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000667",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000669",
-      "kind": "imaging"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000669",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000671",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000673",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000676",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000677",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000678",
-      "kind": "vaccination"
     },
     {
       "appointmentId": "00000000-0000-4000-8000-000610000681",
@@ -1177,70 +793,6 @@
       "kind": "lab"
     },
     {
-      "appointmentId": "00000000-0000-4000-8000-000610000723",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000726",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000727",
-      "kind": "lab"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000728",
-      "kind": "imaging"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000728",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000731",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000732",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000735",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000738",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000740",
-      "kind": "imaging"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000740",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000742",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000744",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000747",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000748",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000749",
-      "kind": "vaccination"
-    },
-    {
       "appointmentId": "00000000-0000-4000-8000-000610000752",
       "kind": "lab"
     },
@@ -1275,70 +827,6 @@
     {
       "appointmentId": "00000000-0000-4000-8000-000610000779",
       "kind": "lab"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000794",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000797",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000798",
-      "kind": "lab"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000799",
-      "kind": "imaging"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000799",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000802",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000803",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000806",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000809",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000811",
-      "kind": "imaging"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000811",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000813",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000815",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000818",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000819",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000820",
-      "kind": "vaccination"
     },
     {
       "appointmentId": "00000000-0000-4000-8000-000610000823",
@@ -1377,70 +865,6 @@
       "kind": "lab"
     },
     {
-      "appointmentId": "00000000-0000-4000-8000-000610000865",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000868",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000869",
-      "kind": "lab"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000870",
-      "kind": "imaging"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000870",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000873",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000874",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000877",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000880",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000882",
-      "kind": "imaging"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000882",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000884",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000886",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000889",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000890",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000891",
-      "kind": "vaccination"
-    },
-    {
       "appointmentId": "00000000-0000-4000-8000-000610000894",
       "kind": "lab"
     },
@@ -1477,70 +901,6 @@
       "kind": "lab"
     },
     {
-      "appointmentId": "00000000-0000-4000-8000-000610000936",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000939",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000940",
-      "kind": "lab"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000941",
-      "kind": "imaging"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000941",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000944",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000945",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000948",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000951",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000953",
-      "kind": "imaging"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000953",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000955",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000957",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000960",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000961",
-      "kind": "vaccination"
-    },
-    {
-      "appointmentId": "00000000-0000-4000-8000-000610000962",
-      "kind": "vaccination"
-    },
-    {
       "appointmentId": "00000000-0000-4000-8000-000610000965",
       "kind": "lab"
     },
@@ -1571,6 +931,886 @@
     {
       "appointmentId": "00000000-0000-4000-8000-000610000977",
       "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001149",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001184",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001186",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001190",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001203",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001207",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001216",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001232",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001239",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001245",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001247",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001248",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001249",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001253",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001259",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001262",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001274",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001275",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001281",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001282",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001284",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001286",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001449",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001484",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001486",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001490",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001503",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001507",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001516",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001532",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001539",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001545",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001547",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001548",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001549",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001553",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001559",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001562",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001574",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001575",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001581",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001582",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001584",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001586",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001749",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001784",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001786",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001790",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001803",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001807",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001816",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001832",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001839",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001845",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001847",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001848",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001849",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001853",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001859",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001862",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001874",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001875",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001881",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001882",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001884",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610001886",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002049",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002084",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002086",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002090",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002103",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002107",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002116",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002132",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002139",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002145",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002147",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002148",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002149",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002153",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002159",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002162",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002174",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002175",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002181",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002182",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002184",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002186",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002349",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002384",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002386",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002390",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002403",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002407",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002416",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002432",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002439",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002445",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002447",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002448",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002449",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002453",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002459",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002462",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002474",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002475",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002481",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002482",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002484",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002486",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002649",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002684",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002686",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002690",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002703",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002707",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002716",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002732",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002739",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002745",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002747",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002748",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002749",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002753",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002759",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002762",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002774",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002775",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002781",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002782",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002784",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002786",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002949",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002984",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002986",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610002990",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003003",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003007",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003016",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003032",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003039",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003045",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003047",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003048",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003049",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003053",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003059",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003062",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003074",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003075",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003081",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003082",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003084",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003086",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003249",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003284",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003286",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003290",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003303",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003307",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003316",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003332",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003339",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003345",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003347",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003348",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003349",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003353",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003359",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003362",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003374",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003375",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003381",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003382",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003384",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003386",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003549",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003584",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003586",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003590",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003603",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003607",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003616",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003632",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003639",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003645",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003647",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003648",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003649",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003653",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003659",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003662",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003674",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003675",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003681",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003682",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003684",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003686",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003849",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003884",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003886",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003890",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003903",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003907",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003916",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003932",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003939",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003945",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003947",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003948",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003949",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003953",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003959",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003962",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003974",
+      "kind": "vaccination"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003975",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003981",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003982",
+      "kind": "imaging"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003984",
+      "kind": "lab"
+    },
+    {
+      "appointmentId": "00000000-0000-4000-8000-000610003986",
+      "kind": "lab"
     }
   ]
 }

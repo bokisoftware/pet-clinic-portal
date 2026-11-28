@@ -99,7 +99,7 @@ describe('KnowledgePage', () => {
     setPhone(true);
     renderPage();
     const cards = await screen.findAllByTestId('article-item');
-    expect(cards[1]).toHaveTextContent('Global · dog');
+    expect(cards[1]).toHaveTextContent('Global · Dog');
     expect(cards[1]).toHaveTextContent('published');
   });
 });

@@ -67,9 +67,11 @@ export function BriefingPanel({ clinicId }: Props) {
       )}
       {briefing && !refresh.isPending && (
         <>
-          <Typography variant="subtitle1" className="headline" data-testid="briefing-headline">
-            {briefing.headline}
-          </Typography>
+          {briefing.items.length === 0 && (
+            <Typography variant="body2" className="headline" data-testid="briefing-headline">
+              {briefing.headline}
+            </Typography>
+          )}
           <List disablePadding className="items">
             {briefing.items.map((item) => (
               <Tooltip key={item.text} title={factLine(briefing, item.facts)} placement="bottom-start">

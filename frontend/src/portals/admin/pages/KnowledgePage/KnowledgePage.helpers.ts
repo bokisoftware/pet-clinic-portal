@@ -6,5 +6,7 @@ export function articleHref(article: KnowledgeArticle): string {
 }
 
 export function speciesText(article: KnowledgeArticle): string {
-  return article.species?.length ? article.species.join(', ') : 'All species';
+  if (!article.species?.length) return 'All species';
+  const text = article.species.join(', ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }

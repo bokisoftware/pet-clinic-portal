@@ -8,9 +8,11 @@ from seedgen.rules import (
     ANCHOR,
     CANCEL_SHARE,
     CONDITION_VISIT_SHARE,
+    EARLY_BOOKING_DAYS,
     PREFERRED_VET_SHARE,
     RECENT_BOOKING_DAYS,
     REQUESTED_SHARE,
+    SOON_DAYS,
     Booking,
     BookingAsk,
     PetState,
@@ -44,7 +46,9 @@ class Bookings:
         booked = day - timedelta(days=lead)
         if booked < ANCHOR:
             return booked
-        return ANCHOR - timedelta(days=self.world.rng.randint(1, RECENT_BOOKING_DAYS))
+        soon = (day - ANCHOR).days <= SOON_DAYS
+        span = RECENT_BOOKING_DAYS if soon else EARLY_BOOKING_DAYS
+        return ANCHOR - timedelta(days=self.world.rng.randint(1, span))
 
     def past_status(self, pet: PetState, lead: int, start: int, day: date, urgency: str) -> str:
         roll = self.world.rng.random()

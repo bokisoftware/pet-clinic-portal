@@ -92,6 +92,7 @@ export function TeamTab({ clinic }: Props) {
     },
     {
       key: 'status',
+      hideWhenSame: true,
       header: 'Status',
       sortValue: (member) => (member.isActive ? 0 : 1),
       render: (member) => <StatusDot {...activeStatus(member.isActive)} testId="staff-status" />,

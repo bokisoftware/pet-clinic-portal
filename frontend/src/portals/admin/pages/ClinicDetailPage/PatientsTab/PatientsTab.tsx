@@ -51,6 +51,7 @@ export function PatientsTab({ clinicId }: Props) {
     },
     {
       key: 'status',
+      hideWhenSame: true,
       header: 'Status',
       sortValue: (row) => (row.pet.archivedAt ? 1 : 0),
       render: (row) => <StatusDot {...petStatus(row.pet)} />,

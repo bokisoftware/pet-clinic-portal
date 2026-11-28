@@ -34,3 +34,12 @@ export function worthSearching(table: SearchState, from = SEARCH_FROM): boolean 
   if (!table.searchText) return false;
   return table.total !== undefined || table.rows > from || table.query !== '';
 }
+
+export function columnsWorthShowing<T>(rows: T[], columns: Column<T>[]): Column<T>[] {
+  return columns.filter((column) => {
+    const valueOf = column.sortValue;
+    if (!column.hideWhenSame || !valueOf || rows.length === 0) return true;
+    const first = valueOf(rows[0] as T);
+    return rows.some((row) => valueOf(row) !== first);
+  });
+}

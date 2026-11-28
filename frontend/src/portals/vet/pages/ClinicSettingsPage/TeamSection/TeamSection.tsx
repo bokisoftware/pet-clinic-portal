@@ -105,6 +105,7 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
     },
     {
       key: 'status',
+      hideWhenSame: true,
       header: 'Status',
       sortValue: (member) => (member.isActive ? 0 : 1),
       render: (member) => (

@@ -84,6 +84,7 @@ export function ClinicsPage() {
     },
     {
       key: 'status',
+      hideWhenSame: true,
       header: 'Status',
       sortValue: (clinic) => (clinic.isActive ? 0 : 1),
       render: (clinic) => <StatusDot {...activeStatus(clinic.isActive)} testId="clinic-status" />,

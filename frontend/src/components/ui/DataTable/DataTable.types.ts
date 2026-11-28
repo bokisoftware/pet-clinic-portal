@@ -9,6 +9,7 @@ export type Column<T> = {
   sortValue?: (row: T) => string | number;
   align?: 'left' | 'right';
   hideOnNarrow?: boolean;
+  hideWhenSame?: boolean;
 };
 
 export type Props<T> = {

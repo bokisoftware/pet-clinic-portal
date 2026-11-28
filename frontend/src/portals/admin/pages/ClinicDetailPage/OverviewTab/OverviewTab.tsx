@@ -15,7 +15,7 @@ export function OverviewTab({ clinic }: Props) {
     <div className="overview-tab" data-testid="overview-tab">
       <Stack className="column">
         {briefingOn && <BriefingPanel clinicId={clinic.id} />}
-        <RecentActivity clinicId={clinic.id} />
+        <RecentActivity clinicId={clinic.id} timeZone={clinic.timezone} />
         <RevenuePanel clinicId={clinic.id} />
         <ForecastPanel clinicId={clinic.id} />
       </Stack>

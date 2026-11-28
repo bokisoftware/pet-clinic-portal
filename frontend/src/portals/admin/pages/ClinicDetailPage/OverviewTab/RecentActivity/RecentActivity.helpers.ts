@@ -1,3 +1,4 @@
+import { minutesIn } from '../../../../../../lib/format';
 import type { Appointment } from '../../../../../../api/generated';
 import { STATUS_ORDER } from './RecentActivity.constants';
 import type { StatusCount, VetCount, DateRange } from './RecentActivity.types';
@@ -25,7 +26,9 @@ export function countByVet(items: readonly Pick<Appointment, 'vetUserId' | 'vetD
   );
 }
 
-export function lastDaysRange(days: number, now: Date = new Date()): DateRange {
-  const from = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
-  return { from: from.toISOString(), to: now.toISOString() };
+export function lastDaysRange(days: number, timeZone?: string, now: Date = new Date()): DateRange {
+  const minute = Math.floor(now.getTime() / 60_000) * 60_000;
+  const today = minute - minutesIn(new Date(minute).toISOString(), timeZone) * 60_000;
+  const from = today - days * 24 * 60 * 60 * 1000;
+  return { from: new Date(from).toISOString(), to: new Date(today).toISOString() };
 }
