@@ -96,16 +96,14 @@ export function ClinicsPage() {
       <PageHeader
         title="Clinics"
         actions={
-          demoClinic === null && (
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={creating.show}
-              data-testid="create-clinic-button"
-            >
-              New clinic
-            </Button>
-          )
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={creating.show}
+            data-testid="create-clinic-button"
+          >
+            New clinic
+          </Button>
         }
       >
         {demoClinic === null && <TabBar tabs={tabs} param="view" label="Clinic lists" />}

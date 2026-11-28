@@ -26,7 +26,7 @@ test.describe('the demo admin', () => {
     const links = page.getByTestId('clinic-link');
     await expect(links).toHaveCount(1);
     await expect(links.first()).toContainText(demo.clinicName);
-    await expect(page.getByTestId('create-clinic-button')).toHaveCount(0);
+    await expect(page.getByTestId('create-clinic-button')).toBeVisible();
 
     const admin = await session(page);
     const other = clinic('northPaws');
