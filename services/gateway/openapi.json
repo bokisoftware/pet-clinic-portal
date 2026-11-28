@@ -14555,7 +14555,6 @@
         "type": "object",
         "required": [
           "email",
-          "password",
           "displayName"
         ],
         "properties": {
@@ -14567,6 +14566,7 @@
           "password": {
             "minLength": 10,
             "maxLength": 128,
+            "description": "Leave out to email the person a link to set their own",
             "type": "string"
           },
           "displayName": {

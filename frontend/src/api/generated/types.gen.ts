@@ -569,7 +569,10 @@ export type CreateRecordBody = ({
 
 export type CreateStaffMemberBody = {
     email: string;
-    password: string;
+    /**
+     * Leave out to email the person a link to set their own
+     */
+    password?: string;
     displayName: string;
     specialties?: Array<string>;
     isManager?: boolean;

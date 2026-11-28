@@ -4,7 +4,6 @@ import type { CreateStaffMemberBody, UpdateStaffMemberBody } from '../../../api/
 export function toCreateStaffInput(values: StaffFormValues): CreateStaffMemberBody {
   return {
     email: values.email.trim(),
-    password: values.password,
     displayName: values.displayName.trim(),
     specialties: splitSpecialties(values.specialties),
     isManager: values.isManager,

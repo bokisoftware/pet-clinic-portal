@@ -1,8 +1,7 @@
-import { PasswordField } from '../../../components/ui/PasswordField';
-import { strongPassword } from '../../../lib/strongPassword';
 import './StaffFormDialog.css';
 import { Controller, useForm } from 'react-hook-form';
 import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import Alert from '@mui/material/Alert';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Switch from '@mui/material/Switch';
@@ -24,17 +23,13 @@ export function StaffFormDialog({ open, clinicId, staff, onClose }: Props) {
   const form = useForm<StaffFormValues>({
     defaultValues: {
       email: '',
-      password: '',
       displayName: staff?.displayName ?? '',
       specialties: staff?.specialties.join(', ') ?? '',
       isManager: false,
     },
     resolver: staff
       ? bodyResolver(zUpdateStaffMemberBody, toUpdateStaffInput)
-      : strongPassword(bodyResolver(zCreateStaffMemberBody, toCreateStaffInput), 'password', (values) => [
-          values.email,
-          values.displayName,
-        ]),
+      : bodyResolver(zCreateStaffMemberBody, toCreateStaffInput),
   });
   const rootError = form.formState.errors.root?.message;
 
@@ -92,13 +87,9 @@ export function StaffFormDialog({ open, clinicId, staff, onClose }: Props) {
               />
             )}
           />
-          <PasswordField
-            control={form.control}
-            name="password"
-            label="Password"
-            testId="staff-password-input"
-            autoComplete="new-password"
-          />
+          <Typography variant="body2" className="invite-note" data-testid="staff-invite-note">
+            They get an email with a link to set their own password.
+          </Typography>
         </>
       )}
       <Controller

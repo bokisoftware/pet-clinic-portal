@@ -399,7 +399,7 @@ export const fakeCreateStaffMemberBody = (options?: Options): CreateStaffMemberB
     const f = options?.faker ?? faker;
     return {
         email: f.internet.email(),
-        password: f.internet.password(),
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { password: f.internet.password() },
         displayName: f.string.alpha({ length: { min: 1, max: 120 } }),
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { specialties: f.helpers.multiple(() => f.string.alpha({ length: { min: 1, max: 60 } }), { count: { min: 0, max: 10 } }) },
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { isManager: f.datatype.boolean() }
