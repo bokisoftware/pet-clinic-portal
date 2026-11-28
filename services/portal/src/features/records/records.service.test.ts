@@ -257,10 +257,10 @@ describe('RecordsService', () => {
   });
 
   describe('remove', () => {
-    const weight = { kind: 'weight' as const, occurredAt: '2026-06-15T09:00:00.000Z', data: { kg: 30 } };
+    const entry = { kind: 'weight' as const, occurredAt: '2026-06-15T09:00:00.000Z', data: { kg: 30 } };
 
     it('lets the author delete a record for 24 hours, and nobody else', async () => {
-      const mine = await service.create(mia, maxId, weight);
+      const mine = await service.create(mia, maxId, entry);
       await expect(service.remove(vetA, mine.id)).rejects.toBeInstanceOf(ForbiddenError);
       await expect(service.remove(admin, mine.id)).rejects.toBeInstanceOf(ForbiddenError);
       await service.remove(mia, mine.id);
@@ -268,7 +268,7 @@ describe('RecordsService', () => {
     });
 
     it('refuses after 24 hours', async () => {
-      const mine = await service.create(vetA, maxId, weight);
+      const mine = await service.create(vetA, maxId, entry);
       const stored = records.rows.find((row) => row.id === mine.id);
       if (stored) stored.createdAt = new Date('2026-06-15T10:00:00.000Z');
       clock.set(new Date('2026-06-16T10:00:01.000Z'));
