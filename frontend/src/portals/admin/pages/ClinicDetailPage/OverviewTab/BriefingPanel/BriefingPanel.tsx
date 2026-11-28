@@ -40,7 +40,7 @@ export function BriefingPanel({ clinicId }: Props) {
     <Paper variant="outlined" component="section" className="briefing-panel" data-testid="briefing-panel">
       <Stack direction="row" className="head">
         <Typography variant="h6" component="h2" className="title">
-          This week <AiBadge feature="briefing" />
+          Briefing <AiBadge feature="briefing" />
         </Typography>
         <Button
           size="small"

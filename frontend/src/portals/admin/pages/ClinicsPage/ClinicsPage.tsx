@@ -76,23 +76,6 @@ export function ClinicsPage() {
       ),
     },
     {
-      key: 'portal',
-      header: 'Portal',
-      sortValue: (clinic) => clinic.slug,
-      render: (clinic) => (
-        <Typography component="span" variant="body2" className="muted">
-          /portal/{clinic.slug}
-        </Typography>
-      ),
-    },
-    {
-      key: 'timezone',
-      header: 'Time zone',
-      sortValue: (clinic) => clinic.timezone,
-      hideOnNarrow: true,
-      render: (clinic) => clinic.timezone,
-    },
-    {
       key: 'vets',
       header: 'Vets',
       align: 'right',

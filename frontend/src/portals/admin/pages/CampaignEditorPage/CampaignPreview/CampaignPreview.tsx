@@ -8,6 +8,7 @@ import type { Props } from './CampaignPreview.types';
 export function CampaignPreview({ clinicName, subject, body, ctaLabel, inApp, email }: Props) {
   const title = subject.trim() || 'Subject';
   const text = paragraphs(body);
+  if (!subject.trim() && text.length === 0) return null;
   return (
     <Stack className="campaign-preview">
       {email && (

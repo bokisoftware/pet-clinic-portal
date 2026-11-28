@@ -1,8 +1,5 @@
 import './RecipientsCard.css';
 import Alert from '@mui/material/Alert';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
-import ListItemText from '@mui/material/ListItemText';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -34,7 +31,6 @@ export function RecipientsCard({ preview, hint, loading, stale, error }: Props) 
     );
   }
   const count = preview.count;
-  const more = count - preview.sample.length;
   return (
     <Stack
       className={clsx('recipients-card', stale && 'stale')}
@@ -51,20 +47,7 @@ export function RecipientsCard({ preview, hint, loading, stale, error }: Props) 
         <Typography variant="body2" className="muted">
           Nobody matches this audience.
         </Typography>
-      ) : (
-        <List dense disablePadding className="sample" aria-label="Some of the recipients">
-          {preview.sample.map((person) => (
-            <ListItem key={person.email} disableGutters data-testid="recipient-sample-item">
-              <ListItemText primary={person.displayName} />
-            </ListItem>
-          ))}
-          {more > 0 && (
-            <ListItem disableGutters>
-              <ListItemText secondary={`and ${more} more`} />
-            </ListItem>
-          )}
-        </List>
-      )}
+      ) : null}
     </Stack>
   );
 }
