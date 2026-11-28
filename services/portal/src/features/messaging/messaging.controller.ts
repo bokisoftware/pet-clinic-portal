@@ -10,6 +10,8 @@ import type { MessageResponse } from './messaging.schema.js';
 import {
   AttachmentParams,
   AttachmentResponse,
+  EditMessageBody,
+  MessageParams,
   ConversationDetailResponse,
   ConversationListResponse,
   ConversationResponse,
@@ -23,7 +25,13 @@ import {
   UnreadCountResponse,
   UpdateConversationBody,
 } from './messaging.schema.js';
-import type { ConversationView, MessageView, MessagingService } from './messaging.service.js';
+import { MESSAGE_EDIT_WINDOW_MS } from './messaging.service.js';
+import type {
+  ConversationDetail,
+  ConversationView,
+  MessageView,
+  MessagingService,
+} from './messaging.service.js';
 
 const LIST_PREVIEW_CHARS = 200;
 
@@ -58,7 +66,19 @@ function toMessage(row: MessageView): Static<typeof MessageResponse> {
       displayName: row.authorDisplayName,
       fromClinic: row.authorRole !== 'owner',
     },
-    attachment: row.attachment,
+    attachment: row.message.deletedAt ? null : row.attachment,
+    editedAt: row.message.editedAt,
+    deleted: row.message.deletedAt !== null,
+    editableUntil: new Date(row.message.createdAt.getTime() + MESSAGE_EDIT_WINDOW_MS),
+  };
+}
+
+function toDetail(detail: ConversationDetail, viewer: Actor): Static<typeof ConversationDetailResponse> {
+  return {
+    conversation: toConversation(detail.conversation, viewer),
+    messages: detail.messages.map(toMessage),
+    otherReadAt: detail.otherReadAt,
+    otherDeliveredAt: detail.otherDeliveredAt,
   };
 }
 
@@ -114,11 +134,7 @@ export function conversationsController(
       },
       async (request, reply) => {
         const detail = await service.start(request.user, request.body);
-        return reply.status(201).send({
-          conversation: toConversation(detail.conversation, request.user),
-          messages: detail.messages.map(toMessage),
-          otherReadAt: detail.otherReadAt,
-        });
+        return reply.status(201).send(toDetail(detail, request.user));
       },
     );
 
@@ -136,12 +152,7 @@ export function conversationsController(
         },
       },
       async (request) => {
-        const detail = await service.get(request.user, request.params.id);
-        return {
-          conversation: toConversation(detail.conversation, request.user),
-          messages: detail.messages.map(toMessage),
-          otherReadAt: detail.otherReadAt,
-        };
+        return toDetail(await service.get(request.user, request.params.id), request.user);
       },
     );
 
@@ -209,6 +220,47 @@ export function conversationsController(
           .header('Content-Length', String(file.byteSize))
           .header('Cache-Control', 'private, max-age=3600')
           .send(file.data);
+      },
+    );
+
+    app.patch(
+      '/:id/messages/:messageId',
+      {
+        preHandler: requireRole('owner', 'vet'),
+        schema: {
+          operationId: 'editMessage',
+          tags: ['messages'],
+          summary: 'Edit my own message within 15 minutes of sending it',
+          ...secured,
+          params: MessageParams,
+          body: EditMessageBody,
+          response: { 200: ConversationDetailResponse, ...errorResponses(400, 401, 403, 404, 409) },
+        },
+      },
+      async (request) => {
+        const { id, messageId } = request.params;
+        await service.editMessage(request.user, id, messageId, request.body.body);
+        return toDetail(await service.get(request.user, id), request.user);
+      },
+    );
+
+    app.delete(
+      '/:id/messages/:messageId',
+      {
+        preHandler: requireRole('owner', 'vet'),
+        schema: {
+          operationId: 'deleteMessage',
+          tags: ['messages'],
+          summary: 'Delete my own message within 15 minutes of sending it; the thread keeps a placeholder',
+          ...secured,
+          params: MessageParams,
+          response: { 200: ConversationDetailResponse, ...errorResponses(401, 403, 404, 409) },
+        },
+      },
+      async (request) => {
+        const { id, messageId } = request.params;
+        await service.deleteMessage(request.user, id, messageId);
+        return toDetail(await service.get(request.user, id), request.user);
       },
     );
 

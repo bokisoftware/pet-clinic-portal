@@ -4,6 +4,7 @@ import { QuickRepliesAgent } from './agents/quick-replies.agent.js';
 import { ReplyAgent } from './agents/reply.agent.js';
 import type { ModelProvider } from '../../common/ai/provider.js';
 import {
+  ConflictError,
   errorMessage,
   ForbiddenError,
   NotFoundError,
@@ -38,6 +39,7 @@ export type ConversationDetail = {
   conversation: ConversationView;
   messages: MessageView[];
   otherReadAt: Date | null;
+  otherDeliveredAt: Date | null;
 };
 export type ImageUpload = { data: Buffer };
 export type AttachmentFile = { contentType: string; byteSize: number; data: Buffer };
@@ -46,6 +48,7 @@ export type StartConversationInput = Static<typeof StartConversationBody>;
 export type ConversationPatch = Static<typeof UpdateConversationBody>;
 export type InboxFilters = { status?: ConversationStatus; mine?: boolean; unread?: boolean };
 
+export const MESSAGE_EDIT_WINDOW_MS = 15 * 60 * 1000;
 const DRAFT_RECORDS = 15;
 const TRIAGE_RECORDS = 5;
 const TRIAGE_MESSAGES = 6;
@@ -92,7 +95,13 @@ export class MessagingService {
     if (filters.unread) repoFilters.unreadOnly = true;
     if (scope.owner) repoFilters.ownerId = scope.owner.id;
     else if (filters.mine) repoFilters.assignedVetUserId = actor.sub;
-    return this.deps.conversations.list(scope.clinicId, actor.sub, repoFilters);
+    const rows = await this.deps.conversations.list(scope.clinicId, actor.sub, repoFilters);
+    await this.deps.conversations.markDelivered(
+      rows.map((row) => row.conversation.id),
+      actor.sub,
+      this.deps.clock.now(),
+    );
+    return rows;
   }
 
   async unreadCount(actor: Actor): Promise<number> {
@@ -103,11 +112,45 @@ export class MessagingService {
   async get(actor: Actor, id: string): Promise<ConversationDetail> {
     const scope = await this.scope(actor);
     const conversation = await this.require(scope, actor.sub, id);
-    const [messages, otherReadAt] = await Promise.all([
+    const viewerIsOwner = actor.role === 'owner';
+    await this.deps.conversations.markDelivered([id], actor.sub, this.deps.clock.now());
+    const [messages, otherReadAt, otherDeliveredAt] = await Promise.all([
       this.deps.conversations.messages(scope.clinicId, id),
-      this.deps.conversations.otherSideReadAt(id, conversation.ownerUserId, actor.role === 'owner'),
+      this.deps.conversations.otherSideReadAt(id, conversation.ownerUserId, viewerIsOwner),
+      this.deps.conversations.otherSideDeliveredAt(id, conversation.ownerUserId, viewerIsOwner),
     ]);
-    return { conversation, messages, otherReadAt };
+    return { conversation, messages, otherReadAt, otherDeliveredAt };
+  }
+
+  async editMessage(actor: Actor, id: string, messageId: string, body: string): Promise<void> {
+    const { scope, conversation, message } = await this.ownMessage(actor, id, messageId);
+    const text = body.trim();
+    if (!text) throw new ValidationError('Write a message', [{ path: 'body', message: 'Required' }]);
+    if (message.body === '') throw new ConflictError('A photo cannot be edited. Delete it and send another.');
+    await this.deps.conversations.editMessage(messageId, text, this.deps.clock.now());
+    await this.refresh(scope.clinicId, conversation);
+  }
+
+  async deleteMessage(actor: Actor, id: string, messageId: string): Promise<void> {
+    const { scope, conversation } = await this.ownMessage(actor, id, messageId);
+    await this.deps.conversations.deleteMessage(messageId, this.deps.clock.now());
+    await this.refresh(scope.clinicId, conversation);
+  }
+
+  private async ownMessage(actor: Actor, id: string, messageId: string) {
+    const scope = await this.scope(actor);
+    const conversation = await this.require(scope, actor.sub, id);
+    const message = await this.deps.conversations.findMessage(scope.clinicId, id, messageId);
+    if (!message || message.deletedAt) throw new NotFoundError('Message not found');
+    if (message.authorUserId !== actor.sub) throw new ForbiddenError('Only the author can change a message');
+    if (this.deps.clock.now().getTime() - message.createdAt.getTime() > MESSAGE_EDIT_WINDOW_MS)
+      throw new ConflictError('This message can no longer be changed');
+    return { scope, conversation, message };
+  }
+
+  private async refresh(clinicId: string, conversation: ConversationView): Promise<void> {
+    for (const userId of await this.audience(clinicId, conversation))
+      this.deps.publisher.publish(userId, 'message:new', { conversationId: conversation.conversation.id });
   }
 
   async start(actor: Actor, input: StartConversationInput): Promise<ConversationDetail> {

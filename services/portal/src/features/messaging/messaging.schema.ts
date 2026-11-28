@@ -37,6 +37,9 @@ export const MessageResponse = Type.Object(
     attachment: Nullable(
       Type.Object({ id: Id, width: Type.Integer(), height: Type.Integer() }, { title: 'MessageAttachment' }),
     ),
+    editedAt: Nullable(DateTimeOut),
+    deleted: Type.Boolean(),
+    editableUntil: DateTimeOut,
   },
   { title: 'Message' },
 );
@@ -49,6 +52,12 @@ export const ImageUploadBody = Type.Object(
   { title: 'FileUpload' },
 );
 
+export const MessageParams = Type.Object({ id: Id, messageId: Id });
+export const EditMessageBody = Type.Object(
+  { body: Type.String({ minLength: 1, maxLength: 5000 }) },
+  { title: 'EditMessageBody' },
+);
+
 export const AttachmentParams = Type.Object({ id: Id, attachmentId: Id });
 
 export const AttachmentResponse = {
@@ -58,6 +67,7 @@ export const AttachmentResponse = {
 export const ConversationDetailResponse = Type.Object(
   {
     otherReadAt: Nullable(DateTimeOut),
+    otherDeliveredAt: Nullable(DateTimeOut),
     conversation: ConversationResponse,
     messages: MessageListResponse,
   },

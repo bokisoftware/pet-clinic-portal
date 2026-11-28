@@ -225,6 +225,13 @@
       "when": 1795880000000,
       "tag": "0031_records_by_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1795890000000,
+      "tag": "0032_message_edits_and_deliveries",
+      "breakpoints": true
     }
   ]
 }

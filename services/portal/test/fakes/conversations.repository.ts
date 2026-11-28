@@ -125,6 +125,8 @@ export class FakeConversationsRepository implements ConversationsRepo {
       clinicId: message.clinicId,
       authorUserId: message.authorUserId,
       body: message.body,
+      editedAt: null,
+      deletedAt: null,
       createdAt: message.createdAt ?? base.createdAt,
       updatedAt: message.updatedAt ?? base.updatedAt,
     };
@@ -177,6 +179,51 @@ export class FakeConversationsRepository implements ConversationsRepo {
     if (!conversation) return undefined;
     Object.assign(conversation, patch);
     return conversation;
+  }
+
+  deliveries: { conversationId: string; userId: string; at: Date }[] = [];
+
+  async markDelivered(conversationIds: string[], userId: string, at: Date): Promise<void> {
+    for (const conversationId of conversationIds) {
+      const existing = this.deliveries.find(
+        (d) => d.conversationId === conversationId && d.userId === userId,
+      );
+      if (!existing) this.deliveries.push({ conversationId, userId, at });
+      else if (at > existing.at) existing.at = at;
+    }
+  }
+
+  async otherSideDeliveredAt(
+    conversationId: string,
+    ownerUserId: string,
+    viewerIsOwner: boolean,
+  ): Promise<Date | null> {
+    const times = this.deliveries
+      .filter((d) => d.conversationId === conversationId)
+      .filter((d) => (viewerIsOwner ? d.userId !== ownerUserId : d.userId === ownerUserId))
+      .map((d) => d.at.getTime());
+    return times.length ? new Date(Math.max(...times)) : null;
+  }
+
+  async findMessage(
+    clinicId: string,
+    conversationId: string,
+    messageId: string,
+  ): Promise<Message | undefined> {
+    return this.messageRows.find(
+      (m) => m.clinicId === clinicId && m.conversationId === conversationId && m.id === messageId,
+    );
+  }
+
+  async editMessage(messageId: string, body: string, at: Date): Promise<void> {
+    const message = this.messageRows.find((m) => m.id === messageId);
+    if (message) Object.assign(message, { body, editedAt: at });
+  }
+
+  async deleteMessage(messageId: string, at: Date): Promise<void> {
+    const message = this.messageRows.find((m) => m.id === messageId);
+    if (message) Object.assign(message, { body: '', deletedAt: at });
+    this.attachments = this.attachments.filter((a) => a.messageId !== messageId);
   }
 
   async markRead(conversationId: string, userId: string, at: Date): Promise<void> {

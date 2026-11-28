@@ -2,6 +2,7 @@ import { and, asc, desc, eq, ne, sql, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { Db } from '../../db/connection.js';
 import {
+  conversationDeliveries,
   conversationReads,
   conversations,
   messageAttachments,
@@ -64,6 +65,15 @@ export interface ConversationsRepo {
     patch: Partial<Pick<Conversation, 'status' | 'assignedVetUserId' | 'triage'>>,
   ): Promise<Conversation | undefined>;
   markRead(conversationId: string, userId: string, at: Date): Promise<void>;
+  markDelivered(conversationIds: string[], userId: string, at: Date): Promise<void>;
+  otherSideDeliveredAt(
+    conversationId: string,
+    ownerUserId: string,
+    viewerIsOwner: boolean,
+  ): Promise<Date | null>;
+  findMessage(clinicId: string, conversationId: string, messageId: string): Promise<Message | undefined>;
+  editMessage(messageId: string, body: string, at: Date): Promise<void>;
+  deleteMessage(messageId: string, at: Date): Promise<void>;
   unreadCount(clinicId: string, viewerUserId: string, ownerId?: string): Promise<number>;
 }
 
@@ -237,6 +247,66 @@ export class ConversationsRepository implements ConversationsRepo {
         ),
       );
     return row?.at ? new Date(row.at) : null;
+  }
+
+  async markDelivered(conversationIds: string[], userId: string, at: Date): Promise<void> {
+    if (conversationIds.length === 0) return;
+    await this.db
+      .insert(conversationDeliveries)
+      .values(conversationIds.map((conversationId) => ({ conversationId, userId, deliveredAt: at })))
+      .onConflictDoUpdate({
+        target: [conversationDeliveries.conversationId, conversationDeliveries.userId],
+        set: { deliveredAt: sql`greatest(${conversationDeliveries.deliveredAt}, excluded.delivered_at)` },
+      });
+  }
+
+  async otherSideDeliveredAt(
+    conversationId: string,
+    ownerUserId: string,
+    viewerIsOwner: boolean,
+  ): Promise<Date | null> {
+    const [row] = await this.db
+      .select({ at: sql<Date | null>`max(${conversationDeliveries.deliveredAt})` })
+      .from(conversationDeliveries)
+      .where(
+        and(
+          eq(conversationDeliveries.conversationId, conversationId),
+          viewerIsOwner
+            ? ne(conversationDeliveries.userId, ownerUserId)
+            : eq(conversationDeliveries.userId, ownerUserId),
+        ),
+      );
+    return row?.at ? new Date(row.at) : null;
+  }
+
+  async findMessage(
+    clinicId: string,
+    conversationId: string,
+    messageId: string,
+  ): Promise<Message | undefined> {
+    const [row] = await this.db
+      .select()
+      .from(messages)
+      .where(
+        inClinic(
+          messages,
+          clinicId,
+          and(eq(messages.conversationId, conversationId), eq(messages.id, messageId)),
+        ),
+      )
+      .limit(1);
+    return row;
+  }
+
+  async editMessage(messageId: string, body: string, at: Date): Promise<void> {
+    await this.db.update(messages).set({ body, editedAt: at }).where(eq(messages.id, messageId));
+  }
+
+  async deleteMessage(messageId: string, at: Date): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      await tx.delete(messageAttachments).where(eq(messageAttachments.messageId, messageId));
+      await tx.update(messages).set({ body: '', deletedAt: at }).where(eq(messages.id, messageId));
+    });
   }
 
   async markRead(conversationId: string, userId: string, at: Date): Promise<void> {

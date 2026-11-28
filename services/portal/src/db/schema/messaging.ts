@@ -62,6 +62,8 @@ export const messages = pgTable(
       .notNull()
       .references(() => users.id),
     body: text('body').notNull(),
+    editedAt: timestamp('edited_at', { withTimezone: true }),
+    deletedAt: timestamp('deleted_at', { withTimezone: true }),
     ...timestamps,
   },
   (table) => [index('messages_conversation_created_idx').on(table.conversationId, table.createdAt)],
@@ -77,6 +79,20 @@ export const conversationReads = pgTable(
       .notNull()
       .references(() => users.id),
     lastReadAt: timestamp('last_read_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.conversationId, table.userId] })],
+);
+
+export const conversationDeliveries = pgTable(
+  'conversation_deliveries',
+  {
+    conversationId: uuid('conversation_id')
+      .notNull()
+      .references(() => conversations.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    deliveredAt: timestamp('delivered_at', { withTimezone: true }).notNull(),
   },
   (table) => [primaryKey({ columns: [table.conversationId, table.userId] })],
 );
