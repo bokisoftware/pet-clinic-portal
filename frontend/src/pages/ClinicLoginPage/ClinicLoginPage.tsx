@@ -27,7 +27,7 @@ export function ClinicLoginPage() {
         Log in
       </Typography>
       <DemoCallout />
-      <LoginForm onSubmit={onSubmit} />
+      <LoginForm onSubmit={onSubmit} forgotHref={PUBLIC.forgot} />
       <Typography variant="body2" className="hint">
         <Link component={RouterLink} to={PUBLIC.signup} data-testid="signup-link">
           Create a clinic

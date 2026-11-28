@@ -654,6 +654,11 @@ export type FileUpload = {
     file: Blob | File;
 };
 
+export type ForgotPasswordBody = {
+    email: string;
+    clinicSlug?: string;
+};
+
 export type HomeCareDraft = {
     text: string;
 };
@@ -3241,6 +3246,31 @@ export type SignUpClinicResponses = {
 };
 
 export type SignUpClinicResponse = SignUpClinicResponses[keyof SignUpClinicResponses];
+
+export type ForgotPasswordData = {
+    body: ForgotPasswordBody;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/forgot';
+};
+
+export type ForgotPasswordErrors = {
+    /**
+     * Problem
+     */
+    400: ProblemDetails;
+};
+
+export type ForgotPasswordError = ForgotPasswordErrors[keyof ForgotPasswordErrors];
+
+export type ForgotPasswordResponses = {
+    /**
+     * Default Response
+     */
+    204: void;
+};
+
+export type ForgotPasswordResponse = ForgotPasswordResponses[keyof ForgotPasswordResponses];
 
 export type ActivateAccountData = {
     body: ActivateAccountBody;

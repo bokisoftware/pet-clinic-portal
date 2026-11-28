@@ -332,6 +332,11 @@ export const zFileUpload = z.object({
     file: z.string()
 });
 
+export const zForgotPasswordBody = z.object({
+    email: z.email().max(254),
+    clinicSlug: z.string().min(1).max(80).optional()
+});
+
 export const zHomeCareDraft = z.object({
     text: z.string()
 });
@@ -2345,6 +2350,13 @@ export const zSignUpClinicBody2 = zSignUpClinicBody;
  * Default Response
  */
 export const zSignUpClinicResponse = zSession;
+
+export const zForgotPasswordBody2 = zForgotPasswordBody;
+
+/**
+ * Default Response
+ */
+export const zForgotPasswordResponse = z.void();
 
 export const zActivateAccountBody2 = zActivateAccountBody;
 

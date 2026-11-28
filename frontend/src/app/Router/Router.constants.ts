@@ -1,3 +1,5 @@
+import { ForgotPasswordPage } from '../../pages/ForgotPasswordPage';
+import { ResetPasswordPage } from '../../pages/ResetPasswordPage';
 import type { RouteObject } from 'react-router';
 import { RouteError } from './RouteError';
 import { AiFeaturesPage } from '../../pages/AiFeaturesPage';
@@ -24,6 +26,8 @@ export const ROUTES: RouteObject[] = [
       { path: PUBLIC.adminLogin, Component: AdminLoginPage },
       { path: PUBLIC.signup, Component: SignupPage },
       { path: PUBLIC.privacy, Component: PrivacyPage },
+      { path: PUBLIC.forgot, Component: ForgotPasswordPage },
+      { path: PUBLIC.reset, Component: ResetPasswordPage },
       { path: MOUNT.owner, children: ownerRoutes },
       { path: MOUNT.vet, children: vetRoutes },
       { path: MOUNT.admin, children: adminRoutes },

@@ -12,7 +12,7 @@ import { useAuth } from '../../auth/useAuth';
 import { LoginForm } from '../../components/auth/LoginForm';
 import { DemoCallout } from '../components/DemoCallout';
 import { PublicPage } from '../../components/layout/PublicPage';
-import { ownerPath } from '../../app/paths';
+import { ownerPath, PUBLIC } from '../../app/paths';
 
 export function OwnerLoginPage() {
   const { clinicSlug = '' } = useParams();
@@ -54,7 +54,11 @@ export function OwnerLoginPage() {
                 This clinic is no longer active.
               </Alert>
             )}
-            <LoginForm onSubmit={onSubmit} disabled={!loadedClinic.isActive} />
+            <LoginForm
+              onSubmit={onSubmit}
+              disabled={!loadedClinic.isActive}
+              forgotHref={`${PUBLIC.forgot}?clinic=${clinicSlug}`}
+            />
             {loadedClinic.isActive && (
               <Typography className="hint" variant="body2">
                 <Link component={RouterLink} to={ownerPath.register(clinicSlug)} data-testid="register-link">

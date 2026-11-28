@@ -1,3 +1,5 @@
+import Link from '@mui/material/Link';
+import { Link as RouterLink } from 'react-router';
 import './LoginForm.css';
 import { Controller, useForm } from 'react-hook-form';
 import TextField from '@mui/material/TextField';
@@ -8,7 +10,7 @@ import type { LoginCredentials, Props } from './LoginForm.types';
 import { bodyResolver } from '../../../lib/bodyResolver';
 import { zLogInBody } from '../../../api/generated/zod.gen';
 
-export function LoginForm({ onSubmit, disabled = false }: Props) {
+export function LoginForm({ onSubmit, disabled = false, forgotHref }: Props) {
   const form = useForm<LoginCredentials>({
     defaultValues: { email: '', password: '' },
     resolver: bodyResolver(zLogInBody),
@@ -74,6 +76,11 @@ export function LoginForm({ onSubmit, disabled = false }: Props) {
       >
         Log in
       </Button>
+      {forgotHref && (
+        <Link component={RouterLink} to={forgotHref} variant="body2" data-testid="forgot-password-link">
+          Forgot password?
+        </Link>
+      )}
     </form>
   );
 }

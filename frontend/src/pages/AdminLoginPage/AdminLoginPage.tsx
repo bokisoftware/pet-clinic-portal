@@ -1,3 +1,4 @@
+import { PUBLIC } from '../../app/paths';
 import './AdminLoginPage.css';
 import Typography from '@mui/material/Typography';
 import { Navigate, useNavigate } from 'react-router';
@@ -25,7 +26,7 @@ export function AdminLoginPage() {
       <Typography className="title" variant="h4" component="h1">
         Admin login
       </Typography>
-      <LoginForm onSubmit={onSubmit} />
+      <LoginForm onSubmit={onSubmit} forgotHref={PUBLIC.forgot} />
     </PublicPage>
   );
 }
