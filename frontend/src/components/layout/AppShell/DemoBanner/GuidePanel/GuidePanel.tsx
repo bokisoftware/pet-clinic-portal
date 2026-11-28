@@ -1,3 +1,5 @@
+import { useAuth } from '../../../../../auth/useAuth';
+import { demoInboxUrl } from '../../../../../lib/demoInbox';
 import './GuidePanel.css';
 import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
@@ -11,6 +13,8 @@ import { TutorialList } from '../../../../ui/TutorialList';
 import type { Props } from './GuidePanel.types';
 
 export function GuidePanel({ open, onClose }: Props) {
+  const { user } = useAuth();
+  const inbox = user?.demo ? demoInboxUrl(user.clinicSlug) : null;
   return (
     <Drawer anchor="right" open={open} onClose={onClose} classes={{ paper: 'guide-panel' }}>
       <Stack direction="row" className="head">
@@ -30,6 +34,14 @@ export function GuidePanel({ open, onClose }: Props) {
         <Link component={RouterLink} to={PUBLIC.demoAi} onClick={onClose} data-testid="guide-ai">
           AI features
         </Link>
+        {inbox && (
+          <>
+            {' · '}
+            <Link href={inbox} target="_blank" rel="noreferrer" data-testid="guide-inbox">
+              Demo inbox
+            </Link>
+          </>
+        )}
       </Typography>
     </Drawer>
   );

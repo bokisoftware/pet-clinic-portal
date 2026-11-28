@@ -18,6 +18,7 @@ export default defineConfig({
     proxy: {
       '/api': { target: gateway, changeOrigin: false },
       '/socket.io': { target: gateway, ws: true },
+      '/mailpit': { target: gateway, ws: true },
     },
   },
   build: { sourcemap: false },

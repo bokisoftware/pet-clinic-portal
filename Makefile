@@ -29,7 +29,7 @@ DOCUMENTS_PLAN := services/documents/demo-files.json
 TELEMETRY_SERVICES := otel-collector tempo loki prometheus grafana
 ERRORS_SERVICES := glitchtip-db glitchtip-valkey glitchtip
 MAILPIT_HOST := $(if $(filter 0.0.0.0,$(or $(BIND_ADDR),127.0.0.1)),127.0.0.1,$(or $(BIND_ADDR),127.0.0.1))
-MAILPIT_URL  := http://$(MAILPIT_HOST):$(or $(MAILPIT_PORT),7420)
+MAILPIT_URL  := http://$(MAILPIT_HOST):$(or $(MAILPIT_PORT),7420)/mailpit
 
 .PHONY: duplicates help up serve down dev-stop reset logs shell-api shell-web ai-down ai-up build migrate generate seed openapi client openapi-check client-check \
         openapi-portal openapi-billing openapi-campaigns openapi-insights openapi-documents openapi-gateway contract contract-check \

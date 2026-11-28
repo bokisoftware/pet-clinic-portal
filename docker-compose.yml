@@ -242,6 +242,7 @@ services:
     profiles: [platform]
     environment:
       MP_MAX_MESSAGES: "5000"
+      MP_WEBROOT: /mailpit
       MP_UI_AUTH: ${MAILPIT_UI_AUTH:-}
     ports:
       - "${BIND_ADDR:-127.0.0.1}:${MAILPIT_SMTP_PORT:-7421}:1025"

@@ -133,7 +133,7 @@ projects on the same machine. Each moves with the variable in brackets in the ro
 |---|---|
 | Postgres | 127.0.0.1:7410 (`DB_PORT`), user/password `pet_portal`; databases `pet_portal`, `billing`, `campaigns`, `insights`, `documents` |
 | Kafka broker, Kafka UI | 127.0.0.1:7411 (`KAFKA_PORT`), http://localhost:7412 (`KAFKA_UI_PORT`) |
-| Mailpit UI (`make mail`), SMTP | http://localhost:7420 (`MAILPIT_PORT`), 127.0.0.1:7421 (`MAILPIT_SMTP_PORT`) |
+| Mailpit UI (`make mail`), SMTP | http://localhost:7420/mailpit (`MAILPIT_PORT`), also read-only at `/mailpit/` on the gateway; 127.0.0.1:7421 (`MAILPIT_SMTP_PORT`) |
 | Local models: chat, embeddings, reranker | 127.0.0.1:7430, :7431, :7432 (`LLM_PORT`, `EMBED_PORT`, `RERANK_PORT`) |
 | Grafana (`TELEMETRY=1`) | http://127.0.0.1:7440 (`GRAFANA_PORT`) |
 | GlitchTip (`ERRORS=1`) | http://127.0.0.1:7450 (`GLITCHTIP_PORT`) |
@@ -378,10 +378,10 @@ already has one campaign, "Senior pet check-ups", sent eight days before the res
 clicks and reads, so the campaign list and stats are not empty. Its in-app messages are older than
 the bell's seven-day window, so they do not show in the bell.
 
-Visitors see only the in-app messages. The emails (the campaign's, and the appointment
-confirmations, reminders and invoices the sandbox produces) go to Mailpit, where only the operator
-sees them (`make mail` prints its address; set `MAILPIT_UI_AUTH` when it is reachable from other
-machines). No email leaves the machine. `make demo-reset` empties Mailpit (`make mail-clear`)
+The emails (the campaign's, and the appointment confirmations, reminders and invoices the sandbox
+produces) go to Mailpit. A demo visitor opens it from the Guide panel ("Demo inbox"): the gateway
+serves Mailpit read-only at `/mailpit/`, filtered by the link to the visitor's own demo clinic.
+Every address in it is fictional. Do not run real clinics on a stack that exposes it. No email leaves the machine. `make demo-reset` empties Mailpit (`make mail-clear`)
 before it rebuilds the sandboxes. Links in the email point at `PUBLIC_BASE_URL` (default
 `http://localhost:${WEB_PORT}`); set it to the address people open the app at. More in
 [the campaigns README](services/campaigns/README.md#email).
