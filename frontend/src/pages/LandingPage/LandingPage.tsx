@@ -42,8 +42,11 @@ export function LandingPage() {
               size="large"
               data-testid="landing-demo"
             >
-              Open the demo
+              Explore a sample clinic
             </Button>
+            <Typography variant="body2" className="note">
+              No sign-up
+            </Typography>
           </div>
         </div>
         <div className="panel">

@@ -16,12 +16,16 @@ export function LandingArt({ className }: Props) {
       data-testid="landing-art"
       data-animal={shape.name}
     >
-      <circle className="disc" cx="320" cy="260" r="220" />
-      <circle className="ring" cx="320" cy="260" r="250" />
-      <circle className="bead" cx="536" cy="96" r="14" />
-      <g transform={`translate(${320 - 150}, ${260 - (shape.height * scale) / 2}) scale(${scale})`}>
+      <circle className="disc" cx="320" cy="250" r="190" />
+      <circle className="arc" cx="320" cy="250" r="226" pathLength="100" />
+      <path className="mark" d="M548 96v28M534 110h28" />
+      <path className="mark" d="M84 318v20M74 328h20" />
+      <g transform={`translate(170, ${400 - shape.height * scale}) scale(${scale})`}>
         <path className="animal" d={shape.path} />
       </g>
+      <path className="ground" d="M40 400h560" />
+      <path className="ground soft" d="M150 420h340" />
+      <path className="ground faint" d="M230 440h180" />
     </svg>
   );
 }

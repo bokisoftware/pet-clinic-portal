@@ -69,6 +69,14 @@
     letter-spacing: -0.03em;
   }
 
+  .hero-actions {
+    gap: 16px;
+  }
+
+  .note {
+    color: var(--mui-palette-text-secondary);
+  }
+
   .panel {
     align-self: stretch;
     min-height: 420px;
