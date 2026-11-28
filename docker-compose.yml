@@ -24,8 +24,15 @@ x-gpu: &gpu
             count: 1
             capabilities: [gpu]
 
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   db:
+    logging: *logging
     image: pgvector/pgvector:pg16
     environment:
       POSTGRES_USER: pet_portal
@@ -69,6 +76,7 @@ services:
     profiles: [tools]
 
   api:
+    logging: *logging
     build: { context: ./services/portal, target: runtime }
     <<: *backend-env
     expose: ["3000"]
@@ -81,10 +89,12 @@ services:
       retries: 20
 
   web:
+    logging: *logging
     build: { context: ./frontend, target: runtime }
     expose: ["80"]
 
   gateway:
+    logging: *logging
     build: { context: ./services/gateway }
     ports:
       - "${WEB_PORT:-7400}:80"
@@ -93,6 +103,7 @@ services:
       api: { condition: service_healthy }
 
   gateway-dev:
+    logging: *logging
     profiles: [dev]
     build: { context: ./services/gateway }
     environment:
@@ -102,6 +113,7 @@ services:
     expose: ["80"]
 
   api-dev:
+    logging: *logging
     profiles: [dev]
     build: { context: ./services/portal, target: dev }
     <<: *backend-env
@@ -144,6 +156,7 @@ services:
     command: ["node", "scripts/watch-contract.mjs"]
 
   web-dev:
+    logging: *logging
     profiles: [dev]
     build: { context: ./frontend, target: dev }
     depends_on:
@@ -155,6 +168,7 @@ services:
       retries: 20
 
   kafka:
+    logging: *logging
     image: apache/kafka:4.1.0
     profiles: [platform]
     environment:
@@ -185,6 +199,7 @@ services:
       start_period: 15s
 
   billing:
+    logging: *logging
     build:
       context: ./services
       dockerfile: billing/Dockerfile
@@ -208,6 +223,7 @@ services:
       kafka: { condition: service_started }
 
   campaigns:
+    logging: *logging
     build:
       context: ./services
       dockerfile: campaigns/Dockerfile
@@ -238,6 +254,7 @@ services:
       mailpit: { condition: service_started }
 
   mailpit:
+    logging: *logging
     image: axllent/mailpit:v1.27
     profiles: [platform]
     environment:
@@ -249,6 +266,7 @@ services:
       - "${BIND_ADDR:-127.0.0.1}:${MAILPIT_PORT:-7420}:8025"
 
   insights:
+    logging: *logging
     build: { context: ./services, dockerfile: insights/Dockerfile }
     profiles: [platform]
     <<: *backend-env
@@ -266,6 +284,7 @@ services:
       kafka: { condition: service_healthy }
 
   documents:
+    logging: *logging
     build: { context: ./services, dockerfile: documents/Dockerfile }
     profiles: [platform]
     <<: *backend-env
@@ -283,6 +302,7 @@ services:
       kafka: { condition: service_healthy }
 
   clamav:
+    logging: *logging
     image: clamav/clamav:1.4
     profiles: [platform]
     restart: unless-stopped
