@@ -3,10 +3,10 @@ import Typography from '@mui/material/Typography';
 import { recordDetails } from '../../../lib/records';
 import type { Props } from './RecordNotes.types';
 
-export function RecordNotes({ record }: Props) {
+export function RecordNotes({ record, plain = false }: Props) {
   return (
     <div className="record-notes">
-      {recordDetails(record).map((line) => (
+      {(plain && record.kind === 'lab' ? [] : recordDetails(record)).map((line) => (
         <Typography key={line} variant="body2" className="detail">
           {line}
         </Typography>

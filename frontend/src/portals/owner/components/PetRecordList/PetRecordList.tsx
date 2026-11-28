@@ -11,7 +11,7 @@ import SparkIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import { formatDate } from '../../../../lib/format';
 import { RecordExplainPanel } from '../RecordExplainPanel';
 import { RecordKindIcon } from '../../../../components/records/RecordKindIcon';
-import { describeRecord } from '../../../../lib/records';
+import { describeRecord, ownerTitle } from '../../../../lib/records';
 import { RecordNotes } from '../../../../components/records/RecordNotes';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import type { Props } from './PetRecordList.types';
@@ -30,7 +30,7 @@ export function PetRecordList({ records, emptyMessage }: Props) {
           <Stack className="body">
             <Stack direction="row" className="head">
               <Typography variant="body1" className="text" data-testid="record-text">
-                {describeRecord(record)}
+                {ownerTitle(record)}
               </Typography>
               <Typography variant="body2" className="when">
                 {formatDate(record.occurredAt)}
@@ -54,7 +54,7 @@ export function PetRecordList({ records, emptyMessage }: Props) {
                 Added by you
               </Typography>
             )}
-            <RecordNotes record={record} />
+            <RecordNotes record={record} plain />
             {explaining === record.id && (
               <RecordExplainPanel record={record} onClose={() => setExplaining(null)} />
             )}

@@ -123,3 +123,9 @@ export function allergiesOf(records: readonly PetRecord[]): Allergy[] {
   }
   return [...seen.values()];
 }
+
+export function ownerTitle(record: AnyRecord): string {
+  if (record.kind !== 'lab') return describeRecord(record);
+  const flag = labFlag(record);
+  return `${record.data.test}: ${flag ?? 'in range'}`;
+}
