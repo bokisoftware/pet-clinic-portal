@@ -95,9 +95,9 @@ export function RecordFormDialog({ open, petId, kinds, onClose, canRefine = fals
         <RecordTextField
           control={control}
           name="occurredAt"
-          label="When"
+          label="Date"
           testId="record-occurred-at-input"
-          type="datetime-local"
+          type="date"
         />
       </div>
 

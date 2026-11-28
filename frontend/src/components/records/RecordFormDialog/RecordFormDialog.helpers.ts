@@ -75,14 +75,26 @@ const BUILDERS: RecordBuilders = {
   }),
 };
 
+export function occurredAtOf(day: string, now: Date): string {
+  if (!day) return '';
+  if (day.length > 10) return new Date(day).toISOString();
+  if (day === localDay(now)) return now.toISOString();
+  return new Date(`${day}T12:00`).toISOString();
+}
+
+function localDay(now: Date): string {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
 export function toRecordInput(values: RecordFormValues): CreateRecordBody {
-  const occurredAt = values.occurredAt ? new Date(values.occurredAt).toISOString() : '';
+  const occurredAt = occurredAtOf(values.occurredAt, new Date());
   return BUILDERS[values.kind](values, occurredAt);
 }
 
 export const emptyValues = (kind: RecordKind): RecordFormValues => ({
   kind,
-  occurredAt: nowLocalInput(),
+  occurredAt: nowLocalInput().slice(0, 10),
   kg: '',
   vaccine: '',
   nextDueAt: '',
