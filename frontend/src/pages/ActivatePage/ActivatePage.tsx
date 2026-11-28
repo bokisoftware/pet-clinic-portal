@@ -1,21 +1,12 @@
-import { PasswordField } from '../../components/ui/PasswordField';
-import { strongPassword } from '../../lib/strongPassword';
 import './ActivatePage.css';
 import { QueryView } from '../../components/ui/QueryView';
 import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
-import { useForm } from 'react-hook-form';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
-import { errorMessage } from '../../api/problems';
+import { useParams, useSearchParams } from 'react-router';
+import { SetPasswordForm } from '../../components/auth/SetPasswordForm';
 import { useQuery } from '@tanstack/react-query';
 import { getClinicOptions } from '../../api/generated/@tanstack/react-query.gen';
-import { homeFor } from '../../auth/store';
-import { useAuth } from '../../auth/useAuth';
 import { PublicPage } from '../../components/layout/PublicPage';
-import { bodyResolver } from '../../lib/bodyResolver';
-import { zActivateAccountBody } from '../../api/generated/zod.gen';
-import type { Values } from './ActivatePage.types';
 
 export function ActivatePage() {
   const { clinicSlug = '' } = useParams();
@@ -25,28 +16,6 @@ export function ActivatePage() {
     ...getClinicOptions({ path: { slug: clinicSlug } }),
     enabled: clinicSlug !== '',
   });
-  const { activate } = useAuth();
-  const navigate = useNavigate();
-  const form = useForm<Values>({
-    defaultValues: { password: '' },
-    resolver: strongPassword(
-      bodyResolver(zActivateAccountBody, (values) => ({ token, password: values.password })),
-      'password',
-    ),
-  });
-  const rootError = form.formState.errors.root?.message;
-
-  async function submit(values: Values) {
-    try {
-      const me = await activate({ token, password: values.password });
-      void navigate(homeFor(me), { replace: true });
-    } catch (err) {
-      form.setError('root', {
-        message: errorMessage(err, 'Activation failed. Try again.'),
-      });
-    }
-  }
-
   return (
     <PublicPage
       className="activate-page"
@@ -60,28 +29,13 @@ export function ActivatePage() {
               Set your password
             </Typography>
             {token ? (
-              <form className="form" onSubmit={form.handleSubmit(submit)} noValidate>
-                <PasswordField
-                  control={form.control}
-                  name="password"
-                  label="Password"
-                  testId="password-input"
-                  autoComplete="new-password"
-                />
-                {rootError && (
-                  <Alert severity="error" data-testid="activate-error">
-                    {rootError}
-                  </Alert>
-                )}
-                <Button
-                  type="submit"
-                  variant="contained"
-                  disabled={form.formState.isSubmitting}
-                  data-testid="activate-button"
-                >
-                  Activate
-                </Button>
-              </form>
+              <SetPasswordForm
+                token={token}
+                submitLabel="Activate"
+                failed="Activation failed. Try again."
+                errorTestId="activate-error"
+                submitTestId="activate-button"
+              />
             ) : (
               <Alert severity="error" data-testid="activate-error">
                 This invite link is incomplete. Ask the clinic for a new one.
