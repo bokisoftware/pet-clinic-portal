@@ -50,6 +50,13 @@ class RecordCreatedData(InboundPayload):
     data: dict[str, Any]
 
 
+class RecordDeletedData(InboundPayload):
+    record_id: UUID
+    pet_id: UUID
+    clinic_id: UUID
+    kind: RecordKind
+
+
 class WeightAnomalyData(OutboundPayload):
     pet_id: UUID
     clinic_id: UUID

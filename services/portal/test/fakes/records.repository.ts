@@ -57,6 +57,9 @@ export class FakeRecordsRepository implements RecordsRepo {
     this.rows.push(created);
     return created;
   }
+  async remove(clinicId: string, recordId: string): Promise<void> {
+    this.rows = this.rows.filter((r) => !(r.clinicId === clinicId && r.id === recordId));
+  }
   async findById(clinicId: string, recordId: string): Promise<RecordRow | undefined> {
     return this.rows.find((r) => r.clinicId === clinicId && r.id === recordId);
   }

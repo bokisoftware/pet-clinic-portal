@@ -69,6 +69,13 @@ internal static class TestEvents
         return Envelope(EventTypes.RecordCreated, resolvedPetId.ToString(), occurredAt, data, eventId);
     }
 
+    public static CloudEventEnvelope RecordDeleted(Guid recordId, DateTimeOffset time) =>
+        Envelope(
+            EventTypes.RecordDeleted,
+            PetId.ToString(),
+            time,
+            new { recordId, petId = PetId, clinicId = ClinicId, kind = "vaccination" });
+
     public static CloudEventEnvelope Vaccination(string vaccine, DateTimeOffset occurredAt, Guid? recordId = null) =>
         Record("vaccination", new { vaccine }, occurredAt, recordId);
 

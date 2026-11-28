@@ -1,0 +1,15 @@
+{
+  "specversion": "1.0",
+  "id": "2a000000-0000-4000-8000-00000000000d",
+  "source": "/petportal/api",
+  "type": "petportal.record.deleted.v1",
+  "time": "2026-10-17T08:20:00Z",
+  "subject": "0b000000-0000-4000-8000-000000000001",
+  "datacontenttype": "application/json",
+  "data": {
+    "recordId": "0f000000-0000-4000-8000-000000000001",
+    "petId": "0b000000-0000-4000-8000-000000000001",
+    "clinicId": "0c000000-0000-4000-8000-000000000001",
+    "kind": "visit"
+  }
+}

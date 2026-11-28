@@ -9,6 +9,7 @@ public sealed class IntegrationEventProcessor(
     IBillingStore store,
     AppointmentBillingHandler appointmentHandler,
     RecordBillingHandler recordHandler,
+    RecordRemovalHandler removalHandler,
     TimeProvider timeProvider) : IIntegrationEventProcessor
 {
     public async Task<EventProcessingOutcome> ProcessAsync(CloudEventEnvelope envelope, CancellationToken cancellationToken)
@@ -35,8 +36,15 @@ public sealed class IntegrationEventProcessor(
             cancellationToken);
     }
 
-    private Task DispatchAsync(CloudEventEnvelope envelope, CancellationToken cancellationToken) =>
-        EventTypes.IsAppointment(envelope.Type)
-            ? appointmentHandler.HandleAsync(envelope, cancellationToken)
+    private Task DispatchAsync(CloudEventEnvelope envelope, CancellationToken cancellationToken)
+    {
+        if (EventTypes.IsAppointment(envelope.Type))
+        {
+            return appointmentHandler.HandleAsync(envelope, cancellationToken);
+        }
+
+        return EventTypes.IsRecordDeleted(envelope.Type)
+            ? removalHandler.HandleAsync(envelope, cancellationToken)
             : recordHandler.HandleAsync(envelope, cancellationToken);
+    }
 }

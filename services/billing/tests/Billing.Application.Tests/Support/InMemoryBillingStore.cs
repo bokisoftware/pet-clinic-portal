@@ -136,7 +136,12 @@ internal sealed class InMemoryBillingStore : IBillingStore
                 .Where(record => record.ClinicId == clinicId && record.PetId == petId && record.OccurredAt >= from && record.OccurredAt < before && !record.IsAttached)
                 .ToList());
 
+        public Task<IReadOnlyList<BillableRecord>> ListForRecordAsync(Guid recordId, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<BillableRecord>>(store.RecordRows.Where(record => record.RecordId == recordId).ToList());
+
         public void Add(BillableRecord record) => store.RecordRows.Add(record);
+
+        public void Remove(BillableRecord record) => store.RecordRows.Remove(record);
     }
 
     private sealed class ProcessedEventLog(InMemoryBillingStore store) : IProcessedEventLog

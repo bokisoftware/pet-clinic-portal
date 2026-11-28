@@ -13,5 +13,9 @@ public interface IBillableRecordRepository
         DateTimeOffset before,
         CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<BillableRecord>> ListForRecordAsync(Guid recordId, CancellationToken cancellationToken);
+
     void Add(BillableRecord record);
+
+    void Remove(BillableRecord record);
 }

@@ -24,5 +24,10 @@ internal sealed class EfBillableRecordRepository(BillingDbContext db) : IBillabl
                 && record.InvoiceId == null)
             .ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<BillableRecord>> ListForRecordAsync(Guid recordId, CancellationToken cancellationToken) =>
+        await db.BillableRecords.Where(record => record.RecordId == recordId).ToListAsync(cancellationToken);
+
     public void Add(BillableRecord record) => db.BillableRecords.Add(record);
+
+    public void Remove(BillableRecord record) => db.BillableRecords.Remove(record);
 }

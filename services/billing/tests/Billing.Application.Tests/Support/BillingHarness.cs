@@ -20,6 +20,7 @@ internal sealed class BillingHarness
             Store,
             new AppointmentBillingHandler(Store, provisioner, Clock),
             new RecordBillingHandler(Store, Clock),
+            new RecordRemovalHandler(Store),
             Clock);
         Scheduler = new InvoiceScheduler(
             Store,

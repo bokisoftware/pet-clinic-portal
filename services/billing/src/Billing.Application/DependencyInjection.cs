@@ -30,6 +30,7 @@ public static class DependencyInjection
         services.AddScoped<PriceListProvisioner>();
         services.AddScoped<AppointmentBillingHandler>();
         services.AddScoped<RecordBillingHandler>();
+        services.AddScoped<RecordRemovalHandler>();
         services.AddScoped<IntegrationEventProcessor>();
         services.AddScoped<IIntegrationEventProcessor>(provider => provider.GetRequiredService<IntegrationEventProcessor>());
         services.AddScoped<InvoiceCommandService>();

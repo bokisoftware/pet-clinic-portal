@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://petportal.test/contracts/events/record.deleted.v1.schema.json",
+  "title": "petportal.record.deleted.v1 data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "recordId",
+    "petId",
+    "clinicId",
+    "kind"
+  ],
+  "properties": {
+    "recordId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "petId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "clinicId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "weight",
+        "vaccination",
+        "medication",
+        "visit",
+        "note",
+        "lab",
+        "imaging",
+        "procedure",
+        "allergy"
+      ]
+    }
+  }
+}

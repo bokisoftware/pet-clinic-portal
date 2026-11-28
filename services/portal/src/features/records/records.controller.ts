@@ -1,7 +1,7 @@
 import '../../common/ai/features.js';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { requireAuth, requireRole } from '../../common/auth/auth.js';
-import { errorResponses, IdParams, secured } from '../../common/schema.js';
+import { errorResponses, IdParams, NoBody, secured } from '../../common/schema.js';
 import {
   CreateRecordBody,
   RecordExplanationParams,
@@ -127,6 +127,25 @@ export function recordsController(service: RecordsService): FastifyPluginAsyncTy
           request.query.clinicId,
         ),
       }),
+    );
+
+    app.delete(
+      '/records/:id',
+      {
+        preHandler: requireRole('owner', 'vet'),
+        schema: {
+          operationId: 'deleteRecord',
+          tags: ['records'],
+          summary: 'Delete a record I added, within 24 hours of adding it',
+          ...secured,
+          params: IdParams,
+          response: { 204: NoBody, ...errorResponses(401, 403, 404, 409) },
+        },
+      },
+      async (request, reply) => {
+        await service.remove(request.user, request.params.id);
+        return reply.status(204).send();
+      },
     );
 
     app.get(

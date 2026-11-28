@@ -7,6 +7,7 @@ CONSUMED_TOPICS: Final = (APPOINTMENTS_TOPIC, RECORDS_TOPIC)
 
 INSIGHTS_SOURCE: Final = "/petportal/insights"
 RECORD_CREATED_TYPE: Final = "petportal.record.created.v1"
+RECORD_DELETED_TYPE: Final = "petportal.record.deleted.v1"
 WEIGHT_ANOMALY_TYPE: Final = "petportal.insight.weight_anomaly.v1"
 NO_SHOW_RISK_TYPE: Final = "petportal.insight.no_show_risk.v1"
 

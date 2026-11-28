@@ -114,6 +114,6 @@ public sealed class PriceListTests
 
         priceList.Currency.ShouldBe("RSD");
         priceList.UpdatedAt.ShouldBe(Now.AddDays(1));
-        Should.Throw<DomainValidationException>(() => priceList.ChangeCurrency("XXX", Now)).Field.ShouldBe("currency");
+        Should.Throw<DomainValidationException>(() => priceList.ChangeCurrency("XXX", Now)).Errors.Keys.ShouldBe(["currency"]);
     }
 }

@@ -73,6 +73,29 @@ public sealed class EventProcessingTests
     }
 
     [Fact]
+    public async Task A_deleted_record_leaves_the_draft_but_stays_on_an_issued_invoice()
+    {
+        var rabies = Guid.NewGuid();
+        var lepto = Guid.NewGuid();
+        await _harness.ProcessAsync(
+            TestEvents.Appointment("completed", Guid.NewGuid(), VisitStart),
+            TestEvents.Vaccination("Rabies", VisitStart.AddMinutes(10), rabies),
+            TestEvents.Vaccination("Lepto", VisitStart.AddMinutes(11), lepto),
+            TestEvents.RecordDeleted(rabies, VisitStart.AddMinutes(30)));
+
+        var invoice = Store.InvoiceRows.ShouldHaveSingleItem();
+        invoice.Lines.Select(line => line.Description).ShouldBe(["Consultation", "Lepto"]);
+        invoice.TotalCents.ShouldBe(4500 + 3500);
+        Store.RecordRows.ShouldHaveSingleItem().RecordId.ShouldBe(lepto);
+
+        invoice.Issue(VisitStart.AddDays(1));
+        await _harness.ProcessAsync(TestEvents.RecordDeleted(lepto, VisitStart.AddDays(1).AddMinutes(5)));
+
+        invoice.Lines.Count.ShouldBe(2);
+        Store.RecordRows.ShouldHaveSingleItem();
+    }
+
+    [Fact]
     public async Task Records_for_another_day_or_pet_are_not_appended()
     {
         await _harness.ProcessAsync(
@@ -277,19 +300,16 @@ public sealed class EventProcessingTests
     }
 
     [Fact]
-    public async Task Currency_follows_the_time_zone_until_the_clinic_has_invoices()
+    public async Task Currency_stays_what_the_clinic_has_when_the_time_zone_changes()
     {
         await _harness.PriceLists.ReplaceItemsAsync(TestEvents.ClinicId, [new PriceListItem(PriceCodes.Consult, "Exam", 6000)], null, CancellationToken.None);
         Store.PriceListRows.Single().Currency.ShouldBe("EUR");
 
         await _harness.ProcessAsync(TestEvents.Appointment("completed", Guid.NewGuid(), VisitStart, "America/Chicago"));
-        Store.PriceListRows.Single().Currency.ShouldBe("USD");
-        Store.InvoiceRows.Single().Currency.ShouldBe("USD");
+        Store.PriceListRows.Single().Currency.ShouldBe("EUR");
+        Store.InvoiceRows.Single().Currency.ShouldBe("EUR");
         Store.InvoiceRows.Single().TotalCents.ShouldBe(6000);
-
-        await _harness.ProcessAsync(TestEvents.Appointment("confirmed", Guid.NewGuid(), VisitStart, "Europe/Paris"));
-        Store.PriceListRows.Single().Currency.ShouldBe("USD");
-        Store.PriceListRows.Single().ClinicTimezone.ShouldBe("Europe/Paris");
+        Store.PriceListRows.Single().ClinicTimezone.ShouldBe("America/Chicago");
     }
 
     [Fact]

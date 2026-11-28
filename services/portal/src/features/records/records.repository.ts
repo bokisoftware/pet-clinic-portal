@@ -1,3 +1,4 @@
+import { recordExplanations } from '../../db/schema/record-explanations.js';
 import { and, desc, eq, gte, isNull, lte, sql } from 'drizzle-orm';
 import type { Db } from '../../db/connection.js';
 import { owners } from '../../db/schema/owners.js';
@@ -22,6 +23,7 @@ export interface RecordsRepo {
   findById(clinicId: string, recordId: string): Promise<RecordRow | undefined>;
   listByPet(clinicId: string, petId: string, limit?: number): Promise<RecordRow[]>;
   update(clinicId: string, recordId: string, patch: Partial<NewRecord>): Promise<RecordRow | undefined>;
+  remove(clinicId: string, recordId: string): Promise<void>;
   findVaccinationsDueAllClinics(from: string, to: string): Promise<VaccinationDue[]>;
 }
 
@@ -31,6 +33,13 @@ export class RecordsRepository implements RecordsRepo {
   async create(row: NewRecord): Promise<RecordRow> {
     const created = firstRow(await this.db.insert(records).values(row).returning(), 'records');
     return recordRow(created);
+  }
+
+  async remove(clinicId: string, recordId: string): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      await tx.delete(recordExplanations).where(eq(recordExplanations.recordId, recordId));
+      await tx.delete(records).where(inClinic(records, clinicId, eq(records.id, recordId)));
+    });
   }
 
   async findById(clinicId: string, recordId: string): Promise<RecordRow | undefined> {

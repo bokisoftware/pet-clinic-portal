@@ -25,6 +25,7 @@ pytestmark = pytest.mark.skipif(
 
 SCHEMA_FOR_TYPE = {
     "petportal.record.created.v1": "record.created.v1.schema.json",
+    "petportal.record.deleted.v1": "record.deleted.v1.schema.json",
     WEIGHT_ANOMALY_TYPE: "insight.weight_anomaly.v1.schema.json",
     NO_SHOW_RISK_TYPE: "insight.no_show_risk.v1.schema.json",
     "petportal.invoice.issued.v1": "invoice.v1.schema.json",

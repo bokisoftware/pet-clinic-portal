@@ -3,7 +3,13 @@ import { type Actor, clinicFor } from '../../common/auth/actor.js';
 import { RecordExplainAgent } from './agents/record-explain.agent.js';
 import { RecordsAgent, type NoteFormat } from './agents/records.agent.js';
 import type { ModelProvider } from '../../common/ai/provider.js';
-import { errorMessage, ForbiddenError, NotFoundError, ValidationError } from '../../common/http/errors.js';
+import {
+  ConflictError,
+  errorMessage,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+} from '../../common/http/errors.js';
 import { silentLogger, type WarnLogger } from '../../common/observability/logger.js';
 import { ageInYears, utcDateIso, type Clock } from '../../common/time.js';
 import { parseOrThrow } from '../../common/http/validation.js';
@@ -27,6 +33,8 @@ export type CreateRecordInput = { kind: RecordKind; occurredAt: string; data: un
 
 export const OWNER_KINDS: ReadonlySet<RecordKind> = new Set(OWNER_RECORD_KINDS);
 export const EXPLAINABLE_KINDS: ReadonlySet<RecordKind> = new Set(EXPLAINABLE_RECORD_KINDS);
+
+const RECORD_DELETE_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 export type RecordsDeps = {
   records: RecordsRepo;
@@ -114,6 +122,16 @@ export class RecordsService {
     if (!record) throw new NotFoundError('Record not found');
     await this.readablePet(actor, record.petId, clinicIdForAdmin);
     return record;
+  }
+
+  async remove(actor: Actor, recordId: string): Promise<void> {
+    if (actor.role === 'admin') throw new ForbiddenError('Admins do not change records');
+    const record = await this.getById(actor, recordId, undefined);
+    if (record.authorUserId !== actor.sub)
+      throw new ForbiddenError('Only the person who added a record can delete it');
+    if (this.deps.clock.now().getTime() - record.createdAt.getTime() > RECORD_DELETE_WINDOW_MS)
+      throw new ConflictError('A record can be deleted for 24 hours after it was added');
+    await this.deps.records.remove(record.clinicId, record.id);
   }
 
   async create(actor: Actor, petId: string, input: CreateRecordInput): Promise<RecordRow> {

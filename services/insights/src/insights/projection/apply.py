@@ -10,8 +10,13 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from insights.db.tables import appointments, clinics, processed_events, weights
-from insights.events.payloads import AppointmentData, RecordCreatedData
-from insights.events.types import APPOINTMENT_TYPES, RECORD_CREATED_TYPE, AppointmentStatus
+from insights.events.payloads import AppointmentData, RecordCreatedData, RecordDeletedData
+from insights.events.types import (
+    APPOINTMENT_TYPES,
+    RECORD_CREATED_TYPE,
+    RECORD_DELETED_TYPE,
+    AppointmentStatus,
+)
 from petportal_service.contracts.records import WeightData
 from petportal_service.envelope import CloudEvent
 from petportal_service.projection import Duplicate, Skipped, mark_processed
@@ -39,11 +44,17 @@ class WeightProjected:
     pet_id: UUID
 
 
-type ProjectionOutcome = AppointmentProjected | WeightProjected | Skipped | Duplicate
+@dataclass(frozen=True, slots=True)
+class WeightRemoved:
+    record_id: UUID
+    pet_id: UUID
+
+
+type ProjectionOutcome = AppointmentProjected | WeightProjected | WeightRemoved | Skipped | Duplicate
 
 
 def is_known_type(event_type: str) -> bool:
-    return event_type in APPOINTMENT_TYPES or event_type == RECORD_CREATED_TYPE
+    return event_type in APPOINTMENT_TYPES or event_type in (RECORD_CREATED_TYPE, RECORD_DELETED_TYPE)
 
 
 async def project_clinic(connection: AsyncConnection, event: CloudEvent, data: AppointmentData) -> None:
@@ -116,10 +127,13 @@ async def project_weight(connection: AsyncConnection, event: CloudEvent, data: R
     await connection.execute(statement)
 
 
-def decode_payload(event: CloudEvent) -> AppointmentData | RecordCreatedData | Skipped:
+def decode_payload(event: CloudEvent) -> AppointmentData | RecordCreatedData | RecordDeletedData | Skipped:
     if not is_known_type(event.type):
         return Skipped(reason=f"unknown type {event.type}")
     try:
+        if event.type == RECORD_DELETED_TYPE:
+            removed = RecordDeletedData.model_validate(event.data)
+            return removed if removed.kind == "weight" else Skipped(reason=f"record kind {removed.kind}")
         if event.type != RECORD_CREATED_TYPE:
             return AppointmentData.model_validate(event.data)
         record = RecordCreatedData.model_validate(event.data)
@@ -141,6 +155,9 @@ async def apply_event(connection: AsyncConnection, event: CloudEvent, now: datet
         return payload
     if not await mark_processed(connection, processed_events, event, now):
         return Duplicate(event_id=event.id)
+    if isinstance(payload, RecordDeletedData):
+        await connection.execute(sa.delete(weights).where(weights.c.record_id == payload.record_id))
+        return WeightRemoved(record_id=payload.record_id, pet_id=payload.pet_id)
     if isinstance(payload, RecordCreatedData):
         await project_weight(connection, event, payload)
         return WeightProjected(record_id=payload.record_id, pet_id=payload.pet_id)

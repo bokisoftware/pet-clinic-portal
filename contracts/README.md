@@ -21,7 +21,7 @@ matches the schema for its `type`. The message key is the `subject`.
 | Topic | Producer | Consumers | Types | Subject (key) |
 |---|---|---|---|---|
 | `petportal.appointments` | api | billing, insights, documents, campaigns | `petportal.appointment.{requested,confirmed,completed,cancelled,no_show}.v1` | appointmentId |
-| `petportal.records` | api | billing, insights | `petportal.record.created.v1` | petId |
+| `petportal.records` | api | billing, insights | `petportal.record.created.v1`, `petportal.record.deleted.v1` (the author deleted it within 24 hours) | petId |
 | `petportal.pets` | api | documents | `petportal.pet.{created,updated}.v1` | petId |
 | `petportal.messages` | api | none | `petportal.message.sent.v1` (ids and length, never the text) | conversationId |
 | `petportal.billing` | billing | api, campaigns | `petportal.invoice.{issued,paid,void}.v1` | invoiceId |
@@ -30,7 +30,7 @@ matches the schema for its `type`. The message key is the `subject`.
 | `petportal.campaigns` | campaigns | api | `petportal.campaign.message.v1` (one in-app message), `petportal.campaign.sent.v1` | deliveryId / campaignId |
 
 Data schemas: `events/appointment.v1.schema.json` (every appointment type, `data.status`
-equals the type's status), `events/record.created.v1.schema.json`,
+equals the type's status), `events/record.created.v1.schema.json`, `events/record.deleted.v1.schema.json`,
 `events/invoice.v1.schema.json`, `events/pet.v1.schema.json` (both pet types),
 `events/message.sent.v1.schema.json`,
 `events/insight.weight_anomaly.v1.schema.json`,
