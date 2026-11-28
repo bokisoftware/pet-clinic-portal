@@ -1,7 +1,7 @@
 import type { WeightTrendResponse } from '../../../../../api/generated';
 import { DAY_MS, formatNumber, signOf } from '../../../../../lib/format';
 import { AXIS_HEADROOM, DAYS_PER_MONTH, MIN_AXIS_SHARE } from './WeightTrendChart.constants';
-import type { TrendSeries } from './WeightTrendChart.types';
+import type { AxisRange, TrendSeries } from './WeightTrendChart.types';
 
 export function formatSlope(kgPerMonth: number): string {
   const sign = signOf(kgPerMonth);
@@ -36,7 +36,7 @@ export function trendSeries(trend: WeightTrendResponse): TrendSeries {
   };
 }
 
-export function weightAxis(series: TrendSeries): { min: number; max: number } | Record<string, never> {
+export function weightAxis(series: TrendSeries): AxisRange {
   const values = [...series.measured, ...series.trendLine, ...series.projection].filter(
     (value): value is number => value !== null,
   );

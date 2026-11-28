@@ -13,3 +13,5 @@ export type TrendSeries = {
 };
 
 export type TrendPartProps = { trend: WeightTrendResponse; plot: TrendSeries };
+
+export type AxisRange = { min?: number; max?: number };
