@@ -11,12 +11,12 @@ describe('App', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
   afterAll(() => server.close());
 
-  it('boots without a session and shows the clinic login on the root route', async () => {
+  it('boots without a session and shows the landing page on the root route', async () => {
     server.use(handleRefreshSession(() => new HttpResponse(null, { status: 204 })));
     void refreshSession();
     render(<App />);
-    expect(await screen.findByTestId('clinic-login-page')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+    expect(await screen.findByTestId('landing-page')).toBeInTheDocument();
+    expect(screen.getByTestId('landing-login')).toHaveAttribute('href', '/login');
     await waitFor(() => expect(getAuthState().status).toBe('anonymous'));
   });
 });

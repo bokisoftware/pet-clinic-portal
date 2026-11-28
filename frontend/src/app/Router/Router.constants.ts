@@ -1,3 +1,4 @@
+import { LandingPage } from '../../pages/LandingPage';
 import { LoginLinkPage } from '../../pages/LoginLinkPage';
 import { VerifyEmailPage } from '../../pages/VerifyEmailPage';
 import { ForgotPasswordPage } from '../../pages/ForgotPasswordPage';
@@ -21,6 +22,7 @@ export const ROUTES: RouteObject[] = [
   {
     ErrorBoundary: RouteError,
     children: [
+      { path: PUBLIC.home, Component: LandingPage },
       { path: PUBLIC.clinicLogin, Component: ClinicLoginPage },
       { path: PUBLIC.demo, Component: DemoStartPage },
       { path: PUBLIC.demoHow, Component: HowDemoWorksPage },

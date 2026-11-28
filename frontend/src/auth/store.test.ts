@@ -34,7 +34,7 @@ describe('auth store', () => {
     expect(homeFor({ ...owner, role: 'vet' })).toBe('/clinic/today');
     expect(homeFor({ ...owner, role: 'admin', clinicId: null, clinicSlug: null })).toBe('/admin/clinics');
     expect(loginFor('owner', 'north-paws')).toBe('/portal/north-paws');
-    expect(loginFor('vet', 'north-paws')).toBe('/');
+    expect(loginFor('vet', 'north-paws')).toBe('/login');
     expect(loginFor('admin', null)).toBe('/admin/login');
   });
 });

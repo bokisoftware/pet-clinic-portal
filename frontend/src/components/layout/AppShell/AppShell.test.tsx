@@ -144,7 +144,7 @@ describe('AppShell', () => {
   it('logs out, ends the session and returns to the clinic login', async () => {
     const { user } = renderShell();
     await user.click(screen.getByRole('button', { name: 'Log out' }));
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/));
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/login$/));
     expect(getAuthState().status).toBe('anonymous');
     expect(logoutCalls).toBe(1);
   });

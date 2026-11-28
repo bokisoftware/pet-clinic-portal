@@ -91,7 +91,7 @@ export function credentials(key: string): Credentials {
 export function loginUrl(key: string): string {
   const c = credentials(key);
   if (c.role === 'admin') return '/admin/login';
-  if (c.role === 'vet') return '/';
+  if (c.role === 'vet') return '/login';
   return `/portal/${c.clinicSlug}`;
 }
 

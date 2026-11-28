@@ -41,7 +41,7 @@ test.describe('clinic settings', () => {
     ).toBe(201);
     await admin.dispose();
 
-    await page.goto('/');
+    await page.goto('/login');
     await submitLogin(page, vetEmail, NEW_ACCOUNT_PASSWORD);
     await expect(page.getByTestId('vet-shell')).toBeVisible();
     await page.getByTestId('nav-settings').click();

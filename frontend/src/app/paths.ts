@@ -5,7 +5,8 @@ import type { PatientTab } from '../portals/vet/pages/PatientDetailPage/PatientD
 import type { BookingSearch, Search } from './paths.types';
 
 export const PUBLIC = {
-  clinicLogin: '/',
+  home: '/',
+  clinicLogin: '/login',
   demo: '/demo',
   demoHow: '/demo/how-it-works',
   demoAi: '/demo/ai',

@@ -3,10 +3,10 @@ import { submitLogin } from '../fixtures/auth.js';
 import { clinic, credentials, homeUrl } from '../fixtures/seed.js';
 
 test.describe('entry points', () => {
-  test('the clinic login at / names no clinic and shows no admin link; a vet logs in with email only', async ({
+  test('the clinic login names no clinic and shows no admin link; a vet logs in with email only', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/login');
     const root = page.getByTestId('clinic-login-page');
     await expect(root).toContainText('Log in');
     await expect(root).not.toContainText(clinic('northPaws').name);
@@ -20,7 +20,7 @@ test.describe('entry points', () => {
 
   test('an owner cannot log in at the clinic login', async ({ page }) => {
     const c = credentials('miaWalker');
-    await page.goto('/');
+    await page.goto('/login');
     await submitLogin(page, c.email, c.password);
     await expect(page.getByTestId('login-error')).toBeVisible();
   });

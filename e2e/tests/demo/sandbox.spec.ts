@@ -7,7 +7,7 @@ test.afterEach(({ page }) => endDemo(page));
 
 test.describe('the optional demo', () => {
   test('login, sign-up and the demo live side by side', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/login');
     await expect(page.getByTestId('demo-callout')).toBeVisible();
     await page.goto('/signup');
     await expect(page.getByTestId('demo-callout')).toBeVisible();

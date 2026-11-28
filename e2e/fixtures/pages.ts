@@ -6,7 +6,8 @@ export type PortalPage = { key: string; path: string; ready: string };
 export const northPaws = clinic('northPaws').slug;
 
 export const PUBLIC: PortalPage[] = [
-  { key: 'public/clinic-login', path: '/', ready: 'clinic-login-page' },
+  { key: 'public/landing', path: '/', ready: 'landing-page' },
+  { key: 'public/clinic-login', path: '/login', ready: 'clinic-login-page' },
   { key: 'public/owner-login', path: `/portal/${northPaws}`, ready: 'login-button' },
   { key: 'public/owner-register', path: `/portal/${northPaws}/register`, ready: 'register-button' },
   { key: 'public/admin-login', path: '/admin/login', ready: 'login-button' },

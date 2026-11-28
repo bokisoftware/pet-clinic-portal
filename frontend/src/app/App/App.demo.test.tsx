@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { server } from '../../test-utils/msw';
@@ -10,7 +10,7 @@ describe('App in demo mode', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
   afterAll(() => server.close());
 
-  it('offers the demo next to the login and reports a busy demo', async () => {
+  it('offers the demo from the landing page and reports a busy demo', async () => {
     server.use(
       handleRefreshSession(() => new HttpResponse(null, { status: 204 })),
       handleGetDemoConfig(() =>
@@ -19,9 +19,7 @@ describe('App in demo mode', () => {
       handleStartDemo(() => problem(503, 'The demo is busy: every sandbox clinic is in use.')),
     );
     render(<App />);
-    expect(await screen.findByTestId('clinic-login-page')).toBeInTheDocument();
-    const callout = await screen.findByTestId('demo-callout');
-    within(callout).getByTestId('try-demo-button').click();
+    (await screen.findByTestId('landing-demo')).click();
     expect(await screen.findByTestId('demo-start-page')).toBeInTheDocument();
     expect(screen.getByTestId('how-demo-works-link')).toHaveAttribute('href', '/demo/how-it-works');
     screen.getByTestId('start-demo-button').click();

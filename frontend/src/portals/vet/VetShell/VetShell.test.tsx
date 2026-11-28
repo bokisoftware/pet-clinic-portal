@@ -70,7 +70,7 @@ describe('VetShell', () => {
             { path: 'patients', element: <div data-testid="patients-outlet">patients</div> },
           ],
         },
-        { path: '/', element: <div data-testid="clinic-login">login</div> },
+        { path: '/login', element: <div data-testid="clinic-login">login</div> },
       ],
     });
   }

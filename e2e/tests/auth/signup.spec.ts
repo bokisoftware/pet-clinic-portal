@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test.describe('public sign-up', () => {
   test('a new clinic signs up, lands on Today and manages its settings', async ({ page }) => {
     const stamp = Date.now();
-    await page.goto('/');
+    await page.goto('/login');
     await page.getByTestId('signup-link').click();
     await expect(page).toHaveURL('/signup');
     await page.getByTestId('signup-clinicName-input').fill(`Harbour Vets ${stamp}`);

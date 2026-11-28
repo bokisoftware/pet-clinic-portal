@@ -20,7 +20,7 @@ function masks(page: Page, testIds: string[]): Locator[] {
 }
 
 const PUBLIC = [
-  { name: 'login', path: '/', ready: 'clinic-login-page' },
+  { name: 'login', path: '/login', ready: 'clinic-login-page' },
   { name: 'demo-start', path: '/demo', ready: 'demo-start-page' },
   { name: 'how-it-works', path: '/demo/how-it-works', ready: 'how-demo-works-page' },
   { name: 'privacy', path: '/privacy', ready: 'privacy-page' },

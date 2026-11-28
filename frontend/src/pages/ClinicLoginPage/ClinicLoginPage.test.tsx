@@ -15,7 +15,7 @@ function renderAt(route: string) {
   return renderRoute(null, {
     route,
     routes: [
-      { path: '/', element: <ClinicLoginPage /> },
+      { path: '/login', element: <ClinicLoginPage /> },
       { path: '/admin/login', element: <AdminLoginPage /> },
       { path: '/missing', element: <NotFoundPage /> },
       { path: '*', element: <LocationProbe /> },
@@ -37,7 +37,7 @@ describe('staff and admin login pages', () => {
         return HttpResponse.json(authResult(vetUser));
       }),
     );
-    const { user } = renderAt('/');
+    const { user } = renderAt('/login');
     await user.type(screen.getByTestId('email-input'), vetUser.email);
     await user.type(screen.getByTestId('password-input'), 'Passw0rd!');
     await user.click(screen.getByTestId('login-button'));
@@ -47,16 +47,16 @@ describe('staff and admin login pages', () => {
 
   it('sends anyone already signed in straight to their own portal', () => {
     setSession('tok', vetUser);
-    renderAt('/');
+    renderAt('/login');
     expect(screen.getByTestId('location')).toHaveTextContent('/clinic/today');
     cleanup();
     setSession('tok', ownerUser);
-    renderAt('/');
+    renderAt('/login');
     expect(screen.getByTestId('location')).toHaveTextContent('/portal/north-paws/home');
   });
 
   it('links to clinic signup', () => {
-    renderAt('/');
+    renderAt('/login');
     expect(screen.getByTestId('signup-link')).toHaveAttribute('href', '/signup');
   });
 
