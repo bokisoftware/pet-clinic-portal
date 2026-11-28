@@ -115,16 +115,16 @@ describe('pets API (owner)', () => {
     ).toBe(404);
   });
 
-  it('PATCH /pets/:id: 200 updates fields; 403 for another owner; 400 on a bad species', async () => {
+  it('PATCH /pets/:id: 200 renames; 403 for another owner; 400 for any other field', async () => {
     const max = seedPet('max').id;
     const res = await app.inject({
       method: 'PATCH',
       url: `/api/v1/pets/${max}`,
-      payload: { name: 'Maximus', neutered: false },
+      payload: { name: 'Maximus' },
       headers: authHeader(app, 'miaWalker'),
     });
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toMatchObject({ name: 'Maximus', neutered: false });
+    expect(res.json()).toMatchObject({ name: 'Maximus' });
     expect(
       (
         await app.inject({
@@ -147,7 +147,7 @@ describe('pets API (owner)', () => {
     ).toBe(400);
   });
 
-  it('DELETE /pets/:id: 200 archives the pet, cancels its future open appointments, and hides it from the list', async () => {
+  it('DELETE /patients/:id: a vet archives the patient, which cancels its open appointments and hides it from the owner; restore brings it back; an owner cannot', async () => {
     const max = seedPet('max').id;
     const future = new Date(Date.now() + 7 * 86_400_000);
     const past = new Date(Date.now() - 7 * 86_400_000);
@@ -173,11 +173,10 @@ describe('pets API (owner)', () => {
     ]);
     const res = await app.inject({
       method: 'DELETE',
-      url: `/api/v1/pets/${max}`,
-      headers: authHeader(app, 'miaWalker'),
+      url: `/api/v1/patients/${max}`,
+      headers: authHeader(app, 'annJames'),
     });
     expect(res.statusCode).toBe(200);
-    expect(res.json().cancelledAppointments).toBe(2);
     expect(res.json().pet.archivedAt).not.toBeNull();
     const rows = await app.deps.db
       .select()
@@ -191,15 +190,27 @@ describe('pets API (owner)', () => {
       headers: authHeader(app, 'miaWalker'),
     });
     expect(list.json()).toEqual([]);
+    const restored = await app.inject({
+      method: 'POST',
+      url: `/api/v1/patients/${max}/restore`,
+      headers: authHeader(app, 'annJames'),
+    });
+    expect(restored.json().pet.archivedAt).toBeNull();
+    const asOwner = await app.inject({
+      method: 'DELETE',
+      url: `/api/v1/patients/${max}`,
+      headers: authHeader(app, 'miaWalker'),
+    });
+    expect(asOwner.statusCode).toBe(403);
   });
 
-  it('DELETE /pets/:id: 404 for a pet of another clinic (cross-clinic)', async () => {
+  it('DELETE /patients/:id: 404 for a patient of another clinic', async () => {
     expect(
       (
         await app.inject({
           method: 'DELETE',
-          url: `/api/v1/pets/${seedPet('rocky').id}`,
-          headers: authHeader(app, 'miaWalker'),
+          url: `/api/v1/patients/${seedPet('rocky').id}`,
+          headers: authHeader(app, 'annJames'),
         })
       ).statusCode,
     ).toBe(404);

@@ -48,7 +48,7 @@ describe('the contract the web app is generated from', () => {
     const res = await app.inject({ method: 'GET', url: '/api/v1/meta' });
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({
-      ownerRecordKinds: ['weight', 'medication', 'note', 'allergy'],
+      ownerRecordKinds: ['weight', 'note'],
       appointmentDurations: [15, 30, 60],
       defaultAppointmentDuration: 30,
     });

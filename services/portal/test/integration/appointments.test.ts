@@ -364,7 +364,7 @@ describe('appointments API', () => {
       expect(ok.json().status).toBe('completed');
     });
 
-    it('no-show: 200 from confirmed by a vet of the clinic or admin; 409 from requested', async () => {
+    it('no-show: 409 from requested; the platform admin is refused', async () => {
       const biscuit = appt('biscuitDentalConfirmed');
       expect(
         (
@@ -380,8 +380,7 @@ describe('appointments API', () => {
         url: url(`/${biscuit}/no-show?clinicId=${seedClinic('southTails').id}`),
         headers: authHeader(app, 'admin'),
       });
-      expect(ok.statusCode).toBe(200);
-      expect(ok.json().status).toBe('no_show');
+      expect(ok.statusCode).toBe(403);
     });
 
     it('cancel: owner ≥2h before (seeded next-business-day booking) 200; vet needs a reason (400) then 200; 409 when already cancelled; 403 another owner', async () => {

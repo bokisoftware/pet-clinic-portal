@@ -621,19 +621,6 @@ describe('public demo: the admin role is scoped to the sandbox clinic', () => {
       { method: 'GET' as const, url: `/api/v1/appointments?clinicId=${south()}` },
       { method: 'GET' as const, url: `/api/v1/appointments/${southAppointment}?clinicId=${south()}` },
       { method: 'GET' as const, url: `/api/v1/appointments/${southAppointment}` },
-      {
-        method: 'POST' as const,
-        url: `/api/v1/appointments/${southAppointment}/confirm?clinicId=${south()}`,
-      },
-      {
-        method: 'POST' as const,
-        url: `/api/v1/appointments/${southAppointment}/no-show?clinicId=${south()}`,
-      },
-      {
-        method: 'POST' as const,
-        url: `/api/v1/appointments/${southAppointment}/cancel?clinicId=${south()}`,
-        payload: { reason: 'x' },
-      },
       { method: 'GET' as const, url: `/api/v1/clients?clinicId=${south()}` },
       { method: 'GET' as const, url: `/api/v1/pets/${rocky}/records?clinicId=${south()}` },
       { method: 'GET' as const, url: `/api/v1/clinics/${south()}/team` },
