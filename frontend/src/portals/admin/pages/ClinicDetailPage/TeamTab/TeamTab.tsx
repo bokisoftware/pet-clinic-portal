@@ -19,9 +19,9 @@ import { TeamMemberMenu } from './TeamMemberMenu';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   deactivateStaffMemberMutation,
-  reactivateStaffMemberMutation,
   listClinicTeamOptions,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
+import { teamRows } from './TeamTab.helpers';
 import type { Props } from './TeamTab.types';
 import { activeStatus } from '../../../../../lib/status';
 import { STATUS_OPTIONS, ROLE_OPTIONS } from './TeamTab.constants';
@@ -30,25 +30,18 @@ import { useSheetFor } from '../../../../../lib/useSheet';
 export function TeamTab({ clinic }: Props) {
   const team = useQuery(listClinicTeamOptions({ path: { id: clinic.id } }));
   const deactivate = useMutation(deactivateStaffMemberMutation());
-  const reactivate = useMutation(reactivateStaffMemberMutation());
   const [params] = useSearchParams();
   const staffSheet = useSheetFor<StaffDetail | 'new'>();
   const changingRole = useSheetFor<StaffDetail>();
   const [removing, setRemoving] = useState<StaffDetail | null>(null);
-  const status = params.get('status');
-  const role = params.get('role');
-  const rows = (team.data ?? []).filter(
-    (member) =>
-      (!status || (status === 'active') === member.isActive) &&
-      (!role || (role === 'manager') === member.isManager),
-  );
+  const rows = teamRows(team.data ?? [], params.get('status'), params.get('role'));
 
   const menuFor = (member: StaffDetail) => (
     <TeamMemberMenu
+      clinicId={clinic.id}
       member={member}
       onEdit={() => staffSheet.show(member)}
       onToggleManager={() => changingRole.show(member)}
-      onReactivate={() => reactivate.mutate({ path: { id: clinic.id, userId: member.id } })}
       onDeactivate={() => setRemoving(member)}
     />
   );

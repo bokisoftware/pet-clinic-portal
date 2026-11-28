@@ -1,21 +1,16 @@
 import './TeamMemberMenu.css';
 import { useState } from 'react';
-import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { ReactivateStaffButton } from '../../../../../../components/team/ReactivateStaffButton';
 import type { Props } from './TeamMemberMenu.types';
 
-export function TeamMemberMenu({ member, onEdit, onToggleManager, onDeactivate, onReactivate }: Props) {
+export function TeamMemberMenu({ clinicId, member, onEdit, onToggleManager, onDeactivate }: Props) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  if (!member.isActive)
-    return (
-      <Button size="small" onClick={onReactivate} data-testid="reactivate-staff-button">
-        Reactivate
-      </Button>
-    );
+  if (!member.isActive) return <ReactivateStaffButton clinicId={clinicId} userId={member.id} />;
 
   function run(action: () => void) {
     setAnchor(null);

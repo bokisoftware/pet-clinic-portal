@@ -1,3 +1,4 @@
+import { ReactivateStaffButton } from '../../../../../components/team/ReactivateStaffButton';
 import { specialtyLabel } from '../../../../../lib/specialties';
 import './TeamSection.css';
 import { QueryView } from '../../../../../components/ui/QueryView';
@@ -23,7 +24,6 @@ import { StatusDot } from '../../../../../components/ui/StatusDot';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   deactivateStaffMemberMutation,
-  reactivateStaffMemberMutation,
   listClinicTeamOptions,
   updateStaffMemberMutation,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
@@ -35,7 +35,6 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
   const team = useQuery(listClinicTeamOptions({ path: { id: clinicId } }));
   const update = useMutation(updateStaffMemberMutation());
   const deactivate = useMutation(deactivateStaffMemberMutation());
-  const reactivate = useMutation(reactivateStaffMemberMutation());
   const adding = useSheet();
   const [menu, setMenu] = useState<MenuTarget | null>(null);
   const [leaving, setLeaving] = useState<Member | null>(null);
@@ -46,16 +45,7 @@ export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
 
   function actionsFor(member: Member) {
     if (!isManager || member.id === currentUserId) return null;
-    if (!member.isActive)
-      return (
-        <Button
-          size="small"
-          onClick={() => reactivate.mutate({ path: { id: clinicId, userId: member.id } })}
-          data-testid="reactivate-staff-button"
-        >
-          Reactivate
-        </Button>
-      );
+    if (!member.isActive) return <ReactivateStaffButton clinicId={clinicId} userId={member.id} />;
     return (
       <IconButton
         aria-label={`Actions for ${member.displayName}`}

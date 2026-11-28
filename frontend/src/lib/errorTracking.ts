@@ -1,5 +1,5 @@
 import type { ErrorEvent } from '@sentry/react';
-import type { ErrorTrackingOptions } from './errorTracking.types';
+import type { ErrorTrackingOptions, TunnelOption } from './errorTracking.types';
 
 const env = import.meta.env;
 
@@ -36,7 +36,7 @@ export function tunnelFor(dsn: string): string | null {
   }
 }
 
-function tunnelOption(dsn: string): { tunnel?: string } {
+function tunnelOption(dsn: string): TunnelOption {
   const tunnel = tunnelFor(dsn);
   return tunnel === null ? {} : { tunnel };
 }

@@ -38,8 +38,9 @@ export function worthSearching(table: SearchState, from = SEARCH_FROM): boolean 
 export function columnsWorthShowing<T>(rows: T[], columns: Column<T>[]): Column<T>[] {
   return columns.filter((column) => {
     const valueOf = column.sortValue;
-    if (!column.hideWhenSame || !valueOf || rows.length === 0) return true;
-    const first = valueOf(rows[0] as T);
+    const [firstRow] = rows;
+    if (!column.hideWhenSame || !valueOf || firstRow === undefined) return true;
+    const first = valueOf(firstRow);
     return rows.some((row) => valueOf(row) !== first);
   });
 }
