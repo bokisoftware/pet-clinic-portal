@@ -1,3 +1,12 @@
-export const LINES = [80, 160, 240, 320, 400, 480, 560];
+import {
+  faCat,
+  faCow,
+  faDog,
+  faDove,
+  faFish,
+  faFrog,
+  faHorse,
+  faOtter,
+} from '@fortawesome/free-solid-svg-icons';
 
-export const DOTS = [0, 1, 2, 3, 4, 5];
+export const ANIMALS = [faDog, faCat, faHorse, faDove, faFish, faCow, faOtter, faFrog];

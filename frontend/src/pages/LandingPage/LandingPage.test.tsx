@@ -10,6 +10,7 @@ describe('LandingPage', () => {
     expect(screen.getByTestId('landing-demo')).toHaveAttribute('href', '/demo');
     expect(screen.getByTestId('landing-login')).toHaveAttribute('href', '/login');
     expect(screen.getByTestId('landing-signup')).toHaveAttribute('href', '/signup');
-    expect(screen.getByTestId('landing-art')).toBeInTheDocument();
+    expect(screen.getByTestId('landing-art').dataset['animal']).toBeTruthy();
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
 });

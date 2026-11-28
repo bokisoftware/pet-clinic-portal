@@ -34,13 +34,6 @@ export function LandingPage() {
           <Typography component="h1" className="headline">
             Pet Portal
           </Typography>
-          <Typography className="lead">Software for vet clinics and their pet owners.</Typography>
-          <ul className="topics" aria-label="What it covers">
-            <li className="topic first">Appointments</li>
-            <li className="topic">Records</li>
-            <li className="topic">Messages</li>
-            <li className="topic">Invoices</li>
-          </ul>
           <div className="hero-actions">
             <Button
               component={RouterLink}
