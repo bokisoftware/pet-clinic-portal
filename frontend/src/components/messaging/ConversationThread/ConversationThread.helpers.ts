@@ -1,5 +1,6 @@
 import { errorMessage, fieldErrorsOf } from '../../../api/problems';
 import type { ConversationDetail } from '../../../api/generated';
+import type { Receipt } from './ConversationThread.types';
 
 export function composerError(reply: unknown, photo: unknown, draft: unknown): string | null {
   if (reply) return errorMessage(reply, 'The message was not sent. Try again.');
@@ -9,8 +10,14 @@ export function composerError(reply: unknown, photo: unknown, draft: unknown): s
   return null;
 }
 
-export function seenMessageId(detail: ConversationDetail, viewerIsClinic: boolean): string | null {
-  const lastOwn = detail.messages.findLast((message) => message.author.fromClinic === viewerIsClinic);
-  if (lastOwn === undefined || detail.otherReadAt === null) return null;
-  return Date.parse(detail.otherReadAt) >= Date.parse(lastOwn.createdAt) ? lastOwn.id : null;
+export function receiptOf(detail: ConversationDetail, viewerIsClinic: boolean): Receipt | null {
+  const lastOwn = detail.messages.findLast(
+    (message) => message.author.fromClinic === viewerIsClinic && !message.deleted,
+  );
+  if (lastOwn === undefined) return null;
+  const sent = Date.parse(lastOwn.createdAt);
+  const reached = (at: string | null) => at !== null && Date.parse(at) >= sent;
+  if (reached(detail.otherReadAt)) return { messageId: lastOwn.id, state: 'seen' };
+  if (reached(detail.otherDeliveredAt)) return { messageId: lastOwn.id, state: 'delivered' };
+  return { messageId: lastOwn.id, state: 'sent' };
 }

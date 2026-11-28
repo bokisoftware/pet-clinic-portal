@@ -465,6 +465,7 @@ export type Conversation = {
 
 export type ConversationDetail = {
     otherReadAt: string | null;
+    otherDeliveredAt: string | null;
     conversation: Conversation;
     messages: Array<Message>;
 };
@@ -643,6 +644,10 @@ export type DueVaccination = {
     vaccine: string;
     nextDueAt: string;
     overdue: boolean;
+};
+
+export type EditMessageBody = {
+    body: string;
 };
 
 export type FieldError = {
@@ -902,6 +907,9 @@ export type Message = {
     createdAt: string;
     author: MessageAuthor;
     attachment: MessageAttachment | null;
+    editedAt: string | null;
+    deleted: boolean;
+    editableUntil: string;
 };
 
 export type MessageAttachment = {
@@ -4240,6 +4248,90 @@ export type GetMessageAttachmentResponses = {
 };
 
 export type GetMessageAttachmentResponse = GetMessageAttachmentResponses[keyof GetMessageAttachmentResponses];
+
+export type DeleteMessageData = {
+    body?: never;
+    path: {
+        id: string;
+        messageId: string;
+    };
+    query?: never;
+    url: '/api/v1/conversations/{id}/messages/{messageId}';
+};
+
+export type DeleteMessageErrors = {
+    /**
+     * Problem
+     */
+    401: ProblemDetails;
+    /**
+     * Problem
+     */
+    403: ProblemDetails;
+    /**
+     * Problem
+     */
+    404: ProblemDetails;
+    /**
+     * Problem
+     */
+    409: ProblemDetails;
+};
+
+export type DeleteMessageError = DeleteMessageErrors[keyof DeleteMessageErrors];
+
+export type DeleteMessageResponses = {
+    /**
+     * Default Response
+     */
+    200: ConversationDetail;
+};
+
+export type DeleteMessageResponse = DeleteMessageResponses[keyof DeleteMessageResponses];
+
+export type EditMessageData = {
+    body: EditMessageBody;
+    path: {
+        id: string;
+        messageId: string;
+    };
+    query?: never;
+    url: '/api/v1/conversations/{id}/messages/{messageId}';
+};
+
+export type EditMessageErrors = {
+    /**
+     * Problem
+     */
+    400: ProblemDetails;
+    /**
+     * Problem
+     */
+    401: ProblemDetails;
+    /**
+     * Problem
+     */
+    403: ProblemDetails;
+    /**
+     * Problem
+     */
+    404: ProblemDetails;
+    /**
+     * Problem
+     */
+    409: ProblemDetails;
+};
+
+export type EditMessageError = EditMessageErrors[keyof EditMessageErrors];
+
+export type EditMessageResponses = {
+    /**
+     * Default Response
+     */
+    200: ConversationDetail;
+};
+
+export type EditMessageResponse = EditMessageResponses[keyof EditMessageResponses];
 
 export type MarkConversationReadData = {
     body?: never;

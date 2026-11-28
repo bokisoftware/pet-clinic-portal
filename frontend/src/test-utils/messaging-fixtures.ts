@@ -28,6 +28,9 @@ export function chatMessage(id: string, over: Partial<Message> = {}): Message {
     createdAt: '2026-06-15T09:00:00.000Z',
     author: { id: OWNER_ID, displayName: 'Mia Owner', fromClinic: false },
     attachment: null,
+    editedAt: null,
+    deleted: false,
+    editableUntil: '2026-06-15T09:15:00.000Z',
     ...over,
   };
 }
@@ -37,7 +40,7 @@ export function detail(
   messages: Message[],
   otherReadAt: string | null = null,
 ): ConversationDetail {
-  return { conversation: base, messages, otherReadAt };
+  return { conversation: base, messages, otherReadAt, otherDeliveredAt: otherReadAt };
 }
 
 export const clinicReply = chatMessage('m0000000-0000-4000-8000-000000000002', {

@@ -10,3 +10,5 @@ export type Props = {
   canSendPhotos: boolean;
   canDraft: boolean;
 };
+
+export type Receipt = { messageId: string; state: 'sent' | 'delivered' | 'seen' };

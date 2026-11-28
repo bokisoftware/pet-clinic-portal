@@ -319,6 +319,10 @@ export const zDueVaccination = z.object({
     overdue: z.boolean()
 });
 
+export const zEditMessageBody = z.object({
+    body: z.string().min(1).max(5000)
+});
+
 export const zFieldError = z.object({
     message: z.string(),
     path: z.string()
@@ -531,7 +535,10 @@ export const zMessage = z.object({
     body: z.string(),
     createdAt: z.iso.datetime(),
     author: zMessageAuthor,
-    attachment: zMessageAttachment.nullable()
+    attachment: zMessageAttachment.nullable(),
+    editedAt: z.iso.datetime().nullable(),
+    deleted: z.boolean(),
+    editableUntil: z.iso.datetime()
 });
 
 export const zMessageNotificationData = z.object({
@@ -1157,6 +1164,7 @@ export const zConversation = z.object({
 
 export const zConversationDetail = z.object({
     otherReadAt: z.iso.datetime().nullable(),
+    otherDeliveredAt: z.iso.datetime().nullable(),
     conversation: zConversation,
     messages: z.array(zMessage)
 });
@@ -2600,6 +2608,28 @@ export const zGetMessageAttachmentPath = z.object({
  * Default Response
  */
 export const zGetMessageAttachmentResponse = z.string();
+
+export const zDeleteMessagePath = z.object({
+    id: z.uuid(),
+    messageId: z.uuid()
+});
+
+/**
+ * Default Response
+ */
+export const zDeleteMessageResponse = zConversationDetail;
+
+export const zEditMessageBody2 = zEditMessageBody;
+
+export const zEditMessagePath = z.object({
+    id: z.uuid(),
+    messageId: z.uuid()
+});
+
+/**
+ * Default Response
+ */
+export const zEditMessageResponse = zConversationDetail;
 
 export const zMarkConversationReadPath = z.object({
     id: z.uuid()

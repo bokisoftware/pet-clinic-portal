@@ -6,53 +6,7 @@
   overflow-y: auto;
   background: var(--mui-palette-background-default);
 
-  .message {
-    max-width: 78%;
-    gap: 4px;
-
-    &.own {
-      align-self: flex-end;
-      align-items: flex-end;
-    }
-
-    &.theirs {
-      align-self: flex-start;
-    }
-  }
-
-  .meta {
-    color: var(--mui-palette-text-secondary);
-  }
-
-  .bubble {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 10px 14px;
-    border-radius: 6px;
-    background: var(--mui-palette-background-paper);
-    border: 1px solid var(--mui-palette-divider);
-  }
-
-  .own .bubble {
-    border-color: transparent;
-    background: rgb(var(--mui-palette-primary-mainChannel) / 12%);
-  }
-
-  .receipt {
-    color: var(--mui-palette-text-secondary);
-  }
-
-  .text {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-
   @media (width <= 719px) {
     padding-inline: 16px;
-
-    .message {
-      max-width: 90%;
-    }
   }
 }

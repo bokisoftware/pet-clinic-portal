@@ -1,19 +1,17 @@
 import './ThreadMessages.css';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
-import clsx from 'clsx';
-import { formatDateTime } from '../../../../lib/format';
-import { MessageImage } from '../MessageImage';
-import { seenMessageId } from '../ConversationThread.helpers';
+import { receiptOf } from '../ConversationThread.helpers';
+import { MessageBubble } from './MessageBubble';
 import type { Props } from './ThreadMessages.types';
 
 export function ThreadMessages({ detail, viewerIsClinic }: Props) {
   const id = detail.conversation.id;
   const end = useRef<HTMLDivElement | null>(null);
   const count = detail.messages.length;
-  const seenId = seenMessageId(detail, viewerIsClinic);
+  const receipt = receiptOf(detail, viewerIsClinic);
+  const [now] = useState(() => Date.now());
 
   useEffect(() => {
     end.current?.scrollIntoView?.({ block: 'end' });
@@ -21,32 +19,19 @@ export function ThreadMessages({ detail, viewerIsClinic }: Props) {
 
   return (
     <Stack className="thread-messages" aria-live="polite">
-      {detail.messages.map((message) => {
+      {detail.messages.map((message, index) => {
         const own = message.author.fromClinic === viewerIsClinic;
+        const previous = detail.messages[index - 1];
         return (
-          <Stack
+          <MessageBubble
             key={message.id}
-            className={clsx('message', own ? 'own' : 'theirs')}
-            data-testid="chat-message"
-            data-own={own}
-          >
-            <Typography variant="caption" className="meta">
-              {message.author.displayName} · {formatDateTime(message.createdAt)}
-            </Typography>
-            <Box className="bubble">
-              {message.attachment && <MessageImage conversationId={id} attachment={message.attachment} />}
-              {message.body && (
-                <Typography variant="body2" className="text">
-                  {message.body}
-                </Typography>
-              )}
-            </Box>
-            {message.id === seenId && (
-              <Typography variant="caption" className="receipt" data-testid="read-receipt">
-                Seen
-              </Typography>
-            )}
-          </Stack>
+            conversationId={id}
+            message={message}
+            own={own}
+            showAuthor={!own && previous?.author.id !== message.author.id}
+            receipt={receipt?.messageId === message.id ? receipt.state : null}
+            now={now}
+          />
         );
       })}
       <Box ref={end} className="end" />
