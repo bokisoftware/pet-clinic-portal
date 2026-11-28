@@ -268,7 +268,7 @@ describe('PatientDetailPage', { timeout: 20000 }, () => {
     renderRoute(<PatientDetailPage />, { path: PATH, route: ROUTE });
     expect(await screen.findByTestId('patient-archived')).toHaveTextContent('Archived');
     expect(await screen.findByText('No vaccinations recorded')).toBeInTheDocument();
-    expect(await screen.findByText('No upcoming appointments')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByTestId('patient-upcoming')).not.toBeInTheDocument());
     expect(await screen.findByText('No weights recorded')).toBeInTheDocument();
   });
 

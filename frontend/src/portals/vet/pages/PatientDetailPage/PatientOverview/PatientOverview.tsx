@@ -49,6 +49,7 @@ export function PatientOverview({ petId, records, appointments, timeZone }: Prop
   const upcoming = (appointments ?? [])
     .filter((appointment) => isUpcoming(appointment, now))
     .sort((first, second) => Date.parse(first.startsAt) - Date.parse(second.startsAt));
+  const showUpcoming = appointments === undefined || upcoming.length > 0;
   const appointmentsTab = new URLSearchParams(params);
   appointmentsTab.set('tab', 'appointments');
 
@@ -106,56 +107,55 @@ export function PatientOverview({ petId, records, appointments, timeZone }: Prop
             </List>
           )}
         </DetailPanel>
-        <DetailPanel
-          title="Upcoming"
-          testId="patient-upcoming"
-          action={
-            appointments &&
-            appointments.length > 0 && (
-              <Link
-                component={RouterLink}
-                to={`?${appointmentsTab.toString()}`}
-                replace
-                variant="body2"
-                data-testid="all-appointments-link"
-              >
-                All appointments
-              </Link>
-            )
-          }
-        >
-          {appointments === undefined && <LoadingState label="Loading appointments" />}
-          {appointments !== undefined && upcoming.length === 0 && (
-            <EmptyState message="No upcoming appointments" />
-          )}
-          {appointments !== undefined && upcoming.length > 0 && (
-            <List disablePadding className="rows">
-              {upcoming.slice(0, UPCOMING_SHOWN).map((appointment) => (
-                <ListItem key={appointment.id} disablePadding>
-                  <ListItemButton
-                    component={RouterLink}
-                    to={vetPath.appointment(appointment.id)}
-                    className="row link"
-                    data-testid="patient-upcoming-item"
-                  >
-                    <Stack className="row-main">
-                      <Typography variant="body1" className="row-title">
-                        {formatDateTime(appointment.startsAt, timeZone)}
-                      </Typography>
-                      <Typography variant="body2" className="muted" noWrap>
-                        {appointment.reason} · {appointment.vetDisplayName}
-                      </Typography>
-                    </Stack>
-                    <StatusDot
-                      tone={appointmentStatusTone(appointment.status)}
-                      label={appointmentStatusLabel(appointment.status)}
-                    />
-                  </ListItemButton>
-                </ListItem>
-              ))}
-            </List>
-          )}
-        </DetailPanel>
+        {showUpcoming && (
+          <DetailPanel
+            title="Upcoming"
+            testId="patient-upcoming"
+            action={
+              appointments &&
+              appointments.length > 0 && (
+                <Link
+                  component={RouterLink}
+                  to={`?${appointmentsTab.toString()}`}
+                  replace
+                  variant="body2"
+                  data-testid="all-appointments-link"
+                >
+                  All appointments
+                </Link>
+              )
+            }
+          >
+            {appointments === undefined && <LoadingState label="Loading appointments" />}
+            {appointments !== undefined && upcoming.length > 0 && (
+              <List disablePadding className="rows">
+                {upcoming.slice(0, UPCOMING_SHOWN).map((appointment) => (
+                  <ListItem key={appointment.id} disablePadding>
+                    <ListItemButton
+                      component={RouterLink}
+                      to={vetPath.appointment(appointment.id)}
+                      className="row link"
+                      data-testid="patient-upcoming-item"
+                    >
+                      <Stack className="row-main">
+                        <Typography variant="body1" className="row-title">
+                          {formatDateTime(appointment.startsAt, timeZone)}
+                        </Typography>
+                        <Typography variant="body2" className="muted" noWrap>
+                          {appointment.reason} · {appointment.vetDisplayName}
+                        </Typography>
+                      </Stack>
+                      <StatusDot
+                        tone={appointmentStatusTone(appointment.status)}
+                        label={appointmentStatusLabel(appointment.status)}
+                      />
+                    </ListItemButton>
+                  </ListItem>
+                ))}
+              </List>
+            )}
+          </DetailPanel>
+        )}
       </Stack>
     </Box>
   );
