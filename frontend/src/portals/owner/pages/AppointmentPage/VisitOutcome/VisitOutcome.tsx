@@ -2,6 +2,7 @@ import './VisitOutcome.css';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import { useNow } from '../../../../../lib/useNow';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router';
 import {
@@ -14,6 +15,7 @@ import { fromVisit } from './VisitOutcome.helpers';
 import type { Props } from './VisitOutcome.types';
 
 export function VisitOutcome({ appointment }: Props) {
+  const now = useNow();
   const { clinicSlug = '' } = useParams();
   const records = useQuery(listPetRecordsOptions({ path: { id: appointment.petId } }));
   const invoices = useQuery(listInvoicesOptions({ query: { petId: appointment.petId, pageSize: 100 } }));
@@ -24,7 +26,7 @@ export function VisitOutcome({ appointment }: Props) {
         From this visit
       </Typography>
       <PetRecordList
-        records={fromVisit(records.data ?? [], appointment)}
+        records={fromVisit(records.data ?? [], appointment, now)}
         emptyMessage="Nothing was added to the records at this visit."
       />
       {invoice && invoice.status !== 'draft' && (
