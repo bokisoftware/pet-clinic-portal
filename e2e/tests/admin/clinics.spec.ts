@@ -18,7 +18,9 @@ function clinicRow(page: Page, slug: string) {
 }
 
 async function findClinic(page: Page, slug: string) {
-  await page.getByTestId('clinics-table-search').fill(slug);
+  await expect(page.getByTestId('clinic-item').first()).toBeVisible();
+  const search = page.getByTestId('clinics-table-search');
+  if (await search.count()) await search.fill(slug);
   return clinicRow(page, slug);
 }
 

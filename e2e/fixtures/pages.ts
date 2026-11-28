@@ -29,7 +29,7 @@ export const OWNER: PortalPage[] = [
   {
     key: 'owner/appointment',
     path: `appointments/${manifest().appointments['maxEarCompleted']}`,
-    ready: 'visit-outcome',
+    ready: 'owner-appointment-page',
   },
   { key: 'owner/invoices', path: 'invoices', ready: 'invoices-page' },
   { key: 'owner/messages', path: 'messages', ready: 'owner-shell' },

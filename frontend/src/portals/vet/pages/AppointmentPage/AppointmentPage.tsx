@@ -92,7 +92,7 @@ export function AppointmentPage() {
             {tab === 'brief' && <BriefPanel appointment={visit} />}
             {tab === 'visit-notes' && (
               <>
-                {visit.status !== 'completed' && <VisitNotesEditor appointment={visit} />}
+                <VisitNotesEditor appointment={visit} />
                 <VisitRecords appointment={visit} />
               </>
             )}
