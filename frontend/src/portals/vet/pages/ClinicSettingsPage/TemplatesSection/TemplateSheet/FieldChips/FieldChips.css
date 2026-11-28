@@ -1,0 +1,4 @@
+.field-chips {
+  flex-wrap: wrap;
+  gap: 6px;
+}

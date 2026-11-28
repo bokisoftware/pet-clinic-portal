@@ -34,3 +34,7 @@
     border: 1px solid var(--mui-palette-divider);
   }
 }
+
+.letterhead-section .accent-field {
+  width: 120px;
+}

@@ -195,13 +195,11 @@ describe('ClinicSettingsPage', { timeout: 20000 }, () => {
       const phone = within(letterhead).getByTestId('letterhead-phone-input');
       await user.clear(phone);
       await user.type(phone, '+381 21 999');
-      await user.clear(within(letterhead).getByTestId('letterhead-accent-input'));
-      await user.type(within(letterhead).getByTestId('letterhead-accent-input'), 'red');
+      expect(within(letterhead).getByTestId('letterhead-accent-input')).toHaveAttribute('type', 'color');
+      fireEvent.change(within(letterhead).getByTestId('letterhead-accent-input'), {
+        target: { value: '#aa3300' },
+      });
       await user.click(await screen.findByTestId('save-bar-save'));
-      expect(await within(letterhead).findByText('Not in the expected format')).toBeInTheDocument();
-      await user.clear(within(letterhead).getByTestId('letterhead-accent-input'));
-      await user.type(within(letterhead).getByTestId('letterhead-accent-input'), '#aa3300');
-      await user.click(screen.getByTestId('save-bar-save'));
       await waitFor(() => expect(letterheadSaves).toHaveLength(1));
       expect(letterheadSaves[0]).toMatchObject({
         phone: '+381 21 999',

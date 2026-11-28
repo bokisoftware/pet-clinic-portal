@@ -63,7 +63,7 @@ export function ProfileSection({ me, onSave }: Props) {
           />
         )}
       />
-      <TextField label="Email" value={me.email.replace('@', '@\u200b')} disabled multiline />
+      <TextField label="Email" value={me.email} disabled />
       {form.formState.errors.root && <Alert severity="error">{form.formState.errors.root.message}</Alert>}
     </SettingsSection>
   );

@@ -1,7 +1,13 @@
 import type { TemplateKind } from '../../../../../../api/generated';
 import type { SectionOption } from './TemplateSheet.types';
 
-export const PLACEHOLDERS = '{{ pet.name }}, {{ owner.name }}, {{ vet.name }}, {{ clinic.name }}, {{ date }}';
+export const FIELDS = [
+  { label: 'Pet name', code: '{{ pet.name }}' },
+  { label: 'Owner name', code: '{{ owner.name }}' },
+  { label: 'Vet name', code: '{{ vet.name }}' },
+  { label: 'Clinic name', code: '{{ clinic.name }}' },
+  { label: 'Date', code: '{{ date }}' },
+] as const;
 
 export const SECTIONS: Record<TemplateKind, SectionOption[]> = {
   visit_report: [

@@ -21,8 +21,8 @@ import {
 import { bodyResolver } from '../../../../../../lib/bodyResolver';
 import { zTemplateBody, zTemplatePatch } from '../../../../../../api/generated/zod.gen';
 import type { Props, Values } from './TemplateSheet.types';
-import { PLACEHOLDERS } from './TemplateSheet.constants';
-import { toValues, toBody, toPatch } from './TemplateSheet.helpers';
+import { FieldChips } from './FieldChips';
+import { toValues, toBody, toPatch, withField } from './TemplateSheet.helpers';
 
 export function TemplateSheet({ open, clinicId, template, onClose }: Props) {
   const create = useMutation(createTemplateMutation());
@@ -91,6 +91,7 @@ export function TemplateSheet({ open, clinicId, template, onClose }: Props) {
           />
         )}
       />
+      <FieldChips onInsert={(code) => form.setValue('intro', withField(form.getValues('intro'), code))} />
       <Controller
         name="intro"
         control={form.control}
@@ -101,7 +102,7 @@ export function TemplateSheet({ open, clinicId, template, onClose }: Props) {
             multiline
             minRows={2}
             error={fieldState.invalid}
-            helperText={fieldState.error?.message ?? PLACEHOLDERS}
+            helperText={fieldState.error?.message}
             slotProps={{ htmlInput: { 'data-testid': 'template-intro-input' } }}
           />
         )}

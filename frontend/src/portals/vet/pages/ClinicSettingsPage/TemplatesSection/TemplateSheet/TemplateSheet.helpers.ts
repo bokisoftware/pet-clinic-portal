@@ -39,3 +39,7 @@ export function toPatch(values: Values): TemplatePatch {
   const { kind: _kind, ...patch } = toBody(values);
   return patch;
 }
+
+export function withField(text: string, code: string): string {
+  return `${text} ${code}`.trim();
+}

@@ -1,7 +1,7 @@
 import { UploadSheet } from '../../../../../components/files/UploadSheet';
 import './LetterheadSection.css';
 import { useState } from 'react';
-import { Controller, useForm, useWatch } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -9,7 +9,6 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import ImageIcon from '@mui/icons-material/ImageOutlined';
 import { SettingsSection } from '../../../../../components/ui/SettingsSection';
-import { cssVars } from '../../../../../lib/cssVars';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
@@ -39,8 +38,6 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
     resolver: bodyResolver(zLetterheadBody, toLetterheadBody, letterheadField),
   });
   const [uploading, setUploading] = useState(false);
-  const accent = useWatch({ control: form.control, name: 'accentColor' });
-  const swatch = cssVars({ '--accent': isAccent(accent) ? accent : DEFAULT_ACCENT });
 
   useSaveBarForm('letterhead', form, async (values) => {
     await save.mutateAsync({ path, body: toLetterheadBody(values) });
@@ -113,15 +110,17 @@ export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
           render={({ field, fieldState }) => (
             <TextField
               {...field}
+              value={isAccent(field.value) ? field.value : DEFAULT_ACCENT}
+              type="color"
               label="Accent colour"
+              className="accent-field"
               disabled={!canEdit}
               error={fieldState.invalid}
-              helperText={fieldState.error?.message ?? `Like ${DEFAULT_ACCENT}`}
+              helperText={fieldState.error?.message}
               slotProps={{ htmlInput: { 'data-testid': 'letterhead-accent-input' } }}
             />
           )}
         />
-        <Box className="swatch" ref={swatch} aria-hidden />
       </Stack>
       <Controller
         name="footer"
