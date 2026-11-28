@@ -455,6 +455,26 @@ http://127.0.0.1:7445. Create a website there, put its id in `VITE_UMAMI_WEBSITE
 pattern only (`/clinic/patients/:petId`), a fixed title, and a `demo` or `live` tag. No cookies,
 no user id. Without the id nothing is loaded or sent.
 
+## Logging in
+
+Three ways in, on every login form:
+
+- **Email and password.** A forgotten password is reset by an emailed link.
+- **A login link.** "Email me a login link" sends a link that works once, for 15 minutes. Locally the
+  email lands in Mailpit.
+- **Google or Microsoft.** Off until you set the provider's client id and secret in the root `.env`;
+  then a "Continue with …" button appears. It only logs in people who already have an account with
+  that email; it never creates one.
+
+| Provider | `.env` | Redirect URI to register with the provider |
+|---|---|---|
+| Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `<PUBLIC_BASE_URL>/api/v1/auth/sign-in/google/callback` |
+| Microsoft | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `MICROSOFT_TENANT_ID` | `<PUBLIC_BASE_URL>/api/v1/auth/sign-in/microsoft/callback` |
+
+`PUBLIC_BASE_URL` must be the address people open the app at, because the provider sends the browser
+back to it. The landing page is at `/`, the clinic login at `/login`, a clinic's pet owner login at
+`/portal/<clinic>` and the admin login at `/admin/login`.
+
 ## Error tracking
 
 `ERRORS=1` in the root `.env` adds GlitchTip (Sentry-compatible) on http://127.0.0.1:7450

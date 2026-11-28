@@ -83,6 +83,11 @@ const EnvSchema = Type.Object({
   SMTP_PORT: Type.Integer({ default: 1025 }),
   MAIL_FROM_ADDRESS: Type.String({ default: 'no-reply@petportal.local' }),
   PUBLIC_BASE_URL: Type.String({ default: 'http://localhost:7400' }),
+  GOOGLE_CLIENT_ID: Type.String({ default: '' }),
+  GOOGLE_CLIENT_SECRET: Type.String({ default: '' }),
+  MICROSOFT_CLIENT_ID: Type.String({ default: '' }),
+  MICROSOFT_CLIENT_SECRET: Type.String({ default: '' }),
+  MICROSOFT_TENANT_ID: Type.String({ default: '' }),
   SENTRY_ENVIRONMENT: Type.String({ default: '' }),
   SENTRY_RELEASE: Type.String({ default: '' }),
 });
@@ -158,6 +163,15 @@ export type Config = {
   demo: DemoConfig;
   errorTracking: ErrorTrackingConfig;
   mail: MailConfig;
+  signIn: SignInProviderConfig[];
+};
+
+export type SignInProviderConfig = {
+  id: 'google' | 'microsoft';
+  label: string;
+  issuer: string;
+  clientId: string;
+  clientSecret: string;
 };
 
 export class ConfigError extends Error {
@@ -289,6 +303,7 @@ export function parseConfig(source: Record<string, string | undefined>): Config 
       from: env.MAIL_FROM_ADDRESS,
       publicBaseUrl: env.PUBLIC_BASE_URL.replace(/\/$/, ''),
     },
+    signIn: signInProviders(env),
     errorTracking: {
       dsn: env.SENTRY_DSN || null,
       environment: env.SENTRY_ENVIRONMENT || env.NODE_ENV,
@@ -324,4 +339,31 @@ export function loadTelemetryConfig(): TelemetryConfig {
 
 export function loadConfig(): Config {
   return parseConfig(process.env);
+}
+
+function signInProviders(env: {
+  GOOGLE_CLIENT_ID: string;
+  GOOGLE_CLIENT_SECRET: string;
+  MICROSOFT_CLIENT_ID: string;
+  MICROSOFT_CLIENT_SECRET: string;
+  MICROSOFT_TENANT_ID: string;
+}): SignInProviderConfig[] {
+  const providers: SignInProviderConfig[] = [];
+  if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET)
+    providers.push({
+      id: 'google',
+      label: 'Google',
+      issuer: 'https://accounts.google.com',
+      clientId: env.GOOGLE_CLIENT_ID,
+      clientSecret: env.GOOGLE_CLIENT_SECRET,
+    });
+  if (env.MICROSOFT_CLIENT_ID && env.MICROSOFT_CLIENT_SECRET && env.MICROSOFT_TENANT_ID)
+    providers.push({
+      id: 'microsoft',
+      label: 'Microsoft',
+      issuer: `https://login.microsoftonline.com/${env.MICROSOFT_TENANT_ID}/v2.0`,
+      clientId: env.MICROSOFT_CLIENT_ID,
+      clientSecret: env.MICROSOFT_CLIENT_SECRET,
+    });
+  return providers;
 }

@@ -1,0 +1,5 @@
+.provider-sign-in {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

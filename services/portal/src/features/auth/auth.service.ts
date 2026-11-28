@@ -309,6 +309,16 @@ export class AuthService {
     return user;
   }
 
+  async loginVerified(email: string, clinicSlug: string | undefined): Promise<AuthResult | null> {
+    const user = await this.accountFor(normalizeEmail(email), clinicSlug);
+    if (!user) return null;
+    const known =
+      user.emailVerifiedAt === null
+        ? await this.deps.users.updateById(user.id, { emailVerifiedAt: this.deps.clock.now() })
+        : user;
+    return this.issue(known ?? user, await this.slugFor(user));
+  }
+
   async activate(input: ActivationInput): Promise<AuthResult> {
     const user = await this.deps.users.findByInviteTokenHash(hashInviteToken(input.token));
     const expiresAt = user?.inviteExpiresAt?.getTime() ?? 0;

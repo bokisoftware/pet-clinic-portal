@@ -1237,6 +1237,101 @@
         }
       }
     },
+    "/api/v1/auth/sign-in/providers": {
+      "get": {
+        "operationId": "listSignInProviders",
+        "summary": "The sign-in providers that are set up (Google, Microsoft); empty when none are",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SignInProvider"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/sign-in/{provider}": {
+      "get": {
+        "operationId": "startSignIn",
+        "summary": "Send the browser to the provider to sign in; it comes back to the callback",
+        "tags": [
+          "auth"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            },
+            "in": "query",
+            "name": "clinic",
+            "required": false
+          },
+          {
+            "schema": {
+              "minLength": 1,
+              "maxLength": 20,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "provider",
+            "required": true
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Default Response"
+          },
+          "404": {
+            "description": "Problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/sign-in/{provider}/callback": {
+      "get": {
+        "operationId": "finishSignIn",
+        "summary": "Where the provider sends the browser back; logs an existing account in and returns to the app",
+        "tags": [
+          "auth"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "minLength": 1,
+              "maxLength": 20,
+              "type": "string"
+            },
+            "in": "path",
+            "name": "provider",
+            "required": true
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/v1/clinics": {
       "post": {
         "operationId": "createClinic",
@@ -17661,6 +17756,21 @@
           },
           "user": {
             "$ref": "#/components/schemas/Me"
+          }
+        }
+      },
+      "SignInProvider": {
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
           }
         }
       },

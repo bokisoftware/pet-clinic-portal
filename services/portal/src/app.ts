@@ -25,6 +25,8 @@ import { administratorsController } from './features/administrators/administrato
 import { appointmentsController } from './features/appointments/appointments.controller.js';
 import { assistantController } from './features/assistant/assistant.controller.js';
 import { authController } from './features/auth/auth.controller.js';
+import { signInController } from './features/auth/sign-in.controller.js';
+import { OidcSignInProvider } from './features/auth/sign-in-providers.js';
 import { briefingController } from './features/briefing/briefing.controller.js';
 import { campaignsController } from './features/campaigns/campaigns.controller.js';
 import { clientsController } from './features/clients/clients.controller.js';
@@ -147,6 +149,14 @@ async function registerControllers(
     ],
     [metaController(), '/api/v1/meta'],
     [authController(services.auth, tokens, config.cookieSecure), '/api/v1'],
+    [
+      signInController(services.auth, {
+        providers: config.signIn.map((provider) => new OidcSignInProvider(provider)),
+        publicBaseUrl: config.mail.publicBaseUrl,
+        cookie: { secure: config.cookieSecure, maxAgeSeconds: tokens.refreshTtlSeconds },
+      }),
+      '/api/v1',
+    ],
     [clinicsController(services.clinics), '/api/v1/clinics'],
     [clientsController(services.clients), '/api/v1/clients'],
     [medicationsController(services.medications), '/api/v1/medications'],

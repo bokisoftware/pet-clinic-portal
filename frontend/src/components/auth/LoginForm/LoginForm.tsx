@@ -7,6 +7,7 @@ import Button from '@mui/material/Button';
 import Alert from '@mui/material/Alert';
 import { isProblem } from '../../../api/problems';
 import { LinkLogin } from './LinkLogin';
+import { ProviderSignIn } from './ProviderSignIn';
 import type { LoginCredentials, Props } from './LoginForm.types';
 import { bodyResolver } from '../../../lib/bodyResolver';
 import { zLogInBody } from '../../../api/generated/zod.gen';
@@ -79,6 +80,7 @@ export function LoginForm({ onSubmit, disabled = false, forgotHref, clinicSlug }
         Log in
       </Button>
       <LinkLogin email={email} clinicSlug={clinicSlug} disabled={disabled} />
+      <ProviderSignIn clinicSlug={clinicSlug} disabled={disabled} />
       {forgotHref && (
         <Link component={RouterLink} to={forgotHref} variant="body2" data-testid="forgot-password-link">
           Forgot password?

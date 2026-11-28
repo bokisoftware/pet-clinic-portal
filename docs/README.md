@@ -413,6 +413,8 @@ GET    /health                                   public  { status, db }
 
 POST   /auth/register | /auth/signup | /auth/activate | /auth/login | /auth/refresh | /auth/logout
 POST   /auth/forgot                              public → emails a reset link, always 204
+POST   /auth/link   POST /auth/link/login        public → emails a single-use login link; logs in with its token
+GET    /auth/sign-in/providers | /auth/sign-in/:provider | /auth/sign-in/:provider/callback   Google and Microsoft, when configured
 POST   /auth/verify                              public { token } → confirms an email address
 POST   /auth/role                                vet ⇄ admin
 GET    /me    PATCH /me    POST /me/password | /me/email | /me/verification
@@ -917,7 +919,7 @@ What follows from it:
 - The `tools` compose service (plain `node:24-alpine` with the repo mounted) runs repo-level
   scripts and lockfile generation so no Node is installed on the host.
 
-### Separate entry points: clinic login at `/`, owner portal at `/portal/<clinicname>`
+### Separate entry points: landing page at `/`, clinic login at `/login`, owner portal at `/portal/<clinicname>`
 
 - `/` is the clinic login: email and password, no clinic code. Vet emails are unique across clinics
   (migration `0001_vet_email_unique`), so the email identifies the clinic. The staff portal lives under

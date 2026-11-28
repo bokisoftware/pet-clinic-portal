@@ -1302,6 +1302,11 @@ export type Session = {
     user: Me;
 };
 
+export type SignInProvider = {
+    id: string;
+    label: string;
+};
+
 export type SignUpClinicBody = {
     clinicName: string;
     address: string;
@@ -3642,6 +3647,51 @@ export type ChangePasswordResponses = {
 };
 
 export type ChangePasswordResponse = ChangePasswordResponses[keyof ChangePasswordResponses];
+
+export type ListSignInProvidersData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/sign-in/providers';
+};
+
+export type ListSignInProvidersResponses = {
+    /**
+     * Default Response
+     */
+    200: Array<SignInProvider>;
+};
+
+export type ListSignInProvidersResponse = ListSignInProvidersResponses[keyof ListSignInProvidersResponses];
+
+export type StartSignInData = {
+    body?: never;
+    path: {
+        provider: string;
+    };
+    query?: {
+        clinic?: string;
+    };
+    url: '/api/v1/auth/sign-in/{provider}';
+};
+
+export type StartSignInErrors = {
+    /**
+     * Problem
+     */
+    404: ProblemDetails;
+};
+
+export type StartSignInError = StartSignInErrors[keyof StartSignInErrors];
+
+export type FinishSignInData = {
+    body?: never;
+    path: {
+        provider: string;
+    };
+    query?: never;
+    url: '/api/v1/auth/sign-in/{provider}/callback';
+};
 
 export type CreateClinicData = {
     body: CreateClinicBody;

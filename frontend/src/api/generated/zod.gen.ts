@@ -924,6 +924,11 @@ export const zSession = z.object({
     user: zMe
 });
 
+export const zSignInProvider = z.object({
+    id: z.string(),
+    label: z.string()
+});
+
 export const zSignUpClinicBody = z.object({
     clinicName: z.string().min(2).max(120),
     address: z.string().min(1).max(200),
@@ -2458,6 +2463,23 @@ export const zChangePasswordBody2 = zChangePasswordBody;
  * Default Response
  */
 export const zChangePasswordResponse = zSession;
+
+/**
+ * Default Response
+ */
+export const zListSignInProvidersResponse = z.array(zSignInProvider);
+
+export const zStartSignInPath = z.object({
+    provider: z.string().min(1).max(20)
+});
+
+export const zStartSignInQuery = z.object({
+    clinic: z.string().max(64).optional()
+});
+
+export const zFinishSignInPath = z.object({
+    provider: z.string().min(1).max(20)
+});
 
 export const zCreateClinicBody2 = zCreateClinicBody;
 
