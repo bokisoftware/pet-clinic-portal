@@ -1,41 +1,65 @@
 import './PayDialog.css';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
-import DialogContent from '@mui/material/DialogContent';
-import DialogTitle from '@mui/material/DialogTitle';
 import InputAdornment from '@mui/material/InputAdornment';
+import Paper from '@mui/material/Paper';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import CardIcon from '@mui/icons-material/CreditCardOutlined';
 import LockIcon from '@mui/icons-material/LockOutlined';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { errorMessage } from '../../../../../api/problems';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
-import { CARD_FORM, EMPTY_CARD } from './PayDialog.constants';
+import { CARD_FORM, EMPTY_CARD, TEST_CARD } from './PayDialog.constants';
 import { cardBrand, formatCardNumber, formatExpiry } from './PayDialog.helpers';
 import type { CardValues, Props } from './PayDialog.types';
 
-export function PayDialog({ open, amount, invoiceNumber, busy, error, onPay, onClose }: Props) {
-  const form = useForm<CardValues>({ defaultValues: EMPTY_CARD, resolver: bodyResolver(CARD_FORM) });
+export function PayDialog({ open, amount, busy, error, onPay, onClose }: Props) {
+  const form = useForm<CardValues>({
+    defaultValues: EMPTY_CARD,
+    mode: 'onTouched',
+    resolver: bodyResolver(CARD_FORM),
+  });
   const number = useWatch({ control: form.control, name: 'number' });
   const problem = error ? errorMessage(error, 'The payment did not go through.') : null;
 
+  if (!open) return null;
+  const hint = (message: string | undefined) => message ?? ' ';
+
   return (
-    <Dialog
+    <Paper
+      variant="outlined"
+      component="section"
       className="pay-dialog"
-      open={open}
-      onClose={busy ? undefined : onClose}
-      maxWidth="xs"
-      fullWidth
       data-testid="pay-dialog"
+      aria-label="Payment"
     >
-      <DialogTitle className="title">
-        <span>Pay invoice {invoiceNumber}</span>
-        <span className="amount" data-testid="pay-amount">
+      <div className="head">
+        <Typography variant="h6" component="h2">
+          Card payment
+        </Typography>
+        <Typography className="amount" data-testid="pay-amount">
           {amount}
-        </span>
-      </DialogTitle>
-      <DialogContent>
+        </Typography>
+      </div>
+      <Alert
+        severity="info"
+        className="test"
+        data-testid="pay-test-note"
+        action={
+          <Button
+            size="small"
+            color="inherit"
+            onClick={() => form.reset(TEST_CARD, { keepDefaultValues: true })}
+            data-testid="use-test-card-button"
+          >
+            Use test card
+          </Button>
+        }
+      >
+        Test mode. No card is charged.
+      </Alert>
+      <div className="body">
         <form className="form" onSubmit={form.handleSubmit(() => onPay())} noValidate>
           <Controller
             name="number"
@@ -47,7 +71,7 @@ export function PayDialog({ open, amount, invoiceNumber, busy, error, onPay, onC
                 label="Card number"
                 fullWidth
                 error={fieldState.invalid}
-                helperText={fieldState.error?.message}
+                helperText={hint(fieldState.error?.message)}
                 slotProps={{
                   htmlInput: {
                     inputMode: 'numeric',
@@ -55,8 +79,10 @@ export function PayDialog({ open, amount, invoiceNumber, busy, error, onPay, onC
                     'data-testid': 'card-number-input',
                   },
                   input: {
-                    endAdornment: cardBrand(number) && (
-                      <InputAdornment position="end">{cardBrand(number)}</InputAdornment>
+                    endAdornment: (
+                      <InputAdornment position="end" className="brand">
+                        {cardBrand(number) ?? <CardIcon fontSize="small" />}
+                      </InputAdornment>
                     ),
                   },
                 }}
@@ -75,7 +101,7 @@ export function PayDialog({ open, amount, invoiceNumber, busy, error, onPay, onC
                   placeholder="MM/YY"
                   fullWidth
                   error={fieldState.invalid}
-                  helperText={fieldState.error?.message}
+                  helperText={hint(fieldState.error?.message)}
                   slotProps={{
                     htmlInput: {
                       inputMode: 'numeric',
@@ -94,9 +120,10 @@ export function PayDialog({ open, amount, invoiceNumber, busy, error, onPay, onC
                   {...field}
                   onChange={(event) => field.onChange(event.target.value.replace(/\D/g, '').slice(0, 4))}
                   label="Security code"
+                  type="password"
                   fullWidth
                   error={fieldState.invalid}
-                  helperText={fieldState.error?.message}
+                  helperText={hint(fieldState.error?.message)}
                   slotProps={{
                     htmlInput: {
                       inputMode: 'numeric',
@@ -117,7 +144,7 @@ export function PayDialog({ open, amount, invoiceNumber, busy, error, onPay, onC
                 label="Name on card"
                 fullWidth
                 error={fieldState.invalid}
-                helperText={fieldState.error?.message}
+                helperText={hint(fieldState.error?.message)}
                 slotProps={{ htmlInput: { autoComplete: 'cc-name', 'data-testid': 'card-name-input' } }}
               />
             )}
@@ -127,25 +154,22 @@ export function PayDialog({ open, amount, invoiceNumber, busy, error, onPay, onC
               {problem}
             </Alert>
           )}
-          <Button
-            type="submit"
-            variant="contained"
-            size="large"
-            fullWidth
-            startIcon={<LockIcon />}
-            disabled={busy}
-            data-testid="confirm-pay-button"
-          >
-            {busy ? 'Paying' : `Pay ${amount}`}
-          </Button>
-          <Button onClick={onClose} disabled={busy} fullWidth data-testid="cancel-button">
-            Cancel
-          </Button>
-          <Typography variant="caption" className="note" data-testid="pay-test-note">
-            Test mode: no card is charged. Use 4242 4242 4242 4242, any future date and any code.
-          </Typography>
+          <div className="actions">
+            <Button onClick={onClose} disabled={busy} data-testid="cancel-button">
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="contained"
+              startIcon={<LockIcon />}
+              disabled={busy}
+              data-testid="confirm-pay-button"
+            >
+              {busy ? 'Paying' : `Pay ${amount}`}
+            </Button>
+          </div>
         </form>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </Paper>
   );
 }

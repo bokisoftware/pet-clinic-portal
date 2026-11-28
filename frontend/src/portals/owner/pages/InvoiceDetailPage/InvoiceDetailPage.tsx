@@ -88,6 +88,7 @@ export function InvoiceDetailPage() {
                   {loadedInvoice.status === 'issued' && (
                     <Button
                       variant="contained"
+                      disabled={paying}
                       onClick={() => setPaying(true)}
                       data-testid="pay-invoice-button"
                     >
@@ -100,7 +101,6 @@ export function InvoiceDetailPage() {
             <InvoiceLines invoice={loadedInvoice} />
             <PayDialog
               open={paying}
-              invoiceNumber={loadedInvoice.number}
               amount={formatCents(loadedInvoice.totalCents, loadedInvoice.currency)}
               busy={pay.isPending}
               error={pay.error}

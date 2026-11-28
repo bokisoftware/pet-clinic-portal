@@ -3,7 +3,6 @@ export type CardValues = { name: string; number: string; expiry: string; cvc: st
 export type Props = {
   open: boolean;
   amount: string;
-  invoiceNumber: string;
   busy: boolean;
   error: unknown;
   onPay: () => void;

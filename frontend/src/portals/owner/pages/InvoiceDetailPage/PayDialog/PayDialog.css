@@ -1,30 +1,44 @@
 .pay-dialog {
-  .title {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 480px;
+  margin-top: 24px;
+  padding: 20px;
+
+  .head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 16px;
+    gap: 12px;
   }
 
   .amount {
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
 
   .form {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding-top: 6px;
+    gap: 4px;
   }
 
   .row {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
 
-  .note {
+  .brand {
     color: var(--mui-palette-text-secondary);
-    text-align: center;
+    font-size: 13px;
+  }
+
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
   }
 }
