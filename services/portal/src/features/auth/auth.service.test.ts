@@ -7,6 +7,7 @@ import { FakeRateLimitsRepository } from '../../../test/fakes/rate-limits.reposi
 import { FakeOwnersRepository } from '../../../test/fakes/owners.repository.js';
 import { FakeUsersRepository } from '../../../test/fakes/users.repository.js';
 import { TokenService } from '../../common/auth/auth.js';
+import { NoMailer } from '../../common/mail/mailer.js';
 import {
   ConflictError,
   ForbiddenError,
@@ -588,6 +589,41 @@ describe('AuthService', () => {
         password: 'quiet-harbor-lamp-73',
       });
       expect(again.user.id).toBe(owner.user.id);
+    });
+  });
+
+  describe('forgotten password', () => {
+    it('emails a one-hour link that sets a new password, and says nothing for an unknown address', async () => {
+      const mailer = new NoMailer();
+      const withMail = new AuthService({
+        users,
+        owners,
+        clinics,
+        tokens,
+        clock: new FakeClock(),
+        rateLimits: new FakeRateLimitsRepository(),
+        mailer,
+        publicBaseUrl: 'http://app.test',
+      });
+      await withMail.forgotPassword({ email: 'nobody@test.com' });
+      expect(mailer.sent).toEqual([]);
+      const account = await users.create({
+        clinicId: clinicA,
+        email: 'reset.me@test.com',
+        passwordHash: 'x',
+        displayName: 'Dr Reset',
+        role: 'vet',
+        isActive: true,
+      });
+      await withMail.forgotPassword({ email: account.email });
+      expect(mailer.sent).toHaveLength(1);
+      const link = /http:\/\/app\.test\/reset\?token=(\S+)/.exec(mailer.sent[0]?.text ?? '');
+      expect(link).not.toBeNull();
+      const result = await withMail.activate({
+        token: decodeURIComponent(link?.[1] ?? ''),
+        password: 'tall-otter-sails-42',
+      });
+      expect(result.user.id).toBe(account.id);
     });
   });
 });

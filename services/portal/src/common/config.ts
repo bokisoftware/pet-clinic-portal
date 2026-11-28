@@ -1,3 +1,4 @@
+import type { MailConfig } from './mail/mailer.js';
 import { readFileSync } from 'node:fs';
 import { Type, type Static } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
@@ -78,6 +79,10 @@ const EnvSchema = Type.Object({
   TURNSTILE_SITE_KEY: Type.String({ default: '' }),
   TURNSTILE_SECRET: Type.String({ default: '' }),
   SENTRY_DSN: Type.String({ default: '' }),
+  SMTP_HOST: Type.String({ default: '' }),
+  SMTP_PORT: Type.Integer({ default: 1025 }),
+  MAIL_FROM_ADDRESS: Type.String({ default: 'no-reply@petportal.local' }),
+  PUBLIC_BASE_URL: Type.String({ default: 'http://localhost:7400' }),
   SENTRY_ENVIRONMENT: Type.String({ default: '' }),
   SENTRY_RELEASE: Type.String({ default: '' }),
 });
@@ -152,6 +157,7 @@ export type Config = {
   appointmentReminderHours: number;
   demo: DemoConfig;
   errorTracking: ErrorTrackingConfig;
+  mail: MailConfig;
 };
 
 export class ConfigError extends Error {
@@ -277,6 +283,12 @@ export function parseConfig(source: Record<string, string | undefined>): Config 
     vaccinationReminderDays: env.VACCINATION_REMINDER_DAYS,
     appointmentReminderHours: env.APPOINTMENT_REMINDER_HOURS,
     demo: demoConfig(env),
+    mail: {
+      host: env.SMTP_HOST || null,
+      port: env.SMTP_PORT,
+      from: env.MAIL_FROM_ADDRESS,
+      publicBaseUrl: env.PUBLIC_BASE_URL.replace(/\/$/, ''),
+    },
     errorTracking: {
       dsn: env.SENTRY_DSN || null,
       environment: env.SENTRY_ENVIRONMENT || env.NODE_ENV,

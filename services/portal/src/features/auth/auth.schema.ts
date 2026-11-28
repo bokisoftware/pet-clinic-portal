@@ -125,3 +125,11 @@ export const AuthResponse = Type.Object(
 );
 
 export const LogoutResponse = Type.Object({ ok: Type.Literal(true) }, { title: 'LogoutResult' });
+
+export const ForgotPasswordBody = Type.Object(
+  {
+    email: Type.String({ format: 'email', maxLength: 254 }),
+    clinicSlug: Type.Optional(Type.String({ minLength: 1, maxLength: 80 })),
+  },
+  { title: 'ForgotPasswordBody' },
+);

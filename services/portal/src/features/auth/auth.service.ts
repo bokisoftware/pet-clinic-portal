@@ -9,8 +9,9 @@ import {
   UnauthorizedError,
   ValidationError,
 } from '../../common/http/errors.js';
-import { hashInviteToken } from '../../common/auth/invite-token.js';
+import { hashInviteToken, newInviteToken } from '../../common/auth/invite-token.js';
 import { hashPassword, verifyPassword } from '../../common/auth/password.js';
+import type { Mailer } from '../../common/mail/mailer.js';
 import { assertStrongPassword } from '../../common/auth/password-policy.js';
 import { SlidingWindowCounter } from '../../common/limits/sliding-window.js';
 import { HOUR_MS, MINUTE_MS, type Clock } from '../../common/time.js';
@@ -60,6 +61,9 @@ export const MAX_FAILED_LOGINS = 10;
 export const FAILED_LOGIN_WINDOW_MS = 15 * MINUTE_MS;
 export const MAX_SIGNUPS_PER_WINDOW = 10;
 export const SIGNUP_WINDOW_MS = HOUR_MS;
+export const RESET_WINDOW_MS = HOUR_MS;
+export const RESET_LINK_MS = HOUR_MS;
+export const MAX_RESET_REQUESTS = 3;
 const SLUG_MAX_LENGTH = 48;
 const MAX_SLUG_ATTEMPTS = 50;
 const WEEKDAY = { open: '09:00', close: '17:00' };
@@ -97,12 +101,15 @@ export type AuthDeps = {
   clock: Clock;
   rateLimits: RateLimitsRepo;
   options?: AuthOptions;
+  mailer?: Mailer;
+  publicBaseUrl?: string;
 };
 
 export class AuthService {
   private readonly options: AuthOptions;
   private readonly failedLogins: SlidingWindowCounter;
   private readonly signupsByIp: SlidingWindowCounter;
+  private readonly resetRequests: SlidingWindowCounter;
 
   constructor(private readonly deps: AuthDeps) {
     this.options = deps.options ?? {};
@@ -113,6 +120,12 @@ export class AuthService {
       deps.clock,
     );
     this.signupsByIp = new SlidingWindowCounter('signup-ip', SIGNUP_WINDOW_MS, deps.rateLimits, deps.clock);
+    this.resetRequests = new SlidingWindowCounter(
+      'password-reset',
+      RESET_WINDOW_MS,
+      deps.rateLimits,
+      deps.clock,
+    );
   }
 
   async register(input: RegisterInput): Promise<AuthResult> {
@@ -193,6 +206,33 @@ export class AuthService {
       },
     );
     return this.issue(manager, clinic.slug);
+  }
+
+  async forgotPassword(input: { email: string; clinicSlug?: string | undefined }): Promise<void> {
+    const email = normalizeEmail(input.email);
+    const key = `${input.clinicSlug ?? ''}:${email}`;
+    if ((await this.resetRequests.count(key)) >= MAX_RESET_REQUESTS) return;
+    await this.resetRequests.add(key);
+    const clinic =
+      input.clinicSlug === undefined ? null : await this.deps.clinics.findBySlug(input.clinicSlug);
+    const user = clinic
+      ? await this.deps.users.findOwnerByEmail(clinic.id, email)
+      : ((await this.deps.users.findAdminByEmail(email)) ?? (await this.deps.users.findVetByEmail(email)));
+    if (!user || !user.isActive) return;
+    if (user.clinicId !== null && (await this.isSandbox(user.clinicId))) return;
+    const token = newInviteToken();
+    await this.deps.users.updateById(user.id, {
+      inviteTokenHash: hashInviteToken(token),
+      inviteExpiresAt: new Date(this.deps.clock.now().getTime() + RESET_LINK_MS),
+    });
+    const link = `${this.deps.publicBaseUrl ?? ''}/reset?token=${encodeURIComponent(token)}`;
+    await this.deps.mailer
+      ?.send({
+        to: user.email,
+        subject: 'Set a new Pet Portal password',
+        text: `Open this link within an hour to set a new password:\n\n${link}\n\nIf you did not ask for it, ignore this email.`,
+      })
+      .catch(() => undefined);
   }
 
   async activate(input: ActivationInput): Promise<AuthResult> {

@@ -9,6 +9,7 @@ import {
 } from '../../common/auth/auth.js';
 import {
   ActivateBody,
+  ForgotPasswordBody,
   AuthResponse,
   ChangePasswordBody,
   LoginBody,
@@ -58,6 +59,24 @@ export function authController(
         },
       },
       async (request, reply) => send(reply, 201, await service.signupClinic(request.body, request.ip)),
+    );
+
+    app.post(
+      '/auth/forgot',
+      {
+        schema: {
+          operationId: 'forgotPassword',
+          tags: ['auth'],
+          summary:
+            'Email a link that sets a new password (valid one hour). Always answers 204, whether or not the account exists',
+          body: ForgotPasswordBody,
+          response: { 204: NoBody, ...errorResponses(400) },
+        },
+      },
+      async (request, reply) => {
+        await service.forgotPassword(request.body);
+        return reply.status(204).send();
+      },
     );
 
     app.post(

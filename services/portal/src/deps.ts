@@ -1,3 +1,4 @@
+import { mailerFor } from './common/mail/mailer.js';
 import { BudgetedProvider } from './common/ai/budgeted.provider.js';
 import { createProvider } from './common/ai/create-provider.js';
 import type { ModelProvider } from './common/ai/provider.js';
@@ -265,7 +266,13 @@ function createServices({
     demo,
     aiBudget,
     aiSettings,
-    auth: new AuthService({ ...shared, tokens, options: { demoSessions: demo } }),
+    auth: new AuthService({
+      ...shared,
+      tokens,
+      options: { demoSessions: demo },
+      mailer: mailerFor(config.mail),
+      publicBaseUrl: config.mail.publicBaseUrl,
+    }),
     clinics: new ClinicsService(shared),
     clients: new ClientsService(repos.owners, repos.users, repos.clinics, clock),
     medications: new MedicationsService(repos.medications),

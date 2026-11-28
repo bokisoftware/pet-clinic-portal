@@ -2270,6 +2270,24 @@
           }
         }
       },
+      "ForgotPasswordBody": {
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "format": "email",
+            "maxLength": 254,
+            "type": "string"
+          },
+          "clinicSlug": {
+            "minLength": 1,
+            "maxLength": 80,
+            "type": "string"
+          }
+        }
+      },
       "HomeCareDraft": {
         "type": "object",
         "required": [
@@ -6204,6 +6222,40 @@
             }
           },
           "429": {
+            "description": "Problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/forgot": {
+      "post": {
+        "operationId": "forgotPassword",
+        "summary": "Email a link that sets a new password (valid one hour). Always answers 204, whether or not the account exists",
+        "tags": [
+          "auth"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Default Response"
+          },
+          "400": {
             "description": "Problem",
             "content": {
               "application/problem+json": {
