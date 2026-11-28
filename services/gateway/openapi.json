@@ -5285,7 +5285,7 @@
     "/api/v1/appointments/{id}/confirm": {
       "post": {
         "operationId": "confirmAppointment",
-        "summary": "requested → confirmed (vet of the clinic, admin)",
+        "summary": "requested → confirmed (vet of the clinic)",
         "tags": [
           "appointments"
         ],
@@ -5382,7 +5382,7 @@
     "/api/v1/appointments/{id}/cancel": {
       "post": {
         "operationId": "cancelAppointment",
-        "summary": "Cancel (owner: own, ≥2h before; vet/admin: always, with a reason)",
+        "summary": "Cancel (owner: own, ≥2h before; vet: always, with a reason)",
         "tags": [
           "appointments"
         ],
@@ -5566,7 +5566,7 @@
     "/api/v1/appointments/{id}/no-show": {
       "post": {
         "operationId": "markAppointmentNoShow",
-        "summary": "confirmed → no_show (vet of the clinic, admin)",
+        "summary": "confirmed → no_show (vet of the clinic)",
         "tags": [
           "appointments"
         ],

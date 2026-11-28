@@ -442,7 +442,7 @@ describe('AppointmentsService', () => {
       );
     });
 
-    it('vets and admins may cancel any time but must give a reason', async () => {
+    it('vets may cancel any time but must give a reason; the platform admin may not cancel', async () => {
       const a = await book();
       clock.set(new Date(a.appointment.startsAt.getTime() - 60_000));
       await expect(service.cancel(vetA2, a.appointment.id, '  ', undefined)).rejects.toBeInstanceOf(
@@ -455,9 +455,9 @@ describe('AppointmentsService', () => {
         cancelReason: 'Vet is ill',
       });
       const b = await book({ startsAt: '2026-06-15T09:00:00.000Z' });
-      expect(
-        (await service.cancel(admin, b.appointment.id, 'Clinic closed', clinicA)).appointment.status,
-      ).toBe('cancelled');
+      await expect(service.cancel(admin, b.appointment.id, 'Clinic closed', clinicA)).rejects.toBeInstanceOf(
+        ForbiddenError,
+      );
     });
   });
 

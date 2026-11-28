@@ -87,21 +87,23 @@ describe('RecordsService', () => {
   });
 
   describe('create: role rules', () => {
-    it('owners can create weight, medication and note records', async () => {
+    it('owners can add a weight and a note, marked as theirs, and nothing else', async () => {
       await service.create(mia, maxId, weight(32.5));
-      await service.create(mia, maxId, {
-        kind: 'medication',
-        occurredAt: '2026-06-15T09:00:00.000Z',
-        data: { name: 'Drops', dosage: '5 drops' },
-      });
       await service.create(mia, maxId, {
         kind: 'note',
         occurredAt: '2026-06-15T09:00:00.000Z',
         data: { text: 'Itchy ears' },
       });
-      expect(records.rows).toHaveLength(3);
+      await expect(
+        service.create(mia, maxId, {
+          kind: 'medication',
+          occurredAt: '2026-06-15T09:00:00.000Z',
+          data: { name: 'Drops', dosage: '5 drops' },
+        }),
+      ).rejects.toBeInstanceOf(ForbiddenError);
+      expect(records.rows).toHaveLength(2);
       expect(
-        records.rows.every((r) => r.authorUserId === mia.sub && r.clinicId === A && r.summary === null),
+        records.rows.every((r) => r.authorUserId === mia.sub && r.clinicId === A && r.byOwner === true),
       ).toBe(true);
     });
 

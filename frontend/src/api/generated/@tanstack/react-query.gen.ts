@@ -1296,7 +1296,7 @@ export const getAppointmentOptions = (options: Options<GetAppointmentData>) => q
 });
 
 /**
- * requested → confirmed (vet of the clinic, admin)
+ * requested → confirmed (vet of the clinic)
  */
 export const confirmAppointmentMutation = (options?: Partial<Options<ConfirmAppointmentData>>): UseMutationOptions<ConfirmAppointmentResponse, ConfirmAppointmentError, Options<ConfirmAppointmentData>> => {
     const mutationOptions: UseMutationOptions<ConfirmAppointmentResponse, ConfirmAppointmentError, Options<ConfirmAppointmentData>> = {
@@ -1313,7 +1313,7 @@ export const confirmAppointmentMutation = (options?: Partial<Options<ConfirmAppo
 };
 
 /**
- * Cancel (owner: own, ≥2h before; vet/admin: always, with a reason)
+ * Cancel (owner: own, ≥2h before; vet: always, with a reason)
  */
 export const cancelAppointmentMutation = (options?: Partial<Options<CancelAppointmentData>>): UseMutationOptions<CancelAppointmentResponse, CancelAppointmentError, Options<CancelAppointmentData>> => {
     const mutationOptions: UseMutationOptions<CancelAppointmentResponse, CancelAppointmentError, Options<CancelAppointmentData>> = {
@@ -1347,7 +1347,7 @@ export const completeAppointmentMutation = (options?: Partial<Options<CompleteAp
 };
 
 /**
- * confirmed → no_show (vet of the clinic, admin)
+ * confirmed → no_show (vet of the clinic)
  */
 export const markAppointmentNoShowMutation = (options?: Partial<Options<MarkAppointmentNoShowData>>): UseMutationOptions<MarkAppointmentNoShowResponse, MarkAppointmentNoShowError, Options<MarkAppointmentNoShowData>> => {
     const mutationOptions: UseMutationOptions<MarkAppointmentNoShowResponse, MarkAppointmentNoShowError, Options<MarkAppointmentNoShowData>> = {

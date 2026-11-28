@@ -752,7 +752,7 @@ export const getAppointment = <ThrowOnError extends boolean = true>(options: Opt
 });
 
 /**
- * requested → confirmed (vet of the clinic, admin)
+ * requested → confirmed (vet of the clinic)
  */
 export const confirmAppointment = <ThrowOnError extends boolean = true>(options: Options<ConfirmAppointmentData, ThrowOnError>): RequestResult<ConfirmAppointmentResponses, ConfirmAppointmentErrors, ThrowOnError> => (options.client ?? client).post<ConfirmAppointmentResponses, ConfirmAppointmentErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -761,7 +761,7 @@ export const confirmAppointment = <ThrowOnError extends boolean = true>(options:
 });
 
 /**
- * Cancel (owner: own, ≥2h before; vet/admin: always, with a reason)
+ * Cancel (owner: own, ≥2h before; vet: always, with a reason)
  */
 export const cancelAppointment = <ThrowOnError extends boolean = true>(options: Options<CancelAppointmentData, ThrowOnError>): RequestResult<CancelAppointmentResponses, CancelAppointmentErrors, ThrowOnError> => (options.client ?? client).post<CancelAppointmentResponses, CancelAppointmentErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -783,7 +783,7 @@ export const completeAppointment = <ThrowOnError extends boolean = true>(options
 });
 
 /**
- * confirmed → no_show (vet of the clinic, admin)
+ * confirmed → no_show (vet of the clinic)
  */
 export const markAppointmentNoShow = <ThrowOnError extends boolean = true>(options: Options<MarkAppointmentNoShowData, ThrowOnError>): RequestResult<MarkAppointmentNoShowResponses, MarkAppointmentNoShowErrors, ThrowOnError> => (options.client ?? client).post<MarkAppointmentNoShowResponses, MarkAppointmentNoShowErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

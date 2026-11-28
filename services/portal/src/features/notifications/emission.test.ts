@@ -153,7 +153,7 @@ describe('notification emission', () => {
       durationMinutes: 30,
       reason: 'r',
     });
-    await appointmentsService.cancel(admin, c.appointment.id, 'Closed', clinicId);
+    await appointmentsService.cancel(vet, c.appointment.id, 'Closed', undefined);
     expect(last()).toMatchObject({ kind: 'appointment.cancelled', recipientUserId: miaUserId });
   });
 
