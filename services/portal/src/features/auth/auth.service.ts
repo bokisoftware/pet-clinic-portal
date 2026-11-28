@@ -466,7 +466,8 @@ export class AuthService {
       user.clinicId === null || (role === 'admin' && demo === undefined)
         ? { sub: user.id, role, ver: user.tokenVersion }
         : { sub: user.id, role, clinicId: user.clinicId, ver: user.tokenVersion };
-    const claims: JwtUser = demo === undefined ? base : { ...base, demo };
+    const scoped: JwtUser = role === 'vet' && user.isManager ? { ...base, mgr: true } : base;
+    const claims: JwtUser = demo === undefined ? scoped : { ...scoped, demo };
     return {
       accessToken: this.deps.tokens.signAccess(claims),
       refreshToken: this.deps.tokens.signRefresh(

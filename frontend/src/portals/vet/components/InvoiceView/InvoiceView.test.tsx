@@ -32,7 +32,7 @@ describe('InvoiceView', () => {
     removed = [];
     issued = 0;
     voided = 0;
-    setSession('tok', vetUser);
+    setSession('tok', { ...vetUser, isManager: true });
     server.use(
       handleGetPriceList(() => HttpResponse.json(priceList)),
       handleAddInvoiceLine(async ({ request }) => {
@@ -163,5 +163,12 @@ describe('InvoiceView', () => {
     );
     expect(screen.getByText('No lines')).toBeInTheDocument();
     expect(screen.getByText('Voided')).toBeInTheDocument();
+  });
+
+  it('offers Void to the clinic manager only', async () => {
+    setSession('tok', vetUser);
+    renderView(invoiceDetail(INVOICE_ID));
+    expect(await screen.findByTestId('issue-invoice-button')).toBeInTheDocument();
+    expect(screen.queryByTestId('void-invoice-button')).not.toBeInTheDocument();
   });
 });

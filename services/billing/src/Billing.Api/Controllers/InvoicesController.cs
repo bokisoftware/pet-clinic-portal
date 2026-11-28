@@ -55,7 +55,7 @@ public sealed class InvoicesController(IInvoiceQueries queries, InvoiceCommandSe
         (await commands.IssueAsync(id, User.ToCaller(), cancellationToken)).ToDetail();
 
     [HttpPost(ApiRoutes.VoidInvoice, Name = OperationNames.VoidInvoice)]
-    [Authorize(Policy = BillingPolicies.ClinicStaff)]
+    [Authorize(Policy = BillingPolicies.ClinicManager)]
     [ProducesResponseType<InvoiceDetailResponse>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
     public async Task<ActionResult<InvoiceDetailResponse>> VoidInvoice(Guid id, CancellationToken cancellationToken) =>
         (await commands.VoidAsync(id, User.ToCaller(), cancellationToken)).ToDetail();

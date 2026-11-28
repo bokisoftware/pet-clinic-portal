@@ -54,6 +54,8 @@ public sealed class PriceListAndPlatformTests(BillingServiceFixture fixture)
 
         (await _client.StatusOfAsync(HttpMethod.Put, "/api/billing/price-list", TestTokens.Vet(clinic), new { })).ShouldBe(HttpStatusCode.BadRequest);
         (await _client.StatusOfAsync(HttpMethod.Get, "/api/billing/price-list", TestTokens.Owner(clinic))).ShouldBe(HttpStatusCode.Forbidden);
+        (await _client.StatusOfAsync(HttpMethod.Put, "/api/billing/price-list", TestTokens.Associate(clinic), new { items = Array.Empty<object>() })).ShouldBe(HttpStatusCode.Forbidden);
+        (await _client.StatusOfAsync(HttpMethod.Get, "/api/billing/price-list", TestTokens.Associate(clinic))).ShouldBe(HttpStatusCode.OK);
         (await _client.StatusOfAsync(HttpMethod.Put, "/api/billing/price-list", TestTokens.Admin(), new { items = Array.Empty<object>() })).ShouldBe(HttpStatusCode.Forbidden);
         (await _client.StatusOfAsync(HttpMethod.Get, "/api/billing/price-list", TestTokens.Admin())).ShouldBe(HttpStatusCode.BadRequest);
     }

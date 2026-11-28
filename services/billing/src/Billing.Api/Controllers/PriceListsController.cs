@@ -27,7 +27,7 @@ public sealed class PriceListsController(PriceListService priceLists) : BillingC
     }
 
     [HttpPut(ApiRoutes.PriceList, Name = OperationNames.ReplacePriceList)]
-    [Authorize(Policy = BillingPolicies.ClinicStaff)]
+    [Authorize(Policy = BillingPolicies.ClinicManager)]
     [Consumes(MediaTypeNames.Application.Json)]
     [ProducesResponseType<PriceListResponse>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
     public async Task<ActionResult<PriceListResponse>> ReplacePriceList(ReplacePriceListRequest request, CancellationToken cancellationToken)

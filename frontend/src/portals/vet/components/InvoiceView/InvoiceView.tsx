@@ -1,3 +1,4 @@
+import { useAuth } from '../../../../auth/useAuth';
 import './InvoiceView.css';
 import { useState } from 'react';
 import Alert from '@mui/material/Alert';
@@ -23,7 +24,8 @@ import { InvoiceLines } from './InvoiceLines';
 
 export function InvoiceView({ invoice, showNumber = true }: Props) {
   const isDraft = invoice.status === 'draft';
-  const canVoid = invoice.status === 'draft' || invoice.status === 'issued';
+  const { user } = useAuth();
+  const canVoid = (invoice.status === 'draft' || invoice.status === 'issued') && user?.isManager === true;
   const prices = useQuery({ ...getPriceListOptions(), enabled: isDraft });
   const addLine = useMutation(addInvoiceLineMutation());
   const removeLine = useMutation(removeInvoiceLineMutation());

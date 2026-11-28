@@ -15,7 +15,14 @@ import { EnumOf } from '../schema.js';
 
 export type Role = UserRole;
 
-export type JwtUser = { sub: string; role: Role; clinicId?: string; ver?: number; demo?: string };
+export type JwtUser = {
+  sub: string;
+  role: Role;
+  clinicId?: string;
+  ver?: number;
+  demo?: string;
+  mgr?: boolean;
+};
 export type RefreshClaims = { sub: string; version: number; role?: Role; demo?: string };
 
 const JwtUserSchema = Type.Object({
@@ -24,6 +31,7 @@ const JwtUserSchema = Type.Object({
   clinicId: Type.Optional(Type.String()),
   ver: Type.Optional(Type.Integer({ minimum: 0 })),
   demo: Type.Optional(Type.String({ minLength: 1, pattern: '\\S' })),
+  mgr: Type.Optional(Type.Boolean()),
 });
 
 declare module 'fastify' {
