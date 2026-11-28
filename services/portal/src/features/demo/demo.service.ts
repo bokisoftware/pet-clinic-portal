@@ -109,6 +109,7 @@ export class DemoService {
     if (!leased)
       throw new BusyError('The demo is busy: every demo clinic is in use. Try again in a few minutes.');
     this.liveChecks.set(leased.session.id, { live: true, at: now.getTime() });
+    this.rebuildBehind();
     return { sessionId: leased.session.id, userId: leased.sandbox.vetUserId };
   }
 
@@ -116,6 +117,11 @@ export class DemoService {
     await this.deps.repo.release(sessionId, this.deps.clock.now(), this.ending.holdMs);
     this.liveChecks.delete(sessionId);
     this.ending.sockets.disconnectDemo(sessionId);
+    this.rebuildBehind();
+  }
+
+  private rebuildBehind(): void {
+    void this.rebuildUsed().catch(() => 0);
   }
 
   async isLive(sessionId: string): Promise<boolean> {
