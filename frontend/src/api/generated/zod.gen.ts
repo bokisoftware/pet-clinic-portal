@@ -3544,6 +3544,11 @@ export const zGetClinicNoShowStatsPath = z.object({
     clinic_id: z.uuid()
 });
 
+export const zGetClinicNoShowStatsQuery = z.object({
+    from: z.iso.date().nullish(),
+    to: z.iso.date().nullish()
+});
+
 /**
  * Successful Response
  */

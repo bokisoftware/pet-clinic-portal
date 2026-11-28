@@ -27,6 +27,7 @@ from seedgen.rules import (
     FIXED_MANAGERS,
     FUTURE_VISIT_SHARE,
     HISTORY_DAYS,
+    LAPSED_EVERY,
     LAPSED_MAX_DAYS,
     LAPSED_MIN_DAYS,
     LAPSED_OWNER_INDEX,
@@ -177,7 +178,7 @@ class Generator:
     def add_owners(self, plan: ClinicPlan, pets: int) -> None:
         index = 0
         while pets > 0:
-            lapsed = index == LAPSED_OWNER_INDEX
+            lapsed = index % LAPSED_EVERY == LAPSED_OWNER_INDEX
             pets -= self.add_owner(plan, self.vets_by_clinic[plan.key], pets, lapsed=lapsed)
             index += 1
 

@@ -1,11 +1,11 @@
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Annotated, Final
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 
 from insights.analytics.demand_forecast import INTERVAL_COVERAGE, METHOD, WEEKDAY_LABELS, forecast_demand
 from insights.analytics.local_time import local_date
@@ -113,10 +113,19 @@ async def get_clinic_forecast(
     )
 
 
+class DayRange:
+    def __init__(
+        self,
+        since: Annotated[date | None, Query(alias="from", description="First clinic day counted")] = None,
+        until: Annotated[date | None, Query(alias="to", description="Last clinic day counted")] = None,
+    ) -> None:
+        self.days = (since, until) if since is not None and until is not None else None
+
+
 @router.get(
     "/{clinic_id}/no-show-stats",
     response_model=NoShowStatsResponse,
-    summary="No-show rate overall, by weekday, by lead time and for the last 12 months",
+    summary="No-show rate overall, by weekday and lead time for the given days, and by month for 12 months",
     responses=CLINIC_ERRORS,
 )
 async def get_clinic_no_show_stats(
@@ -124,11 +133,13 @@ async def get_clinic_no_show_stats(
     principal: Annotated[Principal, Depends(require_roles("vet", "admin"))],
     runtime: RuntimeDep,
     connection: ConnectionDep,
+    chosen: Annotated[DayRange, Depends()],
 ) -> NoShowStatsResponse:
     ensure_clinic_access(principal, clinic_id)
     clinic = await clinic_facts(connection, clinic_id)
     rows = await clinic_appointments(connection, clinic_id)
-    stats = no_show_stats(rows, clinic.zone, local_date(runtime.clock(), clinic.zone))
+    days = chosen.days
+    stats = no_show_stats(rows, clinic.zone, local_date(runtime.clock(), clinic.zone), days)
     return NoShowStatsResponse(
         clinic_id=clinic_id,
         clinic_name=clinic.name,

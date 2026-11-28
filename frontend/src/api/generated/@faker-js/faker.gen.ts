@@ -5455,6 +5455,10 @@ export const fakeGetClinicNoShowStatsRequest = (options?: Options): Omit<GetClin
     return {
         path: {
             clinic_id: f.string.uuid()
+        },
+        query: {
+            ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { from: f.datatype.boolean() ? f.date.recent().toISOString().slice(0, 10) : null },
+            ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { to: f.datatype.boolean() ? f.date.recent().toISOString().slice(0, 10) : null }
         }
     };
 };

@@ -34,6 +34,7 @@ EARLY_BOOKING_DAYS = 84
 SOON_DAYS = 14
 STEADY_PAST_DAYS = 120
 LAPSED_OWNER_INDEX = 1
+LAPSED_EVERY = 9
 PETS_PER_OWNER = (2, 1, 2, 3, 1, 2, 2, 1)
 UNPAID_WINDOW_DAYS = (8, 20)
 UNPAID_PER_CLINIC = (1, 2)
@@ -111,8 +112,8 @@ class ClinicPlan:
 
 
 CLINIC_PLANS = (
-    ClinicPlan("northPaws", "north-paws", "", "", "Europe/Berlin", WEEKDAY_HOURS, 0, 14, 3),
-    ClinicPlan("southTails", "south-tails", "", "", "America/New_York", OFFICE_HOURS, 0, 14, 3),
+    ClinicPlan("northPaws", "north-paws", "", "", "Europe/Berlin", WEEKDAY_HOURS, 0, 60, 3),
+    ClinicPlan("southTails", "south-tails", "", "", "America/New_York", OFFICE_HOURS, 0, 60, 3),
     ClinicPlan(
         "canalStreet",
         "canal-street",
@@ -121,7 +122,7 @@ CLINIC_PLANS = (
         "Europe/Amsterdam",
         LONG_HOURS,
         2,
-        14,
+        60,
         5,
     ),
     ClinicPlan(
@@ -132,7 +133,7 @@ CLINIC_PLANS = (
         "America/Chicago",
         WEEKDAY_HOURS,
         2,
-        14,
+        60,
         5,
     ),
 )

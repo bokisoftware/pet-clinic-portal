@@ -8223,7 +8223,20 @@ export type GetClinicNoShowStatsData = {
          */
         clinic_id: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * From
+         *
+         * First clinic day counted
+         */
+        from?: string | null;
+        /**
+         * To
+         *
+         * Last clinic day counted
+         */
+        to?: string | null;
+    };
     url: '/api/insights/clinics/{clinic_id}/no-show-stats';
 };
 

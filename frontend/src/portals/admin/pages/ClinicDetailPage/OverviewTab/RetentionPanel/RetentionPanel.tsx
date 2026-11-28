@@ -59,7 +59,7 @@ export function RetentionPanel({ clinicId }: Props) {
                       </Typography>
                       <Typography variant="caption" className="muted">
                         {pets.map((row) => row.pet.name).join(', ')}
-                        {owner && (
+                        {owner?.phone && (
                           <>
                             {' · '}
                             <Link href={`tel:${owner.phone.replace(/\s+/g, '')}`}>{owner.phone}</Link>

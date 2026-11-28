@@ -72,8 +72,18 @@ def grouped(
     return tuple(bucket(label, (row for row in rows if key(row) == label)) for label in labels)
 
 
-def no_show_stats(appointments: Iterable[AppointmentRecord], timezone: str, today: date) -> NoShowStats:
-    rows = [row for row in appointments if row.is_finished]
+def no_show_stats(
+    appointments: Iterable[AppointmentRecord],
+    timezone: str,
+    today: date,
+    days: tuple[date, date] | None = None,
+) -> NoShowStats:
+    finished = [row for row in appointments if row.is_finished]
+    rows = (
+        finished
+        if days is None
+        else [row for row in finished if days[0] <= local_date(row.starts_at, timezone) <= days[1]]
+    )
     return NoShowStats(
         overall=bucket("all", rows),
         by_weekday=grouped(
@@ -83,7 +93,7 @@ def no_show_stats(appointments: Iterable[AppointmentRecord], timezone: str, toda
             rows, [label for label, _, _ in LEAD_TIME_BUCKETS], lambda row: lead_bucket_label(lead_days(row))
         ),
         by_month=grouped(
-            rows,
+            finished,
             previous_months(today, MONTHS_SHOWN),
             lambda row: month_key(local_date(row.starts_at, timezone)),
         ),

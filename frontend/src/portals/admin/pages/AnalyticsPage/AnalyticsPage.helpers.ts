@@ -2,22 +2,14 @@ import { signOf, formatDate, formatCalendar, formatCentsShort, formatCount } fro
 import { DEFAULT_CURRENCY } from '../../../../lib/format.constants';
 import type { AnalyticsPeriod, Kpi } from '../../../../api/generated';
 import { toShortId } from '../../../../lib/ids';
-import { PERIODS, DEFAULT_PERIOD } from './AnalyticsPage.constants';
+import { DEFAULT_PERIOD } from '../../../../components/ui/PeriodToggle/PeriodToggle.constants';
+import { parsePeriod } from '../../../../components/ui/PeriodToggle/PeriodToggle.helpers';
 import type { AnalyticsScope, ChangeTone } from './AnalyticsPage.types';
 
 export function figureElement(figure: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(
     `.kpi-tile[data-figure="${figure}"], .chart-card[data-figure="${figure}"]`,
   );
-}
-
-export function parsePeriod(value: string | null): AnalyticsPeriod {
-  return PERIODS.find((period) => period.value === value)?.value ?? DEFAULT_PERIOD;
-}
-
-export function periodLabel(period: AnalyticsPeriod): string {
-  if (period === 'custom') return 'same number of days';
-  return PERIODS.find((option) => option.value === period)?.label ?? '30 days';
 }
 
 const UP_IS_GOOD: Record<Kpi['id'], boolean | null> = {
@@ -107,15 +99,15 @@ export function describe(value: unknown, clinicName: (id: string) => string | un
     .join(', ');
 }
 
-export function isoDaysAgo(days: number): string {
-  return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-}
-
-export function analyticsScope(params: URLSearchParams, clinicId: string | undefined): AnalyticsScope {
-  const period = parsePeriod(params.get('period'));
+export function analyticsScope(
+  params: URLSearchParams,
+  clinicId: string | undefined,
+  fallback: AnalyticsPeriod = DEFAULT_PERIOD,
+): AnalyticsScope {
+  const period = parsePeriod(params.get('period'), fallback);
   const base = clinicId ? { clinicId, period } : { period };
   if (period !== 'custom') return base;
   const from = params.get('from');
   const to = params.get('to');
-  return from && to ? { ...base, from, to } : { ...base, period: DEFAULT_PERIOD };
+  return from && to ? { ...base, from, to } : { ...base, period: fallback };
 }

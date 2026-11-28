@@ -1,24 +1,17 @@
 import './RevenueSection.css';
-import { DateRangeFilter } from '../../../../../components/ui/DateRangeFilter';
+import { PeriodToggle } from '../../../../../components/ui/PeriodToggle';
+import { REVENUE_PERIOD } from '../BillingPage.constants';
 import { SettingsSection } from '../../../../../components/ui/SettingsSection';
 import { RevenueChart } from '../RevenueChart';
 import type { Props } from './RevenueSection.types';
 
-export function RevenueSection({ range, today, onRange, currency, months }: Props) {
+export function RevenueSection({ currency, months }: Props) {
   return (
     <SettingsSection
       id="revenue"
       title="Revenue"
       className="revenue revenue-section"
-      actions={
-        <DateRangeFilter
-          from={range.from}
-          to={range.to}
-          max={today}
-          onChange={onRange}
-          testId="billing-range"
-        />
-      }
+      actions={<PeriodToggle defaultPeriod={REVENUE_PERIOD} endDaysAgo={0} testId="billing" />}
     >
       {months && (
         <RevenueChart

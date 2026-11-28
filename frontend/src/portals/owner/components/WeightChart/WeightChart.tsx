@@ -1,7 +1,15 @@
 import './WeightChart.css';
+import { useState } from 'react';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { LineChart } from '@mui/x-charts/LineChart';
+import { WeightRangeToggle } from '../../../../components/pets/WeightRangeToggle';
+import { DEFAULT_RANGE } from '../../../../components/pets/WeightRangeToggle/WeightRangeToggle.constants';
+import {
+  rangeStart,
+  withinRange,
+} from '../../../../components/pets/WeightRangeToggle/WeightRangeToggle.helpers';
+import type { WeightRange } from '../../../../components/pets/WeightRangeToggle/WeightRangeToggle.types';
 import { formatInstant } from '../../../../lib/format';
 import { useChartColors } from '../../../../lib/useChartColors';
 import { formatKg } from '../../lib/weights';
@@ -9,9 +17,12 @@ import { HEIGHT } from './WeightChart.constants';
 import { changeSince } from './WeightChart.helpers';
 import type { Props } from './WeightChart.types';
 
-export function WeightChart({ points }: Props) {
+export function WeightChart({ points: all }: Props) {
   const colors = useChartColors();
-  const latest = points.at(-1);
+  const [range, setRange] = useState<WeightRange>(DEFAULT_RANGE);
+  const [now] = useState(() => Date.now());
+  const points = withinRange(all, (point) => Date.parse(point.at), rangeStart(range, now));
+  const latest = all.at(-1);
   return (
     <Stack className="weight-chart" data-testid="weight-chart">
       <Stack direction="row" className="summary">
@@ -19,8 +30,9 @@ export function WeightChart({ points }: Props) {
           {latest ? formatKg(latest.kg) : ''}
         </Typography>
         <Typography variant="body2" className="muted">
-          {changeSince(latest, points.at(-2))}
+          {changeSince(latest, all.at(-2))}
         </Typography>
+        <WeightRangeToggle value={range} onChange={setRange} />
       </Stack>
       <div className="plot" role="img" aria-label="Weight over time">
         <LineChart

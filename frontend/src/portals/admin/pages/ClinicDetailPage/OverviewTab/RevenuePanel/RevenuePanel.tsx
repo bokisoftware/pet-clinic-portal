@@ -6,12 +6,16 @@ import { QueryView } from '../../../../../../components/ui/QueryView';
 import { BarChart } from '../../../../components/BarChart';
 import { OverviewPanel } from '../OverviewPanel';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router';
+import { DEFAULT_PERIOD } from '../../../../../../components/ui/PeriodToggle/PeriodToggle.constants';
+import { periodDates } from '../../../../../../components/ui/PeriodToggle/PeriodToggle.helpers';
 import { getRevenueSummaryOptions } from '../../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './RevenuePanel.types';
 
 export function RevenuePanel({ clinicId }: Props) {
+  const [params] = useSearchParams();
   const revenue = useQuery({
-    ...getRevenueSummaryOptions({ query: { clinicId } }),
+    ...getRevenueSummaryOptions({ query: { clinicId, ...periodDates(params, DEFAULT_PERIOD, 0) } }),
     placeholderData: keepPreviousData,
   });
   const totals = revenue.data?.totals[0];

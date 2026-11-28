@@ -24,3 +24,7 @@
     opacity: 0.12;
   }
 }
+
+.weight-chart .summary .weight-range-toggle {
+  margin-left: auto;
+}

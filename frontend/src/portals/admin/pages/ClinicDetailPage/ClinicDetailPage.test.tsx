@@ -163,7 +163,7 @@ describe('ClinicDetailPage', () => {
   it('overview shows activity by status and vet, revenue, demand and no-shows', async () => {
     renderPage();
     const activity = await screen.findByTestId('recent-activity');
-    await waitFor(() => expect(within(activity).getByText('3 appointments')).toBeInTheDocument());
+    await waitFor(() => expect(within(activity).getByText('3 in the period')).toBeInTheDocument());
     const byStatus = within(activity).getAllByTestId('activity-by-status-row');
     expect(byStatus.map((row) => row.textContent)).toEqual(['completed2', 'no show1']);
     const byVet = within(activity).getAllByTestId('activity-by-vet-row');
@@ -184,7 +184,7 @@ describe('ClinicDetailPage', () => {
 
     const noShow = screen.getByTestId('no-show-panel');
     expect(await within(noShow).findByRole('img', { name: 'No-show rate by weekday' })).toBeInTheDocument();
-    expect(within(noShow).getByText('12.5% overall')).toBeInTheDocument();
+    expect(within(noShow).getByText('12.5% in the period')).toBeInTheDocument();
 
     expect(screen.queryByTestId('clinic-hours')).not.toBeInTheDocument();
   });
@@ -225,9 +225,7 @@ describe('ClinicDetailPage', () => {
       ),
     );
     renderPage();
-    expect(await screen.findByTestId('activity-empty')).toHaveTextContent(
-      'No appointments in the last 30 days.',
-    );
+    expect(await screen.findByTestId('activity-empty')).toHaveTextContent('No appointments in this period.');
     expect(await screen.findByText('No invoices in these months.')).toBeInTheDocument();
     expect(await screen.findByText('Not enough history for a forecast yet.')).toBeInTheDocument();
     expect(await screen.findByText('No finished appointments yet.')).toBeInTheDocument();

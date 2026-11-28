@@ -259,7 +259,7 @@
                 "tags": [
                     "clinics"
                 ],
-                "summary": "No-show rate overall, by weekday, by lead time and for the last 12 months",
+                "summary": "No-show rate overall, by weekday and lead time for the given days, and by month for 12 months",
                 "operationId": "getClinicNoShowStats",
                 "security": [
                     {
@@ -276,6 +276,44 @@
                             "format": "uuid",
                             "title": "Clinic Id"
                         }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "format": "date"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "First clinic day counted",
+                            "title": "From"
+                        },
+                        "description": "First clinic day counted"
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "format": "date"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Last clinic day counted",
+                            "title": "To"
+                        },
+                        "description": "Last clinic day counted"
                     }
                 ],
                 "responses": {

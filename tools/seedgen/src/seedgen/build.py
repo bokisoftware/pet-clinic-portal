@@ -8,8 +8,10 @@ from seedgen.sandboxes import generate_sandboxes
 DEFAULT_SEED = 20261102
 CHATS_PER_CLINIC = 2
 FAR_FUTURE_SEED = 500
+STEADY_PAST_SEED = 700
 FILE_KINDS = ("lab", "imaging", "vaccination")
 FILES_PER_PET = 3
+MAX_EXTRA_FILES = 200
 
 
 def more_files(dataset: dict[str, Any], planned: list[dict[str, str]]) -> list[dict[str, str]]:
@@ -28,6 +30,8 @@ def more_files(dataset: dict[str, Any], planned: list[dict[str, str]]) -> list[d
             continue
         if counted.get(record["petId"], 0) >= FILES_PER_PET:
             continue
+        if len(files) >= MAX_EXTRA_FILES:
+            break
         have.add((visit, record["kind"]))
         counted[record["petId"]] = counted.get(record["petId"], 0) + 1
         files.append({"appointmentId": visit, "kind": record["kind"]})
@@ -49,6 +53,7 @@ def generate(manifest: dict[str, Any], seed: int = DEFAULT_SEED) -> dict[str, An
     data["sandboxes"] = sandboxes
     for index, plan in enumerate(CLINIC_PLANS):
         generator.histories.add_far_future(plan, RECENT_FUTURE_DAYS, seed + FAR_FUTURE_SEED + index)
+        generator.histories.add_steady_past(plan, seed + STEADY_PAST_SEED + index)
     showcase = [extras.showcase_campaigns(plan, index) for index, plan in enumerate(CLINIC_PLANS)]
     data["campaignPlan"] = {"clinics": showcase + sandbox_campaigns}
     data["billingPlan"] = {"unpaidAppointmentIds": generator.unpaid + sandbox_plans.unpaid}

@@ -16,3 +16,9 @@
     opacity: 0.7;
   }
 }
+
+.weight-trend-chart .top {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}

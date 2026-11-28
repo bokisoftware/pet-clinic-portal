@@ -60,7 +60,7 @@ export function BillingPage() {
     ...listInvoicesOptions({ query: { ...(status ? { status } : {}), page, pageSize: BILLING_PAGE_SIZE } }),
     placeholderData: keepPreviousData,
   });
-  const { range, today, setRange } = useRevenueRange();
+  const { range } = useRevenueRange();
   const summary = useQuery({
     ...getRevenueSummaryOptions({ query: range }),
     placeholderData: keepPreviousData,
@@ -102,13 +102,7 @@ export function BillingPage() {
     <Stack className="billing-page" data-testid="billing-page">
       <PageHeader title="Billing" />
       <Stack direction="row" className="overview">
-        <RevenueSection
-          range={range}
-          today={today}
-          onRange={setRange}
-          currency={currency}
-          months={summary.data?.months}
-        />
+        <RevenueSection currency={currency} months={summary.data?.months} />
         <SettingsSection id="outstanding" title="Outstanding" className="outstanding">
           {totals && (
             <Stack className="figures">

@@ -13,3 +13,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.overview-tab .period {
+  grid-column: 1 / -1;
+}

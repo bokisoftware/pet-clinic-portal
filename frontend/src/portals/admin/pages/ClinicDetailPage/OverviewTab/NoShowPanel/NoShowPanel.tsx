@@ -3,20 +3,26 @@ import { EmptyState } from '../../../../../../components/ui/EmptyState';
 import { QueryView } from '../../../../../../components/ui/QueryView';
 import { BarChart } from '../../../../components/BarChart';
 import { OverviewPanel } from '../OverviewPanel';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router';
+import { periodDates } from '../../../../../../components/ui/PeriodToggle/PeriodToggle.helpers';
 import { getClinicNoShowStatsOptions } from '../../../../../../api/generated/@tanstack/react-query.gen';
 import type { Props } from './NoShowPanel.types';
 import { percent } from './NoShowPanel.helpers';
 
 export function NoShowPanel({ clinicId }: Props) {
-  const stats = useQuery(getClinicNoShowStatsOptions({ path: { clinic_id: clinicId } }));
+  const [params] = useSearchParams();
+  const stats = useQuery({
+    ...getClinicNoShowStatsOptions({ path: { clinic_id: clinicId }, query: periodDates(params) }),
+    placeholderData: keepPreviousData,
+  });
   const overall = stats.data?.overall.rate;
 
   return (
     <OverviewPanel
       className="no-show-panel"
       title="No-shows"
-      aside={overall === null || overall === undefined ? undefined : `${percent(overall)} overall`}
+      aside={overall === null || overall === undefined ? undefined : `${percent(overall)} in the period`}
       testId="no-show-panel"
     >
       <QueryView

@@ -2449,7 +2449,7 @@ export const getClinicForecastOptions = (options: Options<GetClinicForecastData>
 export const getClinicNoShowStatsQueryKey = (options: Options<GetClinicNoShowStatsData>) => createQueryKey('getClinicNoShowStats', options);
 
 /**
- * No-show rate overall, by weekday, by lead time and for the last 12 months
+ * No-show rate overall, by weekday and lead time for the given days, and by month for 12 months
  */
 export const getClinicNoShowStatsOptions = (options: Options<GetClinicNoShowStatsData>) => queryOptions<GetClinicNoShowStatsResponse, GetClinicNoShowStatsError, GetClinicNoShowStatsResponse, ReturnType<typeof getClinicNoShowStatsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {

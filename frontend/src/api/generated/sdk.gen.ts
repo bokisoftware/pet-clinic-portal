@@ -1361,7 +1361,7 @@ export const getClinicForecast = <ThrowOnError extends boolean = true>(options: 
 });
 
 /**
- * No-show rate overall, by weekday, by lead time and for the last 12 months
+ * No-show rate overall, by weekday and lead time for the given days, and by month for 12 months
  */
 export const getClinicNoShowStats = <ThrowOnError extends boolean = true>(options: Options<GetClinicNoShowStatsData, ThrowOnError>): RequestResult<GetClinicNoShowStatsResponses, GetClinicNoShowStatsErrors, ThrowOnError> => (options.client ?? client).get<GetClinicNoShowStatsResponses, GetClinicNoShowStatsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

@@ -1,7 +1,15 @@
 import './WeightTrendChart.css';
+import { useState } from 'react';
 import Stack from '@mui/material/Stack';
 import { ChartsReferenceLine } from '@mui/x-charts/ChartsReferenceLine';
 import { LineChart } from '@mui/x-charts/LineChart';
+import { WeightRangeToggle } from '../../../../../components/pets/WeightRangeToggle';
+import { DEFAULT_RANGE } from '../../../../../components/pets/WeightRangeToggle/WeightRangeToggle.constants';
+import {
+  rangeStart,
+  withinRange,
+} from '../../../../../components/pets/WeightRangeToggle/WeightRangeToggle.helpers';
+import type { WeightRange } from '../../../../../components/pets/WeightRangeToggle/WeightRangeToggle.types';
 import { formatInstant, formatKg } from '../../../../../lib/format';
 import { useChartColors } from '../../../../../lib/useChartColors';
 import { HEIGHT } from './WeightTrendChart.constants';
@@ -12,11 +20,17 @@ import { TrendSummary } from './TrendSummary';
 
 export function WeightTrendChart({ trend }: Props) {
   const colors = useChartColors();
-  const plot = trendSeries(trend);
+  const [range, setRange] = useState<WeightRange>(DEFAULT_RANGE);
+  const [now] = useState(() => Date.now());
+  const history = withinRange(trend.history, (point) => Date.parse(point.measuredAt), rangeStart(range, now));
+  const plot = trendSeries({ ...trend, history });
   const kg = (value: number | null) => (value === null ? null : formatKg(value));
   return (
     <Stack className="weight-trend-chart" data-testid="weight-trend-chart">
-      <TrendSummary trend={trend} />
+      <Stack direction="row" className="top">
+        <TrendSummary trend={trend} />
+        <WeightRangeToggle value={range} onChange={setRange} />
+      </Stack>
       <div className="plot" role="img" aria-label="Weight history with trend and projection">
         <LineChart
           height={HEIGHT}

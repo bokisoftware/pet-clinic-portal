@@ -1,13 +1,7 @@
+import { parsePeriod, periodLabel } from '../../../../components/ui/PeriodToggle/PeriodToggle.helpers';
 import { describe, expect, it } from 'vitest';
 import type { Kpi } from '../../../../api/generated';
-import {
-  changeTone,
-  formatChange,
-  formatKpiValue,
-  hourLabel,
-  parsePeriod,
-  periodLabel,
-} from './AnalyticsPage.helpers';
+import { changeTone, formatChange, formatKpiValue, hourLabel } from './AnalyticsPage.helpers';
 
 const kpi: Kpi = {
   id: 'appointments',

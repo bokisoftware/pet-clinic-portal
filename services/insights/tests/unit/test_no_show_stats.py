@@ -34,6 +34,9 @@ def test_rates_by_weekday_lead_time_and_month() -> None:
     assert stats.by_month[-1].finished == 2
     assert stats.by_month[-3].label == "2026-08"
     assert stats.by_month[-3].finished == 1
+    recent = no_show_stats(rows, "Europe/Berlin", TODAY, (monday.date() - timedelta(days=7), monday.date()))
+    assert recent.overall.finished == 2
+    assert recent.by_month[-3].finished == 1
 
 
 def test_lead_bucket_edges() -> None:

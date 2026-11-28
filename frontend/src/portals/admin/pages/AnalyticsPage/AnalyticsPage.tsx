@@ -14,7 +14,7 @@ import { AnswerCard } from './AnswerCard';
 import { DashboardView } from './DashboardView';
 import { analyticsScope } from './AnalyticsPage.helpers';
 import { InsightsCard } from './InsightsCard';
-import { PeriodToggle } from './PeriodToggle';
+import { PeriodToggle } from '../../../../components/ui/PeriodToggle';
 import { QuestionComposer } from './QuestionComposer';
 import { useQuery, keepPreviousData, useMutation, useQueryClient } from '@tanstack/react-query';
 import {

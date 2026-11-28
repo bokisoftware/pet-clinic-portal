@@ -4,8 +4,6 @@ export type AnalyticsEntry = { id: number; question: string; scope: string; answ
 
 export type ChangeTone = 'good' | 'bad' | 'flat';
 
-export type PeriodOption = { value: AnalyticsPeriod; label: string };
-
 export type AnalyticsScope = {
   clinicId?: string;
   period: AnalyticsPeriod;
