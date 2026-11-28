@@ -1,3 +1,4 @@
+import { worthSearching } from './DataTable.helpers';
 import { screen, within, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setPhone } from '../../../test-utils/media';
@@ -147,5 +148,14 @@ describe('DataTable', { timeout: 20000 }, () => {
     setPhone(true);
     renderTable();
     expect(screen.getByRole('table')).toBeInTheDocument();
+  });
+
+  it('offers search only on lists longer than a screenful of rows, or while a query is set', () => {
+    const table = { searchText: () => '', total: undefined, rows: 7, query: '' };
+    expect(worthSearching(table, 7)).toBe(false);
+    expect(worthSearching({ ...table, rows: 8 }, 7)).toBe(true);
+    expect(worthSearching({ ...table, query: 'max' }, 7)).toBe(true);
+    expect(worthSearching({ ...table, total: 3 }, 7)).toBe(true);
+    expect(worthSearching({ ...table, searchText: undefined, rows: 50 }, 7)).toBe(false);
   });
 });

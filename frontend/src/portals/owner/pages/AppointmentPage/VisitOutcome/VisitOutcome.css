@@ -1,0 +1,7 @@
+.visit-outcome {
+  gap: 12px;
+
+  .invoice {
+    align-self: flex-start;
+  }
+}

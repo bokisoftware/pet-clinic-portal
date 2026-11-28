@@ -1,5 +1,5 @@
 import { CAMPAIGN_DRAFT_ID, CAMPAIGN_SENT_ID } from './campaigns.js';
-import { clinic, pet } from './seed.js';
+import { clinic, manifest, pet } from './seed.js';
 
 export type PortalPage = { key: string; path: string; ready: string };
 
@@ -26,6 +26,11 @@ export const OWNER: PortalPage[] = [
   { key: 'owner/pet', path: `pets/${pet('max').id}`, ready: 'pet-detail-name' },
   { key: 'owner/appointments', path: 'appointments', ready: 'appointments-page' },
   { key: 'owner/book', path: 'appointments/new', ready: 'book-appointment-page' },
+  {
+    key: 'owner/appointment',
+    path: `appointments/${manifest().appointments['maxEarCompleted']}`,
+    ready: 'visit-outcome',
+  },
   { key: 'owner/invoices', path: 'invoices', ready: 'invoices-page' },
   { key: 'owner/messages', path: 'messages', ready: 'owner-shell' },
   { key: 'owner/assistant', path: 'assistant', ready: 'owner-shell' },

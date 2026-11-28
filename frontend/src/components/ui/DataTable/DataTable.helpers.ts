@@ -30,7 +30,7 @@ export function toggledSort(key: string, sortKey: string | undefined, sortDirect
   return `${key}:${sortKey === key && sortDirection === 'asc' ? 'desc' : 'asc'}`;
 }
 
-export function worthSearching(table: SearchState): boolean {
+export function worthSearching(table: SearchState, from = SEARCH_FROM): boolean {
   if (!table.searchText) return false;
-  return table.total !== undefined || table.rows > SEARCH_FROM || table.query !== '';
+  return table.total !== undefined || table.rows > from || table.query !== '';
 }

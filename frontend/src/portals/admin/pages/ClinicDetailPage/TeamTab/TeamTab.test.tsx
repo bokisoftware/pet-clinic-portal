@@ -68,7 +68,7 @@ describe('TeamTab', () => {
     await screen.findAllByTestId('staff-item');
     expect(names()).toEqual(['Dr Ann Vet', 'Dr George Former', 'Dr Mark Manager']);
     expect(within(rowOf('Ann')).getByTestId('staff-role')).toHaveTextContent('Vet');
-    expect(rowOf('Ann')).toHaveTextContent('surgery, dentistry');
+    expect(rowOf('Ann')).toHaveTextContent('Surgery, Dentistry');
     expect(within(rowOf('Mark')).getByTestId('staff-role')).toHaveTextContent('Manager');
     expect(rowOf('Mark')).toHaveTextContent('–');
     expect(within(rowOf('George')).getByTestId('staff-status')).toHaveTextContent('inactive');
@@ -107,8 +107,8 @@ describe('TeamTab', () => {
     await user.click(screen.getByTestId('create-staff-button'));
     await user.type(screen.getByTestId('staff-name-input'), 'Dr Nancy New');
     await user.type(screen.getByTestId('staff-email-input'), 'nina@test.com');
-    await user.type(screen.getByTestId('staff-password-input'), 'tall-otter-sails-42');
-    await user.type(screen.getByTestId('staff-specialties-input'), 'exotics, birds');
+    await user.click(screen.getByTestId('staff-specialties-input'));
+    await user.click(await screen.findByRole('option', { name: 'Exotics' }));
     await user.click(screen.getByTestId('save-staff-button'));
     await waitFor(() => expect(calls).toHaveLength(1));
     expect(calls[0]).toEqual({
@@ -116,8 +116,7 @@ describe('TeamTab', () => {
       body: {
         displayName: 'Dr Nancy New',
         email: 'nina@test.com',
-        password: 'tall-otter-sails-42',
-        specialties: ['exotics', 'birds'],
+        specialties: ['exotics'],
         isManager: false,
       },
     });

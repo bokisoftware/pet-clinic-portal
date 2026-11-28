@@ -95,7 +95,7 @@ describe('owner BookAppointmentPage', { timeout: 20_000 }, () => {
     expect(await screen.findAllByTestId('slot-item')).toHaveLength(3);
     const vets = screen.getAllByTestId('staff-item');
     expect(vets[0]).toHaveTextContent('AJ');
-    expect(vets[0]).toHaveTextContent('Surgery, dentistry');
+    expect(vets[0]).toHaveTextContent('Surgery, Dentistry');
     await user.click(vets[1]!);
 
     await waitFor(() =>

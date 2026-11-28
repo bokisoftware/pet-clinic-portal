@@ -1,3 +1,6 @@
+import Link from '@mui/material/Link';
+import { Link as RouterLink, useParams } from 'react-router';
+import { ownerPath } from '../../../../app/paths';
 import './AppointmentTable.css';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -27,6 +30,7 @@ export function AppointmentTable({
   onCancel,
   onPrepare,
 }: Props) {
+  const { clinicSlug = '' } = useParams();
   const petsById = new Map(pets.map((pet) => [pet.id, pet]));
 
   function status(appointment: Appointment) {
@@ -41,6 +45,18 @@ export function AppointmentTable({
 
   function actions(appointment: Appointment) {
     return <RowActions appointment={appointment} now={now} onCancel={onCancel} onPrepare={onPrepare} />;
+  }
+
+  function reasonLink(appointment: Appointment) {
+    return (
+      <Link
+        component={RouterLink}
+        to={ownerPath.appointment(clinicSlug, appointment.id)}
+        data-testid="appointment-link"
+      >
+        {appointment.reason}
+      </Link>
+    );
   }
 
   function petCell(appointment: Appointment) {
@@ -81,7 +97,7 @@ export function AppointmentTable({
           },
         ]
       : []),
-    { key: 'reason', header: 'Reason', render: (appointment) => appointment.reason },
+    { key: 'reason', header: 'Reason', render: reasonLink },
     {
       key: 'vet',
       header: 'Vet',
@@ -113,7 +129,7 @@ export function AppointmentTable({
           <Stack className="appointment-table-card">
             <Stack direction="row" className="card-top">
               <Typography variant="subtitle1" className="card-reason">
-                {appointment.reason}
+                {reasonLink(appointment)}
               </Typography>
               {status(appointment)}
             </Stack>

@@ -1,0 +1,17 @@
+.owner-appointment-page {
+  .facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 24px;
+    max-width: 560px;
+    margin: 0 0 24px;
+  }
+
+  .facts dt {
+    color: var(--mui-palette-text-secondary);
+  }
+
+  .facts dd {
+    margin: 0;
+  }
+}

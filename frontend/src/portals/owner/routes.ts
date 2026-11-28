@@ -8,6 +8,7 @@ import { OwnerShell } from './OwnerShell';
 import { AccountPage } from './pages/AccountPage';
 import { ArticlePage } from './pages/ArticlePage';
 import { ArticlesPage } from './pages/ArticlesPage';
+import { AppointmentPage } from './pages/AppointmentPage';
 import { AppointmentsPage } from './pages/AppointmentsPage';
 import { AssistantPage } from './pages/AssistantPage';
 import { BookAppointmentPage } from './pages/BookAppointmentPage';
@@ -34,6 +35,7 @@ export const ownerRoutes: RouteObject[] = [
           { path: OWNER.pet, Component: PetDetailPage },
           { path: OWNER.appointments, Component: AppointmentsPage },
           { path: OWNER.book, Component: BookAppointmentPage },
+          { path: OWNER.appointment, Component: AppointmentPage },
           { path: OWNER.invoices, Component: InvoicesPage },
           { path: OWNER.invoice, Component: InvoiceDetailPage },
           { path: OWNER.messages, Component: MessagesPage },
