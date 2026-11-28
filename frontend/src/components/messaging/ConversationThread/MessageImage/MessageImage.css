@@ -18,3 +18,22 @@
     border-radius: 4px;
   }
 }
+
+.message-image-viewer {
+  position: relative;
+  overflow: hidden;
+
+  .full {
+    display: block;
+    max-width: 100%;
+    max-height: calc(100vh - 96px);
+    object-fit: contain;
+  }
+
+  .close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: var(--mui-palette-background-paper);
+  }
+}

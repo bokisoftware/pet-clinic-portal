@@ -14,4 +14,8 @@
     align-self: center;
     color: var(--mui-palette-text-secondary);
   }
+
+  .earlier {
+    align-self: center;
+  }
 }

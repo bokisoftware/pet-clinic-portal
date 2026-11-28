@@ -17,6 +17,7 @@ import { MessageImage } from '../../MessageImage';
 import { metaLine } from './MessageBubble.helpers';
 import { MessageEditor } from './MessageEditor';
 import { MessageMenu } from './MessageMenu';
+import { MessageText } from './MessageText';
 import type { Props } from './MessageBubble.types';
 
 export function MessageBubble({ conversationId, message, own, showAuthor, receipt, now }: Props) {
@@ -72,11 +73,7 @@ export function MessageBubble({ conversationId, message, own, showAuthor, receip
               onSave={save}
             />
           )}
-          {draft === null && message.body && (
-            <Typography variant="body2" className="text">
-              {message.body}
-            </Typography>
-          )}
+          {draft === null && message.body && <MessageText text={message.body} />}
         </Box>
       </Stack>
       {failure && (

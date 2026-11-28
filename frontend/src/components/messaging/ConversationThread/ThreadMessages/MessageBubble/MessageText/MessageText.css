@@ -1,0 +1,7 @@
+.message-text {
+  overflow-wrap: anywhere;
+
+  .link {
+    color: inherit;
+  }
+}

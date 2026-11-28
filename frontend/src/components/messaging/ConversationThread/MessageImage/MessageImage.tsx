@@ -1,4 +1,9 @@
 import './MessageImage.css';
+import { useState } from 'react';
+import CloseIcon from '@mui/icons-material/Close';
+import ButtonBase from '@mui/material/ButtonBase';
+import Dialog from '@mui/material/Dialog';
+import IconButton from '@mui/material/IconButton';
 import Skeleton from '@mui/material/Skeleton';
 import Typography from '@mui/material/Typography';
 import { useQuery } from '@tanstack/react-query';
@@ -14,6 +19,7 @@ export function MessageImage({ conversationId, attachment }: Props) {
     meta: MANUAL_REFRESH,
   });
   const url = useObjectUrl(image.data);
+  const [open, setOpen] = useState(false);
   if (image.isError)
     return (
       <Typography variant="body2" className="message-image missing">
@@ -22,15 +28,29 @@ export function MessageImage({ conversationId, attachment }: Props) {
     );
   if (!url) return <Skeleton variant="rounded" className="message-image loading" />;
   return (
-    <a href={url} target="_blank" rel="noreferrer" className="message-image">
-      <img
-        src={url}
-        alt="Photo sent in the conversation"
-        className="photo"
-        width={attachment.width}
-        height={attachment.height}
-        data-testid="message-image"
-      />
-    </a>
+    <>
+      <ButtonBase className="message-image" aria-label="Open the photo" onClick={() => setOpen(true)}>
+        <img
+          src={url}
+          alt="Photo sent in the conversation"
+          className="photo"
+          width={attachment.width}
+          height={attachment.height}
+          data-testid="message-image"
+        />
+      </ButtonBase>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        maxWidth="lg"
+        slotProps={{ paper: { className: 'message-image-viewer' } }}
+        data-testid="message-image-viewer"
+      >
+        <IconButton className="close" aria-label="Close" onClick={() => setOpen(false)}>
+          <CloseIcon />
+        </IconButton>
+        <img src={url} alt="Photo sent in the conversation" className="full" />
+      </Dialog>
+    </>
   );
 }

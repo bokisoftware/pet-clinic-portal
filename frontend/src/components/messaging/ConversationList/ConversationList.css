@@ -72,3 +72,7 @@
     background: var(--mui-palette-primary-main);
   }
 }
+
+.conversation-search {
+  margin: 8px 12px;
+}

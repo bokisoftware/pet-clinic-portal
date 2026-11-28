@@ -1,8 +1,10 @@
 import './ThreadMessages.css';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import { PAGE } from '../ConversationThread.constants';
 import { dayLabel, receiptOf } from '../ConversationThread.helpers';
 import { MessageBubble } from './MessageBubble';
 import type { Props } from './ThreadMessages.types';
@@ -13,6 +15,8 @@ export function ThreadMessages({ detail, viewerIsClinic }: Props) {
   const count = detail.messages.length;
   const receipt = receiptOf(detail, viewerIsClinic);
   const [now] = useState(() => Date.now());
+  const [shown, setShown] = useState(PAGE);
+  const first = Math.max(0, count - shown);
 
   useEffect(() => {
     end.current?.scrollIntoView?.({ block: 'end' });
@@ -20,7 +24,18 @@ export function ThreadMessages({ detail, viewerIsClinic }: Props) {
 
   return (
     <Stack className="thread-messages" aria-live="polite">
+      {first > 0 && (
+        <Button
+          className="earlier"
+          size="small"
+          onClick={() => setShown(shown + PAGE)}
+          data-testid="thread-earlier"
+        >
+          Earlier messages
+        </Button>
+      )}
       {detail.messages.map((message, index) => {
+        if (index < first) return null;
         const own = message.author.fromClinic === viewerIsClinic;
         const previous = detail.messages[index - 1];
         const day = dayLabel(message.createdAt);

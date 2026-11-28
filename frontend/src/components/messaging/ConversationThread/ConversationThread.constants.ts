@@ -7,3 +7,5 @@ export const TRIAGE_ACTION: Record<ConversationTriage['suggestedAction'], string
 };
 
 export const RECEIPT_LABEL = { sent: 'Sent', delivered: 'Delivered', seen: 'Seen' } as const;
+
+export const PAGE = 30;
