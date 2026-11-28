@@ -86,6 +86,7 @@ public static class CampaignEndpoints
         bool? vaccinationDue,
         int? noVisitForMonths,
         bool? upcomingAppointment,
+        Guid[]? ownerUserIds,
         ClaimsPrincipal user,
         CampaignService service,
         CancellationToken cancellationToken)
@@ -96,6 +97,7 @@ public static class CampaignEndpoints
             VaccinationDue = vaccinationDue,
             NoVisitForMonths = noVisitForMonths,
             UpcomingAppointment = upcomingAppointment,
+            OwnerUserIds = ownerUserIds,
         };
         return TypedResults.Ok(await service.PreviewAudienceAsync(user.ToCaller(), clinicId, filter.ToDomain(), cancellationToken));
     }

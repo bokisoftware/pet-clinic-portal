@@ -10421,6 +10421,17 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "ownerUserIds",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
           }
         ],
         "responses": {

@@ -29,6 +29,7 @@ export function audienceQuery(clinicId: string, audience: AudienceFilter): Previ
   if (typeof audience.noVisitForMonths === 'number') query.noVisitForMonths = audience.noVisitForMonths;
   if (typeof audience.upcomingAppointment === 'boolean')
     query.upcomingAppointment = audience.upcomingAppointment;
+  if (audience.ownerUserIds?.length) query.ownerUserIds = audience.ownerUserIds;
   return query;
 }
 

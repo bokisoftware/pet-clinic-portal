@@ -3534,7 +3534,8 @@ export const zPreviewAudienceQuery = z.object({
     species: z.array(z.string()).optional(),
     vaccinationDue: z.boolean().optional(),
     noVisitForMonths: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
-    upcomingAppointment: z.boolean().optional()
+    upcomingAppointment: z.boolean().optional(),
+    ownerUserIds: z.array(z.uuid()).optional()
 });
 
 /**

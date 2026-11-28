@@ -5398,7 +5398,8 @@ export const fakePreviewAudienceRequest = (options?: Options): Omit<PreviewAudie
             ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { species: f.helpers.multiple(() => f.string.sample()) },
             ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { vaccinationDue: f.datatype.boolean() },
             ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { noVisitForMonths: f.number.int() },
-            ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { upcomingAppointment: f.datatype.boolean() }
+            ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { upcomingAppointment: f.datatype.boolean() },
+            ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { ownerUserIds: f.helpers.multiple(() => f.string.uuid()) }
         }
     };
 };

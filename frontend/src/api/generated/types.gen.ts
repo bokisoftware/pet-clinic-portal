@@ -8082,6 +8082,7 @@ export type PreviewAudienceData = {
         vaccinationDue?: boolean;
         noVisitForMonths?: number;
         upcomingAppointment?: boolean;
+        ownerUserIds?: Array<string>;
     };
     url: '/api/campaigns/v1/audience-preview';
 };
