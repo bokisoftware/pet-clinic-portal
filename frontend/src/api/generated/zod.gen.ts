@@ -2198,7 +2198,7 @@ export const zFileKind = z.enum([
  * LetterheadBody
  */
 export const zLetterheadBody = z.object({
-    accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional().default('#1f6b62'),
+    accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional().default('#3f4fa8'),
     addressLines: z.array(z.string()).max(4).optional(),
     clinicName: z.string().min(1).max(120),
     email: z.string().max(120).optional().default(''),
@@ -2211,7 +2211,7 @@ export const zLetterheadBody = z.object({
  * LetterheadResponse
  */
 export const zLetterheadResponse = z.object({
-    accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#1f6b62'),
+    accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#3f4fa8'),
     addressLines: z.array(z.string()).max(4),
     clinicName: z.string().min(1).max(120),
     email: z.string().max(120).default(''),

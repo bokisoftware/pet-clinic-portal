@@ -4,6 +4,7 @@ using PetPortal.Hosting.AspNetCore.Auth;
 using PetPortal.Hosting.AspNetCore.Json;
 using PetPortal.Hosting.AspNetCore.OpenApi;
 using PetPortal.Hosting.AspNetCore.Problems;
+using PetPortal.Hosting.AspNetCore.Telemetry;
 
 namespace PetPortal.Hosting.AspNetCore.Endpoints;
 
@@ -25,6 +26,7 @@ public static class ServiceApi
     public static WebApplication UseServiceApi(this WebApplication app, string prefix)
     {
         ArgumentNullException.ThrowIfNull(app);
+        app.UseRequestLog();
         app.UseExceptionHandler();
         app.UseStatusCodePages();
         app.UseAuthentication();

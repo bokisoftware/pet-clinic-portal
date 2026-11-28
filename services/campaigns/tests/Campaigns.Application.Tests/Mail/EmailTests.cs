@@ -127,10 +127,9 @@ public sealed class EmailTests
     {
         var app = Path.Combine(RepositoryPaths.CampaignsRootDirectory, "..", "..", "frontend", "src", "app");
         var colors = File.ReadAllText(Path.Combine(app, "colors.ts"));
-        var theme = File.ReadAllText(Path.Combine(app, "theme.ts"));
 
-        colors.ShouldContain($"teal: '{EmailTemplate.PrimaryColor}'");
-        theme.ShouldContain("main: colors.teal,");
+        colors.ShouldContain("DEFAULT_ACCENT: AccentId = 'indigo'");
+        colors.ShouldContain($"indigo: {{ label: 'Indigo', main: '{EmailTemplate.PrimaryColor}'");
     }
 
     [Fact]

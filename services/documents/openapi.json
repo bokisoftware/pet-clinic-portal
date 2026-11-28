@@ -219,7 +219,7 @@
       "LetterheadBody": {
         "properties": {
           "accentColor": {
-            "default": "#1f6b62",
+            "default": "#3f4fa8",
             "pattern": "^#[0-9a-fA-F]{6}$",
             "title": "Accentcolor",
             "type": "string"
@@ -272,7 +272,7 @@
       "LetterheadResponse": {
         "properties": {
           "accentColor": {
-            "default": "#1f6b62",
+            "default": "#3f4fa8",
             "pattern": "^#[0-9a-fA-F]{6}$",
             "title": "Accentcolor",
             "type": "string"

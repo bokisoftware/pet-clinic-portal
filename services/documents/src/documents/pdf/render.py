@@ -6,7 +6,7 @@ from typing import Any, Final
 from jinja2 import Environment, PackageLoader, StrictUndefined, select_autoescape
 from weasyprint import HTML, default_url_fetcher
 
-DEFAULT_ACCENT: Final = "#1f6b62"
+DEFAULT_ACCENT: Final = "#3f4fa8"
 
 environment = Environment(
     loader=PackageLoader("documents", "pdf/templates"),

@@ -2947,7 +2947,7 @@ export const fakeFileKind = (options?: Options): FileKind => {
 export const fakeLetterheadBody = (options?: Options): LetterheadBody => {
     const f = options?.faker ?? faker;
     return {
-        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { accentColor: resolveCondition(options?.useDefault ?? false, f) ? '#1f6b62' : f.helpers.fromRegExp('^#[0-9a-fA-F]{6}$') },
+        ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { accentColor: resolveCondition(options?.useDefault ?? false, f) ? '#3f4fa8' : f.helpers.fromRegExp('^#[0-9a-fA-F]{6}$') },
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { addressLines: f.helpers.multiple(() => f.string.sample(), { count: { min: 0, max: 4 } }) },
         clinicName: f.string.alpha({ length: { min: 1, max: 120 } }),
         ...!resolveCondition(options?.includeOptional ?? true, f) ? {} : { email: resolveCondition(options?.useDefault ?? false, f) ? '' : f.internet.email() },
@@ -2960,7 +2960,7 @@ export const fakeLetterheadBody = (options?: Options): LetterheadBody => {
 export const fakeLetterheadResponse = (options?: Options): LetterheadResponse => {
     const f = options?.faker ?? faker;
     return {
-        accentColor: resolveCondition(options?.useDefault ?? false, f) ? '#1f6b62' : f.helpers.fromRegExp('^#[0-9a-fA-F]{6}$'),
+        accentColor: resolveCondition(options?.useDefault ?? false, f) ? '#3f4fa8' : f.helpers.fromRegExp('^#[0-9a-fA-F]{6}$'),
         addressLines: f.helpers.multiple(() => f.string.sample(), { count: { min: 0, max: 4 } }),
         clinicName: f.string.alpha({ length: { min: 1, max: 120 } }),
         email: resolveCondition(options?.useDefault ?? false, f) ? '' : f.internet.email(),

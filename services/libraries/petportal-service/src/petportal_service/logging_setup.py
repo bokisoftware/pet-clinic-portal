@@ -38,6 +38,12 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(entry, default=str)
 
 
+class HealthProbeFilter(logging.Filter):
+    @override
+    def filter(self, record: logging.LogRecord) -> bool:
+        return "/health " not in record.getMessage()
+
+
 def configure_logging(level: str) -> None:
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JsonFormatter())
@@ -48,5 +54,6 @@ def configure_logging(level: str) -> None:
         named = logging.getLogger(name)
         named.handlers = []
         named.propagate = True
+    logging.getLogger("uvicorn.access").addFilter(HealthProbeFilter())
     for name in QUIET_LOGGERS:
         logging.getLogger(name).setLevel(max(logging.WARNING, root.level))

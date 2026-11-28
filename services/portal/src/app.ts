@@ -43,6 +43,7 @@ import { recordsController } from './features/records/records.controller.js';
 import { startEventPlatform } from './jobs/event-platform.js';
 import { startScheduler } from './jobs/scheduler.js';
 import { HealthResponse } from './common/schema.js';
+import { logRequests, requestIdOf } from './common/observability/request-log.js';
 import type { Static } from '@sinclair/typebox';
 
 import { buildDeps, schedulerDeps, type DepOverrides, type Deps } from './deps.js';
@@ -72,6 +73,8 @@ const filePlugin: AjvPlugin = (ajv) => {
 function createServer(config: Config) {
   return Fastify({
     logger: buildLoggerOptions(config, config.demo.ipSalt),
+    disableRequestLogging: true,
+    genReqId: requestIdOf,
     trustProxy: config.trustProxy,
     ajv: {
       customOptions: { removeAdditional: false, coerceTypes: 'array', allErrors: true, discriminator: true },
@@ -81,6 +84,7 @@ function createServer(config: Config) {
 }
 
 async function registerPlugins(app: FastifyInstance, opts: BuildOptions): Promise<void> {
+  logRequests(app);
   await app.register(jwtPlugin, opts.config.jwt);
   await app.register(multipart, {
     attachFieldsToBody: true,

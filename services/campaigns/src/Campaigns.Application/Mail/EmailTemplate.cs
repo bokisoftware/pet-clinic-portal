@@ -9,7 +9,7 @@ public static partial class EmailTemplate
 {
     public const string DemoNotice = "This is a demo; no real email was sent.";
 
-    public const string PrimaryColor = "#1f6b62";
+    public const string PrimaryColor = "#3f4fa8";
 
     private const string Font = "font-family:Helvetica,Arial,sans-serif;";
 

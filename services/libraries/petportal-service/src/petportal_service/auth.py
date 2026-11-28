@@ -104,7 +104,7 @@ def require_roles(*roles: Role) -> Callable[[Principal], Awaitable[Principal]]:
     return check
 
 
-DEMO_UPLOADS_OFF: Final = "For security reasons we don’t allow file uploads in demo mode."
+DEMO_UPLOADS_OFF: Final = "For security reasons we don’t allow file uploads in demo mode."  # noqa: RUF001
 
 
 def refuse_demo_upload(principal: Principal) -> None:
