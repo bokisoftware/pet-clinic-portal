@@ -3,6 +3,7 @@ import { settle } from '../../fixtures/a11y.js';
 import { contextFor } from '../../fixtures/auth.js';
 import { CAMPAIGN_DRAFT_ID, mockCampaigns } from '../../fixtures/campaigns.js';
 import { chooseRole, endDemo, sandboxSlug, startDemo, switchTo } from '../../fixtures/demo.js';
+import { clinic } from '../../fixtures/seed.js';
 import { uploadInSheet } from '../../fixtures/uploads.js';
 import { expectLayoutSound, wideFonts, widenFonts, type KnownLayoutIssue } from '../../fixtures/layout.js';
 
@@ -253,5 +254,46 @@ test.describe('layout: overlays', () => {
     await settle(page);
     await expectLayoutSound(page, 'campaign-cancel-dialog', KNOWN, test.info());
     await context.close();
+  });
+
+  test('the add vet form, the email form, and the owner appointment page with its cancel dialog', async ({
+    browser,
+  }) => {
+    const vet = await contextFor(browser, 'annJames');
+    if (wideFonts(test.info())) await widenFonts(vet);
+    const page = await vet.newPage();
+    await page.goto('/clinic/settings?tab=team');
+    await page.getByTestId('add-vet-button').click();
+    await expect(page.getByTestId('staff-invite-note')).toBeVisible();
+    await page.getByTestId('staff-specialties-input').click();
+    await expect(page.getByRole('option').first()).toBeVisible();
+    await settle(page);
+    await expectLayoutSound(page, 'staff-form-specialties', KNOWN, test.info());
+    await page.keyboard.press('Escape');
+    await page.goto('/clinic/settings?tab=account');
+    await page.getByTestId('change-email-button').click();
+    await expect(page.getByTestId('new-email-input')).toBeVisible();
+    await settle(page);
+    await expectLayoutSound(page, 'email-change-sheet', KNOWN, test.info());
+    await vet.close();
+
+    const owner = await contextFor(browser, 'miaWalker');
+    if (wideFonts(test.info())) await widenFonts(owner);
+    const mine = await owner.newPage();
+    await mine.goto(`/portal/${clinic('northPaws').slug}/appointments`);
+    await mine.getByTestId('appointment-link').first().click();
+    await expect(mine.getByTestId('owner-appointment-page')).toBeVisible();
+    await expect(mine.getByTestId('visit-when')).toBeVisible();
+    await settle(mine);
+    await expectLayoutSound(mine, 'owner-appointment', KNOWN, test.info());
+    const cancel = mine.getByTestId('visit-cancel');
+    if (await cancel.count()) {
+      await cancel.click();
+      await expect(mine.getByTestId('confirm-dialog')).toBeVisible();
+      await settle(mine);
+      await expectLayoutSound(mine, 'owner-appointment-cancel', KNOWN, test.info());
+      await mine.getByTestId('cancel-button').click();
+    }
+    await owner.close();
   });
 });
