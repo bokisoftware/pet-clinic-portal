@@ -1,3 +1,4 @@
+import type { HitStore } from '../../common/limits/sliding-window.js';
 import { requireOwner, type Actor } from '../../common/auth/actor.js';
 import { AssistantAgent, type ConversationTurn } from './agents/assistant.agent.js';
 import type { ModelProvider } from '../../common/ai/provider.js';
@@ -44,9 +45,12 @@ export type AssistantDeps = {
   provider: ModelProvider;
   clock: Clock;
   dailyLimit: number;
+  rateLimits?: HitStore;
   invoices?: InvoiceSource;
   log?: WarnLogger;
 };
+
+const QUOTA_BUCKET = 'assistant';
 
 export class AssistantService {
   private readonly invoices: InvoiceSource;
@@ -72,7 +76,7 @@ export class AssistantService {
     if (existing && existing.petId !== (pet?.id ?? null)) throw new NotFoundError('Conversation not found');
     const history = existing ? turnsOf(await this.deps.conversations.messages(existing.id)) : [];
     const askedAt = existing ? after(existing.updatedAt, this.deps.clock.now()) : this.deps.clock.now();
-    const quotaKey = this.reserveQuota(owner.id);
+    const quotaKey = await this.reserveQuota(owner.id);
     const answer = await this.answerFor({ owner, pet, question, history }, quotaKey);
     const saved = await this.deps.conversations.addTurn(
       existing
@@ -92,6 +96,7 @@ export class AssistantService {
       this.release(quotaKey);
       throw new NotFoundError('Conversation not found');
     }
+    await this.settle(quotaKey, owner.id);
     return { ...answer, conversationId: saved.conversation.id, title: saved.conversation.title };
   }
 
@@ -110,6 +115,12 @@ export class AssistantService {
     const owner = await requireOwner(this.deps.owners, actor);
     if (!(await this.deps.conversations.delete(owner.clinicId, owner.id, id)))
       throw new NotFoundError('Conversation not found');
+  }
+
+  private async settle(quotaKey: string, ownerId: string): Promise<void> {
+    if (!this.deps.rateLimits) return;
+    await this.deps.rateLimits.add(QUOTA_BUCKET, ownerId, this.deps.clock.now());
+    this.release(quotaKey);
   }
 
   private release(quotaKey: string): void {
@@ -260,14 +271,18 @@ export class AssistantService {
     return reply;
   }
 
-  private reserveQuota(ownerId: string): string {
-    const today = utcDateIso(this.deps.clock.now());
+  private async reserveQuota(ownerId: string): Promise<string> {
+    const now = this.deps.clock.now();
+    const today = utcDateIso(now);
     for (const key of this.usage.keys()) if (!key.endsWith(today)) this.usage.delete(key);
     const key = `${ownerId}:${today}`;
-    const used = this.usage.get(key) ?? 0;
+    const stored = this.deps.rateLimits
+      ? await this.deps.rateLimits.count(QUOTA_BUCKET, ownerId, new Date(`${today}T00:00:00Z`))
+      : 0;
+    const used = stored + (this.usage.get(key) ?? 0);
     if (used >= this.deps.dailyLimit)
       throw new RateLimitError(`You have reached today's limit of ${this.deps.dailyLimit} questions`);
-    this.usage.set(key, used + 1);
+    this.usage.set(key, (this.usage.get(key) ?? 0) + 1);
     return key;
   }
 }

@@ -57,6 +57,17 @@ services:
       - ./deploy/telemetry/loki.yaml:/etc/loki/config.yaml:ro
       - loki_data:/loki
 
+  alloy:
+    image: grafana/alloy:v1.11.3
+    profiles: [telemetry]
+    command: ['run', '/etc/alloy/config.alloy', '--storage.path=/var/lib/alloy/data']
+    environment:
+      LOG_PROJECT: ${COMPOSE_PROJECT_NAME:-pet-portal}
+    volumes:
+      - ./deploy/telemetry/alloy.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy_data:/var/lib/alloy/data
+
   prometheus:
     image: prom/prometheus:v3.7.3
     profiles: [telemetry]
@@ -79,5 +90,6 @@ services:
       - ./deploy/telemetry/grafana/dashboards:/var/lib/grafana/dashboards:ro
 
 volumes:
+  alloy_data:
   tempo_data:
   loki_data:

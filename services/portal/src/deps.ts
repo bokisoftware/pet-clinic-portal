@@ -298,6 +298,7 @@ function createServices({
       ...shared,
       conversations: repos.assistantConversations,
       dailyLimit: config.assistantDailyLimit,
+      rateLimits: repos.rateLimits,
       log: log('assistant'),
     }),
     analytics: new AnalyticsService({ ...shared, log: log('analytics') }),
