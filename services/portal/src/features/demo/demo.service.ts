@@ -56,6 +56,7 @@ export class DemoService {
   private readonly ending: DemoEnding;
   private readonly liveChecks = new Map<string, { live: boolean; at: number }>();
   private sweeping: Promise<number> | null = null;
+  private rebuildingOne: Promise<number> | null = null;
 
   constructor(private readonly deps: DemoDeps) {
     this.invoices = deps.invoices ?? NO_INVOICES;
@@ -102,7 +103,7 @@ export class DemoService {
     )
       throw new RateLimitError('Too many demo sessions from your network this hour. Try again later.');
     const lease = () => this.deps.repo.lease(ipGroup, now, this.deps.config.leaseMs, this.ending.holdMs);
-    const leased = (await lease()) ?? ((await this.rebuildUsed()) > 0 ? await lease() : null);
+    const leased = (await lease()) ?? ((await this.rebuildOne()) > 0 ? await lease() : null);
     if (!leased)
       throw new BusyError('The demo is busy: every demo clinic is in use. Try again in a few minutes.');
     this.liveChecks.set(leased.session.id, { live: true, at: now.getTime() });
@@ -127,17 +128,27 @@ export class DemoService {
   }
 
   async rebuildUsed(): Promise<number> {
+    if (this.rebuildingOne) await this.rebuildingOne;
+    if (this.rebuildingOne) await this.rebuildingOne;
     this.sweeping ??= this.sweep().finally(() => {
       this.sweeping = null;
     });
     return this.sweeping;
   }
 
-  private async sweep(): Promise<number> {
+  private async rebuildOne(): Promise<number> {
+    if (this.sweeping) await this.sweeping;
+    this.rebuildingOne ??= this.sweep(1).finally(() => {
+      this.rebuildingOne = null;
+    });
+    return this.rebuildingOne;
+  }
+
+  private async sweep(limit = Number.POSITIVE_INFINITY): Promise<number> {
     const rebuild = this.deps.rebuild;
     if (!rebuild) return 0;
     const now = this.deps.clock.now();
-    const used = await this.deps.repo.used(now);
+    const used = (await this.deps.repo.used(now)).slice(0, limit);
     for (const clinicId of used) {
       await rebuild(clinicId, now);
       await this.deps.repo.markRebuilt(clinicId);
