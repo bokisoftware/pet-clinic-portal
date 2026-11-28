@@ -323,8 +323,8 @@ gateway requests answered with 5xx, and the lines themselves, filtered by servic
 
 ### Sandbox pool
 
-- `tools/seedgen` writes 10 identical sandboxes into `generated.json` under `sandboxes`: Bridge Street
-  Vets, Station Road Vets and 8 more (slugs `demo-01` to `demo-10`), each with two vets (Dr. Mary
+- `tools/seedgen` writes 10 identical sandboxes into `generated.json` under `sandboxes`: Happy Paws
+  Vets, Furry Friends Vets and 8 more (slugs `demo-01` to `demo-10`), each with two vets (Dr. Mary
   Johnson manages, Dr. Thomas Brown), seven owners, 13 pets and a year of history, a visit
   for each vet today and one or two a day for the rest of the week. Susan Davis owns Biscuit (four
   visits; his weight jumped about 10% three days ago, and a saved assistant chat asks about it) and

@@ -116,8 +116,8 @@ CLINIC_PLANS = (
     ClinicPlan("southTails", "south-tails", "", "", "America/New_York", OFFICE_HOURS, 0, 100, 3),
     ClinicPlan(
         "canalStreet",
-        "canal-street",
-        "Canal Street Vets",
+        "willow",
+        "Willow Vets",
         "41 Prinsengracht",
         "Europe/Amsterdam",
         LONG_HOURS,

@@ -41351,7 +41351,7 @@
     {
       "address": "41 Prinsengracht",
       "id": "00000000-0000-4000-8000-000110000001",
-      "name": "Canal Street Vets",
+      "name": "Willow Vets",
       "openingHours": {
         "fri": { "close": "17:00", "open": "07:30" },
         "mon": { "close": "19:00", "open": "07:30" },
@@ -41361,7 +41361,7 @@
         "tue": { "close": "19:00", "open": "07:30" },
         "wed": { "close": "19:00", "open": "07:30" }
       },
-      "slug": "canal-street",
+      "slug": "willow",
       "timezone": "Europe/Amsterdam"
     },
     {
@@ -230250,7 +230250,7 @@
       {
         "address": "12 Bridge Street",
         "id": "00000000-0000-4000-8000-000110000003",
-        "name": "Bridge Street Vets",
+        "name": "Happy Paws Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230266,7 +230266,7 @@
       {
         "address": "48 Station Road",
         "id": "00000000-0000-4000-8000-000110000004",
-        "name": "Station Road Vets",
+        "name": "Furry Friends Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230282,7 +230282,7 @@
       {
         "address": "7 Market Street",
         "id": "00000000-0000-4000-8000-000110000005",
-        "name": "Harrison Animal Hospital",
+        "name": "Bright Tails Animal Hospital",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230298,7 +230298,7 @@
       {
         "address": "31 Park Road",
         "id": "00000000-0000-4000-8000-000110000006",
-        "name": "Park Road Veterinary Clinic",
+        "name": "Kind Paws Veterinary Clinic",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230314,7 +230314,7 @@
       {
         "address": "5 Victoria Road",
         "id": "00000000-0000-4000-8000-000110000007",
-        "name": "Pearson Veterinary Clinic",
+        "name": "Wagging Tails Veterinary Clinic",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230330,7 +230330,7 @@
       {
         "address": "64 Mill Road",
         "id": "00000000-0000-4000-8000-000110000008",
-        "name": "Mill Road Vets",
+        "name": "Little Paws Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230346,7 +230346,7 @@
       {
         "address": "2 Northgate",
         "id": "00000000-0000-4000-8000-000110000009",
-        "name": "Northgate Animal Hospital",
+        "name": "Evergreen Animal Hospital",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230362,7 +230362,7 @@
       {
         "address": "19 Albert Road",
         "id": "00000000-0000-4000-8000-000110000010",
-        "name": "Albert Road Vets",
+        "name": "Sunny Paws Vets",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230378,7 +230378,7 @@
       {
         "address": "110 High Street",
         "id": "00000000-0000-4000-8000-000110000011",
-        "name": "Fletcher Veterinary Clinic",
+        "name": "Gentle Care Veterinary Clinic",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230394,7 +230394,7 @@
       {
         "address": "23 Queens Road",
         "id": "00000000-0000-4000-8000-000110000012",
-        "name": "Queens Road Animal Hospital",
+        "name": "Meadow Animal Hospital",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
