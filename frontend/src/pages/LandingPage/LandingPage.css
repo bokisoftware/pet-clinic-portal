@@ -1,13 +1,39 @@
 .landing-page {
   display: flex;
   flex-direction: column;
+  position: relative;
   min-height: 100vh;
+  overflow: hidden;
   background: var(--mui-palette-background-paper);
   color: var(--mui-palette-text-primary);
+
+  .decor {
+    position: absolute;
+    fill: none;
+    pointer-events: none;
+    stroke: var(--mui-palette-primary-main);
+    stroke-opacity: 0.3;
+    stroke-width: 1.5;
+  }
+
+  .decor.top {
+    top: 0;
+    left: calc(50% - 120px);
+    width: 240px;
+    height: 72px;
+  }
+
+  .decor.corner {
+    right: 0;
+    bottom: 0;
+    width: 280px;
+    height: 280px;
+  }
 
   .bar,
   .hero,
   .foot {
+    position: relative;
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
@@ -113,6 +139,15 @@
       grid-template-columns: minmax(0, 1fr);
       gap: 24px;
       padding-top: 16px;
+    }
+
+    .decor.top {
+      display: none;
+    }
+
+    .decor.corner {
+      width: 160px;
+      height: 160px;
     }
 
     .panel {

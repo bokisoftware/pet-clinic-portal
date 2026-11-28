@@ -7,40 +7,7 @@
     fill: rgb(var(--mui-palette-primary-mainChannel) / 10%);
   }
 
-  .arc {
-    fill: none;
-    stroke: var(--mui-palette-primary-main);
-    stroke-dasharray: 30 70;
-    stroke-dashoffset: 40;
-    stroke-linecap: round;
-    stroke-opacity: 0.45;
-    stroke-width: 1.5;
-  }
-
-  .mark {
-    fill: none;
-    stroke: var(--mui-palette-primary-main);
-    stroke-linecap: round;
-    stroke-opacity: 0.6;
-    stroke-width: 2;
-  }
-
   .animal {
     fill: var(--mui-palette-primary-main);
-  }
-
-  .ground {
-    fill: none;
-    stroke: var(--mui-palette-primary-main);
-    stroke-linecap: round;
-    stroke-width: 2;
-  }
-
-  .ground.soft {
-    stroke-opacity: 0.5;
-  }
-
-  .ground.faint {
-    stroke-opacity: 0.25;
   }
 }
