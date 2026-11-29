@@ -51,11 +51,12 @@ asks first. The page sends only the new question and the chat's id; choosing ano
 new chat for it.
 
 **Admin analytics:** `/admin/analytics` (`src/portals/admin/pages/AnalyticsPage`) opens with a
-dashboard filtered by clinic and period (both in the URL): KPI tiles with the change against the
+dashboard filtered by clinic and period (both in the URL; the period comes from the shared
+`PeriodPicker` in `src/components/ui`, with quick ranges and a calendar for any two dates): KPI tiles with the change against the
 period before, an AI analysis card whose findings highlight the tile or chart they rest on and
-whose follow-up questions go to the question console below, and hand-drawn SVG charts
-(`src/portals/admin/components`: `BarChart` grouped or stacked, `LineChart`, `RankedBars`,
-`Heatmap`). Every chart card switches to a table of its numbers; a refetch keeps the previous
+whose follow-up questions go to the question console below, and charts
+(`src/portals/admin/components`: `BarChart` and `LineChart` on MUI X Charts, `RankedBars` and
+`Heatmap` in plain CSS). Every chart card switches to a table of its numbers; a refetch keeps the previous
 figures dimmed instead of flashing skeletons.
 
 **Campaigns:** admins (`/admin/campaigns`, real clinics only: campaigns of demo sandboxes are left
@@ -67,7 +68,7 @@ page with the funnel of people (recipients, delivered, opened or read, clicked, 
 recipients), the per-channel rates of messages, clicks per link (app links shown as their path) and
 the timeline drawn with the admin chart components. The editor writes a draft with AI from a
 one-line goal (`POST /api/v1/campaigns/draft`: the text and the audience, after asking when either
-is already filled in), counts the recipients of a new campaign through
+is already filled in), takes its audience either from filters or from pet owners picked by name, counts the recipients of a new campaign through
 `GET /api/campaigns/v1/audience-preview` and saves the audience of a saved one on its own, both
 half a second after it changes, so the recipient count and sample stay live, previews the
 email and the notification, sends a test to the signed-in user, and sends now or schedules within
@@ -99,7 +100,6 @@ Pictogrammers (`@mdi/js`), icons under the Apache License 2.0
 
 Pet Portal is a work tool for a clinic. It should read as one, in the way Jira, Stripe's dashboard
 and Gmail do: a chosen typeface, a dense quiet work surface, colour only where it means something.
-These rules replace the ones this app first borrowed from another project.
 
 **Type.** IBM Plex Sans (400, 500, 600), self-hosted. Body 14/20, secondary 13, captions 12, page
 titles 20/600, section titles 14/600. IBM Plex Mono for identifiers a person reads back or copies
@@ -141,7 +141,7 @@ under an empty field, no greeting as a page title.
 
 ### Plain CSS files per component instead of CSS-in-JS
 
-Every component folder holds `Name.tsx`, `Name.css` and `index.ts` (section 18.1), and all
+Every component folder holds `Name.tsx`, `Name.css` and `index.ts` (Frontend Rules in [`docs/README.md`](../docs/README.md#18-frontend-rules)), and all
 styling lives in the CSS file, imported at the top of the component. Rules are nested under the
 component's kebab-case root class with native CSS nesting, so `.header` in one component never
 collides with `.header` in another. Colours and radii come from MUI's CSS variables
@@ -151,7 +151,7 @@ collides with `.header` in another. Colours and radii come from MUI's CSS variab
 defaults at equal specificity without `!important`.
 
 `sx`, `style`, `styled()`, Emotion imports, CSS modules and preprocessors are rejected by ESLint
-(`frontend/eslint.config.js`, section 18.7) and by `scripts/audit.sh`; the folder shape is
+(`frontend/eslint.config.js`) and by `scripts/audit.sh`; the folder shape is
 enforced by `scripts/check-components.mjs`. MUI variant props (`variant`, `color`, `size`) remain
 the way to choose a component's built-in look.
 

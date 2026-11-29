@@ -249,7 +249,7 @@ based mail catcher with its own UI, catching every email in the test stacks and 
 deployment, so that sending through a real provider is only a matter of configuration. The app
 therefore has no mailbox, and the service reads no mail back.
 
-- **The service only speaks SMTP.** It no longer knows Mailpit exists. `Mail:SmtpHost`,
+- **The service only speaks SMTP.** It does not know which server is behind it. `Mail:SmtpHost`,
   `Mail:SmtpPort`, `Mail:SmtpSecurity` (`None`, `StartTls`, `SslOnConnect`, `Auto`; default `None`),
   `Mail:SmtpUsername` and `Mail:SmtpPassword` (it logs in only when a username is set),
   `Mail:FromAddress` (default `no-reply@petportal.local`, moved from `Campaigns:FromAddress`) and

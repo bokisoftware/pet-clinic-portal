@@ -7,7 +7,7 @@ non-commercial demo with fictional data; there is no bounty.
 
 ## What protects what
 
-- **Accounts:** bcrypt passwords, short-lived access tokens (15 minutes in demo mode) and an
+- **Accounts:** bcrypt passwords, single-use login links valid for 15 minutes, OpenID Connect sign-in with PKCE, short-lived access tokens (15 minutes in demo mode) and an
   httpOnly refresh cookie scoped to `/api/v1/auth`; a token version on the user ends every session
   on a password change or deactivation; failed logins are throttled.
 - **Tenancy:** every query is scoped by the clinic in the token; owners see only their own pets and
@@ -28,4 +28,4 @@ non-commercial demo with fictional data; there is no bounty.
   `deploy/k8s/overlays/cluster/secrets.env`; tracked files hold placeholders or local development
   values ([`docs/README.md#credentials-and-secrets`](docs/README.md#credentials-and-secrets)).
 
-The threat model is in [`docs/README.md#threat-model`](docs/README.md#threat-model).
+The threat model is in [`docs/README.md`](docs/README.md#threat-model-the-public-demo).

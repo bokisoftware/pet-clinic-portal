@@ -107,7 +107,7 @@ until deleted.
 
 ### What a kind run covers
 
-`make kube-up` on WSL2 with Docker, then through the ingress on
+`make kube-up`, then through the ingress on
 http://petportal.localtest.me:18080: the SPA loads, `GET /api/v1/health` returns
 `{"status":"ok","db":"ok"}`, `POST /api/v1/auth/login` as `ben.carter@test.com` / `Passw0rd!`
 returns a token and `GET /api/v1/me` the vet, `/api/billing/health`, `/api/insights/health` and

@@ -7,14 +7,14 @@ documents (`services/documents/demo-files.json`, the visits rendered into lab re
 reports and vaccination certificates). Pure Python 3.12 with no runtime dependencies.
 
 It reads the hand-written `services/portal/src/db/seed/manifest.json` (fixed clinics, accounts and
-the shared password) and sizes each of the four showcase clinics for one person's view: two vets,
-14 pets of about eight owners, a year of history with two to four visits per pet (plus follow-ups),
-a visit for every vet on each of the seven days from the anchor and one or two a day around it, a
-few records per visit, one dog whose last weight jumps 12% (the weight anomaly), one lapsed owner
+the shared password) and builds four showcase clinics of 100 pets each: two vets, a history with
+two to four visits per pet (plus follow-ups), a steady stream of visits over the 200 days before the
+anchor so every period has figures, a visit for every vet on each of the seven days from the anchor,
+a few records per visit, one dog whose last weight jumps 12% (the weight anomaly), one lapsed owner
 last seen 13 to 21 months ago (retention), owner conversations with 2 to 4 messages, saved
 assistant chats for two owners and three campaigns. The fixed accounts' pets (`fixed.py`) get a
 scripted history instead: two to four visits with a lab or X-ray result, one open invoice, one or
-two files, a thread and a saved chat. Each of the 10 demo sandboxes (`sandboxes.py`) has 13 pets,
+two files, a thread and a saved chat. Each of the 10 demo sandboxes (`sandboxes.py`) has 120 pets,
 and Susan Davis's Biscuit and Miso are scripted the same way. Output is deterministic for a given `--seed` (default in
 `src/seedgen/build.py`). Appointment and record dates are generated around a fixed anchor day
 (`ANCHOR` in `src/seedgen/generate.py`); the seed (`services/portal/src/db/seed/data/generated.ts`)
