@@ -77,7 +77,7 @@ export function OverviewPage() {
           {() => (
             <ul className="clinics" data-testid="overview-clinics">
               {active.map((clinic) => (
-                <ClinicRow key={clinic.id} clinic={clinic} withFigures={figuresOn} />
+                <ClinicRow key={clinic.id} clinic={clinic} withFigures={figuresOn} params={params} />
               ))}
             </ul>
           )}

@@ -57,7 +57,7 @@ class SandboxPlans:
 SANDBOX_CLINICS = (
     ("Noriso", "12 Bridge Street"),
     ("Pawline", "48 Station Road"),
-    ("Furwell", "7 Market Street"),
+    ("Nuzzle", "7 Market Street"),
     ("Petara", "31 Park Road"),
     ("Animo", "5 Victoria Road"),
     ("Zoovia", "64 Mill Road"),

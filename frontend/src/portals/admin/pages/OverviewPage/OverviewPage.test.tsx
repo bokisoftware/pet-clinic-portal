@@ -71,7 +71,9 @@ describe('admin OverviewPage', () => {
       expect(within(rows.at(-1)!).getByTestId('overview-drafts')).toHaveTextContent('Drafts–'),
     );
     expect(await screen.findAllByTestId(/^kpi-[a-z_]+$/)).toHaveLength(analyticsDashboard.kpis.length);
-    expect(periods).toEqual(['30d']);
+    expect(new Set(periods)).toEqual(new Set(['30d']));
+    expect(within(rows[0]!).getByTestId('overview-period-no_show_rate')).toHaveTextContent(/^No-shows/);
+    expect(within(rows[0]!).queryByText(/90 days/)).not.toBeInTheDocument();
   });
 
   it('shows a demo admin only the demo clinic, asked for by its id', async () => {
