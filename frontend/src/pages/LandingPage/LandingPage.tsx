@@ -14,14 +14,6 @@ export function LandingPage() {
   if (status === 'authenticated' && user) return <Navigate to={homeFor(user)} replace />;
   return (
     <div className="landing-page" data-testid="landing-page">
-      <svg className="decor top" viewBox="0 0 240 72" aria-hidden="true">
-        <path d="M0 72 48 0M24 72 72 0M48 72 96 0M72 72 120 0M96 72 144 0M120 72 168 0M144 72 192 0M168 72 216 0M192 72 240 0" />
-      </svg>
-      <svg className="decor corner" viewBox="0 0 280 280" aria-hidden="true">
-        <circle cx="280" cy="280" r="120" />
-        <circle cx="280" cy="280" r="190" />
-        <circle cx="280" cy="280" r="260" />
-      </svg>
       <header className="bar">
         <span className="brand">
           <PetsIcon fontSize="small" />
@@ -57,7 +49,7 @@ export function LandingPage() {
             </Typography>
           </div>
         </div>
-        <div className="panel">
+        <div className="artwork">
           <LandingArt />
         </div>
       </main>

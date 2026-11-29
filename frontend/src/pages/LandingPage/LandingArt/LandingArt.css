@@ -3,11 +3,24 @@
   width: 100%;
   height: 100%;
 
-  .disc {
-    fill: rgb(var(--mui-palette-primary-mainChannel) / 10%);
+  .ground {
+    fill: rgb(var(--mui-palette-text-primaryChannel) / 6%);
+  }
+
+  .band {
+    fill: rgb(var(--mui-palette-text-primaryChannel) / 16%);
+  }
+
+  .field {
+    fill: var(--mui-palette-primary-main);
+  }
+
+  .stripe {
+    fill: var(--mui-palette-common-white);
+    fill-opacity: 0.16;
   }
 
   .animal {
-    fill: var(--mui-palette-primary-main);
+    fill: var(--mui-palette-common-white);
   }
 }
