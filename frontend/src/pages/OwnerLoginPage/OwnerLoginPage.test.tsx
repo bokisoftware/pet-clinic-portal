@@ -93,6 +93,7 @@ describe('owner login and register pages', { timeout: 20_000 }, () => {
     await user.type(screen.getByTestId('display-name-input'), 'Mia Owner');
     await user.type(screen.getByTestId('email-input'), 'mia@example.com');
     await user.type(screen.getByTestId('phone-input'), '+381601234567');
+    await user.click(screen.getByTestId('register-use-password'));
     await user.type(screen.getByTestId('password-input'), 'tall-otter-sails-42');
     await user.click(screen.getByTestId('register-button'));
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/portal/north-paws/home'));
@@ -107,7 +108,8 @@ describe('owner login and register pages', { timeout: 20_000 }, () => {
 
   it('requires every registration field', async () => {
     const { user } = renderAt('/portal/north-paws/register');
-    await user.click(await screen.findByTestId('register-button'));
+    await user.click(await screen.findByTestId('register-use-password'));
+    await user.click(screen.getByTestId('register-button'));
     expect(await screen.findAllByText('Required')).toHaveLength(4);
   });
 
@@ -125,6 +127,7 @@ describe('owner login and register pages', { timeout: 20_000 }, () => {
     await user.type(await screen.findByTestId('display-name-input'), 'Mia');
     await user.type(screen.getByTestId('email-input'), 'mia@example.com');
     await user.type(screen.getByTestId('phone-input'), '123');
+    await user.click(screen.getByTestId('register-use-password'));
     await user.type(screen.getByTestId('password-input'), 'tall-otter-sails-42');
     await user.click(screen.getByTestId('register-button'));
     expect(await screen.findByText('Email already registered')).toBeInTheDocument();

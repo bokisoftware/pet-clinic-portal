@@ -48,6 +48,9 @@ export function signInController(service: AuthService, options: SignInOptions): 
   const back = (reply: FastifyReply, clinic: string | undefined, problem: string) =>
     reply.redirect(`${options.publicBaseUrl}${loginPage(clinic)}?signin=${problem}`);
 
+  const newAccountPage = (clinic: string | undefined, email: string) =>
+    `${options.publicBaseUrl}${clinic ? `/portal/${clinic}/register` : '/signup'}?email=${encodeURIComponent(email)}`;
+
   return async (app) => {
     app.get(
       '/auth/sign-in/providers',
@@ -117,7 +120,7 @@ export function signInController(service: AuthService, options: SignInOptions): 
           const identity = await provider.finish(new URL(request.url, options.publicBaseUrl), pending);
           if (!identity.email || !identity.emailVerified) return back(reply, pending.clinic, 'unverified');
           const session = await service.loginVerified(identity.email, pending.clinic);
-          if (!session) return back(reply, pending.clinic, 'no-account');
+          if (!session) return reply.redirect(newAccountPage(pending.clinic, identity.email));
           reply.setCookie(REFRESH_COOKIE, session.refreshToken, {
             ...refreshCookieOptions(options.cookie.secure),
             maxAge: options.cookie.maxAgeSeconds,

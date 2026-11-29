@@ -9,7 +9,10 @@ import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { Link as RouterLink, useNavigate } from 'react-router';
+import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
+import { useState } from 'react';
+import { LinkSent } from '../../components/auth/LinkSent';
+import { ProviderSignIn } from '../../components/auth/LoginForm/ProviderSignIn';
 import { FormTextField } from '../../components/ui/FormTextField';
 import type { SignUpClinicBody } from '../../api/generated';
 import { homeFor } from '../../auth/store';
@@ -20,37 +23,52 @@ import { PublicPage } from '../../components/layout/PublicPage';
 import { bodyResolver } from '../../lib/bodyResolver';
 import { zSignUpClinicBody } from '../../api/generated/zod.gen';
 import { TIME_ZONES } from './SignupPage.constants';
-import { browserTimeZone, trimmed } from './SignupPage.helpers';
+import { browserTimeZone, prepared } from './SignupPage.helpers';
 import { PUBLIC } from '../../app/paths';
 
 export function SignupPage() {
   const { signup } = useAuth();
   const navigate = useNavigate();
+  const [query] = useSearchParams();
+  const [withPassword, setWithPassword] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
   const form = useForm<SignUpClinicBody>({
     defaultValues: {
       clinicName: '',
       address: '',
       timezone: browserTimeZone(),
       displayName: '',
-      email: '',
+      email: query.get('email') ?? '',
       password: '',
     },
-    resolver: strongPassword(bodyResolver(zSignUpClinicBody, trimmed), 'password', (values) => [
-      values.clinicName,
-      values.email,
-      values.displayName,
-    ]),
+    resolver: strongPassword(
+      bodyResolver(zSignUpClinicBody, (values) => prepared(values, withPassword)),
+      'password',
+      (values) => [values.clinicName, values.email, values.displayName],
+    ),
   });
   const related = useWatch({ control: form.control, name: ['clinicName', 'email', 'displayName'] });
 
   async function submit(values: SignUpClinicBody) {
     try {
-      const me = await signup(trimmed(values));
-      void navigate(homeFor(me), { replace: true });
+      const body = prepared(values, withPassword);
+      const me = await signup(body);
+      if (me) void navigate(homeFor(me), { replace: true });
+      else setSentTo(body.email);
     } catch (error) {
       applyServerErrors(form, error);
     }
   }
+
+  if (sentTo !== null)
+    return (
+      <PublicPage className="signup-page" testId="signup-page" width="sm">
+        <Typography variant="h4" component="h1">
+          Create your clinic
+        </Typography>
+        <LinkSent email={sentTo} loginHref={PUBLIC.clinicLogin} />
+      </PublicPage>
+    );
 
   return (
     <PublicPage className="signup-page" testId="signup-page" width="sm">
@@ -106,14 +124,26 @@ export function SignupPage() {
           type="email"
           autoComplete="email"
         />
-        <PasswordField
-          control={form.control}
-          name="password"
-          label="Password"
-          testId="signup-password-input"
-          autoComplete="new-password"
-          related={related}
-        />
+        {withPassword && (
+          <PasswordField
+            control={form.control}
+            name="password"
+            label="Password"
+            testId="signup-password-input"
+            autoComplete="new-password"
+            related={related}
+          />
+        )}
+        <Link
+          component="button"
+          type="button"
+          variant="body2"
+          className="switch"
+          onClick={() => setWithPassword(!withPassword)}
+          data-testid="signup-use-password"
+        >
+          {withPassword ? 'Sign up without a password' : 'Set a password'}
+        </Link>
         {form.formState.errors.root && (
           <Alert severity="error" data-testid="signup-error">
             {form.formState.errors.root.message}
@@ -129,6 +159,7 @@ export function SignupPage() {
           Create clinic
         </Button>
       </Stack>
+      <ProviderSignIn />
       <Typography variant="body2" className="hint">
         <Link component={RouterLink} to={PUBLIC.clinicLogin}>
           Log in instead

@@ -102,6 +102,7 @@ test.describe('layout: overlays', () => {
 
   test('the side menu collapsed to icons, and a weak password under its field', async ({ page }) => {
     await page.goto('/signup');
+    await page.getByTestId('signup-use-password').click();
     await page.getByTestId('signup-password-input').fill('aaaaaaaaaa');
     await expect(page.getByTestId('signup-password-input-strength')).toHaveAttribute('data-score', '0');
     await page.getByTestId('signup-button').click();

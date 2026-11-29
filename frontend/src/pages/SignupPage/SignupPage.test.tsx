@@ -35,6 +35,7 @@ describe('SignupPage', { timeout: 20_000 }, () => {
       }),
     );
     const { user } = renderSignup();
+    await user.click(screen.getByTestId('signup-use-password'));
     await user.type(screen.getByTestId('signup-password-input'), 'short');
     await user.click(screen.getByTestId('signup-button'));
     expect(await screen.findAllByText('Required')).toHaveLength(4);
@@ -55,6 +56,7 @@ describe('SignupPage', { timeout: 20_000 }, () => {
     await user.type(screen.getByTestId('signup-address-input'), ' Main 2 ');
     await user.type(screen.getByTestId('signup-displayName-input'), ' Dr Ann ');
     await user.type(screen.getByTestId('signup-email-input'), ' ann@test.com ');
+    await user.click(screen.getByTestId('signup-use-password'));
     await user.type(screen.getByTestId('signup-password-input'), 'tall-otter-sails-42');
     await user.click(screen.getByTestId('signup-button'));
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/clinic/today'));
@@ -69,6 +71,26 @@ describe('SignupPage', { timeout: 20_000 }, () => {
     expect(getAuthState().user?.email).toBe(managerUser.email);
   });
 
+  it('without a password posts none, logs nobody in and says to check the email', async () => {
+    let body: unknown;
+    server.use(
+      handleSignUpClinic(async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ emailed: true }, { status: 202 });
+      }),
+    );
+    const { user } = renderSignup();
+    expect(screen.queryByTestId('signup-password-input')).not.toBeInTheDocument();
+    await user.type(screen.getByTestId('signup-clinicName-input'), 'Happy Tails');
+    await user.type(screen.getByTestId('signup-address-input'), 'Main 2');
+    await user.type(screen.getByTestId('signup-displayName-input'), 'Dr Ann');
+    await user.type(screen.getByTestId('signup-email-input'), 'ann@test.com');
+    await user.click(screen.getByTestId('signup-button'));
+    expect(await screen.findByTestId('link-sent')).toHaveTextContent('ann@test.com');
+    expect(body).not.toHaveProperty('password');
+    expect(getAuthState().user).toBeNull();
+  });
+
   it('puts the field errors of a 409 next to the fields', async () => {
     server.use(
       handleSignUpClinic(() =>
@@ -80,6 +102,7 @@ describe('SignupPage', { timeout: 20_000 }, () => {
     await user.type(screen.getByTestId('signup-address-input'), 'Main 2');
     await user.type(screen.getByTestId('signup-displayName-input'), 'Dr Ann');
     await user.type(screen.getByTestId('signup-email-input'), 'ann@test.com');
+    await user.click(screen.getByTestId('signup-use-password'));
     await user.type(screen.getByTestId('signup-password-input'), 'tall-otter-sails-42');
     await user.click(screen.getByTestId('signup-button'));
     expect(await screen.findByText('This email is already registered')).toBeInTheDocument();
@@ -94,6 +117,7 @@ describe('SignupPage', { timeout: 20_000 }, () => {
     await user.type(screen.getByTestId('signup-address-input'), 'Main 2');
     await user.type(screen.getByTestId('signup-displayName-input'), 'Dr Ann');
     await user.type(screen.getByTestId('signup-email-input'), 'ann@test.com');
+    await user.click(screen.getByTestId('signup-use-password'));
     await user.type(screen.getByTestId('signup-password-input'), 'tall-otter-sails-42');
     await user.click(screen.getByTestId('signup-button'));
     expect(await screen.findByTestId('signup-error')).toHaveTextContent(

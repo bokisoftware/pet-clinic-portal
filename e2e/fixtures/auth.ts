@@ -31,6 +31,7 @@ export async function registerOwner(
   await page.getByTestId('display-name-input').fill(owner.displayName);
   await page.getByTestId('email-input').fill(owner.email);
   await page.getByTestId('phone-input').fill('+1 555 0100');
+  await page.getByTestId('register-use-password').click();
   await page.getByTestId('password-input').fill(NEW_ACCOUNT_PASSWORD);
   await page.getByTestId('register-button').click();
   await expect(page).toHaveURL(`/portal/${clinicSlug}/home`);

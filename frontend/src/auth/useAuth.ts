@@ -19,7 +19,7 @@ import {
 } from '../api/generated';
 import { resetAiFallback } from '../lib/aiFallback';
 import { endSession, getAuthState, setSession, subscribeAuth } from './store';
-import type { SessionReply } from './useAuth.types';
+import type { SessionOrEmailedReply, SessionReply } from './useAuth.types';
 
 export function useAuth() {
   const state = useSyncExternalStore(subscribeAuth, getAuthState, getAuthState);
@@ -31,16 +31,20 @@ export function useAuth() {
     return data.user;
   }
 
+  function startedOrEmailed({ data }: SessionOrEmailedReply) {
+    return 'accessToken' in data ? start({ data }) : null;
+  }
+
   async function login(input: LogInBody) {
     return start(await logIn({ body: input }));
   }
 
   async function register(input: RegisterOwnerBody) {
-    return start(await registerOwner({ body: input }));
+    return startedOrEmailed(await registerOwner({ body: input }));
   }
 
   async function signup(input: SignUpClinicBody) {
-    return start(await signUpClinic({ body: input }));
+    return startedOrEmailed(await signUpClinic({ body: input }));
   }
 
   async function activate(input: ActivateAccountBody) {

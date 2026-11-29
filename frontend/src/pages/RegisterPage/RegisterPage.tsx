@@ -8,7 +8,10 @@ import Button from '@mui/material/Button';
 import Alert from '@mui/material/Alert';
 import Link from '@mui/material/Link';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { Link as RouterLink, useNavigate, useParams } from 'react-router';
+import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router';
+import { useState } from 'react';
+import { LinkSent } from '../../components/auth/LinkSent';
+import { ProviderSignIn } from '../../components/auth/LoginForm/ProviderSignIn';
 import { isFormPath } from '../../lib/formPaths';
 import { errorMessage, fieldErrorsOf } from '../../api/problems';
 import { useQuery } from '@tanstack/react-query';
@@ -21,6 +24,7 @@ import { bodyResolver } from '../../lib/bodyResolver';
 import { zRegisterOwnerBody } from '../../api/generated/zod.gen';
 import type { Values } from './RegisterPage.types';
 import { FIELDS } from './RegisterPage.constants';
+import { registration } from './RegisterPage.helpers';
 import { ownerPath } from '../../app/paths';
 
 export function RegisterPage() {
@@ -31,10 +35,13 @@ export function RegisterPage() {
   });
   const { register } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [withPassword, setWithPassword] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
   const form = useForm<Values>({
-    defaultValues: { email: '', password: '', displayName: '', phone: '' },
+    defaultValues: { email: params.get('email') ?? '', password: '', displayName: '', phone: '' },
     resolver: strongPassword(
-      bodyResolver(zRegisterOwnerBody, (values) => ({ clinicSlug, ...values })),
+      bodyResolver(zRegisterOwnerBody, (values) => registration(clinicSlug, values, withPassword)),
       'password',
       (values) => [values.email, values.displayName],
     ),
@@ -44,8 +51,9 @@ export function RegisterPage() {
 
   async function submit(values: Values) {
     try {
-      const me = await register({ clinicSlug, ...values });
-      void navigate(homeFor(me), { replace: true });
+      const me = await register(registration(clinicSlug, values, withPassword));
+      if (me) void navigate(homeFor(me), { replace: true });
+      else setSentTo(values.email.trim());
     } catch (err) {
       const details = fieldErrorsOf(err);
       for (const detail of details) {
@@ -66,61 +74,78 @@ export function RegisterPage() {
       brand={clinic.isSuccess ? clinic.data.name : null}
     >
       <QueryView query={clinic} loading="Loading clinic" error="This clinic could not be loaded.">
-        {() => (
-          <>
-            <Typography className="title" variant="h4" component="h1">
-              Register
-            </Typography>
-            <DemoCallout />
-            <form className="form" onSubmit={form.handleSubmit(submit)} noValidate>
-              {FIELDS.map((spec) => (
-                <Controller
-                  key={spec.name}
-                  name={spec.name}
-                  control={form.control}
-                  render={({ field, fieldState }) => (
-                    <TextField
-                      {...field}
-                      label={spec.label}
-                      type={spec.type}
-                      autoComplete={spec.autoComplete}
-                      fullWidth
-                      error={fieldState.invalid}
-                      helperText={fieldState.error?.message}
-                      slotProps={{ htmlInput: { 'data-testid': spec.testId } }}
-                    />
-                  )}
-                />
-              ))}
-              <PasswordField
-                control={form.control}
-                name="password"
-                label="Password"
-                testId="password-input"
-                autoComplete="new-password"
-                related={related}
-              />
-              {rootError && (
-                <Alert severity="error" data-testid="register-error">
-                  {rootError}
-                </Alert>
-              )}
-              <Button
-                type="submit"
-                variant="contained"
-                disabled={form.formState.isSubmitting}
-                data-testid="register-button"
-              >
+        {() =>
+          sentTo !== null ? (
+            <LinkSent email={sentTo} loginHref={ownerPath.login(clinicSlug)} />
+          ) : (
+            <>
+              <Typography className="title" variant="h4" component="h1">
                 Register
-              </Button>
-            </form>
-            <Typography className="hint" variant="body2">
-              <Link component={RouterLink} to={ownerPath.login(clinicSlug)} data-testid="login-link">
-                Log in
-              </Link>
-            </Typography>
-          </>
-        )}
+              </Typography>
+              <DemoCallout />
+              <form className="form" onSubmit={form.handleSubmit(submit)} noValidate>
+                {FIELDS.map((spec) => (
+                  <Controller
+                    key={spec.name}
+                    name={spec.name}
+                    control={form.control}
+                    render={({ field, fieldState }) => (
+                      <TextField
+                        {...field}
+                        label={spec.label}
+                        type={spec.type}
+                        autoComplete={spec.autoComplete}
+                        fullWidth
+                        error={fieldState.invalid}
+                        helperText={fieldState.error?.message}
+                        slotProps={{ htmlInput: { 'data-testid': spec.testId } }}
+                      />
+                    )}
+                  />
+                ))}
+                {withPassword && (
+                  <PasswordField
+                    control={form.control}
+                    name="password"
+                    label="Password"
+                    testId="password-input"
+                    autoComplete="new-password"
+                    related={related}
+                  />
+                )}
+                <Link
+                  component="button"
+                  type="button"
+                  variant="body2"
+                  className="switch"
+                  onClick={() => setWithPassword(!withPassword)}
+                  data-testid="register-use-password"
+                >
+                  {withPassword ? 'Register without a password' : 'Set a password'}
+                </Link>
+                {rootError && (
+                  <Alert severity="error" data-testid="register-error">
+                    {rootError}
+                  </Alert>
+                )}
+                <Button
+                  type="submit"
+                  variant="contained"
+                  disabled={form.formState.isSubmitting}
+                  data-testid="register-button"
+                >
+                  Register
+                </Button>
+              </form>
+              <ProviderSignIn clinicSlug={clinicSlug} />
+              <Typography className="hint" variant="body2">
+                <Link component={RouterLink} to={ownerPath.login(clinicSlug)} data-testid="login-link">
+                  Log in
+                </Link>
+              </Typography>
+            </>
+          )
+        }
       </QueryView>
     </PublicPage>
   );

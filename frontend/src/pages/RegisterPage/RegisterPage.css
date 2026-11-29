@@ -8,4 +8,8 @@
     flex-direction: column;
     gap: 16px;
   }
+
+  .switch {
+    align-self: flex-start;
+  }
 }

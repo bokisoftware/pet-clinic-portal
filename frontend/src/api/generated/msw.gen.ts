@@ -235,10 +235,17 @@ export type HandleRegisterOwnerResponse = {
     status?: 201;
 };
 
+type ToResponseUnion<T> = {
+    [K in Extract<keyof T, number>]: {
+        status: K;
+        body: T[K];
+    };
+}[Extract<keyof T, number>];
+
 /**
  * Handler for the `POST /api/v1/auth/register` operation.
  */
-export function handleRegisterOwner(response?: HandleRegisterOwnerResponse | HttpResponseResolver<never, RegisterOwnerData['body']>, options?: RequestHandlerOptions): HttpHandler {
+export function handleRegisterOwner(response?: HandleRegisterOwnerResponse | ToResponseUnion<RegisterOwnerResponses> | HttpResponseResolver<never, RegisterOwnerData['body']>, options?: RequestHandlerOptions): HttpHandler {
     return http.post<never, RegisterOwnerData['body']>(`${options?.baseUrl ?? '*'}/api/v1/auth/register`, info => {
         if (typeof response === 'function') {
             return response(info);
@@ -265,7 +272,7 @@ export type HandleSignUpClinicResponse = {
 /**
  * Handler for the `POST /api/v1/auth/signup` operation.
  */
-export function handleSignUpClinic(response?: HandleSignUpClinicResponse | HttpResponseResolver<never, SignUpClinicData['body']>, options?: RequestHandlerOptions): HttpHandler {
+export function handleSignUpClinic(response?: HandleSignUpClinicResponse | ToResponseUnion<SignUpClinicResponses> | HttpResponseResolver<never, SignUpClinicData['body']>, options?: RequestHandlerOptions): HttpHandler {
     return http.post<never, SignUpClinicData['body']>(`${options?.baseUrl ?? '*'}/api/v1/auth/signup`, info => {
         if (typeof response === 'function') {
             return response(info);
@@ -450,13 +457,6 @@ export type HandleRefreshSessionResponse = {
     body: RefreshSessionResponses[200];
     status?: 200;
 };
-
-type ToResponseUnion<T> = {
-    [K in Extract<keyof T, number>]: {
-        status: K;
-        body: T[K];
-    };
-}[Extract<keyof T, number>];
 
 /**
  * Handler for the `POST /api/v1/auth/refresh` operation.

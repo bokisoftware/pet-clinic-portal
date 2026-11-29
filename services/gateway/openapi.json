@@ -536,6 +536,16 @@
               }
             }
           },
+          "202": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginLinkSentResponse"
+                }
+              }
+            }
+          },
           "400": {
             "description": "Problem",
             "content": {
@@ -583,6 +593,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginLinkSentResponse"
                 }
               }
             }
@@ -16114,6 +16134,20 @@
           }
         }
       },
+      "LoginLinkSentResponse": {
+        "type": "object",
+        "required": [
+          "emailed"
+        ],
+        "properties": {
+          "emailed": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        }
+      },
       "LogoutResult": {
         "type": "object",
         "required": [
@@ -17650,7 +17684,6 @@
         "required": [
           "clinicSlug",
           "email",
-          "password",
           "displayName",
           "phone"
         ],
@@ -17792,8 +17825,7 @@
           "address",
           "timezone",
           "displayName",
-          "email",
-          "password"
+          "email"
         ],
         "properties": {
           "clinicName": {

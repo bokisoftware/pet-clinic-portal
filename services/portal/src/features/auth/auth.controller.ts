@@ -14,6 +14,7 @@ import {
   ChangeEmailBody,
   ForgotPasswordBody,
   AuthResponse,
+  LoginLinkSentResponse,
   ChangePasswordBody,
   LoginBody,
   LogoutResponse,
@@ -35,6 +36,9 @@ export function authController(
   const send = (reply: FastifyReply, status: number, result: AuthResult) =>
     sendSession(reply, status, result, cookie);
 
+  const created = (reply: FastifyReply, result: AuthResult | null) =>
+    result ? send(reply, 201, result) : reply.code(202).send({ emailed: true as const });
+
   return async (app) => {
     app.post(
       '/auth/register',
@@ -44,10 +48,10 @@ export function authController(
           tags: ['auth'],
           summary: 'Register an owner account at a clinic',
           body: RegisterBody,
-          response: { 201: AuthResponse, ...errorResponses(400, 409) },
+          response: { 201: AuthResponse, 202: LoginLinkSentResponse, ...errorResponses(400, 409) },
         },
       },
-      async (request, reply) => send(reply, 201, await service.register(request.body)),
+      async (request, reply) => created(reply, await service.register(request.body)),
     );
 
     app.post(
@@ -58,10 +62,10 @@ export function authController(
           tags: ['auth'],
           summary: 'Create a clinic and its first vet, who manages it',
           body: SignupBody,
-          response: { 201: AuthResponse, ...errorResponses(400, 409, 429) },
+          response: { 201: AuthResponse, 202: LoginLinkSentResponse, ...errorResponses(400, 409, 429) },
         },
       },
-      async (request, reply) => send(reply, 201, await service.signupClinic(request.body, request.ip)),
+      async (request, reply) => created(reply, await service.signupClinic(request.body, request.ip)),
     );
 
     app.post(

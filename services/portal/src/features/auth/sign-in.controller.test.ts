@@ -85,7 +85,7 @@ describe('sign-in with a provider', () => {
       url: '/api/v1/auth/sign-in/google/callback?code=c&state=s1',
       headers: { cookie: pending },
     });
-    expect(unknown.headers.location).toBe(`${BASE}/login?signin=no-account`);
+    expect(unknown.headers.location).toBe(`${BASE}/signup?email=stranger%40test.com`);
     const noCookie = await app.inject({ url: '/api/v1/auth/sign-in/google/callback?code=c&state=s1' });
     expect(noCookie.headers.location).toBe(`${BASE}/login?signin=failed`);
     const forged = await app.inject({

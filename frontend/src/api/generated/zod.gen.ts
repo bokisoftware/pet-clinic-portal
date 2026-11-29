@@ -486,6 +486,10 @@ export const zLoginLinkBody = z.object({
     token: z.string().min(10).max(200)
 });
 
+export const zLoginLinkSentResponse = z.object({
+    emailed: z.literal(true)
+});
+
 export const zLogoutResult = z.object({
     ok: z.literal(true)
 });
@@ -878,7 +882,7 @@ export const zRefinedNotes = z.object({
 export const zRegisterOwnerBody = z.object({
     clinicSlug: z.string().min(1).max(60),
     email: z.email().max(254),
-    password: z.string().min(10).max(128),
+    password: z.string().min(10).max(128).optional(),
     displayName: z.string().min(1).max(120),
     phone: z.string().min(3).max(40)
 });
@@ -935,7 +939,7 @@ export const zSignUpClinicBody = z.object({
     timezone: z.string().min(1).max(64),
     displayName: z.string().min(1).max(120),
     email: z.email().max(254),
-    password: z.string().min(10).max(128)
+    password: z.string().min(10).max(128).optional()
 });
 
 export const zSlot = z.object({
@@ -2360,17 +2364,17 @@ export const zGetMetaResponse = zMeta;
 
 export const zRegisterOwnerBody2 = zRegisterOwnerBody;
 
-/**
- * Default Response
- */
-export const zRegisterOwnerResponse = zSession;
+export const zRegisterOwnerResponse = z.union([
+    zSession,
+    zLoginLinkSentResponse
+]);
 
 export const zSignUpClinicBody2 = zSignUpClinicBody;
 
-/**
- * Default Response
- */
-export const zSignUpClinicResponse = zSession;
+export const zSignUpClinicResponse = z.union([
+    zSession,
+    zLoginLinkSentResponse
+]);
 
 export const zForgotPasswordBody2 = zForgotPasswordBody;
 

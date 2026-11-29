@@ -460,11 +460,17 @@ no user id. Without the id nothing is loaded or sent.
 Three ways in, on every login form:
 
 - **Email and password.** A forgotten password is reset by an emailed link.
-- **A login link.** The login form asks for the email alone; "Continue with email" sends a link that works once, for 15 minutes. Locally the
-  email lands in Mailpit.
+- **A login link.** The login form asks for the email alone; "Continue with email" sends a link
+  that works once, for 15 minutes. Locally the email lands in Mailpit.
 - **Google or Microsoft.** Off until you set the provider's client id and secret in the root `.env`;
-  then a "Continue with …" button appears. It only logs in people who already have an account with
-  that email; it never creates one.
+  then a "Continue with …" button appears on the login, sign-up and register forms. It logs in
+  people who already have an account with that email. Anyone else lands on the sign-up (or the
+  clinic's register) form with the email filled in.
+
+Signing up and registering need no password either. Without one the account is created, nobody is
+logged in, and a login link goes to the email; opening it logs in and confirms the email. "Set a
+password" on the form adds the password field. An account made without a password gets one later
+through "Forgot password?".
 
 | Provider | `.env` | Redirect URI to register with the provider |
 |---|---|---|

@@ -16,11 +16,16 @@ export const RegisterBody = Type.Object(
   {
     clinicSlug: ClinicSlug,
     email: Type.String({ format: 'email', maxLength: 254 }),
-    password: NewPassword,
+    password: Type.Optional(NewPassword),
     displayName: Type.String({ minLength: 1, maxLength: 120 }),
     phone: Type.String({ minLength: 3, maxLength: 40 }),
   },
   { title: 'RegisterOwnerBody' },
+);
+
+export const LoginLinkSentResponse = Type.Object(
+  { emailed: Type.Literal(true) },
+  { title: 'LoginLinkSentResponse' },
 );
 
 export const SignupBody = Type.Object(
@@ -30,7 +35,7 @@ export const SignupBody = Type.Object(
     timezone: Type.String({ minLength: 1, maxLength: 64 }),
     displayName: Type.String({ minLength: 1, maxLength: 120 }),
     email: Type.String({ format: 'email', maxLength: 254 }),
-    password: NewPassword,
+    password: Type.Optional(NewPassword),
   },
   { title: 'SignUpClinicBody' },
 );

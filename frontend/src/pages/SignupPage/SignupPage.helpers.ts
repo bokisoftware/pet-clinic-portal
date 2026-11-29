@@ -4,9 +4,11 @@ export function browserTimeZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
-export function trimmed(values: SignUpClinicBody): SignUpClinicBody {
+export function prepared(values: SignUpClinicBody, withPassword: boolean): SignUpClinicBody {
+  const { password, ...rest } = values;
   return {
-    ...values,
+    ...rest,
+    ...(withPassword ? { password: password ?? '' } : {}),
     clinicName: values.clinicName.trim(),
     address: values.address.trim(),
     displayName: values.displayName.trim(),

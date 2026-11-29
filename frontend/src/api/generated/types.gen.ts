@@ -847,6 +847,10 @@ export type LoginLinkBody = {
     token: string;
 };
 
+export type LoginLinkSentResponse = {
+    emailed: true;
+};
+
 export type LogoutResult = {
     ok: true;
 };
@@ -1263,7 +1267,7 @@ export type RegisterOwnerBody = {
     /**
      * At least 10 characters and not easy to guess: no common words, names, repeats or sequences
      */
-    password: string;
+    password?: string;
     displayName: string;
     phone: string;
 };
@@ -1316,7 +1320,7 @@ export type SignUpClinicBody = {
     /**
      * At least 10 characters and not easy to guess: no common words, names, repeats or sequences
      */
-    password: string;
+    password?: string;
 };
 
 export type Slot = {
@@ -3234,6 +3238,10 @@ export type RegisterOwnerResponses = {
      * Default Response
      */
     201: Session;
+    /**
+     * Default Response
+     */
+    202: LoginLinkSentResponse;
 };
 
 export type RegisterOwnerResponse = RegisterOwnerResponses[keyof RegisterOwnerResponses];
@@ -3267,6 +3275,10 @@ export type SignUpClinicResponses = {
      * Default Response
      */
     201: Session;
+    /**
+     * Default Response
+     */
+    202: LoginLinkSentResponse;
 };
 
 export type SignUpClinicResponse = SignUpClinicResponses[keyof SignUpClinicResponses];

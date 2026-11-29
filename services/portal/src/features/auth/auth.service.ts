@@ -129,7 +129,9 @@ export class AuthService {
     );
   }
 
-  async register(input: RegisterInput): Promise<AuthResult> {
+  async register(input: RegisterInput & { password: string }): Promise<AuthResult>;
+  async register(input: RegisterInput): Promise<AuthResult | null>;
+  async register(input: RegisterInput): Promise<AuthResult | null> {
     const clinic = await this.deps.clinics.findBySlug(input.clinicSlug);
     if (!clinic || !clinic.isActive || (await this.isSandbox(clinic.id))) {
       throw new ValidationError('Unknown clinic', [
@@ -146,8 +148,7 @@ export class AuthService {
         [{ path: 'email', message: 'Already registered at this clinic' }],
       );
     }
-    assertStrongPassword(input.password, 'password', [email, input.displayName]);
-    const passwordHash = await hashPassword(input.password);
+    const passwordHash = await this.newPasswordHash(input.password, [email, input.displayName]);
     const { user } = await this.deps.owners.createWithUser(
       {
         clinicId: clinic.id,
@@ -161,6 +162,10 @@ export class AuthService {
       },
       { phone: input.phone.trim() },
     );
+    if (input.password === undefined) {
+      await this.emailLoginLink(user);
+      return null;
+    }
     await this.sendVerification(user);
     return this.issue(user, clinic.slug);
   }
@@ -199,7 +204,9 @@ export class AuthService {
     await this.signupsByIp.add(ip);
   }
 
-  async signupClinic(input: SignupInput, ip = 'unknown'): Promise<AuthResult> {
+  async signupClinic(input: SignupInput & { password: string }, ip?: string): Promise<AuthResult>;
+  async signupClinic(input: SignupInput, ip?: string): Promise<AuthResult | null>;
+  async signupClinic(input: SignupInput, ip = 'unknown'): Promise<AuthResult | null> {
     await this.throttleSignup(ip);
     const timezone = canonicalTimeZone(input.timezone);
     if (timezone === null)
@@ -214,9 +221,8 @@ export class AuthService {
       throw new ConflictError('A clinic with this name already exists', [
         { path: 'clinicName', message: 'Already taken' },
       ]);
-    assertStrongPassword(input.password, 'password', [name, input.email, input.displayName]);
+    const passwordHash = await this.newPasswordHash(input.password, [name, input.email, input.displayName]);
     const slug = await this.freeSlug(slugFromName(name));
-    const passwordHash = await hashPassword(input.password);
     const { clinic, manager } = await this.deps.clinics.createWithManager(
       {
         slug,
@@ -236,7 +242,17 @@ export class AuthService {
         isActive: true,
       },
     );
+    if (input.password === undefined) {
+      await this.emailLoginLink(manager);
+      return null;
+    }
     return this.issue(manager, clinic.slug);
+  }
+
+  private async newPasswordHash(password: string | undefined, related: string[]): Promise<string> {
+    if (password === undefined) return hashPassword(newInviteToken());
+    assertStrongPassword(password, 'password', related);
+    return hashPassword(password);
   }
 
   async forgotPassword(input: { email: string; clinicSlug?: string | undefined }): Promise<void> {
@@ -267,7 +283,10 @@ export class AuthService {
     if ((await this.resetRequests.count(key)) >= MAX_RESET_REQUESTS) return;
     await this.resetRequests.add(key);
     const user = await this.accountFor(email, input.clinicSlug);
-    if (!user) return;
+    if (user) await this.emailLoginLink(user);
+  }
+
+  private async emailLoginLink(user: User): Promise<void> {
     const token = newInviteToken();
     await this.deps.users.updateById(user.id, {
       loginTokenHash: hashInviteToken(token),

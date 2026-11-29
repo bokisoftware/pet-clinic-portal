@@ -722,6 +722,35 @@ describe('AuthService', () => {
       await expect(withMail.loginWithLink(token)).rejects.toBeInstanceOf(ValidationError);
     });
 
+    it('a sign-up without a password logs nobody in and emails a link that does', async () => {
+      const mailer = new NoMailer();
+      const withMail = new AuthService({
+        users,
+        owners,
+        clinics,
+        tokens,
+        clock: new FakeClock(),
+        rateLimits: new FakeRateLimitsRepository(),
+        mailer,
+        publicBaseUrl: 'http://app.test',
+      });
+      const created = await withMail.signupClinic({
+        clinicName: 'Linkvale',
+        address: '1 Quay',
+        timezone: 'Europe/Belgrade',
+        displayName: 'Dr Nopass',
+        email: 'nopass@test.com',
+      });
+      expect(created).toBeNull();
+      const token = decodeURIComponent(/token=(\S+)/.exec(mailer.sent[0]?.text ?? '')?.[1] ?? '');
+      const session = await withMail.loginWithLink(token);
+      expect(session.user.email).toBe('nopass@test.com');
+      expect(session.user.emailVerified).toBe(true);
+      await expect(withMail.login({ email: 'nopass@test.com', password: '' })).rejects.toBeInstanceOf(
+        UnauthorizedError,
+      );
+    });
+
     it('stops working after 15 minutes', async () => {
       const mailer = new NoMailer();
       const clock = new FakeClock();
