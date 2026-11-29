@@ -1,1 +1,6 @@
-export type Props = { email: string; clinicSlug?: string | undefined; disabled?: boolean };
+export type Props = {
+  email: string;
+  onEmail: (email: string) => void;
+  clinicSlug?: string | undefined;
+  disabled?: boolean;
+};

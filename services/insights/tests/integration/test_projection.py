@@ -68,7 +68,7 @@ async def test_older_status_event_does_not_overwrite_a_newer_one(engine: AsyncEn
         stored = await appointment_by_id(connection, record.appointment_id)
     assert stored is not None
     assert stored.status == "completed"
-    assert stored.clinic_name == "North Paws Veterinary Clinic"
+    assert stored.clinic_name == "Northpaw"
     assert await count(engine, processed_events) == 3
 
 

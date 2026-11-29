@@ -39,9 +39,9 @@ public sealed class NumberingAndCurrencyTests
     }
 
     [Theory]
-    [InlineData("North Paws Veterinary Clinic", "NP")]
+    [InlineData("Northpaw", "NP")]
     [InlineData("Canal Street Vets", "CS")]
-    [InlineData("Prairie Animal Clinic", "PR")]
+    [InlineData("Prairie", "PR")]
     [InlineData("The Big Green Valley Animal Hospital", "BGV")]
     [InlineData("Paws and Claws of Zürich", "PCZ")]
     [InlineData("St. Mary's Vet Practice", "SM")]

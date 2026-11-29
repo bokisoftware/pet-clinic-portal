@@ -20,7 +20,7 @@ public sealed class TestClinic
 
     public List<Recipient> Owners { get; } = [];
 
-    public static TestClinic Create(FakePortalDirectory directory, int owners = 2, string name = "North Paws Veterinary Clinic")
+    public static TestClinic Create(FakePortalDirectory directory, int owners = 2, string name = "Northpaw")
     {
         var clinic = new TestClinic(Guid.NewGuid(), name);
         var tag = Guid.NewGuid().ToString("N")[..10];

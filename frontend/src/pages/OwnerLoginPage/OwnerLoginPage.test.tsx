@@ -49,6 +49,7 @@ describe('owner login and register pages', { timeout: 20_000 }, () => {
     );
     const { user } = renderAt('/portal/north-paws');
     expect(await screen.findByTestId('login-clinic-name')).toHaveTextContent('North Paws');
+    await user.click(screen.getByTestId('login-with-password'));
     await user.type(screen.getByTestId('email-input'), ownerUser.email);
     await user.type(screen.getByTestId('password-input'), 'tall-otter-sails-42');
     await user.click(screen.getByTestId('login-button'));
@@ -68,7 +69,7 @@ describe('owner login and register pages', { timeout: 20_000 }, () => {
   it('disables login for an inactive clinic and hides registration', async () => {
     renderAt('/portal/closed-clinic');
     expect(await screen.findByTestId('clinic-inactive')).toBeInTheDocument();
-    expect(screen.getByTestId('login-button')).toBeDisabled();
+    expect(screen.getByTestId('login-link-button')).toBeDisabled();
     expect(screen.queryByTestId('register-link')).not.toBeInTheDocument();
   });
 

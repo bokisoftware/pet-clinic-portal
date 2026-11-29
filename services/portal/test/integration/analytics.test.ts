@@ -77,8 +77,8 @@ describe('admin analytics API and sources', () => {
     expect(await repo.completedMinutesForAdmin({})).toEqual({ count: 2, minutes: 60 });
     const patients = await app.deps.repos.pets.countByClinicForAdmin(undefined, undefined);
     expect(patients.map((p) => [p.clinicName, p.count])).toEqual([
-      ['North Paws Veterinary Clinic', 2],
-      ['South Tails Animal Hospital', 2],
+      ['Northpaw', 2],
+      ['Southtail', 2],
     ]);
   });
 
@@ -94,6 +94,6 @@ describe('admin analytics API and sources', () => {
     expect(await repo.noShowTotalsForAdmin({})).toEqual({ completed: 1, noShow: 1 });
     expect(await repo.completedMinutesForAdmin({})).toEqual({ count: 1, minutes: 30 });
     const patients = await app.deps.repos.pets.countByClinicForAdmin(undefined, undefined);
-    expect(patients.map((p) => p.clinicName)).toEqual(['North Paws Veterinary Clinic']);
+    expect(patients.map((p) => p.clinicName)).toEqual(['Northpaw']);
   });
 });

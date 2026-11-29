@@ -60,7 +60,7 @@ public sealed class InvoiceFlowTests(BillingServiceFixture fixture)
         draft.Lines.Select(line => line.Code).ShouldBe([PriceCodes.Consult, PriceCodes.Vaccine, PriceCodes.Medication]);
         draft.TotalCents.ShouldBe(4500 + 3500 + 1500);
         draft.Number.ShouldMatch(@"^NP-\d{4}-000001$");
-        draft.ClinicName.ShouldBe("North Paws Veterinary Clinic");
+        draft.ClinicName.ShouldBe("Northpaw");
 
         (await _client.StatusOfAsync(HttpMethod.Get, $"/api/billing/invoices/{draft.Id}", TestTokens.Owner(clinic))).ShouldBe(HttpStatusCode.NotFound);
         (await _client.GetAsync<InvoicePageResponse>("/api/billing/invoices", TestTokens.Owner(clinic))).Total.ShouldBe(0);
@@ -70,7 +70,7 @@ public sealed class InvoiceFlowTests(BillingServiceFixture fixture)
         var adminPage = await _client.GetAsync<InvoicePageResponse>($"/api/billing/invoices?clinicId={clinic.ClinicId}&status=draft", TestTokens.Admin());
         var listed = adminPage.Items.ShouldHaveSingleItem();
         listed.Id.ShouldBe(draft.Id);
-        listed.ClinicName.ShouldBe("North Paws Veterinary Clinic");
+        listed.ClinicName.ShouldBe("Northpaw");
 
         var petInvoices = $"/api/billing/pets/{draft.PetId}/invoices";
         (await _client.GetAsync<List<InvoiceSummaryResponse>>(petInvoices, TestTokens.Vet(clinic))).ShouldHaveSingleItem().Id.ShouldBe(draft.Id);

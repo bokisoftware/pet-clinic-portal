@@ -117,7 +117,7 @@ CLINIC_PLANS = (
     ClinicPlan(
         "canalStreet",
         "willow",
-        "Willow Vets",
+        "Willow",
         "41 Prinsengracht",
         "Europe/Amsterdam",
         LONG_HOURS,
@@ -127,8 +127,8 @@ CLINIC_PLANS = (
     ),
     ClinicPlan(
         "prairie",
-        "prairie-animal",
-        "Prairie Animal Clinic",
+        "prairie",
+        "Prairie",
         "300 Lake Shore Drive",
         "America/Chicago",
         WEEKDAY_HOURS,

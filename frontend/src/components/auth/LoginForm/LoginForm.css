@@ -3,7 +3,7 @@
   flex-direction: column;
   gap: 16px;
 
-  .submit {
-    min-height: 42px;
+  .switch {
+    align-self: flex-start;
   }
 }

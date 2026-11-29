@@ -41351,7 +41351,7 @@
     {
       "address": "41 Prinsengracht",
       "id": "00000000-0000-4000-8000-000110000001",
-      "name": "Willow Vets",
+      "name": "Willow",
       "openingHours": {
         "fri": { "close": "17:00", "open": "07:30" },
         "mon": { "close": "19:00", "open": "07:30" },
@@ -41367,7 +41367,7 @@
     {
       "address": "300 Lake Shore Drive",
       "id": "00000000-0000-4000-8000-000110000002",
-      "name": "Prairie Animal Clinic",
+      "name": "Prairie",
       "openingHours": {
         "fri": { "close": "18:00", "open": "08:00" },
         "mon": { "close": "18:00", "open": "08:00" },
@@ -41377,7 +41377,7 @@
         "tue": { "close": "18:00", "open": "08:00" },
         "wed": { "close": "18:00", "open": "08:00" }
       },
-      "slug": "prairie-animal",
+      "slug": "prairie",
       "timezone": "America/Chicago"
     }
   ],
@@ -230250,7 +230250,7 @@
       {
         "address": "12 Bridge Street",
         "id": "00000000-0000-4000-8000-000110000003",
-        "name": "Happy Paws Vets",
+        "name": "Noriso",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230266,7 +230266,7 @@
       {
         "address": "48 Station Road",
         "id": "00000000-0000-4000-8000-000110000004",
-        "name": "Furry Friends Vets",
+        "name": "Johnsons",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230282,7 +230282,7 @@
       {
         "address": "7 Market Street",
         "id": "00000000-0000-4000-8000-000110000005",
-        "name": "Bright Tails Animal Hospital",
+        "name": "Bellamy",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230298,7 +230298,7 @@
       {
         "address": "31 Park Road",
         "id": "00000000-0000-4000-8000-000110000006",
-        "name": "Kind Paws Veterinary Clinic",
+        "name": "Castell",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230314,7 +230314,7 @@
       {
         "address": "5 Victoria Road",
         "id": "00000000-0000-4000-8000-000110000007",
-        "name": "Wagging Tails Veterinary Clinic",
+        "name": "Dunmore",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230330,7 +230330,7 @@
       {
         "address": "64 Mill Road",
         "id": "00000000-0000-4000-8000-000110000008",
-        "name": "Little Paws Vets",
+        "name": "Everly",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230346,7 +230346,7 @@
       {
         "address": "2 Northgate",
         "id": "00000000-0000-4000-8000-000110000009",
-        "name": "Evergreen Animal Hospital",
+        "name": "Fenwick",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230362,7 +230362,7 @@
       {
         "address": "19 Albert Road",
         "id": "00000000-0000-4000-8000-000110000010",
-        "name": "Sunny Paws Vets",
+        "name": "Halden",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230378,7 +230378,7 @@
       {
         "address": "110 High Street",
         "id": "00000000-0000-4000-8000-000110000011",
-        "name": "Gentle Care Veterinary Clinic",
+        "name": "Marlow",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230394,7 +230394,7 @@
       {
         "address": "23 Queens Road",
         "id": "00000000-0000-4000-8000-000110000012",
-        "name": "Meadow Animal Hospital",
+        "name": "Tavira",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },

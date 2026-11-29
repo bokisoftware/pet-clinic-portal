@@ -6,6 +6,9 @@ export const NEW_ACCOUNT_PASSWORD = 'tall-otter-sails-42';
 const storageStates = new Map<string, Awaited<ReturnType<BrowserContext['storageState']>>>();
 
 export async function submitLogin(page: Page, email: string, password: string): Promise<void> {
+  await page.getByTestId('email-input').waitFor();
+  if (!(await page.getByTestId('password-input').isVisible()))
+    await page.getByTestId('login-with-password').click();
   await page.getByTestId('email-input').fill(email);
   await page.getByTestId('password-input').fill(password);
   await page.getByTestId('login-button').click();

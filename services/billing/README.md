@@ -54,8 +54,8 @@ top-level type, or a source file has a comment.
 - Invoice numbers are `PREFIX-YYYY-NNNNNN`: a clinic prefix, the year of the appointment and a
   per-clinic, per-year sequence. The prefix is the initials of up to three words of the
   clinic name, skipping `the`, `and`, `of`, `animal`, `veterinary`, `clinic`, `hospital`,
-  `vets`, `vet`, `practice` (`North Paws Veterinary Clinic` → `NP`); when only one such word
-  is left, its first two letters (`Prairie Animal Clinic` → `PR`). Events without
+  `vets`, `vet`, `practice` (`Northpaw` → `NP`); when only one such word
+  is left, its first two letters (`Prairie` → `PR`). Events without
   `clinicName` (older messages) use the name stored for the clinic, or else two letters from a
   hash of the clinic id.
 - The clinic name from appointment events is stored on the price list and on each invoice;

@@ -19,7 +19,7 @@ const paths = [
 const options = { species: ['dog', 'cat', 'rabbit'] as const, noVisitForMonths: [3, 6, 12, 24] };
 
 const input: CampaignDraftInput<'dog' | 'cat' | 'rabbit'> = {
-  clinicName: 'North Paws Veterinary Clinic',
+  clinicName: 'Northpaw',
   goal: 'remind owners whose vaccination is due',
   paths,
   audience: options,
@@ -41,7 +41,7 @@ describe('CampaignDraftAgent', () => {
     const draft = await new CampaignDraftAgent(provider).run(input);
     const request = provider.requests[0]!;
     expect(request.system).toContain('# agent: campaign-draft');
-    expect(request.system).toContain('North Paws Veterinary Clinic');
+    expect(request.system).toContain('Northpaw');
     expect(request.messages[0]!.content).toContain('/portal/north-paws/invoices');
     expect(JSON.parse(request.messages[0]!.content as string)).toMatchObject({
       audience: { species: ['dog', 'cat', 'rabbit'], noVisitForMonths: [3, 6, 12, 24] },

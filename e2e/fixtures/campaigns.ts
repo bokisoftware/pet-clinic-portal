@@ -13,7 +13,7 @@ function campaign(clinicId: string, id: string, status: 'draft' | 'sent') {
   return {
     id,
     clinicId,
-    clinicName: 'North Paws Veterinary Clinic',
+    clinicName: 'Northpaw',
     name: status === 'draft' ? 'Vaccination reminder for dogs and cats this autumn' : 'Spring news',
     status,
     audience: { species: ['dog', 'cat'], vaccinationDue: true },

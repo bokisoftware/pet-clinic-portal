@@ -29,7 +29,7 @@ public sealed class ContractTests
         envelope.Id.ShouldBe(Guid.Parse("2a000000-0000-4000-8000-000000000001"));
         envelope.Time.ShouldBe(new DateTimeOffset(2026, 10, 17, 8, 31, 0, TimeSpan.Zero));
         data.PetName.ShouldBe("Max");
-        data.ClinicName.ShouldBe("North Paws Veterinary Clinic");
+        data.ClinicName.ShouldBe("Northpaw");
         data.ClinicTimezone.ShouldBe("Europe/Berlin");
         data.EndsAt.ShouldBe(new DateTimeOffset(2026, 10, 17, 8, 30, 0, TimeSpan.Zero));
     }

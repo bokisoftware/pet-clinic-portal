@@ -79,7 +79,7 @@ async def test_visit_report_pdf_uses_the_clinic_default_template(api: ApiHarness
     await api.client.put(
         f"{BASE}/clinics/{CLINIC_ID}/letterhead",
         headers=vet(),
-        json={"clinicName": "North Paws Veterinary Clinic", "footer": "Emergency line +49 30 999"},
+        json={"clinicName": "Northpaw", "footer": "Emergency line +49 30 999"},
     )
     await api.client.post(
         f"{BASE}/clinics/{CLINIC_ID}/templates",

@@ -15,7 +15,7 @@ internal static class TestInvoices
             Guid.NewGuid(),
             "AB-2026-000001",
             Guid.NewGuid(),
-            "North Paws Veterinary Clinic",
+            "Northpaw",
             "Europe/Berlin",
             Guid.NewGuid(),
             Guid.NewGuid(),

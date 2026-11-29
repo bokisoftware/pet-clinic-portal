@@ -63,7 +63,7 @@ public sealed class ContractTests
         read.DeliveryId.ShouldBe(Guid.Parse("3d000000-0000-4000-8000-000000000001"));
         reminder.ClinicTimezone.ShouldBe("Europe/Berlin");
         reminder.PetName.ShouldBe("Max");
-        confirmed.ClinicName.ShouldBe("North Paws Veterinary Clinic");
+        confirmed.ClinicName.ShouldBe("Northpaw");
         invoice.TotalCents.ShouldBe(6000);
         EventTypes.IsHandled(EventTypes.AppointmentConfirmed).ShouldBeTrue();
         EventTypes.IsHandled("petportal.appointment.completed.v1").ShouldBeFalse();

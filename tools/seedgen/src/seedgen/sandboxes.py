@@ -55,16 +55,16 @@ class SandboxPlans:
 
 
 SANDBOX_CLINICS = (
-    ("Happy Paws Vets", "12 Bridge Street"),
-    ("Furry Friends Vets", "48 Station Road"),
-    ("Bright Tails Animal Hospital", "7 Market Street"),
-    ("Kind Paws Veterinary Clinic", "31 Park Road"),
-    ("Wagging Tails Veterinary Clinic", "5 Victoria Road"),
-    ("Little Paws Vets", "64 Mill Road"),
-    ("Evergreen Animal Hospital", "2 Northgate"),
-    ("Sunny Paws Vets", "19 Albert Road"),
-    ("Gentle Care Veterinary Clinic", "110 High Street"),
-    ("Meadow Animal Hospital", "23 Queens Road"),
+    ("Noriso", "12 Bridge Street"),
+    ("Johnsons", "48 Station Road"),
+    ("Bellamy", "7 Market Street"),
+    ("Castell", "31 Park Road"),
+    ("Dunmore", "5 Victoria Road"),
+    ("Everly", "64 Mill Road"),
+    ("Fenwick", "2 Northgate"),
+    ("Halden", "19 Albert Road"),
+    ("Marlow", "110 High Street"),
+    ("Tavira", "23 Queens Road"),
 )
 SANDBOX_NAMES = tuple(name for name, _ in SANDBOX_CLINICS)
 

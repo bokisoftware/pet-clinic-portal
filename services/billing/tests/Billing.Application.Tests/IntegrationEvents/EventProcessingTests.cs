@@ -342,9 +342,9 @@ public sealed class EventProcessingTests
     {
         await _harness.ProcessAsync(
             TestEvents.Appointment("confirmed", Guid.NewGuid(), VisitStart),
-            TestEvents.Appointment("confirmed", Guid.NewGuid(), VisitStart, clinicName: "Prairie Animal Clinic"));
+            TestEvents.Appointment("confirmed", Guid.NewGuid(), VisitStart, clinicName: "Prairie"));
 
-        Store.PriceListRows.ShouldHaveSingleItem().ClinicName.ShouldBe("Prairie Animal Clinic");
+        Store.PriceListRows.ShouldHaveSingleItem().ClinicName.ShouldBe("Prairie");
     }
 
     [Fact]

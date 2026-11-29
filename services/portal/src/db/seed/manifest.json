@@ -5,13 +5,13 @@
     "northPaws": {
       "id": "00000000-0000-4000-8000-000100000001",
       "slug": "north-paws",
-      "name": "North Paws Veterinary Clinic",
+      "name": "Northpaw",
       "timezone": "Europe/Berlin"
     },
     "southTails": {
       "id": "00000000-0000-4000-8000-000100000002",
       "slug": "south-tails",
-      "name": "South Tails Animal Hospital",
+      "name": "Southtail",
       "timezone": "America/New_York"
     }
   },

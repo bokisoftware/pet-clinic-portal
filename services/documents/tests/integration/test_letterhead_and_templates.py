@@ -27,7 +27,7 @@ async def test_letterhead_defaults_save_and_logo(api: ApiHarness) -> None:
     )
     assert early_logo.status_code == 404
     body = {
-        "clinicName": " North Paws Veterinary Clinic ",
+        "clinicName": " Northpaw ",
         "addressLines": ["12 Birch Street", "", "Berlin"],
         "phone": "+49 30 1",
         "email": "hello@northpaws.test",
@@ -37,7 +37,7 @@ async def test_letterhead_defaults_save_and_logo(api: ApiHarness) -> None:
     }
     saved = await api.client.put(LETTERHEAD, headers=vet(), json=body)
     assert saved.status_code == 200
-    assert saved.json()["clinicName"] == "North Paws Veterinary Clinic"
+    assert saved.json()["clinicName"] == "Northpaw"
     assert saved.json()["addressLines"] == ["12 Birch Street", "Berlin"]
     assert saved.json()["accentColor"] == "#aa3355"
     logo = await api.client.put(

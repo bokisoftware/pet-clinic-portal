@@ -653,7 +653,7 @@ describe('public demo: the admin role is scoped to the sandbox clinic', () => {
       expect(res.statusCode, `${request.method} ${request.url}`).toBe(404);
     }
     const southClinic = await app.inject({ method: 'GET', url: '/api/v1/clinics/south-tails' });
-    expect(southClinic.json()).toMatchObject({ name: 'South Tails Animal Hospital' });
+    expect(southClinic.json()).toMatchObject({ name: 'Southtail' });
     for (const request of requests) {
       const res = await app.inject({ ...request, headers: realAdmin() });
       expect(res.statusCode, `real admin: ${request.method} ${request.url}`).not.toBe(404);

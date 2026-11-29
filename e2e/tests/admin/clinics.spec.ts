@@ -256,7 +256,7 @@ test.describe('admin clinics', () => {
 
     await page.goto(`/portal/${seeded.slug}`);
     await expect(page.getByTestId('clinic-inactive')).toBeVisible();
-    await expect(page.getByTestId('login-button')).toBeDisabled();
+    await expect(page.getByTestId('login-link-button')).toBeDisabled();
   });
 
   test('shows a seeded clinic’s team and patients', async ({ page }) => {

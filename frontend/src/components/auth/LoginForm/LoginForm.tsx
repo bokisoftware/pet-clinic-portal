@@ -1,91 +1,32 @@
-import Link from '@mui/material/Link';
-import { Link as RouterLink } from 'react-router';
 import './LoginForm.css';
-import { Controller, useForm, useWatch } from 'react-hook-form';
-import TextField from '@mui/material/TextField';
-import Button from '@mui/material/Button';
-import Alert from '@mui/material/Alert';
-import { isProblem } from '../../../api/problems';
+import { useState } from 'react';
+import Link from '@mui/material/Link';
 import { LinkLogin } from './LinkLogin';
+import { PasswordLogin } from './PasswordLogin';
 import { ProviderSignIn } from './ProviderSignIn';
-import type { LoginCredentials, Props } from './LoginForm.types';
-import { bodyResolver } from '../../../lib/bodyResolver';
-import { zLogInBody } from '../../../api/generated/zod.gen';
+import type { Props } from './LoginForm.types';
 
 export function LoginForm({ onSubmit, disabled = false, forgotHref, clinicSlug }: Props) {
-  const form = useForm<LoginCredentials>({
-    defaultValues: { email: '', password: '' },
-    resolver: bodyResolver(zLogInBody),
-  });
-  const rootError = form.formState.errors.root?.message;
-  const email = useWatch({ control: form.control, name: 'email' });
-
-  async function submit(values: LoginCredentials) {
-    try {
-      await onSubmit(values);
-    } catch (err) {
-      const message =
-        isProblem(err) && err.status === 401 ? 'Invalid credentials' : 'Logging in failed. Try again.';
-      form.setError('root', { message });
-    }
-  }
-
+  const [withPassword, setWithPassword] = useState(false);
+  const [email, setEmail] = useState('');
   return (
-    <form className="login-form" onSubmit={form.handleSubmit(submit)} noValidate>
-      <Controller
-        name="email"
-        control={form.control}
-        render={({ field, fieldState }) => (
-          <TextField
-            {...field}
-            label="Email"
-            type="email"
-            autoComplete="email"
-            fullWidth
-            error={fieldState.invalid}
-            helperText={fieldState.error?.message}
-            slotProps={{ htmlInput: { 'data-testid': 'email-input' } }}
-          />
-        )}
-      />
-      <Controller
-        name="password"
-        control={form.control}
-        render={({ field, fieldState }) => (
-          <TextField
-            {...field}
-            label="Password"
-            type="password"
-            autoComplete="current-password"
-            fullWidth
-            error={fieldState.invalid}
-            helperText={fieldState.error?.message}
-            slotProps={{ htmlInput: { 'data-testid': 'password-input' } }}
-          />
-        )}
-      />
-      {rootError && (
-        <Alert className="error" severity="error" data-testid="login-error">
-          {rootError}
-        </Alert>
+    <div className="login-form">
+      {withPassword ? (
+        <PasswordLogin email={email} onSubmit={onSubmit} disabled={disabled} forgotHref={forgotHref} />
+      ) : (
+        <LinkLogin email={email} onEmail={setEmail} clinicSlug={clinicSlug} disabled={disabled} />
       )}
-      <Button
-        className="submit"
-        type="submit"
-        fullWidth
-        variant="contained"
-        disabled={disabled || form.formState.isSubmitting}
-        data-testid="login-button"
+      <Link
+        component="button"
+        type="button"
+        variant="body2"
+        className="switch"
+        onClick={() => setWithPassword(!withPassword)}
+        data-testid={withPassword ? 'login-with-email' : 'login-with-password'}
       >
-        Log in
-      </Button>
-      <LinkLogin email={email} clinicSlug={clinicSlug} disabled={disabled} />
+        {withPassword ? 'Log in with an email link' : 'Log in with password'}
+      </Link>
       <ProviderSignIn clinicSlug={clinicSlug} disabled={disabled} />
-      {forgotHref && (
-        <Link component={RouterLink} to={forgotHref} variant="body2" data-testid="forgot-password-link">
-          Forgot password?
-        </Link>
-      )}
-    </form>
+    </div>
   );
 }

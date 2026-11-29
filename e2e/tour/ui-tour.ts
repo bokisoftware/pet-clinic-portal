@@ -42,6 +42,9 @@ async function shoot(target: Page, name: string): Promise<void> {
 async function logIn(path: string, email: string): Promise<void> {
   await context.clearCookies();
   await page.goto(baseUrl + path);
+  await page.getByTestId('email-input').waitFor();
+  if (!(await page.getByTestId('password-input').isVisible()))
+    await page.getByTestId('login-with-password').click();
   await page.getByTestId('email-input').fill(email);
   await page.getByTestId('password-input').fill(password);
   await page.getByTestId('login-button').click();

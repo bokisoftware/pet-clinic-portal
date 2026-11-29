@@ -38,6 +38,7 @@ describe('staff and admin login pages', () => {
       }),
     );
     const { user } = renderAt('/login');
+    await user.click(screen.getByTestId('login-with-password'));
     await user.type(screen.getByTestId('email-input'), vetUser.email);
     await user.type(screen.getByTestId('password-input'), 'Passw0rd!');
     await user.click(screen.getByTestId('login-button'));
@@ -70,6 +71,7 @@ describe('staff and admin login pages', () => {
     );
     const { user } = renderAt('/admin/login');
     expect(screen.getByRole('heading', { name: 'Admin login' })).toBeInTheDocument();
+    await user.click(screen.getByTestId('login-with-password'));
     await user.type(screen.getByTestId('email-input'), 'admin@test.com');
     await user.type(screen.getByTestId('password-input'), 'Passw0rd!');
     await user.click(screen.getByTestId('login-button'));

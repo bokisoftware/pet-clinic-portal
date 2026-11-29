@@ -8,9 +8,9 @@ export const northPaws = clinic('northPaws').slug;
 export const PUBLIC: PortalPage[] = [
   { key: 'public/landing', path: '/', ready: 'landing-page' },
   { key: 'public/clinic-login', path: '/login', ready: 'clinic-login-page' },
-  { key: 'public/owner-login', path: `/portal/${northPaws}`, ready: 'login-button' },
+  { key: 'public/owner-login', path: `/portal/${northPaws}`, ready: 'login-link-button' },
   { key: 'public/owner-register', path: `/portal/${northPaws}/register`, ready: 'register-button' },
-  { key: 'public/admin-login', path: '/admin/login', ready: 'login-button' },
+  { key: 'public/admin-login', path: '/admin/login', ready: 'login-link-button' },
   { key: 'public/signup', path: '/signup', ready: 'demo-callout' },
   { key: 'public/privacy', path: '/privacy', ready: 'privacy-page' },
   { key: 'public/forgot', path: '/forgot', ready: 'forgot-password-page' },

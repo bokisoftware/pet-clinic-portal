@@ -712,8 +712,8 @@ The demo is entered through "Open the demo" (`/demo`), which leases a sandbox (s
 ### 16.4 Fixed seed contents
 
 **Clinics**
-- `north-paws`: North Paws Veterinary Clinic, 12 Birch Street, `Europe/Berlin`, Mon–Fri 08:00–18:00, Sat 09:00–13:00, Sun closed.
-- `south-tails`: South Tails Animal Hospital, 8 Harbor Road, `America/New_York`, Mon–Fri 09:00–17:00, Sat–Sun closed.
+- `north-paws`: Northpaw, 12 Birch Street, `Europe/Berlin`, Mon–Fri 08:00–18:00, Sat 09:00–13:00, Sun closed.
+- `south-tails`: Southtail, 8 Harbor Road, `America/New_York`, Mon–Fri 09:00–17:00, Sat–Sun closed.
 
 **Users**: the admin; Dr. Ann James (`general`, `surgery`); Dr. Ben Carter (`dentistry`); Dr. William Clark (`general`); Dr. Laura Miller (`exotics`); Mia Walker; Sam Rivers (north-paws); Noah Reed; Sam Rivers (south-tails). One `owners` row per owner user with a phone number.
 

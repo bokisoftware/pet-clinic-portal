@@ -324,7 +324,7 @@ gateway requests answered with 5xx, and the lines themselves, filtered by servic
 ### Sandbox pool
 
 - `tools/seedgen` writes 10 identical sandboxes into `generated.json` under `sandboxes`: Happy Paws
-  Vets, Furry Friends Vets and 8 more (slugs `demo-01` to `demo-10`), each with two vets (Dr. Mary
+  Vets, Johnsons and 8 more (slugs `demo-01` to `demo-10`), each with two vets (Dr. Mary
   Johnson manages, Dr. Thomas Brown), seven owners, 13 pets and a year of history, a visit
   for each vet today and one or two a day for the rest of the week. Susan Davis owns Biscuit (four
   visits; his weight jumped about 10% three days ago, and a saved assistant chat asks about it) and
@@ -460,7 +460,7 @@ no user id. Without the id nothing is loaded or sent.
 Three ways in, on every login form:
 
 - **Email and password.** A forgotten password is reset by an emailed link.
-- **A login link.** "Email me a login link" sends a link that works once, for 15 minutes. Locally the
+- **A login link.** The login form asks for the email alone; "Continue with email" sends a link that works once, for 15 minutes. Locally the
   email lands in Mailpit.
 - **Google or Microsoft.** Off until you set the provider's client id and secret in the root `.env`;
   then a "Continue with …" button appears. It only logs in people who already have an account with

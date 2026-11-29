@@ -61,7 +61,7 @@ def appointment(
         status=status,
         reason=reason,
         urgency="routine",
-        clinic_name="North Paws Veterinary Clinic",
+        clinic_name="Northpaw",
     )
 
 

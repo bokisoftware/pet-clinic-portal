@@ -74,7 +74,7 @@ def test_inbound_examples_parse_with_payload_models() -> None:
     data = AppointmentData.model_validate(appointment.data)
     assert data.status == "completed"
     assert data.clinic_timezone == "Europe/Berlin"
-    assert data.clinic_name == "North Paws Veterinary Clinic"
+    assert data.clinic_name == "Northpaw"
     record = parse_envelope((CONTRACTS_DIR / "examples" / "record.created.json").read_bytes())
     assert RecordCreatedData.model_validate(record.data).kind == "visit"
 

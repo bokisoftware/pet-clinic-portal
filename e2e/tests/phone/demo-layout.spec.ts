@@ -160,7 +160,7 @@ test.describe('phone: the demo sandbox fits the screen', () => {
   test('the login page offers the demo next to the login form', async ({ page }) => {
     await page.goto('/login');
     await expect(page.getByTestId('demo-callout')).toBeVisible();
-    await expect(page.getByTestId('login-button')).toBeVisible();
+    await expect(page.getByTestId('login-link-button')).toBeVisible();
     await expectNoHorizontalOverflow(page);
     await page.getByTestId('try-demo-button').click();
     await expect(page).toHaveURL(/\/demo$/);

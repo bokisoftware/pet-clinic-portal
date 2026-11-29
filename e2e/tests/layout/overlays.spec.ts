@@ -303,7 +303,7 @@ test.describe('layout: overlays', () => {
       number: 'NP-2026-000042',
       status: 'issued',
       clinicId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
-      clinicName: 'North Paws Veterinary Clinic',
+      clinicName: 'Northpaw',
       petId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
       petName: 'Max',
       ownerUserId: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',

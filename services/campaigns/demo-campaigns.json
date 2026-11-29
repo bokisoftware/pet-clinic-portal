@@ -6,7 +6,7 @@
       "campaigns": [
         {
           "name": "Dental health month",
-          "subject": "Free dental check for North Paws Veterinary Clinic patients this month",
+          "subject": "Free dental check for Northpaw patients this month",
           "body": "Bad breath, red gums and dropping food are often the first signs of a sore mouth.\n\nOur vets check teeth for free at any visit this month. Book a time that suits you and bring any questions about brushing or dental chews.",
           "ctaLabel": "Book a dental check",
           "ctaUrl": "/portal/north-paws/appointments/new",
@@ -117,7 +117,7 @@
       "campaigns": [
         {
           "name": "Dental health month",
-          "subject": "Free dental check for Willow Vets patients this month",
+          "subject": "Free dental check for Willow patients this month",
           "body": "Bad breath, red gums and dropping food are often the first signs of a sore mouth.\n\nOur vets check teeth for free at any visit this month. Book a time that suits you and bring any questions about brushing or dental chews.",
           "ctaLabel": "Book a dental check",
           "ctaUrl": "/portal/willow/appointments/new",
@@ -173,7 +173,7 @@
           "subject": "Fleas are active all year",
           "body": "Warm homes keep fleas going in every season, and ticks are out on any mild day.\n\nA monthly treatment keeps your pet and your home free of them. Ask us which product suits your pet at the next visit.",
           "ctaLabel": "Book a visit",
-          "ctaUrl": "/portal/prairie-animal/appointments/new",
+          "ctaUrl": "/portal/prairie/appointments/new",
           "audience": {
             "species": [
               "dog",
@@ -197,7 +197,7 @@
           "subject": "Your pet's vaccination is due soon",
           "body": "Our records show a vaccination coming up for your pet.\n\nBoosters keep the protection going. Book a short visit and we will check everything else while you are here.",
           "ctaLabel": "Book the vaccination",
-          "ctaUrl": "/portal/prairie-animal/appointments/new",
+          "ctaUrl": "/portal/prairie/appointments/new",
           "audience": {
             "vaccinationDue": true
           },
@@ -211,7 +211,7 @@
           "subject": "It has been a while since your last visit",
           "body": "A yearly check-up catches small problems before they become big ones.\n\nBook a check-up and we will look at weight, teeth, skin and vaccinations in one visit.",
           "ctaLabel": "Book a check-up",
-          "ctaUrl": "/portal/prairie-animal/appointments/new",
+          "ctaUrl": "/portal/prairie/appointments/new",
           "audience": {
             "noVisitForMonths": 12
           },
