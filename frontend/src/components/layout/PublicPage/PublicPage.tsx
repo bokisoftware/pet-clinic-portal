@@ -1,7 +1,9 @@
 import './PublicPage.css';
 import Card from '@mui/material/Card';
 import Container from '@mui/material/Container';
-import Typography from '@mui/material/Typography';
+import Link from '@mui/material/Link';
+import { Link as RouterLink } from 'react-router';
+import { PUBLIC } from '../../../app/paths';
 import PetsIcon from '@mui/icons-material/PetsOutlined';
 import clsx from 'clsx';
 import type { Props } from './PublicPage.types';
@@ -32,10 +34,10 @@ export function PublicPage({
       <Container maxWidth={width} className="content">
         <Card className="card">
           {brand !== null && (
-            <Typography className="brand" component="p">
+            <Link component={RouterLink} to={PUBLIC.home} className="brand" data-testid="public-brand">
               <PetsIcon fontSize="small" />
               {brand}
-            </Typography>
+            </Link>
           )}
           {children}
         </Card>

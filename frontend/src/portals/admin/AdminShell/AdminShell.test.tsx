@@ -68,10 +68,10 @@ describe('AdminShell', () => {
     await waitFor(() => expect(screen.getByTestId('notification-bell')).toBeInTheDocument());
   });
 
-  it('logs the admin out to the admin login', async () => {
+  it('logs the admin out to the landing page', async () => {
     const { user } = renderShell();
     await user.click(screen.getByTestId('logout-button'));
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/admin/login'));
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/));
     expect(getAuthState().status).toBe('anonymous');
     expect(logouts).toBe(1);
   });

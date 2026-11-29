@@ -37,7 +37,7 @@ function renderAt(route: string) {
       <Route path="/clinic" element={<RoleGate role="vet" />}>
         <Route path="schedule" element={<div data-testid="schedule">schedule</div>} />
       </Route>
-      <Route path="/" element={<div data-testid="clinic-login">clinic login</div>} />
+      <Route path="/" element={<div data-testid="landing">landing</div>} />
       <Route path="/admin" element={<RoleGate role="admin" />}>
         <Route path="clinics" element={<div data-testid="admin">admin</div>} />
       </Route>
@@ -64,9 +64,9 @@ describe('RoleGate', () => {
     expect(screen.getByTestId('login')).toBeInTheDocument();
   });
 
-  it('redirects an anonymous admin visitor to /admin/login', () => {
+  it('redirects an anonymous admin visitor to the landing page', () => {
     renderAt('/admin/clinics');
-    expect(screen.getByTestId('admin-login')).toBeInTheDocument();
+    expect(screen.getByTestId('landing')).toBeInTheDocument();
   });
 
   it('redirects a user with the wrong role to their own home', () => {
@@ -111,6 +111,6 @@ describe('RoleGate', () => {
     );
     setSession('tok', { ...owner, role: 'vet', roles: ['vet', 'admin'] });
     renderAt('/admin/clinics');
-    expect(await screen.findByTestId('admin-login')).toBeInTheDocument();
+    expect(await screen.findByTestId('landing')).toBeInTheDocument();
   });
 });

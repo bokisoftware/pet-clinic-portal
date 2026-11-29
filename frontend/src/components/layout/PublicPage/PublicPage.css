@@ -41,6 +41,7 @@
 
   .brand {
     display: inline-flex;
+    align-self: flex-start;
     align-items: center;
     gap: 6px;
     color: var(--mui-palette-primary-main);

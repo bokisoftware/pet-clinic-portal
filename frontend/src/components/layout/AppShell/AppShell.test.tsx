@@ -141,10 +141,10 @@ describe('AppShell', () => {
     expect(screen.queryByTestId('switch-role-button')).not.toBeInTheDocument();
   });
 
-  it('logs out, ends the session and returns to the clinic login', async () => {
+  it('logs out, ends the session and returns to the landing page', async () => {
     const { user } = renderShell();
     await user.click(screen.getByRole('button', { name: 'Log out' }));
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/login$/));
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/));
     expect(getAuthState().status).toBe('anonymous');
     expect(logoutCalls).toBe(1);
   });

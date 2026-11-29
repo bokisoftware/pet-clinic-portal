@@ -32,4 +32,13 @@ describe('PublicPage', () => {
     expect(screen.queryByText('Pet Portal')).not.toBeInTheDocument();
     expect(screen.getByTestId('doc')).toHaveTextContent(/^Body$/);
   });
+
+  it('links the brand line to the landing page', () => {
+    renderWithProviders(
+      <PublicPage className="form" testId="form">
+        <p>body</p>
+      </PublicPage>,
+    );
+    expect(screen.getByTestId('public-brand')).toHaveAttribute('href', '/');
+  });
 });

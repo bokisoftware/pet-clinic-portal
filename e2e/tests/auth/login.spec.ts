@@ -15,10 +15,8 @@ test.describe('seeded credentials', () => {
       else await expect(page.getByTestId('notification-badge')).toHaveText(String(expected));
 
       await page.getByTestId('logout-button').click();
-      await expect(page).toHaveURL(loginUrl(key));
-      const pageId =
-        c.role === 'admin' ? 'admin-login-page' : c.role === 'vet' ? 'clinic-login-page' : 'login-page';
-      await expect(page.getByTestId(pageId)).toBeVisible();
+      await expect(page).toHaveURL(c.role === 'owner' ? loginUrl(key) : '/');
+      await expect(page.getByTestId(c.role === 'owner' ? 'login-page' : 'landing-page')).toBeVisible();
     });
   }
 

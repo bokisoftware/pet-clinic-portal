@@ -70,7 +70,7 @@ describe('VetShell', () => {
             { path: 'patients', element: <div data-testid="patients-outlet">patients</div> },
           ],
         },
-        { path: '/login', element: <div data-testid="clinic-login">login</div> },
+        { path: '/', element: <div data-testid="clinic-login">landing</div> },
       ],
     });
   }
@@ -92,7 +92,7 @@ describe('VetShell', () => {
     expect(await screen.findByTestId('nav-campaigns')).toHaveAttribute('href', '/clinic/campaigns');
   });
 
-  it('navigates between sections and logs out to the clinic login', async () => {
+  it('navigates between sections and logs out to the landing page', async () => {
     const { user, router } = renderShell();
     await user.click(await screen.findByTestId('nav-patients'));
     expect(router.state.location.pathname).toBe('/clinic/patients');

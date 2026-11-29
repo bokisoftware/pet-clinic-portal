@@ -58,9 +58,8 @@ export function homeFor(user: Me): string {
 }
 
 export function loginFor(role: Role, clinicSlug: string | null): string {
-  if (role === 'admin') return PUBLIC.adminLogin;
-  if (role === 'vet') return PUBLIC.clinicLogin;
-  return ownerPath.login(clinicSlug ?? '');
+  if (role === 'owner' && clinicSlug) return ownerPath.login(clinicSlug);
+  return PUBLIC.home;
 }
 
 export function portalBase(user: Me): string {
