@@ -117,10 +117,10 @@
       "campaigns": [
         {
           "name": "Dental health month",
-          "subject": "Free dental check for Willow patients this month",
+          "subject": "Free dental check for Petwell patients this month",
           "body": "Bad breath, red gums and dropping food are often the first signs of a sore mouth.\n\nOur vets check teeth for free at any visit this month. Book a time that suits you and bring any questions about brushing or dental chews.",
           "ctaLabel": "Book a dental check",
-          "ctaUrl": "/portal/willow/appointments/new",
+          "ctaUrl": "/portal/petwell/appointments/new",
           "audience": {},
           "inApp": true,
           "email": true,
@@ -139,7 +139,7 @@
           "subject": "Your pet's vaccination is due soon",
           "body": "Our records show a vaccination coming up for your pet.\n\nBoosters keep the protection going. Book a short visit and we will check everything else while you are here.",
           "ctaLabel": "Book the vaccination",
-          "ctaUrl": "/portal/willow/appointments/new",
+          "ctaUrl": "/portal/petwell/appointments/new",
           "audience": {
             "vaccinationDue": true
           },
@@ -153,7 +153,7 @@
           "subject": "It has been a while since your last visit",
           "body": "A yearly check-up catches small problems before they become big ones.\n\nBook a check-up and we will look at weight, teeth, skin and vaccinations in one visit.",
           "ctaLabel": "Book a check-up",
-          "ctaUrl": "/portal/willow/appointments/new",
+          "ctaUrl": "/portal/petwell/appointments/new",
           "audience": {
             "noVisitForMonths": 12
           },

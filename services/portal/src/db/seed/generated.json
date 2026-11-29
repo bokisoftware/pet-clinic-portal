@@ -41351,7 +41351,7 @@
     {
       "address": "41 Prinsengracht",
       "id": "00000000-0000-4000-8000-000110000001",
-      "name": "Willow",
+      "name": "Petwell",
       "openingHours": {
         "fri": { "close": "17:00", "open": "07:30" },
         "mon": { "close": "19:00", "open": "07:30" },
@@ -41361,13 +41361,13 @@
         "tue": { "close": "19:00", "open": "07:30" },
         "wed": { "close": "19:00", "open": "07:30" }
       },
-      "slug": "willow",
+      "slug": "petwell",
       "timezone": "Europe/Amsterdam"
     },
     {
       "address": "300 Lake Shore Drive",
       "id": "00000000-0000-4000-8000-000110000002",
-      "name": "Prairie",
+      "name": "Prairiepaw",
       "openingHours": {
         "fri": { "close": "18:00", "open": "08:00" },
         "mon": { "close": "18:00", "open": "08:00" },
@@ -230266,7 +230266,7 @@
       {
         "address": "48 Station Road",
         "id": "00000000-0000-4000-8000-000110000004",
-        "name": "Johnsons",
+        "name": "Pawline",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230282,7 +230282,7 @@
       {
         "address": "7 Market Street",
         "id": "00000000-0000-4000-8000-000110000005",
-        "name": "Bellamy",
+        "name": "Furwell",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230298,7 +230298,7 @@
       {
         "address": "31 Park Road",
         "id": "00000000-0000-4000-8000-000110000006",
-        "name": "Castell",
+        "name": "Petara",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230314,7 +230314,7 @@
       {
         "address": "5 Victoria Road",
         "id": "00000000-0000-4000-8000-000110000007",
-        "name": "Dunmore",
+        "name": "Animo",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230330,7 +230330,7 @@
       {
         "address": "64 Mill Road",
         "id": "00000000-0000-4000-8000-000110000008",
-        "name": "Everly",
+        "name": "Zoovia",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230346,7 +230346,7 @@
       {
         "address": "2 Northgate",
         "id": "00000000-0000-4000-8000-000110000009",
-        "name": "Fenwick",
+        "name": "Faunica",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230362,7 +230362,7 @@
       {
         "address": "19 Albert Road",
         "id": "00000000-0000-4000-8000-000110000010",
-        "name": "Halden",
+        "name": "Tailora",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230378,7 +230378,7 @@
       {
         "address": "110 High Street",
         "id": "00000000-0000-4000-8000-000110000011",
-        "name": "Marlow",
+        "name": "Whiskra",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },
@@ -230394,7 +230394,7 @@
       {
         "address": "23 Queens Road",
         "id": "00000000-0000-4000-8000-000110000012",
-        "name": "Tavira",
+        "name": "Barkwell",
         "openingHours": {
           "fri": { "close": "18:00", "open": "08:00" },
           "mon": { "close": "18:00", "open": "08:00" },

@@ -56,15 +56,15 @@ class SandboxPlans:
 
 SANDBOX_CLINICS = (
     ("Noriso", "12 Bridge Street"),
-    ("Johnsons", "48 Station Road"),
-    ("Bellamy", "7 Market Street"),
-    ("Castell", "31 Park Road"),
-    ("Dunmore", "5 Victoria Road"),
-    ("Everly", "64 Mill Road"),
-    ("Fenwick", "2 Northgate"),
-    ("Halden", "19 Albert Road"),
-    ("Marlow", "110 High Street"),
-    ("Tavira", "23 Queens Road"),
+    ("Pawline", "48 Station Road"),
+    ("Furwell", "7 Market Street"),
+    ("Petara", "31 Park Road"),
+    ("Animo", "5 Victoria Road"),
+    ("Zoovia", "64 Mill Road"),
+    ("Faunica", "2 Northgate"),
+    ("Tailora", "19 Albert Road"),
+    ("Whiskra", "110 High Street"),
+    ("Barkwell", "23 Queens Road"),
 )
 SANDBOX_NAMES = tuple(name for name, _ in SANDBOX_CLINICS)
 
