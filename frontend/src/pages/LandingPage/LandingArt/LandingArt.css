@@ -3,10 +3,6 @@
   width: 100%;
   height: 100%;
 
-  .ground {
-    fill: rgb(var(--mui-palette-text-primaryChannel) / 6%);
-  }
-
   .band {
     fill: rgb(var(--mui-palette-text-primaryChannel) / 16%);
   }

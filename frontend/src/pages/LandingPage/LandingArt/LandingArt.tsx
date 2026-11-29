@@ -16,7 +16,6 @@ export function LandingArt({ className }: Props) {
       data-testid="landing-art"
       data-animal={shape.name}
     >
-      <rect className="ground" x="-2000" y="-2000" width="3440" height="2900" />
       <polygon className="band" points="500,900 1440,132 1440,230 620,900" />
       <polygon className="field" points="620,900 1440,230 1440,900" />
       <polygon className="stripe" points="800,900 1440,377 1440,450 890,900" />

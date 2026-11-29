@@ -1,7 +1,7 @@
 .landing-page {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  min-height: 100dvh;
   background: var(--mui-palette-background-paper);
   color: var(--mui-palette-text-primary);
 
@@ -10,6 +10,7 @@
     position: relative;
     flex: 1;
     flex-direction: column;
+    background: rgb(var(--mui-palette-text-primaryChannel) / 6%);
     overflow: hidden;
   }
 
@@ -120,8 +121,18 @@
     }
 
     .hero {
-      align-items: flex-start;
+      flex: none;
+      min-height: 0;
       padding-top: 32px;
+      padding-bottom: 0;
+    }
+
+    .backdrop {
+      position: static;
+      flex: 1 1 0;
+      order: 1;
+      height: 0;
+      min-height: 240px;
     }
   }
 }
