@@ -115,7 +115,7 @@ export function GeneralSection({ clinic, canEdit, onSave }: Props) {
                 htmlInput: { 'data-testid': 'clinic-slug-input' },
                 input: {
                   startAdornment: (
-                    <InputAdornment position="start">{`${appHost()}${ownerPath.login('')}`}</InputAdornment>
+                    <InputAdornment position="start">{`${appHost()}${ownerPath.login('').replace(/\/?$/, '/')}`}</InputAdornment>
                   ),
                 },
               }}

@@ -53,5 +53,13 @@
 
   @media (width <= 719px) {
     padding-inline: 16px;
+
+    .title-row {
+      flex-wrap: wrap;
+    }
+
+    .titles {
+      flex: 1 1 100%;
+    }
   }
 }

@@ -4,6 +4,10 @@
     gap: 2px;
   }
 
+  .who > .status-dot {
+    align-self: flex-start;
+  }
+
   .member-card {
     align-items: center;
     justify-content: space-between;

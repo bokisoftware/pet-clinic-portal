@@ -52,8 +52,6 @@
     .categories {
       flex-wrap: nowrap;
       overflow-x: auto;
-      margin: 0 -16px;
-      padding: 0 16px;
       scrollbar-width: none;
     }
 

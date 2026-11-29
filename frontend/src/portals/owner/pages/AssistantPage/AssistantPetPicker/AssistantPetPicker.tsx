@@ -20,7 +20,7 @@ export function AssistantPetPicker({ pets, chosenId, disabled, onPick }: Props) 
       aria-label="Pet"
       data-testid="assistant-pet-select"
     >
-      <ToggleButton value={GENERAL} className="pet-option" data-testid="assistant-general-option">
+      <ToggleButton value={GENERAL} className="pet-option general" data-testid="assistant-general-option">
         General
       </ToggleButton>
       {pets.map((pet) => (

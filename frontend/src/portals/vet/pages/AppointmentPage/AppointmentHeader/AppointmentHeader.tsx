@@ -19,15 +19,15 @@ export function AppointmentHeader({ appointment, patient, timeZone, actions, tab
   const facts: ObjectFact[] = [];
   const summary = (
     <>
-      <Box component="span" data-testid="appointment-when">
+      <Box component="span" className="part" data-testid="appointment-when">
         {formatDateTime(appointment.startsAt, timeZone)} – {formatTime(appointment.endsAt, timeZone)}
       </Box>
-      {' · '}
-      <Box component="span" data-testid="appointment-reason">
+      <span className="sep"> · </span>
+      <Box component="span" className="part" data-testid="appointment-reason">
         {appointment.reason}
       </Box>
-      {' · '}
-      <Box component="span" className="owner">
+      <span className="sep"> · </span>
+      <Box component="span" className="part owner">
         {appointment.ownerDisplayName}
         {owner && (
           <>
@@ -38,7 +38,12 @@ export function AppointmentHeader({ appointment, patient, timeZone, actions, tab
           </>
         )}
       </Box>
-      {appointment.vetUserId !== user?.id && <> · {appointment.vetDisplayName}</>}
+      {appointment.vetUserId !== user?.id && (
+        <>
+          <span className="sep"> · </span>
+          <span className="part">{appointment.vetDisplayName}</span>
+        </>
+      )}
     </>
   );
   if (appointment.cancelReason)

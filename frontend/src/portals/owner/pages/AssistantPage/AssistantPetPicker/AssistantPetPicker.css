@@ -11,6 +11,10 @@
     padding: 3px 12px 3px 3px;
   }
 
+  .pet-option.general {
+    padding: 3px 12px;
+  }
+
   .pet-option .pet-avatar.sm {
     width: 26px;
     height: 26px;

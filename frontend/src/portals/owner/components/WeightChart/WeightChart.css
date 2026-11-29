@@ -4,11 +4,14 @@
 
   .summary {
     align-items: baseline;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 6px 10px;
   }
 
   .value {
+    flex: none;
     font-weight: 600;
+    white-space: nowrap;
   }
 
   .muted {
@@ -27,4 +30,15 @@
 
 .weight-chart .summary .weight-range-toggle {
   margin-left: auto;
+}
+
+@media (width <= 719px) {
+  .weight-chart .summary .weight-range-toggle {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .weight-chart .summary .weight-range-toggle .MuiToggleButton-root {
+    flex: 1;
+  }
 }

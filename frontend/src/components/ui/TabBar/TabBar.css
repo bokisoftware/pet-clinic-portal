@@ -9,6 +9,7 @@
     width: 28px;
   }
 
+  .MuiTabScrollButton-root[class~='Mui-disabled'],
   .MuiTabScrollButton-root[aria-disabled='true'],
   .MuiTabScrollButton-root:disabled {
     width: 0;

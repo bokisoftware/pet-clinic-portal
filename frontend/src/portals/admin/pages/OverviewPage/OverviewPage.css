@@ -3,6 +3,10 @@
   flex-direction: column;
   gap: 24px;
 
+  .page-header {
+    margin-bottom: 0;
+  }
+
   .lead {
     color: var(--mui-palette-text-secondary);
   }

@@ -22,13 +22,13 @@
     overflow-wrap: anywhere;
   }
 
-  .card-foot {
+  .card-head {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
   }
 
-  .card-foot > .status-dot {
+  .card-head > .status-dot {
     flex: none;
   }
 

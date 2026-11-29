@@ -65,19 +65,30 @@
   }
 
   @media (width <= 719px) {
-    padding: 12px 16px 0;
-
     .identity {
       flex-wrap: wrap;
     }
 
     .actions {
       flex-basis: 100%;
+      flex-wrap: wrap;
       justify-content: flex-start;
+    }
+
+    .actions .MuiButton-root {
+      white-space: nowrap;
     }
 
     .facts {
       gap: 8px 20px;
+    }
+
+    .summary .sep {
+      display: none;
+    }
+
+    .summary .part {
+      display: block;
     }
   }
 }

@@ -38,7 +38,12 @@
     }
 
     .day {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      padding: 4px 0;
+    }
+
+    .day-label {
+      grid-column: 1 / -1;
     }
   }
 }

@@ -25,6 +25,7 @@
   }
 
   .marker {
+    align-self: flex-start;
     padding-top: 6px;
   }
 
