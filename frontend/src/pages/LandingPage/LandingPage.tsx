@@ -14,45 +14,51 @@ export function LandingPage() {
   if (status === 'authenticated' && user) return <Navigate to={homeFor(user)} replace />;
   return (
     <div className="landing-page" data-testid="landing-page">
-      <header className="bar">
-        <span className="brand">
-          <PetsIcon fontSize="small" />
-          Pet Portal
-        </span>
-        <nav className="bar-actions" aria-label="Account">
-          <Button component={RouterLink} to={PUBLIC.clinicLogin} data-testid="landing-login">
-            Log in
-          </Button>
-          <Button component={RouterLink} to={PUBLIC.signup} variant="outlined" data-testid="landing-signup">
-            Create a clinic
-          </Button>
-        </nav>
-      </header>
-      <main className="hero">
-        <div className="words">
-          <span className="rule" aria-hidden="true" />
-          <Typography component="h1" className="headline">
+      <div className="stage">
+        <LandingArt className="backdrop" />
+        <header className="bar">
+          <span className="brand">
+            <PetsIcon fontSize="small" />
             Pet Portal
-          </Typography>
-          <div className="hero-actions">
+          </span>
+          <nav className="bar-actions" aria-label="Account">
+            <Button component={RouterLink} to={PUBLIC.clinicLogin} data-testid="landing-login">
+              Log in
+            </Button>
             <Button
               component={RouterLink}
-              to={PUBLIC.demo}
-              variant="contained"
-              size="large"
-              data-testid="landing-demo"
+              to={PUBLIC.signup}
+              variant="outlined"
+              className="signup"
+              data-testid="landing-signup"
             >
-              Explore a sample clinic
+              Create a clinic
             </Button>
-            <Typography variant="body2" className="note">
-              No sign-up
+          </nav>
+        </header>
+        <main className="hero">
+          <div className="words">
+            <span className="rule" aria-hidden="true" />
+            <Typography component="h1" className="headline">
+              Pet Portal
             </Typography>
+            <div className="hero-actions">
+              <Button
+                component={RouterLink}
+                to={PUBLIC.demo}
+                variant="contained"
+                size="large"
+                data-testid="landing-demo"
+              >
+                Explore a sample clinic
+              </Button>
+              <Typography variant="body2" className="note">
+                No sign-up
+              </Typography>
+            </div>
           </div>
-        </div>
-        <div className="artwork">
-          <LandingArt />
-        </div>
-      </main>
+        </main>
+      </div>
       <footer className="foot">
         <nav className="foot-links" aria-label="More">
           <Link component={RouterLink} to={PUBLIC.demoHow} variant="body2">

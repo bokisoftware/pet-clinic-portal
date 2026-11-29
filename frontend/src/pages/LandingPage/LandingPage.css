@@ -1,11 +1,22 @@
 .landing-page {
   display: flex;
   flex-direction: column;
-  position: relative;
   min-height: 100vh;
-  overflow: hidden;
   background: var(--mui-palette-background-paper);
   color: var(--mui-palette-text-primary);
+
+  .stage {
+    display: flex;
+    position: relative;
+    flex: 1;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .backdrop {
+    position: absolute;
+    inset: 0;
+  }
 
   .bar,
   .hero,
@@ -42,14 +53,21 @@
     gap: 8px;
   }
 
+  .hero-actions {
+    gap: 16px;
+  }
+
+  .signup {
+    background: var(--mui-palette-background-paper);
+  }
+
   .hero {
-    display: grid;
+    display: flex;
     flex: 1;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
     align-items: center;
-    gap: 48px;
+    min-height: 520px;
     padding-top: 24px;
-    padding-bottom: 48px;
+    padding-bottom: 96px;
   }
 
   .words {
@@ -72,18 +90,8 @@
     letter-spacing: -0.03em;
   }
 
-  .hero-actions {
-    gap: 16px;
-  }
-
   .note {
     color: var(--mui-palette-text-secondary);
-  }
-
-  .artwork {
-    height: 560px;
-    border-radius: 6px;
-    overflow: hidden;
   }
 
   .foot {
@@ -94,7 +102,6 @@
     gap: 12px;
     padding-top: 20px;
     padding-bottom: 24px;
-    border-top: 1px solid var(--mui-palette-divider);
     color: var(--mui-palette-text-secondary);
   }
 
@@ -113,13 +120,8 @@
     }
 
     .hero {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 24px;
-      padding-top: 16px;
-    }
-
-    .artwork {
-      height: 300px;
+      align-items: flex-start;
+      padding-top: 32px;
     }
   }
 }
