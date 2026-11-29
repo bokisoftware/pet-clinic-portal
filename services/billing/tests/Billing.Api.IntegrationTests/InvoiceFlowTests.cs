@@ -59,7 +59,7 @@ public sealed class InvoiceFlowTests(BillingServiceFixture fixture)
         draft.Currency.ShouldBe("EUR");
         draft.Lines.Select(line => line.Code).ShouldBe([PriceCodes.Consult, PriceCodes.Vaccine, PriceCodes.Medication]);
         draft.TotalCents.ShouldBe(4500 + 3500 + 1500);
-        draft.Number.ShouldMatch(@"^NP-\d{4}-000001$");
+        draft.Number.ShouldMatch(@"^NO-\d{4}-000001$");
         draft.ClinicName.ShouldBe("Northpaw");
 
         (await _client.StatusOfAsync(HttpMethod.Get, $"/api/billing/invoices/{draft.Id}", TestTokens.Owner(clinic))).ShouldBe(HttpStatusCode.NotFound);

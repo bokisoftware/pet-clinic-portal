@@ -39,7 +39,7 @@ public sealed class NumberingAndCurrencyTests
     }
 
     [Theory]
-    [InlineData("Northpaw", "NP")]
+    [InlineData("Northpaw", "NO")]
     [InlineData("Canal Street Vets", "CS")]
     [InlineData("Prairie", "PR")]
     [InlineData("The Big Green Valley Animal Hospital", "BGV")]

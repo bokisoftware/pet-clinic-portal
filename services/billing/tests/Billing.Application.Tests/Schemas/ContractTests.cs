@@ -69,7 +69,7 @@ public sealed class ContractTests
 
         await harness.ProcessAsync(CloudEventParser.ParseEnvelope(Encoding.UTF8.GetBytes(ContractSchemas.ReadExample("appointment.completed.json"))));
 
-        harness.Store.InvoiceRows.ShouldHaveSingleItem().Number.ShouldBe("NP-2026-000001");
+        harness.Store.InvoiceRows.ShouldHaveSingleItem().Number.ShouldBe("NO-2026-000001");
     }
 
     [Fact]

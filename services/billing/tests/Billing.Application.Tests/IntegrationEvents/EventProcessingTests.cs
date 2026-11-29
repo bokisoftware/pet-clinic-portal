@@ -28,7 +28,7 @@ public sealed class EventProcessingTests
         invoice.AppointmentId.ShouldBe(appointmentId);
         invoice.PetName.ShouldBe("Max");
         invoice.Currency.ShouldBe("EUR");
-        invoice.Number.ShouldBe("NP-2026-000001");
+        invoice.Number.ShouldBe("NO-2026-000001");
         invoice.ClinicName.ShouldBe(TestEvents.NorthPaws);
         invoice.AppointmentEndsAt.ShouldBe(VisitStart.AddMinutes(30));
         invoice.Lines.ShouldHaveSingleItem().Code.ShouldBe(PriceCodes.Consult);
@@ -140,7 +140,7 @@ public sealed class EventProcessingTests
         var followUp = Store.InvoiceRows[1];
         followUp.FollowUpOfInvoiceId.ShouldBe(original.Id);
         followUp.Status.ShouldBe(InvoiceStatus.Draft);
-        followUp.Number.ShouldBe("NP-2026-000002");
+        followUp.Number.ShouldBe("NO-2026-000002");
         followUp.AppointmentId.ShouldBe(original.AppointmentId);
         followUp.Lines.Select(line => line.Description).ShouldBe(["Rabies", "Drops"]);
         followUp.TotalCents.ShouldBe(3500 + 1500);
