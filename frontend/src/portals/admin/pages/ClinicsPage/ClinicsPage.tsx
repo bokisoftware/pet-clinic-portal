@@ -110,8 +110,8 @@ export function ClinicsPage() {
       </PageHeader>
       {clinics.isSuccess && demo && demoClinic === null && (
         <Typography variant="body2" className="muted demo-note" data-testid="demo-clinics-note">
-          The sandboxes behind Open the demo. Each visitor gets one; they are rebuilt every night and left out
-          of the overview, analytics and campaigns.
+          The practice clinics demo visitors get, one each. They are reset every night and left out of the
+          overview, analytics and campaigns.
         </Typography>
       )}
       <QueryView query={clinics} loading="Loading clinics" error="Clinics could not be loaded.">

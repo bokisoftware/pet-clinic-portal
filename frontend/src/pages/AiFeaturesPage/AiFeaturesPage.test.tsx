@@ -19,9 +19,9 @@ describe('AiFeaturesPage', () => {
     expect(screen.getByText('Dictation')).toBeInTheDocument();
     expect(screen.getAllByText('Pet owner').length).toBeGreaterThan(0);
     expect(screen.getByTestId('ai-explainer-how')).toHaveTextContent('small AI mark');
-    expect(screen.getByTestId('ai-explainer-data')).toHaveTextContent('No model is trained on your records');
-    expect(screen.getByTestId('ai-explainer-data')).toHaveTextContent('keep nothing after answering');
-    expect(screen.getByTestId('ai-explainer-control')).toHaveTextContent('in their own settings');
+    expect(screen.getByTestId('ai-explainer-data')).toHaveTextContent('Nothing you type is used to train AI');
+    expect(screen.getByTestId('ai-explainer-data')).toHaveTextContent('promise not to keep your text');
+    expect(screen.getByTestId('ai-explainer-control')).toHaveTextContent('Every feature has its own switch');
     expect(screen.getByTestId('ai-start-demo')).toHaveAttribute('href', '/demo');
     expect(screen.getByRole('link', { name: 'How the demo works' })).toHaveAttribute(
       'href',

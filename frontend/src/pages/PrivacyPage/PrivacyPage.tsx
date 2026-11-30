@@ -5,7 +5,7 @@ import { Link as RouterLink } from 'react-router';
 import { PublicPage } from '../../components/layout/PublicPage';
 import { useQuery } from '@tanstack/react-query';
 import { getDemoConfigOptions } from '../../api/generated/@tanstack/react-query.gen';
-import { sections } from './PrivacyPage.helpers';
+import { builtWith, sections } from './PrivacyPage.helpers';
 import { PUBLIC } from '../../app/paths';
 
 export function PrivacyPage() {
@@ -16,7 +16,7 @@ export function PrivacyPage() {
       <Typography variant="h4" component="h1">
         Privacy
       </Typography>
-      {sections(humanCheck).map((section) => (
+      {sections({ humanCheck, ...builtWith(import.meta.env) }).map((section) => (
         <section key={section.title} className="section">
           <Typography variant="h6" component="h2">
             {section.title}
@@ -29,7 +29,7 @@ export function PrivacyPage() {
         </section>
       ))}
       <Typography variant="body2">
-        <Link component={RouterLink} to={PUBLIC.clinicLogin}>
+        <Link component={RouterLink} to={PUBLIC.demo}>
           Back to the demo
         </Link>
       </Typography>

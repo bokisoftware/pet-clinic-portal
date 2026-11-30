@@ -28,9 +28,9 @@ export const AI_FEATURES: readonly AiFeature[] = [
   },
   {
     title: 'Booking triage',
-    where: 'Every booking, in the api',
+    where: 'Every booking',
     role: 'api',
-    body: 'Marks each booking reason routine or urgent.',
+    body: 'Reads the reason on each new booking and marks it routine, soon or urgent for the vet.',
   },
   {
     title: 'Patient history summary',
@@ -48,7 +48,7 @@ export const AI_FEATURES: readonly AiFeature[] = [
     title: 'Dictation',
     where: 'Vet › Appointment › Visit notes',
     role: 'vet',
-    body: 'Speech to text in the browser. No model.',
+    body: 'Speak your notes and they appear as text. This uses your browser’s speech recognition, not the AI model.',
   },
   {
     title: 'Home-care instructions',
@@ -107,8 +107,8 @@ export const AI_FEATURES: readonly AiFeature[] = [
 ];
 
 export const MODEL_NOTES: string[] = [
-  'Each demo visit has a number of AI requests; the bar at the top counts them down.',
-  'After that, or when the model fails, a feature answers with canned text and says so.',
+  'Each demo visit includes a limited number of AI answers. The bar at the top shows how many are left.',
+  'When they run out, or if the AI cannot be reached, a feature shows a prepared example answer and says so.',
 ];
 
 export const EXPLAINERS: Explainer[] = [
@@ -116,21 +116,25 @@ export const EXPLAINERS: Explainer[] = [
     id: 'how',
     title: 'How it works',
     points: [
-      'Every AI feature carries a small AI mark. Press it to see what the feature does.',
-      'The model gets only what the task needs and writes a draft. A person saves or sends it.',
+      'Every AI feature has a small AI mark next to it. Press the mark to read what that feature does.',
+      'The AI only writes a suggestion: a draft, a summary, an answer. A person reads it and decides whether to save or send it.',
+      'It is given only what the task needs, for example one pet’s records for a summary of that pet.',
     ],
   },
   {
     id: 'data',
-    title: 'Your data',
+    title: 'What happens to what you type',
     points: [
-      'No model is trained on your records, messages or questions.',
-      'Hosted models are used only with providers that keep nothing after answering.',
+      'The text is sent to an AI model so that it can write the answer.',
+      'Nothing you type is used to train AI.',
+      'The model runs either on the same server as this site or at another company. When another company runs it, only companies that promise not to keep your text are used.',
     ],
   },
   {
     id: 'control',
     title: 'Turning it off',
-    points: ['A clinic manager, a pet owner and an admin each switch features off in their own settings.'],
+    points: [
+      'Every feature has its own switch. A clinic manager and an admin find them under Settings, a pet owner under Account.',
+    ],
   },
 ];

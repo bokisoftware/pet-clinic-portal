@@ -77,7 +77,7 @@ describe('ClinicsPage', () => {
     expect(rows.map((row) => within(row).getByTestId('clinic-link').textContent)).toEqual([
       'Station Road Vets',
     ]);
-    expect(screen.getByTestId('demo-clinics-note')).toHaveTextContent('Open the demo');
+    expect(screen.getByTestId('demo-clinics-note')).toHaveTextContent('practice clinics demo visitors get');
     await user.click(screen.getByTestId('clinics-tab'));
     await waitFor(() => expect(screen.getAllByTestId('clinic-item')).toHaveLength(2));
   });
