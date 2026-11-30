@@ -100,7 +100,7 @@ test.describe('the optional demo', () => {
     await page.getByTestId('upload-file-button').click();
     await uploadInSheet(page, 'fixtures/assets/referral-letter.pdf');
     await expect(page.getByTestId('demo-upload-refused')).toHaveText(
-      'For security reasons we don’t allow file uploads in demo mode.',
+      "For security reasons we don't allow file uploads in demo mode.",
     );
     await page.getByTestId('upload-close').click();
     await switchTo(page, 'owner');
@@ -110,7 +110,7 @@ test.describe('the optional demo', () => {
     await page.getByTestId('upload-photo-button').click();
     await uploadInSheet(page, 'fixtures/assets/rocky.png', true);
     await expect(page.getByTestId('demo-upload-refused')).toHaveText(
-      'For security reasons we don’t allow image uploads in demo mode.',
+      "For security reasons we don't allow image uploads in demo mode.",
     );
     expect(sent).toEqual([]);
   });

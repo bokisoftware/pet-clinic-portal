@@ -202,7 +202,7 @@ describe('owner PetDetailPage', { timeout: 20_000 }, () => {
     expect(calls[0]).toMatchObject({ method: 'PATCH', path: maxPet.id, body: { name: 'Maximus' } });
   });
 
-  it('offers the owner no way to archive the clinic’s patient', async () => {
+  it("offers the owner no way to archive the clinic's patient", async () => {
     renderPet(maxPet.id);
     expect(await screen.findByTestId('pet-detail-name')).toHaveTextContent('Max');
     expect(screen.queryByTestId('archive-pet-button')).not.toBeInTheDocument();

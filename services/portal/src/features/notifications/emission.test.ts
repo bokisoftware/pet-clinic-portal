@@ -201,7 +201,7 @@ describe('notification emission', () => {
     });
   });
 
-  it('the recipient is always derived server-side from the entity (assigned vet, pet\u2019s owner), never from the request', async () => {
+  it("the recipient is always derived server-side from the entity (assigned vet, pet's owner), never from the request", async () => {
     const a = await book();
     expect(last()?.recipientUserId).toBe(a.appointment.vetUserId);
     expect(last()?.recipientUserId).not.toBe(mia.sub);

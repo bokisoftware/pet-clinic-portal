@@ -287,7 +287,7 @@ describe('AppShell', () => {
       }),
     );
     const { user } = renderShell();
-    expect(await screen.findByRole('dialog', { name: 'Welcome to the clinic portal' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'The clinic portal' })).toBeInTheDocument();
     await user.click(screen.getByTestId('tour-skip'));
     await waitFor(() => expect(saved).toEqual({ portal: 'vet', body: { state: 'skipped' } }));
     expect(screen.queryByTestId('tour-card')).not.toBeInTheDocument();

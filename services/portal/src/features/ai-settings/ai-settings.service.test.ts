@@ -56,7 +56,7 @@ describe('AiSettingsService', () => {
     await expect(service.save(vet, [])).rejects.toBeInstanceOf(ForbiddenError);
   });
 
-  it('keeps a pet owner’s choice on their own account and can switch it back on', async () => {
+  it("keeps a pet owner's choice on their own account and can switch it back on", async () => {
     const saved = await service.save(owner, ['assistant']);
     expect(saved).toMatchObject({ scope: 'personal', canChange: true });
     expect(await service.isOn(owner, 'assistant')).toBe(false);

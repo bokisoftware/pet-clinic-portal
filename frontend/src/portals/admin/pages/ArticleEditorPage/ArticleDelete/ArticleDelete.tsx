@@ -24,7 +24,7 @@ export function ArticleDelete({ articleId, title }: Props) {
       </Button>
       <ConfirmDialog
         open={asking}
-        title={`Delete “${title}”?`}
+        title={`Delete "${title}"?`}
         message="Pet owners and the assistant stop seeing it."
         confirmLabel="Delete"
         tone="error"

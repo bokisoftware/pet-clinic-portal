@@ -16,7 +16,7 @@ export function toValues(template: TemplateResponse | null): Values {
         kind: 'visit_report',
         name: '',
         isDefault: false,
-        intro: 'Dear {{ owner.name }}, here is the report of {{ pet.name }}’s visit on {{ date }}.',
+        intro: "Dear {{ owner.name }}, here is the report of {{ pet.name }}'s visit on {{ date }}.",
         closing: 'Kind regards,\n{{ vet.name }}',
         sections: SECTIONS.visit_report.map((section) => section.value),
       };

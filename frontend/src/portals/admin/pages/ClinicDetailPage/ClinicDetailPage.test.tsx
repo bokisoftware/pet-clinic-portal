@@ -125,7 +125,7 @@ describe('ClinicDetailPage', () => {
     vi.useRealTimers();
   });
 
-  it('shows the clinic header with its portal, address and today’s hours', async () => {
+  it("shows the clinic header with its portal, address and today's hours", async () => {
     renderPage();
     expect(await screen.findByTestId('clinic-name')).toHaveTextContent('North Paws');
     expect(screen.getByTestId('clinic-status')).toHaveTextContent('active');

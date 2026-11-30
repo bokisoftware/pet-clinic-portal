@@ -259,7 +259,7 @@ test.describe('admin clinics', () => {
     await expect(page.getByTestId('login-link-button')).toBeDisabled();
   });
 
-  test('shows a seeded clinic’s team and patients', async ({ page }) => {
+  test("shows a seeded clinic's team and patients", async ({ page }) => {
     await loginViaUi(page, 'admin');
     await openClinic(page, clinic('northPaws').slug);
     await page.getByTestId('tab-team').click();

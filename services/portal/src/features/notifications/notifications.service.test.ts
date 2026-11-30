@@ -72,7 +72,7 @@ describe('NotificationsService', () => {
     expect(repo.rows).toHaveLength(1);
   });
 
-  it('list returns the caller’s inbox newest first with keyset pagination; unreadOnly filters', async () => {
+  it("list returns the caller's inbox newest first with keyset pagination; unreadOnly filters", async () => {
     for (let i = 0; i < 5; i++) {
       clock.advance(1000);
       await repo.insertIgnoringDuplicate({
@@ -110,7 +110,7 @@ describe('NotificationsService', () => {
     ]);
   });
 
-  it('markAllRead marks only the caller’s unread rows', async () => {
+  it("markAllRead marks only the caller's unread rows", async () => {
     await service.notify(input());
     await service.notify(input({ title: 'second' }));
     await service.notify(input({ recipientUserId: 'u2' }));

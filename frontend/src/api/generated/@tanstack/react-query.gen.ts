@@ -92,7 +92,7 @@ export const switchDemoRoleMutation = (options?: Partial<Options<SwitchDemoRoleD
 };
 
 /**
- * End the visitor’s session now and hand the sandbox back to the pool
+ * End the visitor's session now and hand the sandbox back to the pool
  */
 export const endDemoMutation = (options?: Partial<Options<EndDemoData>>): UseMutationOptions<EndDemoResponse, EndDemoError, Options<EndDemoData>> => {
     const mutationOptions: UseMutationOptions<EndDemoResponse, EndDemoError, Options<EndDemoData>> = {
@@ -111,7 +111,7 @@ export const endDemoMutation = (options?: Partial<Options<EndDemoData>>): UseMut
 export const getDemoSessionQueryKey = (options?: Options<GetDemoSessionData>) => createQueryKey('getDemoSession', options);
 
 /**
- * The visitor’s sandbox: clinic, lease expiry, nightly reset and AI requests left
+ * The visitor's sandbox: clinic, lease expiry, nightly reset and AI requests left
  */
 export const getDemoSessionOptions = (options?: Options<GetDemoSessionData>) => queryOptions<GetDemoSessionResponse, GetDemoSessionError, GetDemoSessionResponse, ReturnType<typeof getDemoSessionQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {

@@ -70,7 +70,7 @@ describe('notifications API', () => {
     }
   });
 
-  it('POST /notifications/:id/read: 200 for mine and the count drops; 403 for someone else’s; 403 for an unknown id', async () => {
+  it("POST /notifications/:id/read: 200 for mine and the count drops; 403 for someone else's; 403 for an unknown id", async () => {
     const mine = manifest().notifications['miaVaccinationDue']!;
     const res = await app.inject({
       method: 'POST',

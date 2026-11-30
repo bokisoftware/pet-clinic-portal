@@ -5971,7 +5971,7 @@
     "/api/v1/demo/end": {
       "post": {
         "operationId": "endDemo",
-        "summary": "End the visitor’s session now and hand the sandbox back to the pool",
+        "summary": "End the visitor's session now and hand the sandbox back to the pool",
         "tags": [
           "demo"
         ],
@@ -6017,7 +6017,7 @@
     "/api/v1/demo/session": {
       "get": {
         "operationId": "getDemoSession",
-        "summary": "The visitor’s sandbox: clinic, lease expiry, nightly reset and AI requests left",
+        "summary": "The visitor's sandbox: clinic, lease expiry, nightly reset and AI requests left",
         "tags": [
           "demo"
         ],

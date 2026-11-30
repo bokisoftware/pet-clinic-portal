@@ -171,7 +171,7 @@ describe('public demo: sandbox leasing, isolation, guard rails and AI budgets', 
     });
     expect(photo.statusCode).toBe(403);
     expect(photo.json()).toMatchObject({
-      detail: 'For security reasons we don’t allow image uploads in demo mode.',
+      detail: "For security reasons we don't allow image uploads in demo mode.",
     });
     await app.inject({ method: 'POST', url: '/api/v1/demo/end', headers: bearer(auth) });
     const ended = await app.inject({ method: 'GET', url: '/api/v1/pets', headers });

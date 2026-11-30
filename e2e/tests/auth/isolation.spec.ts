@@ -33,7 +33,7 @@ test.describe('clinic isolation', () => {
     await expect(page).toHaveURL(homeUrl('williamClark'));
   });
 
-  test('registering at a clinic lands on that clinic’s owner portal', async ({ page }) => {
+  test("registering at a clinic lands on that clinic's owner portal", async ({ page }) => {
     const south = clinic('southTails');
     await registerOwner(page, south.slug, {
       displayName: 'E2E Owner',

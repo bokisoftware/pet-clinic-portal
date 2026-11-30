@@ -12,11 +12,11 @@ export const AI_FEATURE_INFO: Record<AiFeature, AiFeatureInfo> = {
   },
   patient_summary: {
     label: 'Patient summary',
-    about: 'A short summary of the patient’s history, on the patient page and before a visit.',
+    about: "A short summary of the patient's history, on the patient page and before a visit.",
   },
   reply_drafts: {
     label: 'Reply drafts',
-    about: 'Drafts and suggests replies to pet owners from the thread and the pet’s records. You send them.',
+    about: "Drafts and suggests replies to pet owners from the thread and the pet's records. You send them.",
   },
   message_triage: {
     label: 'Message triage',
@@ -40,11 +40,11 @@ export const AI_FEATURE_INFO: Record<AiFeature, AiFeatureInfo> = {
   },
   weight_alerts: {
     label: 'Weight alerts',
-    about: 'Flags a weight that is off the pet’s usual trend, on the chart and as a notification.',
+    about: "Flags a weight that is off the pet's usual trend, on the chart and as a notification.",
   },
   assistant: {
     label: 'Assistant',
-    about: 'Answers your questions from your pet’s records and the clinic’s articles, with sources.',
+    about: "Answers your questions from your pet's records and the clinic's articles, with sources.",
   },
   record_explanations: {
     label: 'Record explanations',
@@ -60,7 +60,7 @@ export const AI_FEATURE_INFO: Record<AiFeature, AiFeatureInfo> = {
   },
   briefing: {
     label: 'Weekly briefing',
-    about: 'Sums up a clinic’s week from its bookings and revenue.',
+    about: "Sums up a clinic's week from its bookings and revenue.",
   },
   analytics_insights: {
     label: 'What changed',

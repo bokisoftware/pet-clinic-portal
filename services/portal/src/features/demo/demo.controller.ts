@@ -107,7 +107,7 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
         schema: {
           operationId: 'endDemo',
           tags: ['demo'],
-          summary: 'End the visitor’s session now and hand the sandbox back to the pool',
+          summary: "End the visitor's session now and hand the sandbox back to the pool",
           ...secured,
           response: { 200: LogoutResponse, ...errorResponses(401, 403) },
         },
@@ -126,7 +126,7 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
         schema: {
           operationId: 'getDemoSession',
           tags: ['demo'],
-          summary: 'The visitor’s sandbox: clinic, lease expiry, nightly reset and AI requests left',
+          summary: "The visitor's sandbox: clinic, lease expiry, nightly reset and AI requests left",
           ...secured,
           response: { 200: DemoSessionResponse, ...errorResponses(401, 403) },
         },

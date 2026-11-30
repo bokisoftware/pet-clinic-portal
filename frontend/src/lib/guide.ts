@@ -35,8 +35,8 @@ export const TUTORIALS: Tutorial[] = [
     steps: [
       {
         role: 'vet',
-        title: 'Welcome to the clinic portal',
-        body: 'This is where the clinic works. Here is where everything lives.',
+        title: 'The clinic portal',
+        body: "The menu lists every part of the clinic's work. This tour goes through them one by one.",
         demoBody: 'You are Dr. Mary Johnson. Switch to the pet owner or the admin from the top bar.',
       },
       {
@@ -112,8 +112,8 @@ export const TUTORIALS: Tutorial[] = [
     steps: [
       {
         role: 'owner',
-        title: 'Welcome to the pet owner portal',
-        body: 'Your pets, their visits and the clinic, in one place.',
+        title: 'The pet owner portal',
+        body: 'What a pet owner sees: their pets, appointments, invoices and messages with the clinic.',
         demoBody: 'You are Susan Davis. Biscuit and Miso are registered at this clinic.',
       },
       {
@@ -144,7 +144,7 @@ export const TUTORIALS: Tutorial[] = [
         role: 'owner',
         ...menu('nav-assistant'),
         title: 'Assistant',
-        body: 'Ask about your pet’s visits and care. Answers cite the records and articles they come from.',
+        body: "Ask about your pet's visits and care. Answers cite the records and articles they come from.",
       },
       {
         role: 'owner',
@@ -165,7 +165,7 @@ export const TUTORIALS: Tutorial[] = [
     id: 'around-admin',
     group: 'basics',
     title: 'Around the admin console',
-    summary: 'The view across clinics: people, numbers and campaigns.',
+    summary: 'Every clinic, its figures, the articles and the campaigns.',
     steps: [
       {
         role: 'admin',
@@ -178,7 +178,7 @@ export const TUTORIALS: Tutorial[] = [
         role: 'admin',
         ...menu('nav-overview'),
         title: 'Overview',
-        body: 'A weekly summary of bookings and revenue, written by AI.',
+        body: 'Figures for every clinic for the dates you pick, with a row for each clinic.',
       },
       {
         role: 'admin',
@@ -330,7 +330,7 @@ export const TUTORIALS: Tutorial[] = [
       {
         role: 'vet',
         target: at('scope-clinic-button'),
-        title: 'Yours or everyone’s',
+        title: "Yours or everyone's",
         body: 'See only your own appointments or those of every vet in the clinic.',
       },
       {
@@ -344,7 +344,7 @@ export const TUTORIALS: Tutorial[] = [
   {
     id: 'patient',
     group: 'clinic',
-    title: 'A patient’s record',
+    title: "A patient's record",
     summary: 'Records by category, the weight trend, files and what was invoiced.',
     steps: [
       {
@@ -403,8 +403,8 @@ export const TUTORIALS: Tutorial[] = [
     id: 'owner-pet',
     group: 'owner',
     demoOnly: true,
-    title: 'Your pet’s records',
-    summary: 'What the clinic wrote, in your own pet’s page.',
+    title: "Your pet's records",
+    summary: "What the clinic wrote, in your own pet's page.",
     steps: [
       {
         role: 'owner',
@@ -510,7 +510,7 @@ export const TUTORIALS: Tutorial[] = [
     group: 'admin',
     demoOnly: true,
     title: 'Send a campaign',
-    summary: 'Draft a message for the clinic’s pet owners, send it, then read it as the pet owner.',
+    summary: "Draft a message for the clinic's pet owners, send it, then read it as the pet owner.",
     steps: [
       {
         role: 'admin',
@@ -527,7 +527,7 @@ export const TUTORIALS: Tutorial[] = [
         under: true,
         tick: 'admin.campaign.sent',
         title: 'Send it',
-        body: 'Open the draft and send it to your demo clinic’s pet owners.',
+        body: "Open the draft and send it to your demo clinic's pet owners.",
       },
       {
         role: 'owner',
@@ -551,7 +551,7 @@ export const TUTORIALS: Tutorial[] = [
         path: 'knowledge',
         target: at('articles-table'),
         title: 'Articles',
-        body: 'The assistant answers from these and from the pet’s own records, and cites both.',
+        body: "The assistant answers from these and from the pet's own records, and cites both.",
       },
     ],
   },
@@ -609,7 +609,7 @@ export const TUTORIALS: Tutorial[] = [
     group: 'ai',
     demoOnly: true,
     title: 'Ask the assistant',
-    summary: 'Answers come from the pet’s records and clinic articles, with sources.',
+    summary: "Answers come from the pet's records and clinic articles, with sources.",
     steps: [
       {
         role: 'owner',
@@ -632,14 +632,14 @@ export const TUTORIALS: Tutorial[] = [
     group: 'ai',
     demoOnly: true,
     title: 'The weekly briefing',
-    summary: 'AI sums up the clinic’s week: bookings, revenue and what needs a look.',
+    summary: "AI sums up the clinic's week: bookings, revenue and what needs a look.",
     steps: [
       {
         role: 'admin',
         path: 'overview',
         tick: 'admin.briefing',
         title: 'The briefing',
-        body: 'Written from the clinic’s own figures. Each point names the number it rests on.',
+        body: "Written from the clinic's own figures. Each point names the number it rests on.",
       },
     ],
   },
@@ -660,7 +660,7 @@ export const TUTORIALS: Tutorial[] = [
         role: 'vet',
         target: at('ai-learn-more'),
         title: 'How it works',
-        body: 'What each feature reads, what it writes, and that your data is not used to train models.',
+        body: 'What each feature reads, what it writes, and that your data is not used to train AI.',
       },
     ],
   },

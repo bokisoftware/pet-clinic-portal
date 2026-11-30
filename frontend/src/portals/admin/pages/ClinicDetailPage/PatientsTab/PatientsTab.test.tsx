@@ -36,7 +36,7 @@ describe('PatientsTab', () => {
     clearSession();
   });
 
-  it('loads the clinic’s patients including archived ones, sorted by pet name', async () => {
+  it("loads the clinic's patients including archived ones, sorted by pet name", async () => {
     renderRoute(<PatientsTab clinicId={northPaws.id} />);
     await screen.findAllByTestId('patient-item');
     expect(petNames()).toEqual(['Kiki', 'Luna', 'Rex']);

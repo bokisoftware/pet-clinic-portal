@@ -48,7 +48,7 @@ export const AI_FEATURES: readonly AiFeature[] = [
     title: 'Dictation',
     where: 'Vet › Appointment › Visit notes',
     role: 'vet',
-    body: 'Speak your notes and they appear as text. This uses your browser’s speech recognition, not the AI model.',
+    body: "Speak your notes and they appear as text. This uses your browser's speech recognition, not the AI model.",
   },
   {
     title: 'Home-care instructions',
@@ -72,7 +72,7 @@ export const AI_FEATURES: readonly AiFeature[] = [
     title: 'Draft a reply',
     where: 'Vet › Inbox',
     role: 'vet',
-    body: 'A reply drafted from the thread and the pet’s records.',
+    body: "A reply drafted from the thread and the pet's records.",
   },
   {
     title: 'Draft a campaign with AI',
@@ -96,7 +96,7 @@ export const AI_FEATURES: readonly AiFeature[] = [
     title: 'Analytics questions',
     where: 'Admin › Analytics',
     role: 'admin',
-    body: 'Questions in plain words answered from the clinic’s data.',
+    body: "Questions in plain words answered from the clinic's data.",
   },
   {
     title: 'Dashboard analysis',
@@ -118,7 +118,7 @@ export const EXPLAINERS: Explainer[] = [
     points: [
       'Every AI feature has a small AI mark next to it. Press the mark to read what that feature does.',
       'The AI only writes a suggestion: a draft, a summary, an answer. A person reads it and decides whether to save or send it.',
-      'It is given only what the task needs, for example one pet’s records for a summary of that pet.',
+      "It is given only what the task needs, for example one pet's records for a summary of that pet.",
     ],
   },
   {

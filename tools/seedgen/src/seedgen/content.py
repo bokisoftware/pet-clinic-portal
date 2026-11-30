@@ -47,7 +47,7 @@ THREADS: Final = (
         "closed",
         (
             owner("Could we get another month of {pet}'s tablets? We have five left."),
-            vet("Of course. The prescription is ready to collect from tomorrow at 10."),
+            vet("Yes. You can collect the prescription from tomorrow at 10."),
         ),
     ),
     Thread(

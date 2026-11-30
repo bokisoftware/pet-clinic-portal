@@ -92,7 +92,7 @@ describe('Socket.IO notifications', () => {
     expect(err2.message).toMatch(/Missing token|unauthorized/i);
   });
 
-  it('pushes go to the recipient only: another vet’s socket stays silent', async () => {
+  it("pushes go to the recipient only: another vet's socket stays silent", async () => {
     const ann = client(tokenFor(app, 'annJames'));
     await waitFor(ann, 'connect');
     let annGotNew = false;

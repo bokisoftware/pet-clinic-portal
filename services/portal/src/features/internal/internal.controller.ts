@@ -59,7 +59,7 @@ export function internalController(
           hide: true,
           tags: ['internal'],
           summary:
-            'Everything a visit report needs: the appointment, clinic, pet, owner, vet and that day’s records (service token only)',
+            "Everything a visit report needs: the appointment, clinic, pet, owner, vet and that day's records (service token only)",
           ...secured,
           params: IdParams,
           response: { 200: ReportDataResponse, ...errorResponses(401, 403, 404) },

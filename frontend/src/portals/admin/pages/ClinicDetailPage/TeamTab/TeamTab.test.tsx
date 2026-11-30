@@ -128,7 +128,7 @@ describe('TeamTab', () => {
     expect(screen.getByTestId('create-staff-button')).toBeDisabled();
   });
 
-  it('edits a vet’s name and specialties', async () => {
+  it("edits a vet's name and specialties", async () => {
     const { user } = renderRoute(<TeamTab clinic={northPaws} />, { userOptions: { delay: null } });
     await screen.findAllByTestId('staff-item');
     await user.click(within(rowOf('Ann')).getByTestId('staff-actions-button'));

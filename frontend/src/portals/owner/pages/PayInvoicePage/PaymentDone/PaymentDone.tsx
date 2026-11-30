@@ -17,7 +17,7 @@ export function PaymentDone({ invoice, amount, receipt, back }: Props) {
         Payment received
       </Typography>
       <Typography variant="body2">
-        {invoice.clinicName ?? 'The clinic'} has your payment for {invoice.petName}’s visit.
+        {invoice.clinicName ?? 'The clinic'} has your payment for {invoice.petName}&apos;s visit.
       </Typography>
       <dl className="facts">
         <dt>Amount</dt>

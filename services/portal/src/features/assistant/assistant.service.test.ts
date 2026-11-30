@@ -151,7 +151,7 @@ describe('AssistantService', () => {
     ]);
   });
 
-  it('scope is always { ownerId, petId }: retrieval includes the pet’s records and the clinic’s plus global knowledge articles filtered by species; the response includes citations { recordId? articleId? }[]', async () => {
+  it("scope is always { ownerId, petId }: retrieval includes the pet's records and the clinic's plus global knowledge articles filtered by species; the response includes citations { recordId? articleId? }[]", async () => {
     const reply = await service.ask(mia, maxId, 'How do I care for his ears?');
     expect(reply.answer).toBe(
       "This demo has used all its AI requests, so the assistant can't answer. Message the clinic instead.",
@@ -184,7 +184,7 @@ describe('AssistantService', () => {
     expect((await service.ask(mia, maxId, 'What does he weigh?')).suggestedAppointment).toBeUndefined();
   });
 
-  it('never answers about another owner’s pet (403) or a pet of another clinic (404); vets and admins are refused', async () => {
+  it("never answers about another owner's pet (403) or a pet of another clinic (404); vets and admins are refused", async () => {
     await expect(service.ask(sam, maxId, 'q')).rejects.toBeInstanceOf(ForbiddenError);
     await expect(service.ask({ ...mia, clinicId: clinicB }, maxId, 'q')).rejects.toBeInstanceOf(
       ForbiddenError,

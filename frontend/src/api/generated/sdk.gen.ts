@@ -49,7 +49,7 @@ export const switchDemoRole = <ThrowOnError extends boolean = true>(options: Opt
 });
 
 /**
- * End the visitor’s session now and hand the sandbox back to the pool
+ * End the visitor's session now and hand the sandbox back to the pool
  */
 export const endDemo = <ThrowOnError extends boolean = true>(options?: Options<EndDemoData, ThrowOnError>): RequestResult<EndDemoResponses, EndDemoErrors, ThrowOnError> => (options?.client ?? client).post<EndDemoResponses, EndDemoErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -58,7 +58,7 @@ export const endDemo = <ThrowOnError extends boolean = true>(options?: Options<E
 });
 
 /**
- * The visitor’s sandbox: clinic, lease expiry, nightly reset and AI requests left
+ * The visitor's sandbox: clinic, lease expiry, nightly reset and AI requests left
  */
 export const getDemoSession = <ThrowOnError extends boolean = true>(options?: Options<GetDemoSessionData, ThrowOnError>): RequestResult<GetDemoSessionResponses, GetDemoSessionErrors, ThrowOnError> => (options?.client ?? client).get<GetDemoSessionResponses, GetDemoSessionErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

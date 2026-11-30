@@ -8,8 +8,8 @@ function cosine(a: number[], b: number[]): number {
 
 describe('FakeProvider', () => {
   it('embeds deterministically into the configured number of normalised dimensions, and related texts land closer', () => {
-    const a = fakeEmbedding('Dry your dog’s ears after swimming');
-    const b = fakeEmbedding('Dry your dog’s ears after swimming');
+    const a = fakeEmbedding("Dry your dog's ears after swimming");
+    const b = fakeEmbedding("Dry your dog's ears after swimming");
     const c = fakeEmbedding('Dog ears: dry them after a swim');
     const d = fakeEmbedding('Quarterly tax filing deadlines for small businesses');
     expect(a).toHaveLength(EMBEDDING_DIMENSIONS);

@@ -13,7 +13,7 @@ describe('UploadScanner', () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it('posts the bytes with the caller’s token and accepts a clean verdict', async () => {
+  it("posts the bytes with the caller's token and accepts a clean verdict", async () => {
     const sent: { url: string; init: RequestInit }[] = [];
     const fetcher: typeof fetch = async (url, init = {}) => {
       sent.push({ url: String(url), init });
@@ -30,7 +30,7 @@ describe('UploadScanner', () => {
     expect(body instanceof Uint8Array && Buffer.from(body).toString()).toBe('bytes');
   });
 
-  it('turns a refusal into a field error with the scanner’s reason', async () => {
+  it("turns a refusal into a field error with the scanner's reason", async () => {
     const refusing = vi.fn(async () =>
       Response.json({ detail: 'The image was refused: it looks explicit' }, { status: 422 }),
     );
