@@ -26,18 +26,19 @@ describe('PrivacyPage', () => {
     renderWithProviders(<PrivacyPage />);
     expect(screen.getByRole('heading', { name: 'Privacy' })).toBeInTheDocument();
     for (const heading of [
-      'Who runs this',
-      'What the site keeps about you',
-      'What the AI sees',
-      'How long it is kept',
-      'Please use made-up details',
+      'About Pet Portal',
+      'Information we collect',
+      'Cookies and analytics',
+      'AI features',
+      'Data retention',
+      'Use of the demo',
     ])
       expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
     const page = screen.getByTestId('privacy-page');
-    expect(page).toHaveTextContent('no advertising or tracking cookies');
-    expect(page).not.toHaveTextContent(/salted|hash|sandbox|hosted/i);
-    expect(page).toHaveTextContent('not to train their AI on it');
-    expect(page).toHaveTextContent('erased about ten minutes after you stop using it');
+    expect(page).toHaveTextContent('We do not use advertising or tracking cookies');
+    expect(page).not.toHaveTextContent(/salted|hash|sandbox|hosted|scrambled|portfolio/i);
+    expect(page).toHaveTextContent('do not use it to train their models');
+    expect(page).toHaveTextContent('deleted about ten minutes after your session ends');
     await waitFor(() => expect(asked).toBe(1));
     expect(page).not.toHaveTextContent('Cloudflare');
   });
@@ -46,7 +47,7 @@ describe('PrivacyPage', () => {
     server.use(handleGetDemoConfig({ body: { ...demoOff, turnstileSiteKey: 'site' } }));
     renderWithProviders(<PrivacyPage />);
     expect(
-      await screen.findByText(/Cloudflare checks that you are a person and not a program/),
+      await screen.findByText(/Cloudflare Turnstile verifies that the request comes from a person/),
     ).toBeInTheDocument();
   });
 
@@ -62,8 +63,8 @@ describe('PrivacyPage', () => {
     });
     const off = text({ humanCheck: false, pageCounts: false, errorReports: false });
     const on = text({ humanCheck: false, pageCounts: true, errorReports: true });
-    expect(off).not.toMatch(/counts how often|report of the fault/);
-    expect(on).toMatch(/counts how often each page is opened/);
-    expect(on).toMatch(/report of the fault is saved/);
+    expect(off).not.toMatch(/aggregate page views|technical report/);
+    expect(on).toMatch(/We record aggregate page views/);
+    expect(on).toMatch(/a technical report is recorded/);
   });
 });

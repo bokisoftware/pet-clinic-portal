@@ -1,13 +1,13 @@
 import type { Section, SiteSetup } from './PrivacyPage.types';
 
 const HUMAN_CHECK =
-  'Before the demo starts, Cloudflare checks that you are a person and not a program. To do that, Cloudflare sees your IP address and some details of your browser.';
+  'Verification. Before a demo session starts, Cloudflare Turnstile verifies that the request comes from a person. Cloudflare processes your IP address and browser information for this purpose.';
 
 const PAGE_COUNTS =
-  'The site counts how often each page is opened. The count holds no name and no cookie, and nothing in it follows you from page to page.';
+  'We record aggregate page views to understand how the site is used. These statistics use no cookies and do not identify individual visitors.';
 
 const ERROR_REPORTS =
-  'When something on the site breaks, a report of the fault is saved so it can be fixed. It holds no names, nothing you typed and no IP address.';
+  'If an error occurs, a technical report is recorded to help us resolve it. Reports do not include your name, the content you entered or your IP address.';
 
 export function builtWith(
   env: Record<string, string | undefined>,
@@ -21,42 +21,46 @@ export function builtWith(
 export function sections({ humanCheck, pageCounts, errorReports }: SiteSetup): Section[] {
   return [
     {
-      title: 'Who runs this',
+      title: 'About Pet Portal',
       body: [
-        'Pet Portal is a non-commercial demo. Nothing is sold here, and every clinic, vet, pet owner and pet in it is made up.',
+        'Pet Portal is a demonstration product. It is not a commercial service and nothing is sold through it. All clinics, staff, pet owners and pets shown are fictional.',
       ],
     },
     {
-      title: 'What the site keeps about you',
+      title: 'Information we collect',
       body: [
-        'So that one visitor cannot use up the demo for everyone, the site remembers how many demo clinics and AI answers have been used from your internet connection. It does this with a scrambled code made from your IP address. The code cannot be turned back into the address, and it is deleted every night.',
-        'If you create a clinic of your own, your IP address is kept for about a day, to limit how many clinics one address can create.',
+        'Usage limits. To keep the demo available to everyone, we limit how many demo sessions and AI responses can be used from one internet connection. For this purpose we store your IP address in anonymised form. The anonymised value cannot be converted back into your IP address and is deleted every night.',
+        'Clinic sign-up. If you create a clinic, we keep your IP address for up to 24 hours to prevent automated sign-ups.',
+        'Account details. The name, email address and other details you provide when you sign up are stored so that you can log in and use the service.',
         ...(humanCheck ? [HUMAN_CHECK] : []),
-        'One cookie keeps you logged in. The site sets no advertising or tracking cookies.',
+      ],
+    },
+    {
+      title: 'Cookies and analytics',
+      body: [
+        'We use a single cookie, which keeps you logged in. We do not use advertising or tracking cookies.',
         ...(pageCounts ? [PAGE_COUNTS] : []),
         ...(errorReports ? [ERROR_REPORTS] : []),
       ],
     },
     {
-      title: 'What the AI sees',
+      title: 'AI features',
       body: [
-        'When you use an AI feature (the assistant, visit notes, importing records, a suggested reply), the text involved is sent to an AI model so that it can write the answer.',
-        'The model runs either on the same server as this site or at another company. When another company runs it, only companies that promise not to keep your text and not to train their AI on it are used.',
-        'Every AI feature can be switched off: a clinic manager does it for the clinic under Settings, a pet owner under Account.',
+        'When you use an AI feature, the content involved (for example a question to the assistant, visit notes or a message) is sent to an AI model to generate the response.',
+        'Depending on how the site is configured, the model runs on our own server or is provided by a third party. We only use third-party providers that do not retain your content and do not use it to train their models.',
+        'AI features can be turned off at any time: for a clinic by its manager under Settings, and by pet owners under Account.',
       ],
     },
     {
-      title: 'How long it is kept',
+      title: 'Data retention',
       body: [
-        'What you do in a demo clinic is erased about ten minutes after you stop using it, before anyone else gets that clinic. Everything in the demo is erased again every night.',
-        'The server keeps a technical log of requests so that faults can be found. It holds the scrambled code for your connection, never your IP address and never what you typed.',
+        'Content you enter in a demo clinic is deleted about ten minutes after your session ends, before the clinic is made available to another visitor. All demo data is deleted every night.',
+        'Server logs are kept for troubleshooting. They contain the anonymised value described above, not your IP address or the content you entered.',
       ],
     },
     {
-      title: 'Please use made-up details',
-      body: [
-        'Do not type real names, addresses or medical details into the demo. Other visitors never see your clinic, but this is a demo and should be treated as one.',
-      ],
+      title: 'Use of the demo',
+      body: ['Please do not enter real personal or medical information in the demo.'],
     },
   ];
 }

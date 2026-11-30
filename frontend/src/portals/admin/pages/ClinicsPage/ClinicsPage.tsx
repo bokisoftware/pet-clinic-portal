@@ -110,7 +110,7 @@ export function ClinicsPage() {
       </PageHeader>
       {clinics.isSuccess && demo && demoClinic === null && (
         <Typography variant="body2" className="muted demo-note" data-testid="demo-clinics-note">
-          The practice clinics demo visitors get, one each. They are reset every night and left out of the
+          Clinics assigned to demo visitors, one per session. They are reset every night and excluded from the
           overview, analytics and campaigns.
         </Typography>
       )}

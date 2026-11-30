@@ -41,9 +41,9 @@ export function DemoStartPage() {
   }
 
   const facts = [
-    `Closes after ${leaseMinutes} minutes without a click and resets.`,
-    'Stay in one browser. Another browser or device gets a different clinic.',
-    'The data is fictional. Do not enter real personal or medical information.',
+    `Sessions end after ${leaseMinutes} minutes of inactivity.`,
+    'A session is tied to one browser. Another browser or device opens a separate clinic.',
+    'All data is fictional. Please do not enter real personal or medical information.',
   ];
 
   return (
@@ -52,7 +52,8 @@ export function DemoStartPage() {
         Demo
       </Typography>
       <Typography variant="body1" className="lead" data-testid="demo-lead">
-        A practice clinic with a year of history. Switch between vet, pet owner and admin from the top bar.
+        A demo clinic with a full history of visits, records and invoices. Switch between vet, pet owner and
+        administrator from the top bar.
       </Typography>
       {siteKey && <TurnstileWidget siteKey={siteKey} onToken={setToken} />}
       {error && (

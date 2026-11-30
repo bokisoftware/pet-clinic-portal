@@ -48,7 +48,7 @@ export const AI_FEATURES: readonly AiFeature[] = [
     title: 'Dictation',
     where: 'Vet › Appointment › Visit notes',
     role: 'vet',
-    body: "Speak your notes and they appear as text. This uses your browser's speech recognition, not the AI model.",
+    body: 'Dictated notes are converted to text by the speech recognition built into your browser, not by the AI model.',
   },
   {
     title: 'Home-care instructions',
@@ -107,8 +107,8 @@ export const AI_FEATURES: readonly AiFeature[] = [
 ];
 
 export const MODEL_NOTES: string[] = [
-  'Each demo visit includes a limited number of AI answers. The bar at the top shows how many are left.',
-  'When they run out, or if the AI cannot be reached, a feature shows a prepared example answer and says so.',
+  'Each demo session includes a limited number of AI responses. The number remaining is shown in the top bar.',
+  'Once the limit is reached, or if the AI service is unavailable, features display sample responses, which are labelled as such.',
 ];
 
 export const EXPLAINERS: Explainer[] = [
@@ -116,25 +116,25 @@ export const EXPLAINERS: Explainer[] = [
     id: 'how',
     title: 'How it works',
     points: [
-      'Every AI feature has a small AI mark next to it. Press the mark to read what that feature does.',
-      'The AI only writes a suggestion: a draft, a summary, an answer. A person reads it and decides whether to save or send it.',
-      "It is given only what the task needs, for example one pet's records for a summary of that pet.",
+      'AI features are marked with an AI label. Select the label to see what the feature does.',
+      'AI features produce suggestions such as drafts, summaries and answers. A person reviews each suggestion before it is saved or sent.',
+      'Each feature receives only the information it needs for the task, for example the records of one pet.',
     ],
   },
   {
     id: 'data',
-    title: 'What happens to what you type',
+    title: 'How your content is handled',
     points: [
-      'The text is sent to an AI model so that it can write the answer.',
-      'Nothing you type is used to train AI.',
-      'The model runs either on the same server as this site or at another company. When another company runs it, only companies that promise not to keep your text are used.',
+      'Content is sent to an AI model to generate the response.',
+      'Your content is not used to train AI models.',
+      'Depending on how the site is configured, the model runs on our own server or is provided by a third party. We only use third-party providers that do not retain your content.',
     ],
   },
   {
     id: 'control',
-    title: 'Turning it off',
+    title: 'Turning features off',
     points: [
-      'Every feature has its own switch. A clinic manager and an admin find them under Settings, a pet owner under Account.',
+      'Each feature can be turned off individually. Clinic managers and administrators do this under Settings, pet owners under Account.',
     ],
   },
 ];
