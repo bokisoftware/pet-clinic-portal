@@ -1,5 +1,5 @@
-using Campaigns.Application.IntegrationEvents;
-using Campaigns.Contracts.Campaigns.Events;
+using Campaigns.Core.Constants;
+using Campaigns.Core.Dtos;
 using Confluent.Kafka;
 using Confluent.Kafka.Admin;
 using DotNet.Testcontainers.Builders;

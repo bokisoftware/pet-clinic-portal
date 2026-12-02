@@ -1,6 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
-    <ProjectReference Include="../../src/Campaigns.Api/Campaigns.Api.csproj" />
-    <ProjectReference Include="../../../libraries/PetPortal.Testing.Architecture/src/PetPortal.Testing.Architecture.csproj" />
-  </ItemGroup>
-</Project>

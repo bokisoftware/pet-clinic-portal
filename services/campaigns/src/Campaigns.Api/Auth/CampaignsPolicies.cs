@@ -10,7 +10,6 @@ public static class CampaignsPolicies
 
     public static AuthorizationBuilder AddCampaignsPolicies(this AuthorizationBuilder builder)
     {
-        ArgumentNullException.ThrowIfNull(builder);
         return builder
             .AddPolicy(AnyUser, policy => policy
                 .RequireAuthenticatedUser()

@@ -1,18 +1,10 @@
-using Campaigns.Application;
-using Campaigns.Application.Campaigns;
-using Campaigns.Application.Directory;
-using Campaigns.Application.Mail;
-using Campaigns.Application.Persistence;
+using Campaigns.Core.Interfaces;
+using Campaigns.Core.Models;
+using Campaigns.Infrastructure.Data;
+using Campaigns.Infrastructure.Data.Repositories;
 using Campaigns.Infrastructure.Directory;
-using Campaigns.Infrastructure.Hosting;
-using Campaigns.Infrastructure.Mail;
-using Campaigns.Infrastructure.Messaging;
-using Campaigns.Infrastructure.Persistence;
-using Campaigns.Infrastructure.Persistence.Repositories;
-using Campaigns.Infrastructure.Telemetry;
 using Microsoft.Extensions.Options;
 using PetPortal.Hosting;
-using PetPortal.Hosting.Auth;
 using PetPortal.Messaging.Kafka;
 
 namespace Campaigns.Infrastructure;
@@ -23,7 +15,6 @@ public static class DependencyInjection
 
     public static IServiceCollection AddCampaignsInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        ArgumentNullException.ThrowIfNull(configuration);
         services.AddServiceDatabase<CampaignsDbContext>(configuration, CampaignsDbContext.ConnectionStringName, CampaignsDiagnostics.Instance);
         services.AddScoped<ICampaignStore, EfCampaignStore>();
         services.AddScoped<ICampaignStatsQueries, CampaignStatsQueries>();

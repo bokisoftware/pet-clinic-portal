@@ -1,7 +1,8 @@
 using System.Security.Claims;
-using Campaigns.Application.Access;
+using Campaigns.Core.Models;
 using Campaigns.Infrastructure.Auth;
 using PetPortal.Hosting.AspNetCore.Auth;
+using PetPortal.Primitives;
 
 namespace Campaigns.Api.Auth;
 
@@ -9,7 +10,6 @@ public static class CallerFactory
 {
     public static Caller ToCaller(this ClaimsPrincipal principal)
     {
-        ArgumentNullException.ThrowIfNull(principal);
         if (!Guid.TryParse(principal.FindFirstValue(CampaignsClaims.Subject), out var userId))
         {
             throw new InvalidCallerException("The token subject is not a user id.");

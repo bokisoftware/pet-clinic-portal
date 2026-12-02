@@ -16,7 +16,7 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../Campaigns.Application/Campaigns.Application.csproj" />
+    <ProjectReference Include="../Campaigns.Core/Campaigns.Core.csproj" />
     <ProjectReference Include="../../../libraries/PetPortal.Hosting/src/PetPortal.Hosting.csproj" />
     <ProjectReference Include="../../../libraries/PetPortal.Messaging.Kafka/src/PetPortal.Messaging.Kafka.csproj" />
   </ItemGroup>

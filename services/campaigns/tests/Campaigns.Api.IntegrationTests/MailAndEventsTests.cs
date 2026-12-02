@@ -1,6 +1,6 @@
 using System.Net;
 using Campaigns.Api.IntegrationTests.Support;
-using Campaigns.Application.IntegrationEvents;
+using Campaigns.Core.Constants;
 
 namespace Campaigns.Api.IntegrationTests;
 

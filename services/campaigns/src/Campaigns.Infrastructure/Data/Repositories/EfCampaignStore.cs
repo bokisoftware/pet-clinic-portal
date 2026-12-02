@@ -1,0 +1,43 @@
+using Campaigns.Core.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using PetPortal.Messaging.Abstractions.IntegrationEvents;
+using PetPortal.Messaging.Kafka.Persistence;
+
+namespace Campaigns.Infrastructure.Data.Repositories;
+
+internal sealed class EfCampaignStore(CampaignsDbContext db) : ICampaignStore
+{
+    public ICampaignRepository Campaigns { get; } = new EfCampaignRepository(db);
+
+    public IDeliveryRepository Deliveries { get; } = new EfDeliveryRepository(db);
+
+    public IDeliveryEventRepository DeliveryEvents { get; } = new EfDeliveryEventRepository(db);
+
+    public IUnsubscribeRepository Unsubscribes { get; } = new EfUnsubscribeRepository(db);
+
+    public IOutboxRepository Outbox { get; } = new EfOutboxRepository(db);
+
+    public IProcessedEventLog ProcessedEvents { get; } = new EfProcessedEventLog(db);
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken) => db.SaveChangesAsync(cancellationToken);
+
+    public async Task<bool> TryAcquireSessionLockAsync(string name, CancellationToken cancellationToken)
+    {
+        await db.Database.OpenConnectionAsync(cancellationToken);
+        var locked = await db.Database
+            .SqlQuery<bool>($"SELECT pg_try_advisory_lock(hashtext({name})) AS \"Value\"")
+            .SingleAsync(cancellationToken);
+        if (!locked)
+        {
+            await db.Database.CloseConnectionAsync();
+        }
+
+        return locked;
+    }
+
+    public async Task ReleaseSessionLockAsync(string name)
+    {
+        await db.Database.SqlQuery<bool>($"SELECT pg_advisory_unlock(hashtext({name})) AS \"Value\"").SingleAsync();
+        await db.Database.CloseConnectionAsync();
+    }
+}

@@ -1,11 +1,9 @@
 using Campaigns.Api;
-using Campaigns.Application;
-using Campaigns.Application.Seeding;
+using Campaigns.Core;
+using Campaigns.Core.Services;
 using Campaigns.Infrastructure;
-using Campaigns.Infrastructure.Persistence;
-using Campaigns.Infrastructure.Telemetry;
-using PetPortal.Hosting.AspNetCore.Health;
-using PetPortal.Hosting.AspNetCore.Hosting;
+using Campaigns.Infrastructure.Data;
+using PetPortal.Hosting.AspNetCore;
 using PetPortal.Hosting.AspNetCore.OpenApi;
 using PetPortal.Hosting.AspNetCore.Telemetry;
 

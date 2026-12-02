@@ -1,7 +1,8 @@
 using System.Text.Json;
 using Campaigns.Api.IntegrationTests.Support;
-using Campaigns.Application.Seeding;
-using Campaigns.Domain.Campaigns;
+using Campaigns.Core.Entities;
+using Campaigns.Core.Models;
+using Campaigns.Core.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Campaigns.Api.IntegrationTests;

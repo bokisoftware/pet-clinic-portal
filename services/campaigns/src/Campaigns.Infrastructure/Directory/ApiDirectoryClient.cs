@@ -2,9 +2,11 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Campaigns.Application.Access;
-using Campaigns.Application.Directory;
-using Campaigns.Domain.Campaigns;
+using Campaigns.Core.Entities;
+using Campaigns.Core.Exceptions;
+using Campaigns.Core.Interfaces;
+using Campaigns.Core.Models;
+using PetPortal.Primitives;
 
 namespace Campaigns.Infrastructure.Directory;
 

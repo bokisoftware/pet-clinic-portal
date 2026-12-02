@@ -1,8 +1,8 @@
 using System.Net;
 using System.Text.Json;
 using Campaigns.Api.IntegrationTests.Support;
-using Campaigns.Application.IntegrationEvents;
-using Campaigns.Contracts.Campaigns.Events;
+using Campaigns.Core.Constants;
+using Campaigns.Core.Dtos;
 
 namespace Campaigns.Api.IntegrationTests;
 

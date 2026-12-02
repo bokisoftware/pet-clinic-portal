@@ -2,7 +2,7 @@ using System.Security.Claims;
 using Campaigns.Infrastructure.Auth;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using PetPortal.Hosting.Auth;
+using PetPortal.Hosting;
 
 namespace Campaigns.Infrastructure.Directory;
 

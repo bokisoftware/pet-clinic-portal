@@ -1,4 +1,4 @@
-using Campaigns.Application.Directory;
+using Campaigns.Core.Models;
 
 namespace Campaigns.Api.IntegrationTests.Support;
 

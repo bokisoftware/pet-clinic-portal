@@ -1,7 +1,8 @@
 using System.Collections.Concurrent;
-using Campaigns.Application.Access;
-using Campaigns.Application.Directory;
-using Campaigns.Domain.Campaigns;
+using Campaigns.Core.Entities;
+using Campaigns.Core.Interfaces;
+using Campaigns.Core.Models;
+using PetPortal.Primitives;
 
 namespace Campaigns.Api.IntegrationTests.Support;
 

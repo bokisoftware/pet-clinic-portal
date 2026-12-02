@@ -1,0 +1,33 @@
+using Campaigns.Core.Entities;
+using Microsoft.EntityFrameworkCore;
+using PetPortal.Messaging.Abstractions.IntegrationEvents;
+using PetPortal.Messaging.Abstractions.Outbox;
+using PetPortal.Messaging.Kafka.Persistence;
+
+namespace Campaigns.Infrastructure.Data;
+
+public sealed class CampaignsDbContext(DbContextOptions<CampaignsDbContext> options) : DbContext(options), IMessagingDbContext
+{
+    public const string ConnectionStringName = "Campaigns";
+
+    public DbSet<Campaign> Campaigns => Set<Campaign>();
+
+    public DbSet<Delivery> Deliveries => Set<Delivery>();
+
+    public DbSet<DeliveryEvent> DeliveryEvents => Set<DeliveryEvent>();
+
+    public DbSet<Unsubscribe> Unsubscribes => Set<Unsubscribe>();
+
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+
+    public DbSet<ProcessedEvent> ProcessedEvents => Set<ProcessedEvent>();
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess) =>
+        throw new NotSupportedException("Use SaveChangesAsync.");
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(CampaignsDbContext).Assembly);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(IMessagingDbContext).Assembly);
+    }
+}
