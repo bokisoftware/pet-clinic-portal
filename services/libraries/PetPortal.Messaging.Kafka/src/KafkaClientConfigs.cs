@@ -15,7 +15,6 @@ public static class KafkaClientConfigs
 
     public static ConsumerConfig Consumer(KafkaOptions options)
     {
-        ArgumentNullException.ThrowIfNull(options);
         return new ConsumerConfig
         {
             BootstrapServers = options.BootstrapServers,
@@ -33,7 +32,6 @@ public static class KafkaClientConfigs
 
     public static ProducerConfig Producer(KafkaOptions options)
     {
-        ArgumentNullException.ThrowIfNull(options);
         return new ProducerConfig
         {
             BootstrapServers = options.BootstrapServers,
@@ -48,7 +46,6 @@ public static class KafkaClientConfigs
 
     public static AdminClientConfig Admin(KafkaOptions options)
     {
-        ArgumentNullException.ThrowIfNull(options);
         return new AdminClientConfig
         {
             BootstrapServers = options.BootstrapServers,

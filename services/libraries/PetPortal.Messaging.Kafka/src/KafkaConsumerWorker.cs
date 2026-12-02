@@ -2,7 +2,6 @@ using System.Diagnostics;
 using Confluent.Kafka;
 using Microsoft.Extensions.Options;
 using PetPortal.Hosting;
-using PetPortal.Hosting.Telemetry;
 using PetPortal.Messaging.Abstractions.IntegrationEvents;
 using PetPortal.Messaging.Kafka.Telemetry;
 

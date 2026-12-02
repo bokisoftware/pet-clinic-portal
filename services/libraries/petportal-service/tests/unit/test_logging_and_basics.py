@@ -10,7 +10,7 @@ from pydantic import ValidationError
 from petportal_service.clock import system_clock
 from petportal_service.envelope import parse_envelope
 from petportal_service.logging_setup import JsonFormatter, configure_logging
-from petportal_service.telemetry_testing import InMemoryTelemetry
+from petportal_service.testing.telemetry import InMemoryTelemetry
 
 
 def test_json_formatter_includes_extra_fields_and_exceptions() -> None:

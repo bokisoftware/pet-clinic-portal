@@ -1,4 +1,4 @@
-using PetPortal.Hosting.Telemetry;
+using PetPortal.Hosting;
 
 namespace PetPortal.Messaging.Kafka.Tests.Support;
 

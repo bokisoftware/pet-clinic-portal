@@ -3,7 +3,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using PetPortal.Hosting.AspNetCore.OpenApi;
 using PetPortal.Hosting.AspNetCore.Tests.Support;
-using PetPortal.Hosting.Auth;
 
 namespace PetPortal.Hosting.AspNetCore.Tests.OpenApi;
 

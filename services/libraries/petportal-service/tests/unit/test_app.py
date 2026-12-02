@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from petportal_service.app import BackgroundTasks, openapi_document, service_app, write_openapi
 from petportal_service.errors import PROBLEM_JSON, ApiError, error_responses
-from petportal_service.telemetry_testing import InMemoryTelemetry
+from petportal_service.testing.telemetry import InMemoryTelemetry
 
 
 @asynccontextmanager

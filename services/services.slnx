@@ -7,6 +7,10 @@
     <Project Path="libraries/PetPortal.Hosting.AspNetCore/src/PetPortal.Hosting.AspNetCore.csproj" />
     <Project Path="libraries/PetPortal.Hosting.AspNetCore/tests/PetPortal.Hosting.AspNetCore.Tests.csproj" />
   </Folder>
+  <Folder Name="/libraries/PetPortal.Primitives/">
+    <Project Path="libraries/PetPortal.Primitives/src/PetPortal.Primitives.csproj" />
+    <Project Path="libraries/PetPortal.Primitives/tests/PetPortal.Primitives.Tests.csproj" />
+  </Folder>
   <Folder Name="/libraries/PetPortal.Messaging.Abstractions/">
     <Project Path="libraries/PetPortal.Messaging.Abstractions/src/PetPortal.Messaging.Abstractions.csproj" />
     <Project Path="libraries/PetPortal.Messaging.Abstractions/tests/PetPortal.Messaging.Abstractions.Tests.csproj" />
@@ -19,38 +23,26 @@
     <Project Path="libraries/PetPortal.Testing.Integration/src/PetPortal.Testing.Integration.csproj" />
     <Project Path="libraries/PetPortal.Testing.Integration/tests/PetPortal.Testing.Integration.Tests.csproj" />
   </Folder>
-  <Folder Name="/libraries/PetPortal.Testing.Architecture/">
-    <Project Path="libraries/PetPortal.Testing.Architecture/src/PetPortal.Testing.Architecture.csproj" />
-    <Project Path="libraries/PetPortal.Testing.Architecture/tests/PetPortal.Testing.Architecture.Tests.csproj" />
-  </Folder>
   <Folder Name="/billing/src/">
     <Project Path="billing/src/Billing.Api/Billing.Api.csproj" />
-    <Project Path="billing/src/Billing.Application/Billing.Application.csproj" />
-    <Project Path="billing/src/Billing.Contracts/Billing.Contracts.csproj" />
-    <Project Path="billing/src/Billing.Domain/Billing.Domain.csproj" />
+    <Project Path="billing/src/Billing.Core/Billing.Core.csproj" />
     <Project Path="billing/src/Billing.Infrastructure/Billing.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/billing/tests/">
     <Project Path="billing/tests/Billing.Api.IntegrationTests/Billing.Api.IntegrationTests.csproj" />
     <Project Path="billing/tests/Billing.Api.Tests/Billing.Api.Tests.csproj" />
-    <Project Path="billing/tests/Billing.Application.Tests/Billing.Application.Tests.csproj" />
-    <Project Path="billing/tests/Billing.ArchitectureTests/Billing.ArchitectureTests.csproj" />
-    <Project Path="billing/tests/Billing.Domain.Tests/Billing.Domain.Tests.csproj" />
+    <Project Path="billing/tests/Billing.Core.Tests/Billing.Core.Tests.csproj" />
     <Project Path="billing/tests/Billing.Infrastructure.Tests/Billing.Infrastructure.Tests.csproj" />
   </Folder>
   <Folder Name="/campaigns/src/">
     <Project Path="campaigns/src/Campaigns.Api/Campaigns.Api.csproj" />
-    <Project Path="campaigns/src/Campaigns.Application/Campaigns.Application.csproj" />
-    <Project Path="campaigns/src/Campaigns.Contracts/Campaigns.Contracts.csproj" />
-    <Project Path="campaigns/src/Campaigns.Domain/Campaigns.Domain.csproj" />
+    <Project Path="campaigns/src/Campaigns.Core/Campaigns.Core.csproj" />
     <Project Path="campaigns/src/Campaigns.Infrastructure/Campaigns.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/campaigns/tests/">
     <Project Path="campaigns/tests/Campaigns.Api.IntegrationTests/Campaigns.Api.IntegrationTests.csproj" />
     <Project Path="campaigns/tests/Campaigns.Api.Tests/Campaigns.Api.Tests.csproj" />
-    <Project Path="campaigns/tests/Campaigns.Application.Tests/Campaigns.Application.Tests.csproj" />
-    <Project Path="campaigns/tests/Campaigns.ArchitectureTests/Campaigns.ArchitectureTests.csproj" />
-    <Project Path="campaigns/tests/Campaigns.Domain.Tests/Campaigns.Domain.Tests.csproj" />
+    <Project Path="campaigns/tests/Campaigns.Core.Tests/Campaigns.Core.Tests.csproj" />
     <Project Path="campaigns/tests/Campaigns.Infrastructure.Tests/Campaigns.Infrastructure.Tests.csproj" />
   </Folder>
 </Solution>

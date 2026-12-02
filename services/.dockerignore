@@ -3,6 +3,7 @@
 !Directory.Build.props
 !Directory.Packages.props
 !.editorconfig
+!libraries/PetPortal.Primitives/src
 !libraries/PetPortal.Hosting/src
 !libraries/PetPortal.Hosting.AspNetCore/src
 !libraries/PetPortal.Messaging.Abstractions/src

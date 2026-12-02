@@ -12,7 +12,7 @@ from petportal_service.kafka_consumer import (
     default_consumer_factory,
     stop_quietly,
 )
-from petportal_service.telemetry_testing import InMemoryTelemetry
+from petportal_service.testing.telemetry import InMemoryTelemetry
 from tests.helpers import PARENT_SPAN_ID, TRACE_ID, TRACEPARENT
 
 

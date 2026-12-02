@@ -11,7 +11,7 @@ from testcontainers.postgres import PostgresContainer
 
 from petportal_service.database import Database, ensure_database, run_migrations
 from petportal_service.telemetry import internal_span
-from petportal_service.telemetry_testing import InMemoryTelemetry
+from petportal_service.testing.telemetry import InMemoryTelemetry
 
 MIGRATIONS = str(Path(__file__).parent / "migrations")
 

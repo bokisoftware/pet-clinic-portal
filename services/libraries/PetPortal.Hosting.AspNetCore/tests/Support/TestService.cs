@@ -1,4 +1,3 @@
-using PetPortal.Hosting.Telemetry;
 
 namespace PetPortal.Hosting.AspNetCore.Tests.Support;
 

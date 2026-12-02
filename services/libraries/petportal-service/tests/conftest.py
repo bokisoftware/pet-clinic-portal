@@ -1,6 +1,6 @@
 import pytest
 
-from petportal_service.telemetry_testing import InMemoryTelemetry, in_memory_telemetry
+from petportal_service.testing.telemetry import InMemoryTelemetry, in_memory_telemetry
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:

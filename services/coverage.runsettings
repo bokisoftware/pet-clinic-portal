@@ -6,7 +6,7 @@
         <Configuration>
           <Format>cobertura</Format>
           <Include>[Billing.*]*,[Campaigns.*]*</Include>
-          <Exclude>[*.Tests]*,[*.IntegrationTests]*,[*.ArchitectureTests]*</Exclude>
+          <Exclude>[*.Tests]*,[*.IntegrationTests]*</Exclude>
           <ExcludeByFile>**/Migrations/*.cs,**/obj/**/*.cs</ExcludeByFile>
           <ExcludeByAttribute>GeneratedCodeAttribute,CompilerGeneratedAttribute</ExcludeByAttribute>
         </Configuration>

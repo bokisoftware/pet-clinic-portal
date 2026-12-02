@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Text;
 using Confluent.Kafka;
 using Npgsql;
-using PetPortal.Hosting.Persistence;
+using PetPortal.Hosting;
 using PetPortal.Messaging.Abstractions.Outbox;
 using PetPortal.Messaging.Kafka.Telemetry;
 using PetPortal.Messaging.Kafka.Tests.Support;

@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Text;
 using Confluent.Kafka;
 using Microsoft.Extensions.Options;
-using PetPortal.Hosting.Telemetry;
+using PetPortal.Hosting;
 using PetPortal.Messaging.Abstractions.Outbox;
 using PetPortal.Messaging.Kafka.Telemetry;
 
@@ -32,7 +32,6 @@ public sealed class KafkaOutboxPublisher(
 
     public async Task PublishAsync(OutboxMessage message, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(message);
         using var activity = KafkaTraceContext.StartPublish(diagnostics.ActivitySource, message.Topic, message.MessageKey, message.Id, message.Traceparent);
         try
         {
@@ -48,7 +47,6 @@ public sealed class KafkaOutboxPublisher(
 
     public static Message<string, string> ToKafkaMessage(OutboxMessage message, string? traceparent)
     {
-        ArgumentNullException.ThrowIfNull(message);
         var headers = new Headers { new Header(ContentTypeHeader, StructuredContentType) };
         if (!string.IsNullOrEmpty(traceparent))
         {

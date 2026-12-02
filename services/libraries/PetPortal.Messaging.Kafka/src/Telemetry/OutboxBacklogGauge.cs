@@ -1,6 +1,6 @@
 using System.Diagnostics.Metrics;
 using Microsoft.EntityFrameworkCore;
-using PetPortal.Hosting.Telemetry;
+using PetPortal.Hosting;
 using PetPortal.Messaging.Kafka.Persistence;
 
 namespace PetPortal.Messaging.Kafka.Telemetry;
@@ -17,8 +17,6 @@ public sealed partial class OutboxBacklogGauge<TDbContext>
         IServiceScopeFactory scopeFactory,
         ILogger<OutboxBacklogGauge<TDbContext>> logger)
     {
-        ArgumentNullException.ThrowIfNull(meterFactory);
-        ArgumentNullException.ThrowIfNull(diagnostics);
         _scopeFactory = scopeFactory;
         _logger = logger;
         meterFactory.Create(diagnostics.SourceName).CreateObservableGauge(

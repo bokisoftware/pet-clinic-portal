@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using OpenTelemetry.Metrics;
-using PetPortal.Messaging.Kafka.Health;
 using PetPortal.Messaging.Kafka.Persistence;
 using PetPortal.Messaging.Kafka.Telemetry;
 
@@ -16,7 +15,6 @@ public static class DependencyInjection
         string defaultConsumerGroupId)
         where TDbContext : DbContext, IMessagingDbContext
     {
-        ArgumentNullException.ThrowIfNull(configuration);
         services.AddOptions<KafkaOptions>()
             .Configure(options => options.ConsumerGroupId = defaultConsumerGroupId)
             .Bind(configuration.GetSection(KafkaOptions.SectionName))

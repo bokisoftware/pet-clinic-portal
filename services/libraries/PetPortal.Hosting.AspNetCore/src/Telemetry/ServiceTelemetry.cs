@@ -5,7 +5,6 @@ using OpenTelemetry.Exporter;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
-using PetPortal.Hosting.Telemetry;
 
 namespace PetPortal.Hosting.AspNetCore.Telemetry;
 
@@ -31,8 +30,6 @@ public static class ServiceTelemetry
 
     public static IHostApplicationBuilder AddServiceTelemetry(this IHostApplicationBuilder builder, ServiceDiagnostics diagnostics)
     {
-        ArgumentNullException.ThrowIfNull(builder);
-        ArgumentNullException.ThrowIfNull(diagnostics);
         builder.Services.TryAddSingleton(diagnostics);
         var configuration = builder.Configuration;
         if (!IsEnabled(configuration))

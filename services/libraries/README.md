@@ -7,11 +7,11 @@ library is kebab-case with a `pyproject.toml`. Layout and layer rules:
 
 | Library | Holds | Used by |
 |---|---|---|
-| `PetPortal.Messaging.Abstractions` | CloudEvents envelope and parser, `OutgoingCloudEvent<T>`, `OutboxMessage`, `TraceParent`, `ProcessedEvent`, `IProcessedEventLog`, `IIntegrationEventProcessor`; no packages | `<Svc>.Application` |
+| `PetPortal.Primitives` | `DomainValidationException`, `DomainRuleException`, `ResourceNotFoundException`, `CallerRole`; no packages | `<Svc>.Core` |
+| `PetPortal.Messaging.Abstractions` | CloudEvents envelope and parser, `OutgoingCloudEvent<T>`, `OutboxMessage`, `TraceParent`, `ProcessedEvent`, `IProcessedEventLog`, `IIntegrationEventProcessor`; no packages | `<Svc>.Core` |
 | `PetPortal.Hosting` | `DatabaseMigrator<TDbContext>`, `AddServiceDatabase`, the database health check, `PostgresDatabase`, `JwtSigningKey`, `ServiceDiagnostics`, retry backoff | `<Svc>.Infrastructure` |
 | `PetPortal.Messaging.Kafka` | `KafkaConsumerWorker`, `OutboxRelayWorker<TDbContext>`, `KafkaOutboxPublisher`, `KafkaTopicProvisioner`, the Kafka health check, the EF configurations of the outbox and processed-event tables, `KafkaTraceContext`, `OutboxBacklogGauge<TDbContext>`; `AddKafkaMessaging` | `<Svc>.Infrastructure` |
-| `PetPortal.Hosting.AspNetCore` | `/health` endpoints and the image's `--health` probe, `AddServiceTelemetry`, problem details (`AddServiceProblemDetails`, `Problem`, `ProducesProblems`), `AddServiceOpenApi` with the bearer, problem and query-enum transformers, `BuildTimeDocument` | `<Svc>.Api` |
-| `PetPortal.Testing.Architecture` | `CodeRuleTests` (no comments, one top-level type per file) and `ServiceLayerTests` (project and assembly references of a service) | `<Svc>.ArchitectureTests` |
+| `PetPortal.Hosting.AspNetCore` | `/health` endpoints and the image's `--health` probe, `AddServiceTelemetry`, problem details (`AddServiceProblemDetails`, `Problem`), `AddServiceOpenApi` with the bearer, problem and query-enum transformers, `BuildTimeDocument` | `<Svc>.Api` |
 | `petportal-service` | the FastAPI app base, settings, auth, health, telemetry and Kafka code of the Python services | insights, documents |
 
 What a .NET service supplies:
@@ -32,7 +32,6 @@ dotnet test Libraries.slnx
 The unit tests need no Docker. The consumer, relay and migrator also run inside the billing and
 campaigns integration tests, so `coverage.sh` measures the .NET libraries over `../services.slnx`
 (which needs Docker) and fails below `MIN_LINE_COVERAGE` (`make coverage` uses 85).
-`PetPortal.Testing.Architecture.Tests` runs the code rules over every library and checks which
 library may reference which.
 
 ## Why it is built this way
@@ -50,16 +49,15 @@ library may reference which.
   aggregate plus a query interface for read models (`IInvoiceQueries`, `ICampaignStatsQueries`).
   EF Core is referenced by Infrastructure only.
 - **Tests per layer**: one unit-test project per src project that references only that project,
-  Docker only in `*.Api.IntegrationTests`, and `*.ArchitectureTests` that enforce the references,
   one top-level type per file and no comments. `IDE0130` makes namespaces follow folders.
 - **One build config** in `services/` (`global.json`, CPM, `.editorconfig`, coverage settings, tool
   manifest, `.dockerignore`), with `services/` as the image build context and `services.slnx`
   opening both services.
 - **Shared code in `services/libraries/`**, one folder per library named for what it does, not for
-  a layer or a language: `PetPortal.Messaging.Abstractions` (CloudEvents parsing, outbox and
+  a layer or a language: `PetPortal.Primitives` (the exception types and caller role both services
+  use), `PetPortal.Messaging.Abstractions` (CloudEvents parsing, outbox and
   processed-event types), `PetPortal.Messaging.Kafka` (consumer, relay, publisher), `PetPortal.Hosting`
   (migrator, database setup, health, JWT key, diagnostics), `PetPortal.Hosting.AspNetCore` (health
-  endpoints, telemetry, OpenAPI) and `PetPortal.Testing.Architecture` (the architecture test bases),
   next to the Python `petportal-service`. Application references Messaging.Abstractions,
   Infrastructure references Hosting and Messaging.Kafka, Api references Hosting.AspNetCore; the
   libraries are generic over the service's `DbContext` and take topics, relay lock and trace source

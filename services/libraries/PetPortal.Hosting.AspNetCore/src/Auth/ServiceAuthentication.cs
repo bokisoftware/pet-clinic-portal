@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using PetPortal.Hosting.Auth;
 
 namespace PetPortal.Hosting.AspNetCore.Auth;
 
@@ -8,7 +7,6 @@ public static class ServiceAuthentication
 {
     public static AuthorizationBuilder AddServiceAuthentication(this IServiceCollection services, IConfiguration configuration)
     {
-        ArgumentNullException.ThrowIfNull(configuration);
         var secret = configuration[JwtSigningKey.SecretSetting];
         if (string.IsNullOrEmpty(secret))
         {

@@ -11,7 +11,6 @@ public static class Problem
 
     public static ProblemDetails Invalid(IReadOnlyDictionary<string, string[]> errors)
     {
-        ArgumentNullException.ThrowIfNull(errors);
         var fields = errors.SelectMany(pair => pair.Value.Select(message => new FieldError(pair.Key, message))).ToList();
         var problem = Of(StatusCodes.Status400BadRequest, fields.FirstOrDefault()?.Message ?? "The request is not valid.");
         problem.Extensions[ErrorsKey] = fields;

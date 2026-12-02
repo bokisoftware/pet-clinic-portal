@@ -17,7 +17,6 @@ public static class KafkaTraceContext
 
     public static Activity? StartConsume(ActivitySource source, string topic, int partition, long offset, Headers? headers)
     {
-        ArgumentNullException.ThrowIfNull(source);
         var activity = source.StartActivity(
             $"{topic} process",
             ActivityKind.Consumer,
@@ -32,7 +31,6 @@ public static class KafkaTraceContext
 
     public static Activity? StartPublish(ActivitySource source, string topic, string messageKey, Guid messageId, string? storedTraceparent)
     {
-        ArgumentNullException.ThrowIfNull(source);
         var activity = source.StartActivity(
             $"{topic} publish",
             ActivityKind.Producer,

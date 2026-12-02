@@ -10,7 +10,6 @@ public static partial class RequestLog
 
     public static IApplicationBuilder UseRequestLog(this IApplicationBuilder app)
     {
-        ArgumentNullException.ThrowIfNull(app);
         var logger = app.ApplicationServices.GetRequiredService<ILoggerFactory>().CreateLogger(Category);
         return app.Use(async (context, next) =>
         {

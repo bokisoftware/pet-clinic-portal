@@ -12,7 +12,6 @@ public static class ProblemShape
 
     public static void Apply(ProblemDetails problem, int responseStatus)
     {
-        ArgumentNullException.ThrowIfNull(problem);
         var status = problem.Status ?? responseStatus;
         var phrase = ReasonPhrases.GetReasonPhrase(status);
         problem.Status = status;

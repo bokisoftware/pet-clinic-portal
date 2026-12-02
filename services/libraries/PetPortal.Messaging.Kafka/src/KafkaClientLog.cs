@@ -12,13 +12,11 @@ public sealed partial class KafkaClientLog(ILogger logger, TimeProvider timeProv
 
     public void OnLog(LogMessage message)
     {
-        ArgumentNullException.ThrowIfNull(message);
         LogClientMessage(message.Name, message.Facility, message.Message);
     }
 
     public void OnError(Error error)
     {
-        ArgumentNullException.ThrowIfNull(error);
         if (ShouldLog(error.Code))
         {
             LogClientError(error.Code, error.Reason);

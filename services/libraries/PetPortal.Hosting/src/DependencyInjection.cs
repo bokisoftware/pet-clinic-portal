@@ -1,9 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
-using PetPortal.Hosting.Health;
-using PetPortal.Hosting.Persistence;
-using PetPortal.Hosting.Telemetry;
 
 namespace PetPortal.Hosting;
 
@@ -16,8 +13,6 @@ public static class DependencyInjection
         ServiceDiagnostics diagnostics)
         where TDbContext : DbContext
     {
-        ArgumentNullException.ThrowIfNull(configuration);
-        ArgumentNullException.ThrowIfNull(diagnostics);
         var connectionString = configuration.GetConnectionString(connectionStringName);
         if (string.IsNullOrWhiteSpace(connectionString))
         {

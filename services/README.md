@@ -15,16 +15,17 @@ services/
 ├── libraries/                       # code the services share; one folder per library, src/ + tests/
 │   ├── Libraries.slnx
 │   ├── coverage.sh                  # coverage of the .NET libraries over every .NET test
+│   ├── PetPortal.Primitives/              # no refs, no packages: the exception types and caller role
+│   │                                      #   every service's Domain and Application use
 │   ├── PetPortal.Messaging.Abstractions/  # no refs, no packages: CloudEvents envelope and parser,
 │   │                                      #   outbox message, processed-event log, IIntegrationEventProcessor
 │   ├── PetPortal.Messaging.Kafka/         # → Abstractions, Hosting: consumer, outbox relay and publisher,
 │   │                                      #   topic setup, Kafka health check, outbox EF configurations
 │   ├── PetPortal.Hosting/                 # no refs: migrator, database setup and health check, JWT key, diagnostics
 │   ├── PetPortal.Hosting.AspNetCore/      # → Hosting: ServiceHost, health endpoints and probe, OpenTelemetry,
-│   │                                      #   service JWT auth, AddServiceApi/MapServiceApi, AddServiceControllers/
+│   │                                      #   service JWT auth, AddServiceApi, AddServiceControllers/
 │   │                                      #   UseServiceApi for MVC controllers, OpenAPI transformers,
 │   │                                      #   ProblemExceptionHandler with the common problems, build-time document hook
-│   ├── PetPortal.Testing.Architecture/    # shared architecture test bases (CodeRuleTests, ServiceLayerTests)
 │   ├── PetPortal.Testing.Integration/     # Kafka and HTTP helpers for the integration tests: Eventually,
 │   │                                      #   CloudEventProducer, TopicListener, ServiceClient
 │   └── petportal-service/                 # Python: FastAPI app base, auth, errors, Kafka loop and projection,
@@ -38,55 +39,39 @@ services/
 │   ├── openapi.json                 # generated on build by Billing.Api
 │   ├── README.md
 │   ├── src/
-│   │   ├── Billing.Domain/          # no project refs, no packages
-│   │   │   ├── Invoices/            # aggregates, value objects
-│   │   │   ├── PriceLists/
-│   │   │   ├── BillableRecords/
-│   │   │   └── Clinics/
-│   │   ├── Billing.Application/     # → Domain, Contracts (+ DI, Options, Logging abstractions)
-│   │   │   ├── Invoices/            # use cases by feature: commands, queries, handlers, repo interfaces
-│   │   │   ├── IntegrationEvents/   # consumed events, envelope parsing, processed-event log
-│   │   │   ├── Outbox/
+│   │   ├── Billing.Core/            # entities, rules and use cases; no EF Core, no ASP.NET
+│   │   │   ├── Entities/            # Invoice, PriceList, BillableRecord and their value objects
+│   │   │   ├── Interfaces/          # repositories, the store, queries, the number allocator
+│   │   │   ├── Services/            # use cases, event handlers, calculators
+│   │   │   ├── Models/              # commands, filters, results, options
+│   │   │   ├── Dtos/                # HTTP requests and responses, published event payloads
+│   │   │   ├── Constants/
 │   │   │   └── DependencyInjection.cs
-│   │   ├── Billing.Infrastructure/  # → Application (EF Core, Kafka, external clients)
-│   │   │   ├── Persistence/
-│   │   │   │   ├── BillingDbContext.cs
-│   │   │   │   ├── Configurations/
-│   │   │   │   ├── Migrations/
-│   │   │   │   └── Repositories/
+│   │   ├── Billing.Infrastructure/  # → Core (EF Core, Kafka)
+│   │   │   ├── Data/                # BillingDbContext, Config/, Migrations/, Repositories/
 │   │   │   ├── Messaging/           # Kafka consumer, outbox relay and publisher
-│   │   │   ├── Hosting/             # hosted workers, migrator
-│   │   │   ├── Health/
+│   │   │   ├── Hosting/             # hosted workers
 │   │   │   ├── Telemetry/
 │   │   │   └── DependencyInjection.cs
-│   │   ├── Billing.Contracts/       # no refs; NuGet package for other services
-│   │   │   └── Invoices/            # HTTP DTOs + Events/ (published integration events)
-│   │   └── Billing.Api/             # → Application, Infrastructure, Contracts (composition root)
-│   │       ├── Controllers/         # MVC controllers (campaigns: Endpoints/, minimal API)
+│   │   └── Billing.Api/             # → Core, Infrastructure (composition root)
+│   │       ├── Controllers/
 │   │       ├── Routing/             # route templates and operation ids
 │   │       ├── Auth/
 │   │       ├── Errors/              # exceptions → ProblemDetails
-│   │       ├── Mapping/             # domain → contract DTOs
+│   │       ├── Mapping/             # entities → DTOs
 │   │       ├── OpenApi/
-│   │       ├── Health/              # the --health probe of the image
-│   │       ├── Telemetry/           # OpenTelemetry setup
-│   │       ├── Properties/launchSettings.json
-│   │       ├── appsettings.json
-│   │       ├── appsettings.Development.json
 │   │       ├── DependencyInjection.cs
 │   │       └── Program.cs
 │   └── tests/
-│       ├── Billing.Domain.Tests/           # unit, no containers
-│       ├── Billing.Application.Tests/      # unit, no containers
-│       ├── Billing.Infrastructure.Tests/   # unit, no containers (retry, Kafka logging, options validation, ...)
-│       ├── Billing.Api.Tests/              # unit, no containers (exception mapping, auth, health, ...)
-│       ├── Billing.Api.IntegrationTests/   # WebApplicationFactory<Program> + real deps (Docker)
-│       └── Billing.ArchitectureTests/      # layer reference rules, code rules
+│       ├── Billing.Core.Tests/             # unit, no containers
+│       ├── Billing.Infrastructure.Tests/   # unit, no containers
+│       ├── Billing.Api.Tests/              # unit, no containers
+│       └── Billing.Api.IntegrationTests/   # WebApplicationFactory<Program> + real Postgres and Kafka (Docker)
 │
 ├── campaigns/                       # same shape as billing/
 │   ├── Campaigns.slnx
 │   ├── Dockerfile
-│   ├── src/  (Domain, Application, Infrastructure, Contracts, Api)
+│   ├── src/  (Core, Infrastructure, Api)
 │   └── tests/
 │
 ├── documents/                       # Python
@@ -97,39 +82,25 @@ services/
 
 ## Dependency rule
 
-```
-Api ──────────► Application ──► Domain
- │                  ▲   │
- └─► Infrastructure ┘   └──► Contracts   (Contracts depends on nothing)
-Api ──► Contracts
-```
-
-Each service layer may also reference the libraries of its layer, and only those:
+The layout follows Microsoft's eShopOnWeb reference application: one Core project, one
+Infrastructure project, one web project.
 
 ```
-<Svc>.Application    ──► PetPortal.Messaging.Abstractions
-<Svc>.Infrastructure ──► PetPortal.Hosting, PetPortal.Messaging.Kafka
-<Svc>.Api            ──► PetPortal.Hosting.AspNetCore
+Api ──► Infrastructure ──► Core
+Api ──────────────────────► Core
 ```
 
-Domain and Contracts of a service still reference nothing, so the two domain exception types stay
-in each service. The libraries know no service: they take the service's `DbContext` as a type
-parameter (constrained to `IMessagingDbContext`), its topics and relay lock as a `MessagingTopology`,
-and its trace source and metric prefix as a `ServiceDiagnostics`. A service wires them with
-`AddServiceDatabase<TDbContext>`, `AddKafkaMessaging<TDbContext>` and `AddServiceTelemetry`.
+`<Svc>.Core` references `PetPortal.Primitives` and `PetPortal.Messaging.Abstractions` and no
+framework beyond the dependency-injection and options abstractions. `<Svc>.Infrastructure`
+references `PetPortal.Hosting` and `PetPortal.Messaging.Kafka`; `<Svc>.Api` references
+`PetPortal.Hosting.AspNetCore`. The libraries know no service: they take the service's `DbContext`
+as a type parameter (constrained to `IMessagingDbContext`), its topics and relay lock as a
+`MessagingTopology`, and its trace source and metric prefix as a `ServiceDiagnostics`. A service
+wires them with `AddServiceDatabase<TDbContext>`, `AddKafkaMessaging<TDbContext>` and
+`AddServiceTelemetry`.
 
-`<Svc>.ArchitectureTests` (two one-line classes deriving from `ServiceLayerTests` and `CodeRuleTests`
-in `PetPortal.Testing.Architecture`) reads every `.csproj` and the compiled assemblies and fails when:
-
-- a source project references a project the rule does not allow (including a library of another
-  layer), or a sixth source project appears;
-- Domain or Contracts take a package, or Domain references anything beyond the runtime;
-- a unit-test project references anything but the project it tests;
-- a project other than `<Svc>.Api.IntegrationTests` uses Testcontainers;
-- a file declares more than one top-level type, or a source file holds a comment.
-
-Namespaces follow the folder (`IDE0130` is an error), so a type in
-`Billing.Application/Invoices/` is in `Billing.Application.Invoices`.
+Namespaces follow the folder, so a type in `Billing.Core/Services/` is in `Billing.Core.Services`.
+The unit-test projects use the same folder names as the project they test.
 
 ## Tests
 
@@ -139,8 +110,7 @@ Namespaces follow the folder (`IDE0130` is an error), so a type in
   without Docker.
 - Each .NET library has unit tests in its `tests/`; their Kafka and Postgres paths run inside the two
   services' integration tests, so `libraries/coverage.sh` measures them over `services.slnx`
-  (minimum 85%; the services keep 90%). `PetPortal.Testing.Architecture.Tests` checks which library
-  may reference which.
+  (minimum 85%; the services keep 90%).
 
 ## Events
 
@@ -150,7 +120,7 @@ Namespaces follow the folder (`IDE0130` is an error), so a type in
 - **Consumed** events from other services are not in `Contracts`. They are Application-internal
   types in `Application/IntegrationEvents/` (and the feature folder that handles them), parsed from
   the CloudEvents envelope there. Campaigns reads `petportal.invoice.issued.v1` with its own
-  `InvoiceEventData`, not with `Billing.Contracts`.
+  `InvoiceEventData`, not with `Billing.Core`.
 
 ## OpenAPI
 
@@ -170,9 +140,10 @@ the running service serves.
   per service, `libraries/Libraries.slnx` and `services/services.slnx`.
 - Shared build config in `services/`: `Directory.Build.props`, `Directory.Packages.props` (CPM),
   `global.json`, `.editorconfig`.
-- Api: billing has MVC controllers in `Controllers/` (`[ApiController]`, `ActionResult<T>`, route
-  templates and operation ids as constants in `Routing/`); campaigns has minimal API endpoints in
-  `Endpoints/` with `TypedResults`. Both answer errors as ProblemDetails and have
+- Api: both services have MVC controllers in `Controllers/` (`[ApiController]`, `ActionResult<T>`,
+  route templates and operation ids as constants in `Routing/`). A controller action binds the
+  request, calls one Application service and maps the result; rules, access checks and validation
+  live in the Application and Domain layers. Both answer errors as ProblemDetails and have
   `Properties/launchSettings.json` (billing on 7441, campaigns on 7442), `appsettings.Development.json`
   with an own `<svc>_dev` database on the stack's Postgres and no Kafka.
 - Namespaces = project name + folder path. One public type per file. File-scoped namespaces.

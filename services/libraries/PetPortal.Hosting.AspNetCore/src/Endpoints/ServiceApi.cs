@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
 using PetPortal.Hosting.AspNetCore.Auth;
-using PetPortal.Hosting.AspNetCore.Json;
 using PetPortal.Hosting.AspNetCore.OpenApi;
 using PetPortal.Hosting.AspNetCore.Problems;
 using PetPortal.Hosting.AspNetCore.Telemetry;
@@ -25,7 +24,6 @@ public static class ServiceApi
 
     public static WebApplication UseServiceApi(this WebApplication app, string prefix)
     {
-        ArgumentNullException.ThrowIfNull(app);
         app.UseRequestLog();
         app.UseExceptionHandler();
         app.UseStatusCodePages();
@@ -36,7 +34,4 @@ public static class ServiceApi
         app.MapHealthEndpoints(prefix);
         return app;
     }
-
-    public static RouteGroupBuilder MapServiceApi(this WebApplication app, string prefix, params int[] problemStatuses) =>
-        app.UseServiceApi(prefix).MapGroup(prefix).ProducesProblems(problemStatuses);
 }

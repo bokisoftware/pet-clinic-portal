@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using PetPortal.Hosting.Telemetry;
 
 namespace PetPortal.Hosting;
 

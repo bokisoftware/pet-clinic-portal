@@ -8,14 +8,14 @@ import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from testcontainers.postgres import PostgresContainer
 
-from petportal_service.database_testing import (
+from petportal_service.envelope import CloudEvent
+from petportal_service.projection import mark_processed, processed_events_table
+from petportal_service.testing.database import (
     POSTGRES_IMAGE,
     POSTGRES_SETTINGS,
     emptied_engine,
     migrated_database,
 )
-from petportal_service.envelope import CloudEvent
-from petportal_service.projection import mark_processed, processed_events_table
 
 NOW = datetime(2026, 11, 7, 12, 0, tzinfo=UTC)
 MIGRATIONS = str(Path(__file__).parent / "migrations")

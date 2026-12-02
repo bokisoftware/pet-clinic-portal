@@ -23,7 +23,7 @@ from petportal_service.telemetry import (
     telemetry_enabled,
     traceparent_headers,
 )
-from petportal_service.telemetry_testing import InMemoryHolder, InMemoryTelemetry, in_memory_telemetry
+from petportal_service.testing.telemetry import InMemoryHolder, InMemoryTelemetry, in_memory_telemetry
 from tests.helpers import TRACE_ID, TRACEPARENT
 from tests.unit.test_kafka_consumer import Message, RecordingProcessor
 

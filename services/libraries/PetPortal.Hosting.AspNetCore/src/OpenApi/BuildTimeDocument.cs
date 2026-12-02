@@ -1,6 +1,5 @@
 using System.Reflection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using PetPortal.Hosting.Auth;
 
 namespace PetPortal.Hosting.AspNetCore.OpenApi;
 
@@ -16,7 +15,6 @@ public static class BuildTimeDocument
 
     public static WebApplicationBuilder WithPlaceholderSettings(this WebApplicationBuilder builder, string connectionStringName)
     {
-        ArgumentNullException.ThrowIfNull(builder);
         if (IsGenerating)
         {
             builder.Configuration.AddInMemoryCollection(Settings(connectionStringName));
@@ -27,7 +25,6 @@ public static class BuildTimeDocument
 
     public static WebApplicationBuilder WithoutHostedServicesWhileGenerating(this WebApplicationBuilder builder)
     {
-        ArgumentNullException.ThrowIfNull(builder);
         if (IsGenerating)
         {
             builder.Services.RemoveAll<IHostedService>();

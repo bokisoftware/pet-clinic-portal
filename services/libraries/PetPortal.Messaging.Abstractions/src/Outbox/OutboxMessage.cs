@@ -67,7 +67,6 @@ public sealed class OutboxMessage
 
     public void RecordFailure(string error, DateTimeOffset failedAt, bool transient = false)
     {
-        ArgumentNullException.ThrowIfNull(error);
         Attempts++;
         LastError = error.Length > MaxErrorLength ? error[..MaxErrorLength] : error;
         if (!transient && Attempts >= DeadAfterAttempts)

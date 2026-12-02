@@ -37,7 +37,6 @@ public static class CloudEventParser
     public static TData ReadData<TData>(CloudEventEnvelope envelope)
         where TData : class
     {
-        ArgumentNullException.ThrowIfNull(envelope);
         try
         {
             return envelope.Data.Deserialize<TData>(EventJson.Options)

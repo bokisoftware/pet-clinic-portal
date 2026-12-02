@@ -9,7 +9,6 @@ public sealed class JsonRequestBodyTransformer : IOpenApiOperationTransformer
 
     public Task TransformAsync(OpenApiOperation operation, OpenApiOperationTransformerContext context, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(operation);
         operation.RequestBody?.Content?.Remove(JsonSuffixWildcard);
         return Task.CompletedTask;
     }
