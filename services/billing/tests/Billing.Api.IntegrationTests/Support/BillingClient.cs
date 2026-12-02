@@ -1,4 +1,4 @@
-using Billing.Contracts.Invoices;
+using Billing.Core.Dtos;
 
 namespace Billing.Api.IntegrationTests.Support;
 

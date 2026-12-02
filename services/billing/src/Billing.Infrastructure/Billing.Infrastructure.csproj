@@ -13,7 +13,7 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../Billing.Application/Billing.Application.csproj" />
+    <ProjectReference Include="../Billing.Core/Billing.Core.csproj" />
     <ProjectReference Include="../../../libraries/PetPortal.Hosting/src/PetPortal.Hosting.csproj" />
     <ProjectReference Include="../../../libraries/PetPortal.Messaging.Kafka/src/PetPortal.Messaging.Kafka.csproj" />
   </ItemGroup>

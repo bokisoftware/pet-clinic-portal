@@ -1,10 +1,6 @@
-using Billing.Application.Invoices;
-using Billing.Application.Persistence;
-using Billing.Infrastructure.Hosting;
-using Billing.Infrastructure.Messaging;
-using Billing.Infrastructure.Persistence;
-using Billing.Infrastructure.Persistence.Repositories;
-using Billing.Infrastructure.Telemetry;
+using Billing.Core.Interfaces;
+using Billing.Infrastructure.Data;
+using Billing.Infrastructure.Data.Repositories;
 using PetPortal.Hosting;
 using PetPortal.Messaging.Kafka;
 

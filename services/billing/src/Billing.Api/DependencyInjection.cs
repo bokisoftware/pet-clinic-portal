@@ -1,8 +1,6 @@
 using Billing.Api.Auth;
-using Billing.Api.Errors;
-using Billing.Api.OpenApi;
 using Billing.Api.Routing;
-using PetPortal.Hosting.AspNetCore.Controllers;
+using PetPortal.Hosting.AspNetCore;
 using PetPortal.Hosting.AspNetCore.Endpoints;
 
 namespace Billing.Api;

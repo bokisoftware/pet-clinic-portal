@@ -14,13 +14,10 @@ relay, migrator, health, telemetry and JWT code comes from `services/building-bl
 
 | Project | Holds |
 |---|---|
-| `Billing.Domain` | invoices, payments, price lists, billable records, clinic value objects; no references |
-| `Billing.Contracts` | the HTTP DTOs and the published `petportal.invoice.*` events (`InvoiceEventData`, `InvoiceEvents`); no references |
-| `Billing.Application` | use cases by feature (invoices, price lists, billable records, appointments, scheduling, summaries), repository interfaces, the consumed appointment and record events |
-| `Billing.Infrastructure` | EF Core (`Persistence/`), the messaging topology (`Messaging/`), hosted workers, health checks |
+| `Billing.Core` | entities (`Entities/`), repository and query interfaces (`Interfaces/`), use cases and event handlers (`Services/`), commands and results (`Models/`), HTTP DTOs and the published `petportal.invoice.*` events (`Dtos/`) |
+| `Billing.Infrastructure` | EF Core (`Data/`), the messaging topology (`Messaging/`), hosted workers, health checks |
 | `Billing.Api` | MVC controllers, JWT auth, ProblemDetails mapping, OpenTelemetry setup, `Program.cs` |
 
-`Billing.ArchitectureTests` (the shared rules of `PetPortal.BuildingBlocks.Testing`) fails when a project references a layer the rule does not allow, a
 unit-test project references more than the project it tests, a file declares more than one
 top-level type, or a source file has a comment.
 
@@ -217,7 +214,7 @@ comments).
 
 ### Billing as a separate .NET 10 service
 
-- `services/billing`: ASP.NET Core minimal API on .NET 10, EF Core with Npgsql and its own
+- `services/billing`: ASP.NET Core on .NET 10 with MVC controllers, EF Core with Npgsql and its own
   database `billing`, Confluent.Kafka.
 - Invoices are built from events: a completed appointment opens a draft with a consultation line
   and the medications and vaccinations recorded for that pet that day; records that arrive later
@@ -246,13 +243,14 @@ What follows from it:
   the `/api/billing` route prefix and the five problem responses every operation documents.
 - **Route templates and operation ids are constants** in `Routing/` (`ApiRoutes`, `OperationNames`),
   used by the `[Http*]` attributes. The policy is an `[Authorize]` attribute on each action.
-- **Controllers stay thin**: bind, call the Application layer, map with `Mapping/`, return
-  `ActionResult<T>`. Services used by most actions come through the constructor; one used by a
-  single action is a `[FromServices]` parameter.
-- **`PetPortal.Hosting.AspNetCore` carries the MVC setup** as `AddServiceControllers`: the same JSON
-  options as the minimal APIs, no MVC model validation (the domain validates), and a request that
-  cannot be bound answered in the service problem shape. `UseServiceApi` is the pipeline half of
-  `MapServiceApi` for a service that maps controllers.
+- **Controllers stay thin**: bind, call one Application service, map with `Mapping/`, return
+  `ActionResult<T>`. Who may see or change an invoice is decided in `InvoiceAccess`; reads go
+  through `InvoiceReadService`, changes through `InvoiceCommandService`, the price list through
+  `PriceListService` and the revenue summary through `RevenueSummaryService`.
+- **`PetPortal.Hosting.AspNetCore` carries the MVC setup** as `AddServiceControllers`: the service JSON
+  options, no MVC model validation (the domain validates), and a request that cannot be bound
+  answered in the service problem shape. `UseServiceApi` is the pipeline; campaigns uses the same
+  two calls.
 
 What follows from it:
 
@@ -260,6 +258,6 @@ What follows from it:
   unchanged. `services/billing/openapi.json` holds the same content; only the order of its paths
   and tags follows the controllers now.
 - The `detail` text of a 400 for a query value or body that cannot be read comes from MVC model
-  binding instead of the minimal API binder. Status, `code` and the rest of the problem are the same.
+  binding.
 - The `status` query enum of `listInvoices` is set by an operation transformer registered in
   `OpenApi/BillingOpenApi.cs`, since an action has no per-endpoint transformer.

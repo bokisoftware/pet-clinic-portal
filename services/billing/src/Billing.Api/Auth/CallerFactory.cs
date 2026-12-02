@@ -1,6 +1,7 @@
 using System.Security.Claims;
-using Billing.Application.Access;
+using Billing.Core.Models;
 using PetPortal.Hosting.AspNetCore.Auth;
+using PetPortal.Primitives;
 
 namespace Billing.Api.Auth;
 
@@ -8,7 +9,6 @@ public static class CallerFactory
 {
     public static Caller ToCaller(this ClaimsPrincipal principal)
     {
-        ArgumentNullException.ThrowIfNull(principal);
         if (!Guid.TryParse(principal.FindFirstValue(BillingClaims.Subject), out var userId))
         {
             throw new InvalidCallerException("The token subject is not a user id.");
@@ -42,6 +42,8 @@ public static class CallerFactory
             throw new InvalidCallerException("A demo admin token needs a clinicId.");
         }
 
-        return new Caller(userId, role, clinicId, demo);
+        var isManager = principal.HasClaim(claim =>
+            claim.Type == BillingClaims.Manager && bool.TryParse(claim.Value, out var manages) && manages);
+        return new Caller(userId, role, clinicId, demo, isManager);
     }
 }

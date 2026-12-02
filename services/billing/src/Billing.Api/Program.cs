@@ -1,10 +1,8 @@
 using Billing.Api;
-using Billing.Application;
+using Billing.Core;
 using Billing.Infrastructure;
-using Billing.Infrastructure.Persistence;
-using Billing.Infrastructure.Telemetry;
-using PetPortal.Hosting.AspNetCore.Health;
-using PetPortal.Hosting.AspNetCore.Hosting;
+using Billing.Infrastructure.Data;
+using PetPortal.Hosting.AspNetCore;
 using PetPortal.Hosting.AspNetCore.OpenApi;
 using PetPortal.Hosting.AspNetCore.Telemetry;
 

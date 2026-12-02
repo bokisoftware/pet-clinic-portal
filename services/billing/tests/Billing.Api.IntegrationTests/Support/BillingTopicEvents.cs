@@ -9,7 +9,6 @@ public static class BillingTopicEvents
 
     public static Task<ReceivedEvent> WaitForMessageAsync(this TopicListener topic, Guid invoiceId, string eventType)
     {
-        ArgumentNullException.ThrowIfNull(topic);
         return topic.WaitForAsync(message => message.Subject == invoiceId.ToString() && message.Type == eventType);
     }
 }

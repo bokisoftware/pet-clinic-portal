@@ -1,6 +1,6 @@
 using System.Net.Mime;
-using Microsoft.AspNetCore.Mvc;
 using Billing.Api.Routing;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Billing.Api.Controllers;
 

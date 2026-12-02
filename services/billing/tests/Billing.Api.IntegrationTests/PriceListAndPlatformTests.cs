@@ -3,9 +3,9 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Billing.Api.IntegrationTests.Support;
-using Billing.Contracts.PriceLists;
-using Billing.Domain.PriceLists;
-using Billing.Infrastructure.Persistence;
+using Billing.Core.Constants;
+using Billing.Core.Dtos;
+using Billing.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 

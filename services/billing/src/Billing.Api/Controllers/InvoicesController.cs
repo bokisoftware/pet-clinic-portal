@@ -1,17 +1,16 @@
 using System.Net.Mime;
 using Billing.Api.Auth;
-using Billing.Api.Mapping;
 using Billing.Api.Routing;
-using Billing.Application.Access;
-using Billing.Application.Invoices;
-using Billing.Contracts.Invoices;
+using Billing.Core.Dtos;
+using Billing.Core.Models;
+using Billing.Core.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Billing.Api.Controllers;
 
 [Tags("Invoices")]
-public sealed class InvoicesController(IInvoiceQueries queries, InvoiceCommandService commands) : BillingControllerBase
+public sealed class InvoicesController(InvoiceReadService invoices, InvoiceCommandService commands) : BillingControllerBase
 {
     [HttpGet(ApiRoutes.Invoices, Name = OperationNames.ListInvoices)]
     [Authorize(Policy = BillingPolicies.AnyUser)]
@@ -25,7 +24,7 @@ public sealed class InvoicesController(IInvoiceQueries queries, InvoiceCommandSe
         CancellationToken cancellationToken)
     {
         var filter = InvoiceListFilter.Create(status, petId, clinicId, page, pageSize);
-        var result = await queries.ListAsync(User.ToCaller(), filter, cancellationToken);
+        var result = await invoices.ListAsync(User.ToCaller(), filter, cancellationToken);
         return result.ToPage();
     }
 
@@ -34,19 +33,15 @@ public sealed class InvoicesController(IInvoiceQueries queries, InvoiceCommandSe
     [ProducesResponseType<List<InvoiceSummaryResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
     public async Task<ActionResult<List<InvoiceSummaryResponse>>> ListPetInvoices(Guid petId, CancellationToken cancellationToken)
     {
-        var invoices = await queries.ListForPetAsync(User.ToCaller(), petId, cancellationToken);
-        return invoices.Select(invoice => invoice.ToSummary()).ToList();
+        var found = await invoices.ListForPetAsync(User.ToCaller(), petId, cancellationToken);
+        return found.Select(invoice => invoice.ToSummary()).ToList();
     }
 
     [HttpGet(ApiRoutes.Invoice, Name = OperationNames.GetInvoice)]
     [Authorize(Policy = BillingPolicies.AnyUser)]
     [ProducesResponseType<InvoiceDetailResponse>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
-    public async Task<ActionResult<InvoiceDetailResponse>> GetInvoice(Guid id, CancellationToken cancellationToken)
-    {
-        var invoice = await queries.FindVisibleAsync(id, User.ToCaller(), cancellationToken)
-            ?? throw ResourceNotFoundException.Invoice(id);
-        return invoice.ToDetail();
-    }
+    public async Task<ActionResult<InvoiceDetailResponse>> GetInvoice(Guid id, CancellationToken cancellationToken) =>
+        (await invoices.GetAsync(User.ToCaller(), id, cancellationToken)).ToDetail();
 
     [HttpPost(ApiRoutes.IssueInvoice, Name = OperationNames.IssueInvoice)]
     [Authorize(Policy = BillingPolicies.ClinicStaff)]
@@ -66,7 +61,6 @@ public sealed class InvoicesController(IInvoiceQueries queries, InvoiceCommandSe
     [ProducesResponseType<InvoiceDetailResponse>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
     public async Task<ActionResult<InvoiceDetailResponse>> PayInvoice(Guid id, PayInvoiceRequest request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
         return (await commands.PayAsync(id, request.Method, User.ToCaller(), cancellationToken)).ToDetail();
     }
 
@@ -76,10 +70,7 @@ public sealed class InvoicesController(IInvoiceQueries queries, InvoiceCommandSe
     [ProducesResponseType<InvoiceDetailResponse>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
     public async Task<ActionResult<InvoiceDetailResponse>> AddInvoiceLine(Guid id, AddInvoiceLineRequest request, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
-        var command = new AddInvoiceLineCommand(request.Code, request.Description, request.Quantity, request.UnitPriceCents);
-        var invoice = await commands.AddLineAsync(id, command, User.ToCaller(), cancellationToken);
-        return invoice.ToDetail();
+        return (await commands.AddLineAsync(id, request.ToCommand(), User.ToCaller(), cancellationToken)).ToDetail();
     }
 
     [HttpDelete(ApiRoutes.InvoiceLine, Name = OperationNames.RemoveInvoiceLine)]

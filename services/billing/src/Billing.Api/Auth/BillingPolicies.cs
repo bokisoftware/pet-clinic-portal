@@ -12,7 +12,6 @@ public static class BillingPolicies
 
     public static AuthorizationBuilder AddBillingPolicies(this AuthorizationBuilder builder)
     {
-        ArgumentNullException.ThrowIfNull(builder);
         return builder
             .AddPolicy(AnyUser, policy => policy
                 .RequireAuthenticatedUser()

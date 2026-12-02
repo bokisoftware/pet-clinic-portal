@@ -1,9 +1,9 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using Billing.Api.IntegrationTests.Support;
-using Billing.Application.IntegrationEvents;
-using Billing.Contracts.Invoices.Events;
-using Billing.Infrastructure.Telemetry;
+using Billing.Core.Constants;
+using Billing.Core.Dtos;
+using Billing.Infrastructure;
 
 namespace Billing.Api.IntegrationTests;
 

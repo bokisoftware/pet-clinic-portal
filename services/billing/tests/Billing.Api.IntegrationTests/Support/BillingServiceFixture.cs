@@ -1,5 +1,5 @@
-using Billing.Application.IntegrationEvents;
-using Billing.Contracts.Invoices.Events;
+using Billing.Core.Constants;
+using Billing.Core.Dtos;
 using Confluent.Kafka;
 using Confluent.Kafka.Admin;
 using Npgsql;

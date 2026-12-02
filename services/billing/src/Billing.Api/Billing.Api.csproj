@@ -17,9 +17,8 @@
     <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../Billing.Application/Billing.Application.csproj" />
+    <ProjectReference Include="../Billing.Core/Billing.Core.csproj" />
     <ProjectReference Include="../Billing.Infrastructure/Billing.Infrastructure.csproj" />
-    <ProjectReference Include="../Billing.Contracts/Billing.Contracts.csproj" />
     <ProjectReference Include="../../../libraries/PetPortal.Hosting.AspNetCore/src/PetPortal.Hosting.AspNetCore.csproj" />
   </ItemGroup>
   <ItemGroup>

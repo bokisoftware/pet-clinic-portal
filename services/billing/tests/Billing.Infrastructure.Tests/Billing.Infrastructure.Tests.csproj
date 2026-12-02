@@ -7,7 +7,7 @@
     <ProjectReference Include="../../src/Billing.Infrastructure/Billing.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="../Billing.Domain.Tests/Support/TestInvoices.cs" Link="Support/TestInvoices.cs" />
+    <Compile Include="../Billing.Core.Tests/Support/TestInvoices.cs" Link="Support/TestInvoices.cs" />
     <Compile Include="../../../libraries/PetPortal.Messaging.Kafka/tests/Support/ActivityRecorder.cs" Link="Support/ActivityRecorder.cs" />
   </ItemGroup>
 </Project>

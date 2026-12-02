@@ -1,10 +1,9 @@
 using System.Net;
 using Billing.Api.IntegrationTests.Support;
-using Billing.Application.Persistence;
-using Billing.Contracts.Invoices;
-using Billing.Contracts.Invoices.Events;
-using Billing.Contracts.PriceLists;
-using Billing.Domain.PriceLists;
+using Billing.Core.Constants;
+using Billing.Core.Dtos;
+using Billing.Core.Entities;
+using Billing.Core.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Billing.Api.IntegrationTests;
@@ -168,7 +167,7 @@ public sealed class InvoiceFlowTests(BillingServiceFixture fixture)
         var vet = TestTokens.Vet(clinic);
         var draft = await WaitForDetailAsync(appointmentId, vet, _ => true);
         var path = $"/api/billing/invoices/{draft.Id}/lines";
-        for (var count = draft.Lines.Count; count < Domain.Invoices.Invoice.MaxLines; count++)
+        for (var count = draft.Lines.Count; count < Core.Entities.Invoice.MaxLines; count++)
         {
             await _client.PostInvoiceAsync(path, vet, new { description = $"Item {count}", unitPriceCents = 100 });
         }
@@ -176,8 +175,8 @@ public sealed class InvoiceFlowTests(BillingServiceFixture fixture)
         using var response = await _client.SendAsync(HttpMethod.Post, path, vet, new { description = "One too many", unitPriceCents = 100 });
 
         response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
-        (await response.Content.ReadAsStringAsync()).ShouldContain($"An invoice holds at most {Domain.Invoices.Invoice.MaxLines} lines.");
-        (await _client.GetAsync<InvoiceDetailResponse>($"/api/billing/invoices/{draft.Id}", vet)).Lines.Count.ShouldBe(Domain.Invoices.Invoice.MaxLines);
+        (await response.Content.ReadAsStringAsync()).ShouldContain($"An invoice holds at most {Core.Entities.Invoice.MaxLines} lines.");
+        (await _client.GetAsync<InvoiceDetailResponse>($"/api/billing/invoices/{draft.Id}", vet)).Lines.Count.ShouldBe(Core.Entities.Invoice.MaxLines);
     }
 
     [Fact]
@@ -218,7 +217,7 @@ public sealed class InvoiceFlowTests(BillingServiceFixture fixture)
         invoice.Status.ShouldBe(InvoiceStatus.Issued);
         invoice.Currency.ShouldBe("USD");
         invoice.ClinicName.ShouldBeNull();
-        invoice.Number.ShouldStartWith(Billing.Domain.Clinics.ClinicPrefix.FromClinicId(clinic.ClinicId) + "-");
+        invoice.Number.ShouldStartWith(Billing.Core.Services.ClinicPrefix.FromClinicId(clinic.ClinicId) + "-");
         invoice.Lines.ShouldHaveSingleItem().Code.ShouldBe(PriceCodes.NoShow);
         (await _client.GetAsync<InvoicePageResponse>("/api/billing/invoices", TestTokens.Vet(clinic))).Total.ShouldBe(1);
         await fixture.BillingTopic.WaitForAsync(invoice.Id, InvoiceEvents.Issued);
@@ -243,7 +242,7 @@ public sealed class InvoiceFlowTests(BillingServiceFixture fixture)
         issued.ServiceDate.ShouldBe(new DateOnly(2024, 11, 4));
         await fixture.BillingTopic.WaitForAsync(issued.Id, InvoiceEvents.Issued);
 
-        var summary = await _client.GetAsync<Billing.Contracts.Summaries.RevenueSummary>(
+        var summary = await _client.GetAsync<Billing.Core.Dtos.RevenueSummary>(
             "/api/billing/summary?from=2024-11-01&to=2024-11-30",
             TestTokens.Vet(clinic));
         summary.Totals.ShouldHaveSingleItem().IssuedCents.ShouldBe(4500);

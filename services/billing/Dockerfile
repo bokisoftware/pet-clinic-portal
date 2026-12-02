@@ -1,13 +1,12 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
+COPY libraries/PetPortal.Primitives/src/PetPortal.Primitives.csproj libraries/PetPortal.Primitives/src/
 COPY libraries/PetPortal.Messaging.Abstractions/src/PetPortal.Messaging.Abstractions.csproj libraries/PetPortal.Messaging.Abstractions/src/
 COPY libraries/PetPortal.Hosting/src/PetPortal.Hosting.csproj libraries/PetPortal.Hosting/src/
 COPY libraries/PetPortal.Messaging.Kafka/src/PetPortal.Messaging.Kafka.csproj libraries/PetPortal.Messaging.Kafka/src/
 COPY libraries/PetPortal.Hosting.AspNetCore/src/PetPortal.Hosting.AspNetCore.csproj libraries/PetPortal.Hosting.AspNetCore/src/
-COPY billing/src/Billing.Domain/Billing.Domain.csproj billing/src/Billing.Domain/
-COPY billing/src/Billing.Contracts/Billing.Contracts.csproj billing/src/Billing.Contracts/
-COPY billing/src/Billing.Application/Billing.Application.csproj billing/src/Billing.Application/
+COPY billing/src/Billing.Core/Billing.Core.csproj billing/src/Billing.Core/
 COPY billing/src/Billing.Infrastructure/Billing.Infrastructure.csproj billing/src/Billing.Infrastructure/
 COPY billing/src/Billing.Api/Billing.Api.csproj billing/src/Billing.Api/
 RUN dotnet restore billing/src/Billing.Api/Billing.Api.csproj

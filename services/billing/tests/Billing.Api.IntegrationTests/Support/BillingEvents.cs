@@ -1,4 +1,4 @@
-using Billing.Application.IntegrationEvents;
+using Billing.Core.Constants;
 
 namespace Billing.Api.IntegrationTests.Support;
 
