@@ -4,7 +4,7 @@ import { RankedBars } from '../../../../components/RankedBars';
 import { percent } from '../../AnalyticsPage.helpers';
 import { reasonItems } from '../DashboardView.helpers';
 
-import type { ChartProps } from '../DashboardView.types';
+import type { ChartProps } from '../DashboardView';
 
 export function VisitReasonsChart({ dashboard, highlighted }: ChartProps) {
   const reasons = dashboard.visitReasons;

@@ -12,8 +12,10 @@ import { errorMessage } from '../../../../api/problems';
 import { useQuery } from '@tanstack/react-query';
 import { getRecordExplanationOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../../api/queryClient';
-import { RECORD_KIND_LABEL } from '../../../../lib/records';
-import type { Props } from './RecordExplainPanel.types';
+import { RECORD_KIND_LABEL } from '../../../../utils/records';
+import type { PetRecord } from '../../../../api/generated';
+
+export type Props = { record: PetRecord; onClose: () => void };
 
 export function RecordExplainPanel({ record, onClose }: Props) {
   const explanation = useQuery({

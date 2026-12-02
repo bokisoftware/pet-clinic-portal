@@ -5,7 +5,11 @@ import IconButton from '@mui/material/IconButton';
 import TextField from '@mui/material/TextField';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { MedicationField } from '../MedicationField';
-import type { Props } from './VisitMedications.types';
+import type { Control } from 'react-hook-form';
+import type { PetSpecies } from '../../../../api/generated';
+import type { RecordFormValues } from '../RecordFormDialog';
+
+export type Props = { control: Control<RecordFormValues>; species?: PetSpecies | undefined };
 
 export function VisitMedications({ control, species }: Props) {
   const medications = useFieldArray({ control, name: 'medications' });

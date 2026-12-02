@@ -4,8 +4,15 @@ import Stack from '@mui/material/Stack';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import AddIcon from '@mui/icons-material/Add';
-import type { Scope, View } from '../SchedulePage.types';
-import type { Props } from './ScheduleSwitches.types';
+import type { Scope, View } from '../SchedulePage';
+import type { ScheduleChange } from '../SchedulePage';
+
+export type Props = {
+  scope: Scope;
+  view: View;
+  onNew: () => void;
+  onChange: (changes: ScheduleChange) => void;
+};
 
 export function ScheduleSwitches({ scope, view, onNew, onChange }: Props) {
   return (

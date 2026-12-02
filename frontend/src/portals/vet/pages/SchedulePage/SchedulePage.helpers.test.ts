@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Appointment } from '../../../../api/generated';
-import { minutesIn } from '../../../../lib/format';
+import { minutesIn } from '../../../../utils/format';
 import { placeInLanes, toMinutes, visibleRange, weekdayOf } from './SchedulePage.helpers';
 
 function appointment(id: string, startsAt: string, endsAt: string): Appointment {

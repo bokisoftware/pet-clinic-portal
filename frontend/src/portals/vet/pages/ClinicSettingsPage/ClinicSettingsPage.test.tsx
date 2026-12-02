@@ -10,10 +10,10 @@ import type {
   UpdateClinicBody,
 } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
-import { clinic, managerUser, vetUser } from '../../../../test-utils/fixtures';
-import { server } from '../../../../test-utils/msw';
-import { renderRoute } from '../../../../test-utils/router';
-import { priceList, team } from '../../../../test-utils/vet-fixtures';
+import { clinic, managerUser, vetUser } from '../../../../testing/fixtures';
+import { server } from '../../../../testing/msw';
+import { renderRoute } from '../../../../testing/router';
+import { priceList, team } from '../../../../testing/vet-fixtures';
 import { ClinicSettingsPage } from './ClinicSettingsPage';
 import {
   handleCreateTemplate,
@@ -33,8 +33,16 @@ import {
   handleGetPriceList,
   handleReplacePriceList,
 } from '../../../../api/generated/msw.gen';
-import type { Calls } from './ClinicSettingsPage.test.types';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
+import type { PriceListItemDto } from '../../../../api/generated';
+
+export type Calls = {
+  clinicPatches: UpdateClinicBody[];
+  staffPatches: { userId: string; body: unknown }[];
+  deactivated: string[];
+  prices: PriceListItemDto[][];
+  passwords: unknown[];
+};
 
 let calls: Calls;
 let current: Clinic;

@@ -1,5 +1,5 @@
 import { ACCENT_IDS, DEFAULT_ACCENT } from './colors';
-import type { AccentId } from './colors.types';
+import type { AccentId } from './colors';
 
 const STORAGE_KEY = 'pp-accent';
 const listeners = new Set<() => void>();

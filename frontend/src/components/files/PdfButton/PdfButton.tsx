@@ -3,9 +3,18 @@ import Button from '@mui/material/Button';
 import PdfIcon from '@mui/icons-material/PictureAsPdfOutlined';
 import { useQuery, type QueryKey } from '@tanstack/react-query';
 import { MANUAL_REFRESH } from '../../../api/queryClient';
-import { useSheet } from '../../../lib/useSheet';
+import { useSheet } from '../../../hooks/useSheet';
 import { FileViewerDialog } from '../FileViewerDialog';
-import type { Props } from './PdfButton.types';
+import type { UseQueryOptions } from '@tanstack/react-query';
+
+export type Props<TError, TKey extends QueryKey> = {
+  label: string;
+  title: string;
+  filename: string;
+  pdf: UseQueryOptions<Blob, TError, Blob, TKey>;
+  testId: string;
+  variant?: 'outlined' | 'text' | undefined;
+};
 
 export function PdfButton<TError, TKey extends QueryKey>({
   label,

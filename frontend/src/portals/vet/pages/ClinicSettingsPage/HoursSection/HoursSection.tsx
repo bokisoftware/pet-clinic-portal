@@ -7,7 +7,6 @@ import Switch from '@mui/material/Switch';
 import Typography from '@mui/material/Typography';
 import { SettingsSection } from '../../../../../components/ui/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
-import type { Values, Props } from './HoursSection.types';
 import {
   DAYS,
   DAY_LABEL,
@@ -15,8 +14,14 @@ import {
   hoursValuesOf,
   OPENING_HOURS_FORM,
   toOpeningHours,
-} from '../../../../../lib/openingHours';
+} from '../../../../../utils/openingHours';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
+import type { Clinic, UpdateClinicBody } from '../../../../../api/generated';
+import type { HoursValues } from '../../../../../utils/openingHours';
+
+export type Values = HoursValues;
+
+export type Props = { clinic: Clinic; canEdit: boolean; onSave: (patch: UpdateClinicBody) => Promise<void> };
 
 export function HoursSection({ clinic, canEdit, onSave }: Props) {
   const form = useForm<Values>({

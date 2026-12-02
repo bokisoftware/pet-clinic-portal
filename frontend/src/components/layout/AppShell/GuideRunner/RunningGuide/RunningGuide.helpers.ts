@@ -1,8 +1,8 @@
 import type { Step } from 'react-joyride';
 import { stepTick } from '../../../../../lib/guide';
-import type { GuideStep } from '../../../../../lib/guide.types';
-import { DOCK_ID, STILL_CHECKS, TARGET_POLL_MS } from '../GuideRunner.constants';
-import type { StepData, StepSource } from './RunningGuide.types';
+import type { GuideStep } from '../../../../../lib/guide';
+import { DOCK_ID, STILL_CHECKS, TARGET_POLL_MS } from '../GuideRunner';
+import type { StepData, StepSource } from './RunningGuide';
 
 function placementOf(step: GuideStep): NonNullable<Step['placement']> {
   if (step.kind === 'do') return 'top-start';
@@ -63,7 +63,7 @@ function shownElement(selector: string): Element | undefined {
   return [...document.querySelectorAll(selector)].find((element) => element.getClientRects().length > 0);
 }
 
-export function whenShown(selector: string, timeoutMs: number): Promise<Element | undefined> {
+function whenShown(selector: string, timeoutMs: number): Promise<Element | undefined> {
   return new Promise((resolve) => {
     const started = Date.now();
     const check = () => {

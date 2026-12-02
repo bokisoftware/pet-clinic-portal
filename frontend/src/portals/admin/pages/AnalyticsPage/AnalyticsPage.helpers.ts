@@ -1,10 +1,10 @@
-import { signOf, formatDate, formatCalendar, formatCentsShort, formatCount } from '../../../../lib/format';
-import { DEFAULT_CURRENCY } from '../../../../lib/format.constants';
+import { signOf, formatDate, formatCalendar, formatCentsShort, formatCount } from '../../../../utils/format';
+import { DEFAULT_CURRENCY } from '../../../../utils/format';
 import type { AnalyticsPeriod, Kpi } from '../../../../api/generated';
-import { toShortId } from '../../../../lib/ids';
-import { DEFAULT_PERIOD } from '../../../../components/ui/PeriodPicker/PeriodPicker.constants';
+import { toShortId } from '../../../../utils/ids';
+import { DEFAULT_PERIOD } from '../../../../components/ui/PeriodPicker/PeriodPicker';
 import { parsePeriod } from '../../../../components/ui/PeriodPicker/PeriodPicker.helpers';
-import type { AnalyticsScope, ChangeTone } from './AnalyticsPage.types';
+import type { AnalyticsScope, ChangeTone } from './AnalyticsPage';
 
 export function figureElement(figure: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(

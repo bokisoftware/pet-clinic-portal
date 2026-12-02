@@ -5,14 +5,51 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { addDaysIso, todayIso } from '../../../lib/format';
+import { addDaysIso, todayIso } from '../../../utils/format';
 import { useQuery } from '@tanstack/react-query';
 import { getMetaOptions } from '../../../api/generated/@tanstack/react-query.gen';
 import { ErrorState } from '../../ui/ErrorState';
 
 import { SlotPicker } from './SlotPicker';
 import { useFreeTimes } from './AppointmentTimePicker.hooks';
-import type { Props } from './AppointmentTimePicker.types';
+import type { Slot } from '../../../api/generated';
+
+export const DAYS_AHEAD = 21;
+
+export function mergeSlots(vetIds: readonly string[], perVet: readonly Slot[][]): VetSlot[] {
+  const byStart = new Map<string, VetSlot>();
+  perVet.forEach((slots, index) => {
+    for (const slot of slots)
+      if (!byStart.has(slot.startsAt))
+        byStart.set(slot.startsAt, { ...slot, vetUserId: vetIds[index] ?? '' });
+  });
+  return [...byStart.values()].sort((first, second) => first.startsAt.localeCompare(second.startsAt));
+}
+
+export function daysBetween(fromIso: string, toIso: string): number {
+  return Math.round((Date.parse(`${toIso}T00:00:00Z`) - Date.parse(`${fromIso}T00:00:00Z`)) / 86_400_000);
+}
+
+export type Props = {
+  clinicSlug: string;
+  vetUserId: string | undefined;
+  date: string;
+  durationMinutes: number;
+  startsAt: string | undefined;
+  timeZone: string | undefined;
+  onDate: (date: string) => void;
+  onDuration: (minutes: number) => void;
+  onSlot: (startsAt: string, vetUserId: string) => void;
+  anyOf?: readonly string[] | undefined;
+  hideLength?: boolean;
+};
+
+export type VetSlot = Slot & { vetUserId: string };
+
+export type FreeTimesInput = Pick<
+  Props,
+  'clinicSlug' | 'vetUserId' | 'anyOf' | 'date' | 'durationMinutes' | 'onDate'
+>;
 
 export function AppointmentTimePicker({
   clinicSlug,

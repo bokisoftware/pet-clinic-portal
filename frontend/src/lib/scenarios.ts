@@ -1,4 +1,4 @@
-import type { RouteTick } from './scenarios.types';
+type RouteTick = { pattern: RegExp; keys: string[] };
 
 const ROUTE_TICKS: RouteTick[] = [
   { pattern: /^\/clinic\/patients\/[^/]+/, keys: ['import.opened', 'insights.weight'] },

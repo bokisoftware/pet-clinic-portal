@@ -6,7 +6,17 @@ import { PatientAppointments } from '../PatientAppointments';
 import { PatientInvoices } from '../PatientInvoices';
 import { PatientOverview } from '../PatientOverview';
 import { PatientRecords } from '../PatientRecords';
-import type { Props } from './PatientTabContent.types';
+import type { Patient } from '../../../../../api/generated';
+import type { PatientQueries, PatientTab } from '../PatientDetailPage';
+
+export type Props = {
+  tab: PatientTab;
+  petId: string;
+  patient: Patient;
+  queries: PatientQueries;
+  timeZone: string | undefined;
+  onEdit: () => void;
+};
 
 export function PatientTabContent({ tab, petId, patient, queries, timeZone, onEdit }: Props) {
   const { records, appointments } = queries;

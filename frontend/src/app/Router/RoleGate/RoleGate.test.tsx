@@ -3,11 +3,11 @@ import { HttpResponse } from 'msw';
 import { Route, Routes } from 'react-router';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, setSession } from '../../../auth/store';
-import { server } from '../../../test-utils/msw';
-import { renderWithProviders } from '../../../test-utils/render';
+import { server } from '../../../testing/msw';
+import { renderWithProviders } from '../../../testing/render';
 import { RoleGate } from './RoleGate';
 import { handleLogOut, handleSwitchRole } from '../../../api/generated/msw.gen';
-import { problem } from '../../../test-utils/problems';
+import { problem } from '../../../testing/problems';
 
 const owner = {
   id: 'u1',

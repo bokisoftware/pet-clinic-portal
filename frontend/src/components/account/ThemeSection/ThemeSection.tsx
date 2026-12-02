@@ -14,7 +14,12 @@ import { chooseAccent, currentAccent, subscribeAccent } from '../../../app/appea
 import { ACCENT_IDS, ACCENTS } from '../../../app/colors';
 import { cssVars } from '../../../lib/cssVars';
 import { SettingsSection } from '../../ui/SettingsSection';
-import { isMode } from './ThemeSection.helpers';
+
+function isMode(value: unknown): value is Mode {
+  return value === 'light' || value === 'dark' || value === 'system';
+}
+
+export type Mode = 'light' | 'dark' | 'system';
 
 export function ThemeSection() {
   const { mode, setMode } = useColorScheme();

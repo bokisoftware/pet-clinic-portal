@@ -5,9 +5,9 @@ import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import { Link as RouterLink } from 'react-router';
 import type { CampaignResponse } from '../../../../api/generated';
-import { formatDate } from '../../../../lib/format';
+import { formatDate } from '../../../../utils/format';
 import { DataTable } from '../../../../components/ui/DataTable';
-import type { Column } from '../../../../components/ui/DataTable/DataTable.types';
+import type { Column } from '../../../../components/ui/DataTable/DataTable';
 import { ErrorState } from '../../../../components/ui/ErrorState';
 import { LoadingState } from '../../../../components/ui/LoadingState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
@@ -17,11 +17,49 @@ import {
   campaignErrorMessage,
   campaignStatusLabel,
   campaignStatusTone,
-} from '../../../../lib/campaigns';
-import { toShortId } from '../../../../lib/ids';
+} from '../../../../utils/campaigns';
+import { toShortId } from '../../../../utils/ids';
 import { FilterMenu } from '../../components/FilterMenu';
-import { cardLine, when, rates, rateText } from './CampaignsPage.helpers';
 import { useCampaignList } from './CampaignsPage.hooks';
+import { ratio, formatRate } from '../../../../utils/campaigns';
+
+function when(campaign: CampaignResponse): string {
+  return campaign.sentAt ?? campaign.scheduledAt ?? campaign.updatedAt;
+}
+
+function rates(campaign: CampaignResponse): Rates {
+  const people = campaign.summary.people;
+  const recipients = people.recipients;
+  return {
+    delivered: people.delivered,
+    opened: ratio(people.opened, recipients),
+    clicked: ratio(people.clicked, recipients),
+  };
+}
+
+function rateText(campaign: CampaignResponse, key: RateName): string {
+  const shares = rates(campaign);
+  return shares.delivered > 0 ? formatRate(shares[key]) : '–';
+}
+
+function cardLine(campaign: CampaignResponse, admin: boolean): string {
+  const engagement =
+    rates(campaign).delivered > 0
+      ? `${rateText(campaign, 'opened')} opened · ${rateText(campaign, 'clicked')} clicked`
+      : null;
+  return [
+    admin ? campaign.clinicName : null,
+    formatDate(when(campaign)),
+    `${campaign.summary.recipients} recipients`,
+    engagement,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+export type Rates = { opened: number; clicked: number; delivered: number };
+
+type RateName = 'opened' | 'clicked';
 
 export function CampaignsPage() {
   const { admin, campaigns, rows, realClinics, demoClinic, loading, failed, filtered, href, newHref } =

@@ -8,16 +8,49 @@ import TextField from '@mui/material/TextField';
 import { useMutation } from '@tanstack/react-query';
 import { updateMeMutation } from '../../../api/generated/@tanstack/react-query.gen';
 import { updateSessionUser } from '../../../auth/store';
-import { DATE_ORDERS } from '../../../lib/regional';
+import { DATE_ORDERS } from '../../../utils/regional';
 import { useSaveBarForm } from '../../../lib/saveBarForm';
 import { SettingsSection } from '../../ui/SettingsSection';
-import type { Props, Values } from './RegionalSection.types';
-import { TIME_ZONES } from './RegionalSection.constants';
-import { regionalField, toPreferencesBody, toValues } from './RegionalSection.helpers';
 import { bodyResolver } from '../../../lib/bodyResolver';
 import { zUpdateMeBody } from '../../../api/generated/zod.gen';
 
-import { saveBarPopperProps } from '../../../lib/saveBarPopper';
+import { saveBarPopperProps } from '../../../lib/saveBar';
+import type { Me } from '../../../api/generated';
+import type { DateOrder, HourCycle } from '../../../utils/regional';
+import type { UpdateMeBody } from '../../../api/generated';
+
+const TIME_ZONES = Intl.supportedValuesOf('timeZone');
+
+function toValues(preferences: Me['preferences']): Values {
+  return {
+    timeZone: preferences.timeZone ?? '',
+    dateOrder: preferences.dateOrder ?? '',
+    hourCycle: preferences.hourCycle ?? '',
+  };
+}
+
+function toPreferencesBody(values: Values, withTimeZone: boolean): UpdateMeBody {
+  return {
+    preferences: {
+      ...(withTimeZone ? { timeZone: values.timeZone || null } : {}),
+      dateOrder: values.dateOrder || null,
+      hourCycle: values.hourCycle || null,
+    },
+  };
+}
+
+function regionalField(path: readonly PropertyKey[]): string | undefined {
+  const [head, field] = path;
+  return head === 'preferences' && typeof field === 'string' ? field : undefined;
+}
+
+export type Props = {
+  preferences: Me['preferences'];
+  defaultTimeZone?: string | undefined;
+};
+
+export type Values = { timeZone: string; dateOrder: DateOrder | ''; hourCycle: HourCycle | '' };
+
 export function RegionalSection({ preferences, defaultTimeZone }: Props) {
   const update = useMutation({ ...updateMeMutation(), onSuccess: updateSessionUser });
   const showsTimeZone = defaultTimeZone !== undefined;

@@ -8,7 +8,7 @@ import Typography from '@mui/material/Typography';
 import { errorMessage } from '../../../../api/problems';
 import { ConfirmDialog } from '../../../../components/ui/ConfirmDialog';
 import { StatusDot } from '../../../../components/ui/StatusDot';
-import { invoiceLabel, invoiceTone } from '../../../../lib/invoices';
+import { invoiceLabel, invoiceTone } from '../../../../utils/invoices';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   addInvoiceLineMutation,
@@ -17,10 +17,25 @@ import {
   removeInvoiceLineMutation,
   voidInvoiceMutation,
 } from '../../../../api/generated/@tanstack/react-query.gen';
-import type { NewLine, Props } from './InvoiceView.types';
-import { invoiceDates } from './InvoiceView.helpers';
 import { AddLineForm } from './AddLineForm';
 import { InvoiceLines } from './InvoiceLines';
+import type { InvoiceDetailResponse } from '../../../../api/generated';
+import { formatCalendarDate, formatDate } from '../../../../utils/format';
+
+function invoiceDates(invoice: InvoiceDetailResponse): DateFact[] {
+  const dates: DateFact[] = [{ label: 'Service date', value: formatCalendarDate(invoice.serviceDate) }];
+  if (invoice.issuedAt) dates.push({ label: 'Issued', value: formatDate(invoice.issuedAt) });
+  if (invoice.paidAt) dates.push({ label: 'Paid', value: formatDate(invoice.paidAt) });
+  if (invoice.voidedAt) dates.push({ label: 'Voided', value: formatDate(invoice.voidedAt) });
+  if (invoice.payment) dates.push({ label: 'Payment', value: invoice.payment.method });
+  return dates;
+}
+
+export type Props = { invoice: InvoiceDetailResponse; showNumber?: boolean };
+
+export type DateFact = { label: string; value: string };
+
+export type NewLine = { code: string; quantity: number };
 
 export function InvoiceView({ invoice, showNumber = true }: Props) {
   const isDraft = invoice.status === 'draft';

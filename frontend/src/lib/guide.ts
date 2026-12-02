@@ -1,7 +1,95 @@
 import type { DemoRole, Portal } from '../api/generated';
 import { MOUNT, ownerPath } from '../app/paths';
-import type { GuidePlace, GuideStep, Tutorial, TutorialGroup, Viewer } from './guide.types';
-import { toShortId } from './ids';
+import { toShortId } from '../utils/ids';
+
+const STORAGE_KEY = 'pp-guide';
+
+const listeners = new Set<() => void>();
+
+let run: GuideRun | null = read();
+
+function read(): GuideRun | null {
+  try {
+    const raw = window.sessionStorage.getItem(STORAGE_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    if (typeof parsed !== 'object' || parsed === null) return null;
+    if (!('id' in parsed) || !('index' in parsed)) return null;
+    const { id, index } = parsed;
+    if (typeof id !== 'string' || typeof index !== 'number') return null;
+    return { id, index, started: 0 };
+  } catch {
+    return null;
+  }
+}
+
+function write(next: GuideRun | null): void {
+  run = next;
+  try {
+    if (next) window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    else window.sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    run = next;
+  }
+  for (const listener of listeners) listener();
+}
+
+export function guideRun(): GuideRun | null {
+  return run;
+}
+
+export function subscribeGuide(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function startTutorial(id: string, index = 0): void {
+  write({ id, index, started: (run?.started ?? 0) + 1 });
+}
+
+export function moveTutorial(index: number): void {
+  if (run && run.index !== index) write({ ...run, index });
+}
+
+export function stopTutorial(): void {
+  if (run) write(null);
+}
+
+type GuideStepKind = 'show' | 'do';
+
+export type GuideStep = {
+  title: string;
+  body: string;
+  role: DemoRole;
+  kind?: GuideStepKind;
+  path?: string;
+  under?: boolean;
+  target?: string;
+  inMenu?: boolean;
+  tick?: string;
+  demoBody?: string;
+  demoOnly?: boolean;
+  realOnly?: boolean;
+  managerOnly?: boolean;
+};
+
+export type TutorialGroup = 'basics' | 'clinic' | 'owner' | 'admin' | 'ai';
+
+export type Tutorial = {
+  id: string;
+  group: TutorialGroup;
+  title: string;
+  summary: string;
+  demoOnly?: boolean;
+  steps: GuideStep[];
+};
+
+export type GuidePlace = { clinicSlug: string; clinicId?: string | null };
+
+export type GuideRun = { id: string; index: number; started: number };
+
+export type Viewer = { demo: boolean; manager: boolean };
 
 const at = (id: string) => `[data-testid="${id}"]`;
 const menu = (id: string): Pick<GuideStep, 'target' | 'inMenu'> => ({ target: at(id), inMenu: true });

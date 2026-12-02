@@ -8,8 +8,11 @@ import { ClientInviteDialog } from '../../../components/ClientInviteDialog';
 import { VetBookingDialog } from '../../../components/VetBookingDialog';
 import { VET_RECORD_KINDS } from '../../../lib/patientRecords';
 import { RecordImportSheet } from '../RecordImportSheet';
-import { importedNotice } from '../PatientDetailPage.helpers';
-import type { Props } from './PatientDialogs.types';
+import { importedNotice } from '../PatientDetailPage';
+import type { Patient } from '../../../../../api/generated';
+import type { PatientSheets } from '../PatientDetailPage';
+
+export type Props = { patient: Patient; sheets: PatientSheets; onNotice: (notice: string) => void };
 
 export function PatientDialogs({ patient, sheets, onNotice }: Props) {
   const navigate = useNavigate();

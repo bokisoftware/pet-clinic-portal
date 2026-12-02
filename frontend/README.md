@@ -9,10 +9,8 @@ mutations, Zod schemas, faker data and MSW handlers. Components call those optio
 The generated client takes its settings from `src/api/clientConfig.ts`: same-origin credentials and
 `authFetch` (bearer token, one refresh and retry after a 401). Calls use relative URLs; a failed
 call throws the generated `ProblemDetails`, read by `src/api/problems.ts`. Forms validate their request body with the generated Zod schema through
-`src/lib/bodyResolver.ts`, and tests mock the network with the generated MSW handlers. Every type
-that is not generated lives in a `.types.ts` file next to the module that uses it; ESLint enforces
-it, and `pnpm lint` fails on a hand-typed copy of an api enum. Dates, numbers and money are
-formatted in `src/lib/format.ts` with the user's date order, clock and time zone; ESLint rejects
+`src/lib/bodyResolver.ts`, and tests mock the network with the generated MSW handlers. Api types come only from `src/api/generated`. Dates, numbers and money are
+formatted in `src/utils/format.ts` with the user's date order, clock and time zone; ESLint rejects
 `new Intl.*` and `toLocaleString` anywhere else. Loading, error, empty and loaded states go through
 `QueryView` (`src/components/ui/QueryView`). Both booking flows share `useBookingDefaults`, so
 "today" is the clinic's day and the default length is the clinic's.
@@ -20,8 +18,8 @@ formatted in `src/lib/format.ts` with the user's date order, clock and time zone
 **Three portals in one app:** pet owners under `/portal/<clinic>`, clinic staff under `/clinic`,
 administrators under `/admin` (`src/portals/`). The public pages (sign-in, sign-up, owner
 registration and activation, demo, privacy) live in `src/pages/` and share the `PublicPage` layout. Shared pieces live in `src/components/`, one per
-folder with its own CSS file; `make components` checks the folder structure. Every
-screen works at 390 px: below 720 px (`usePhone` in `src/lib/usePhone.ts`) the navigation is a
+folder with its own CSS file. Every
+screen works at 390 px: below 720 px (`usePhone` in `src/hooks/usePhone.ts`) the navigation is a
 drawer and forms (`FormSheet`) open as full pages.
 
 **Data and errors:** a successful mutation refreshes the server data on screen
@@ -39,7 +37,7 @@ a turtle for reptiles. `other` and any species the app does not know get the cli
 `Pets` icon). Every place that shows a pet's picture goes through `PetAvatar`.
 
 **Browser-only features:** dictation into the vet's raw visit notes uses the browser's speech
-recognition through `src/lib/useDictation.ts` (feature-detected, continuous, interim results, stops
+recognition through `src/hooks/useDictation.ts` (feature-detected, continuous, interim results, stops
 when the tab is hidden); the button only renders when the api exists. Owners get an "Explain"
 link on lab, imaging and visit rows (`src/portals/owner/components/RecordExplainPanel`).
 
@@ -72,14 +70,14 @@ is already filled in), takes its audience either from filters or from pet owners
 `GET /api/campaigns/v1/audience-preview` and saves the audience of a saved one on its own, both
 half a second after it changes, so the recipient count and sample stay live, previews the
 email and the notification, sends a test to the signed-in user, and sends now or schedules within
-90 days. The campaigns service (`src/api/generated/campaigns/`) answers with problem details; `lib/campaigns.ts` turns 409, 422, 429 and 502 into plain words and field
+90 days. The campaigns service (`src/api/generated/campaigns/`) answers with problem details; `utils/campaigns.ts` turns 409, 422, 429 and 502 into plain words and field
 errors land next to their field. A `campaign.message` notification shows its title and first
 line; choosing it records the click (`POST /api/campaigns/v1/deliveries/<id>/click`) and then
 opens the link, an app path with the router and anything else in a new tab.
 
 **Email:** the app has no mail page. Campaign and transactional email goes out from the campaigns
 service over SMTP and, in every stack here, lands in Mailpit, which the operator reads in its own UI
-(`../services/campaigns/README.md#email`).
+(`docs/email.md`).
 
 **Run alone:** `make up` serves it from `web-dev` with Vite on host port 7401 (`WEB_DEV_PORT`), which
 proxies `/api` and `/socket.io` to `gateway-dev`; `make test-web` runs the
@@ -89,7 +87,7 @@ component tests (Vitest, Testing Library, MSW); `make coverage` enforces 97% lin
 `e2e/` (`make test-e2e`).
 
 **Worth reading:** `src/components/layout/AppShell/AppShell.tsx`, `src/api/authFetch.ts` (token refresh and
-the AI fallback flag from `src/lib/aiFallback.ts`), `src/components/layout/AppShell/GuideRunner/RunningGuide/RunningGuide.tsx` (a walkthrough on react-joyride that crosses roles and pages), `src/app/theme.ts` (light, dark and ten colour themes), `src/components/ui/AiBadge/` and `src/lib/useAiFeature.ts` (the AI mark and the switch behind it),
+the AI fallback flag from `src/lib/aiFallback.ts`), `src/components/layout/AppShell/GuideRunner/RunningGuide/RunningGuide.tsx` (a walkthrough on react-joyride that crosses roles and pages), `src/app/theme.ts` (light, dark and ten colour themes), `src/components/ui/AiBadge/` and `src/hooks/useAiFeature.ts` (the AI mark and the switch behind it),
 `src/portals/vet/pages/TodayPage/`, `src/portals/vet/pages/AppointmentPage/HomeCareSheet/` (an AI draft the vet edits in a `FormSheet` before it is filed as a record) and `src/portals/owner/components/PrepDialog/` (the owner's how-to-prepare checklist).
 
 **Third-party:** the dog, cat, rabbit, bird and turtle glyphs come from Material Design Icons by
@@ -141,7 +139,7 @@ under an empty field, no greeting as a page title.
 
 ### Plain CSS files per component instead of CSS-in-JS
 
-Every component folder holds `Name.tsx`, `Name.css` and `index.ts` (Frontend Rules in [`docs/README.md`](../docs/README.md#18-frontend-rules)), and all
+Every component folder holds `Name.tsx`, `Name.css` and `index.ts` (Frontend Rules in [`docs/README.md`](../docs/frontend.md)), and all
 styling lives in the CSS file, imported at the top of the component. Rules are nested under the
 component's kebab-case root class with native CSS nesting, so `.header` in one component never
 collides with `.header` in another. Colours and radii come from MUI's CSS variables
@@ -151,8 +149,7 @@ collides with `.header` in another. Colours and radii come from MUI's CSS variab
 defaults at equal specificity without `!important`.
 
 `sx`, `style`, `styled()`, Emotion imports, CSS modules and preprocessors are rejected by ESLint
-(`frontend/eslint.config.js`) and by `scripts/audit.sh`; the folder shape is
-enforced by `scripts/check-components.mjs`. MUI variant props (`variant`, `color`, `size`) remain
+(`frontend/eslint.config.js`). MUI variant props (`variant`, `color`, `size`) remain
 the way to choose a component's built-in look.
 
 What follows from it:
@@ -174,7 +171,7 @@ What follows from it:
   `@hey-api/openapi-ts` once, over the merged document the gateway publishes, into
   `frontend/src/api/generated/`: types with enums as runtime objects, the SDK on the fetch client, TanStack Query options, query keys and
   mutations, Zod schemas, faker data and MSW handlers. Generated files are committed and never
-  edited; `scripts/finish-generated.mjs` only marks the generator's runtime files unchecked
+  edited
   because they do not compile under `exactOptionalPropertyTypes`.
 - **One client, configured by the generator.** The generated client reads its settings from
   `src/api/clientConfig.ts` (the generator's runtime config file): same-origin credentials and
@@ -191,8 +188,7 @@ What follows from it:
   Form-only checks extend the generated schema.
 - **Tests mock with the generated MSW handlers**, so a renamed or removed endpoint fails to
   compile instead of mocking a URL that no longer exists.
-- **Types live in `.types.ts` files.** Api types come only from `src/api/generated`. Every other
-  type sits in a `.types.ts` file next to the module that uses it.
+- **Api types come only from `src/api/generated`.** Every other type sits in the module that uses it.
 
 What follows from it:
 
@@ -202,11 +198,11 @@ What follows from it:
   characters" rather than field-specific copy.
 - A field that sets a password is `components/ui/PasswordField`: show and hide, a strength bar and
   the reason a password is weak, from zxcvbn (`@zxcvbn-ts`, loaded when the field is first used).
-  `lib/strongPassword.ts` wraps the form's resolver with the same rule the api enforces
+  `lib/passwordStrength.ts` wraps the form's resolver with the same rule the api enforces
   (`services/portal/src/common/auth/password-policy.ts`), so the form and the api agree.
 - Settings pages are tabs (`components/ui/SettingsTabs`) with the tab in the address
   (`?tab=appearance`), so the guide and the AI mark link straight to a tab.
-- Images fetched with a token are shown through `lib/useObjectUrl.ts`, which keeps one URL per
+- Images fetched with a token are shown through `hooks/useObjectUrl.ts`, which keeps one URL per
   image for every component showing it and frees it after the last one is gone.
 - The billing and campaigns documents carry no field limits for some bodies (the price list), so
   those forms keep their own rules.

@@ -8,6 +8,10 @@ import { getDemoConfigOptions } from '../../api/generated/@tanstack/react-query.
 import { builtWith, sections } from './PrivacyPage.helpers';
 import { PUBLIC } from '../../app/paths';
 
+export type Section = { title: string; body: string[] };
+
+export type SiteSetup = { humanCheck: boolean; pageCounts: boolean; errorReports: boolean };
+
 export function PrivacyPage() {
   const config = useQuery({ ...getDemoConfigOptions(), staleTime: Infinity, retry: 1 });
   const humanCheck = Boolean(config.data?.turnstileSiteKey);

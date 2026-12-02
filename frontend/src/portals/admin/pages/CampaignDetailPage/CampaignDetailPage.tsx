@@ -14,8 +14,8 @@ import {
   campaignStatusLabel,
   campaignStatusTone,
   isEditable,
-} from '../../../../lib/campaigns';
-import { toShortId, toUuid } from '../../../../lib/ids';
+} from '../../../../utils/campaigns';
+import { toShortId, toUuid } from '../../../../utils/ids';
 import { QueryView } from '../../../../components/ui/QueryView';
 import { CampaignCharts } from './CampaignCharts';
 import { useQuery } from '@tanstack/react-query';
@@ -23,8 +23,16 @@ import {
   getCampaignOptions,
   getCampaignStatsOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
-import { LIVE_STATS_MS } from './CampaignDetailPage.constants';
 import { whenLabel } from './CampaignDetailPage.helpers';
+import type { BarSeries } from '../../components/BarChart/BarChart';
+
+export const NOT_SENT = 'Numbers appear once the campaign is sent.';
+
+const LIVE_STATS_MS = 15_000;
+
+export type Funnel = { recipients: number; delivered: number; opened: number; clicked: number };
+
+export type Timeline = { categories: string[]; titles: string[]; series: BarSeries[] };
 
 export function CampaignDetailPage() {
   const { campaignId = '' } = useParams();

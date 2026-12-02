@@ -6,7 +6,11 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { StatusDot } from '../../../../../../../components/ui/StatusDot';
-import type { Props } from './ActivityBars.types';
+import type { Tone } from '../../../../../../../utils/status';
+
+type ActivityRow = { id: string; label: string; count: number; tone?: Tone };
+
+export type Props = { title: string; rows: ActivityRow[]; total: number; testId: string };
 
 export function ActivityBars({ title, rows, total, testId }: Props) {
   return (

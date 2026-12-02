@@ -9,10 +9,60 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import clsx from 'clsx';
-import { usePhone } from '../../../lib/usePhone';
-import type { Props } from './FormSheet.types';
-import { useBackGestureCloses } from './FormSheet.hooks';
-import { SlideIn } from './FormSheet.helpers';
+import { usePhone } from '../../../hooks/usePhone';
+import type { FormEventHandler, ReactElement, ReactNode } from 'react';
+import type { TransitionProps } from '@mui/material/transitions';
+import { createElement, forwardRef, type Ref } from 'react';
+import Slide from '@mui/material/Slide';
+import { useEffect, useEffectEvent, useId } from 'react';
+
+const SlideIn = forwardRef(function SlideFromRight(props: SlideInProps, ref: Ref<unknown>) {
+  return createElement(Slide, { direction: 'left', ref, ...props });
+});
+
+const mounted = new Set<string>();
+
+function useBackGestureCloses(active: boolean, onClose: () => void) {
+  const close = useEffectEvent(onClose);
+  const sheetId = useId();
+
+  useEffect(() => {
+    if (!active) return;
+    const ours = () => {
+      const state: unknown = window.history.state;
+      return (
+        typeof state === 'object' && state !== null && 'formSheet' in state && state.formSheet === sheetId
+      );
+    };
+    mounted.add(sheetId);
+    if (!ours()) window.history.pushState({ ...window.history.state, formSheet: sheetId }, '');
+    const onPopState = () => close();
+    window.addEventListener('popstate', onPopState);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      mounted.delete(sheetId);
+      queueMicrotask(() => {
+        if (!mounted.has(sheetId) && ours()) window.history.back();
+      });
+    };
+  }, [active, sheetId]);
+}
+
+export type Props = {
+  open: boolean;
+  title: string;
+  onClose: () => void;
+  onSubmit: FormEventHandler<HTMLFormElement>;
+  submitLabel: string;
+  submitting: boolean;
+  submitTestId: string;
+  className: string;
+  testId: string;
+  maxWidth?: 'xs' | 'sm' | 'md';
+  children: ReactNode;
+};
+
+type SlideInProps = TransitionProps & { children: ReactElement };
 
 export function FormSheet({
   open,

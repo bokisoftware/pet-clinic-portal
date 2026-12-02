@@ -1,8 +1,8 @@
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { clearSession, getAuthState, setSession } from '../auth/store';
-import { server } from '../test-utils/msw';
-import { vetUser } from '../test-utils/fixtures';
+import { server } from '../testing/msw';
+import { vetUser } from '../testing/fixtures';
 import { handleRefreshSession } from './generated/msw.gen';
 import { refreshSession } from './refreshSession';
 

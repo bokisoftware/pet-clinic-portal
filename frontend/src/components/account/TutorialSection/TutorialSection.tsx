@@ -2,7 +2,9 @@ import './TutorialSection.css';
 import Typography from '@mui/material/Typography';
 import { TutorialList } from '../../ui/TutorialList';
 import { SettingsSection } from '../../ui/SettingsSection';
-import type { Props } from './TutorialSection.types';
+import { type Portal } from '../../../api/generated';
+
+export type Props = { portal: Portal };
 
 export function TutorialSection(_props: Props) {
   return (

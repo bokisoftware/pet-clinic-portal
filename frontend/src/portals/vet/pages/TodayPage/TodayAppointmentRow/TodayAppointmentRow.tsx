@@ -5,12 +5,32 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { Link } from 'react-router';
-import { formatTime } from '../../../../../lib/format';
+import { formatTime } from '../../../../../utils/format';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
-import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../lib/status';
-import type { Props } from './TodayAppointmentRow.types';
-import { formatDayAndTime } from './TodayAppointmentRow.helpers';
+import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../utils/status';
 import { vetPath } from '../../../../../app/paths';
+import type { ReactNode } from 'react';
+import type { Appointment } from '../../../../../api/generated';
+import { dateTimeFormat, displayZone } from '../../../../../utils/regional';
+
+function formatDayAndTime(iso: string, timeZone: string | undefined): string {
+  return dateTimeFormat({
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: displayZone(timeZone),
+  }).format(new Date(iso));
+}
+
+export type Props = {
+  appointment: Appointment;
+  timeZone: string | undefined;
+  withDate?: boolean | undefined;
+  aside?: ReactNode | undefined;
+  action?: ReactNode | undefined;
+};
 
 export function TodayAppointmentRow({ appointment, timeZone, withDate, aside, action }: Props) {
   return (

@@ -4,18 +4,24 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { LineChart } from '@mui/x-charts/LineChart';
 import { WeightRangeToggle } from '../../../../components/pets/WeightRangeToggle';
-import { DEFAULT_RANGE } from '../../../../components/pets/WeightRangeToggle/WeightRangeToggle.constants';
-import {
-  rangeStart,
-  withinRange,
-} from '../../../../components/pets/WeightRangeToggle/WeightRangeToggle.helpers';
-import type { WeightRange } from '../../../../components/pets/WeightRangeToggle/WeightRangeToggle.types';
-import { formatInstant } from '../../../../lib/format';
-import { useChartColors } from '../../../../lib/useChartColors';
+import { DEFAULT_RANGE } from '../../../../components/pets/WeightRangeToggle/WeightRangeToggle';
+import { rangeStart, withinRange } from '../../../../components/pets/WeightRangeToggle/WeightRangeToggle';
+import type { WeightRange } from '../../../../components/pets/WeightRangeToggle/WeightRangeToggle';
+import { formatInstant } from '../../../../utils/format';
+import { useChartColors } from '../../../../hooks/useChartColors';
 import { formatKg } from '../../lib/weights';
-import { HEIGHT } from './WeightChart.constants';
-import { changeSince } from './WeightChart.helpers';
-import type { Props } from './WeightChart.types';
+import type { WeightPoint } from '../../lib/weights';
+import { formatDayMonth } from '../../lib/dates';
+import { formatKgChange } from '../../lib/weights';
+
+const HEIGHT = 200;
+
+function changeSince(latest: WeightPoint | undefined, previous: WeightPoint | undefined): string {
+  if (!latest || !previous) return '';
+  return `${formatKgChange(latest.kg - previous.kg)} since ${formatDayMonth(previous.at)}`;
+}
+
+export type Props = { points: WeightPoint[] };
 
 export function WeightChart({ points: all }: Props) {
   const colors = useChartColors();

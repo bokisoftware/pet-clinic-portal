@@ -1,11 +1,11 @@
 import type { AudienceFilter, CampaignResponse, TestSendResult } from '../../../../../api/generated';
-import type { ClinicNameSource, PreviewAudienceQuery } from './CampaignEditor.types';
-import type { CampaignFormValues, FieldKey } from '../CampaignEditorPage.types';
-import { FIELD_KEYS } from '../CampaignEditorPage.constants';
-import { oneOf } from '../../../../../lib/oneOf';
-import { toUuid } from '../../../../../lib/ids';
-import { AUDIENCE_FIELDS } from './CampaignEditor.constants';
-import { formatDateTime } from '../../../../../lib/format';
+import type { ClinicNameSource, PreviewAudienceQuery } from './CampaignEditor';
+import type { CampaignFormValues, FieldKey } from '../CampaignEditorPage';
+import { FIELD_KEYS } from '../CampaignEditorPage';
+import { oneOf } from '../../../../../utils/oneOf';
+import { toUuid } from '../../../../../utils/ids';
+import { AUDIENCE_FIELDS } from './CampaignEditor';
+import { formatDateTime } from '../../../../../utils/format';
 
 export function testNotice(result: TestSendResult): string {
   if (result.email && result.inApp) return `Test sent to ${result.email} and to your notifications`;

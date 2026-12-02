@@ -1,10 +1,11 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { setPhone } from '../../../test-utils/media';
-import { renderRoute } from '../../../test-utils/router';
+import { setPhone } from '../../../testing/media';
+import { renderRoute } from '../../../testing/router';
 import { FormSheet } from '.';
-import type { Props } from './FormSheet.test.types';
+
+export type Props = { open?: boolean; onClose?: () => void; onSubmit?: () => void };
 
 function sheet(props: Props = {}) {
   return (

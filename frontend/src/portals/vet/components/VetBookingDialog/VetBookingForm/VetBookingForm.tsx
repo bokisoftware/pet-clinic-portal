@@ -15,12 +15,14 @@ import { useAuth } from '../../../../../auth/useAuth';
 import { AppointmentTimePicker } from '../../../../../components/appointments/AppointmentTimePicker';
 import { FormSheet } from '../../../../../components/ui/FormSheet';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
-import { toAppointmentBody } from '../../../../../lib/booking';
-import type { BookingValues } from '../../../../../lib/booking.types';
-import { useBookingValues } from '../../../../../lib/useBookingValues';
-import { REASON_MAX_LENGTH } from '../VetBookingDialog.constants';
-import { bookingTitle, firstDay, patientLabel } from '../VetBookingDialog.helpers';
-import type { Props } from './VetBookingForm.types';
+import { toAppointmentBody } from '../../../../../utils/booking';
+import type { BookingValues } from '../../../../../utils/booking';
+import { useBookingValues } from '../../../../../hooks/useBookingValues';
+import { REASON_MAX_LENGTH } from '../VetBookingDialog';
+import { bookingTitle, firstDay, patientLabel } from '../VetBookingDialog';
+import type { BookingSetup, Props as DialogProps } from '../VetBookingDialog';
+
+export type Props = DialogProps & { setup: BookingSetup };
 
 export function VetBookingForm({ open, patient, date, onClose, onBooked, setup }: Props) {
   const { user } = useAuth();

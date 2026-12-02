@@ -613,6 +613,7 @@ export type DemoConfig = {
     turnstileSiteKey: string | null;
     resetHourUtc: number;
     leaseMinutes: number;
+    inbox: boolean;
 };
 
 export const DemoRole = {

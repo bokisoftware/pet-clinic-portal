@@ -8,10 +8,10 @@ import {
   clinicReply,
   conversation,
   detail,
-} from '../../../test-utils/messaging-fixtures';
-import { server } from '../../../test-utils/msw';
-import { problem } from '../../../test-utils/problems';
-import { renderWithProviders } from '../../../test-utils/render';
+} from '../../../testing/messaging-fixtures';
+import { server } from '../../../testing/msw';
+import { problem } from '../../../testing/problems';
+import { renderWithProviders } from '../../../testing/render';
 import { ConversationThread } from './ConversationThread';
 import {
   handleGetMessageAttachment,

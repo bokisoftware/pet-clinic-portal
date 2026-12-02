@@ -8,10 +8,18 @@ import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { Controller } from 'react-hook-form';
-import { formatDate } from '../../../../../lib/format';
+import { formatDate } from '../../../../../utils/format';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
-import { SPECIES } from '../../../../../lib/petForm';
-import type { Props } from './ArticleDetails.types';
+import { SPECIES } from '../../../../../utils/petForm';
+import type { Control } from 'react-hook-form';
+import type { Clinic, KnowledgeArticle } from '../../../../../api/generated';
+import type { ArticleFormValues } from '../ArticleEditorPage';
+
+export type Props = {
+  control: Control<ArticleFormValues>;
+  clinics: Clinic[];
+  article: KnowledgeArticle | undefined;
+};
 
 export function ArticleDetails({ control, clinics, article }: Props) {
   return (

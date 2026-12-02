@@ -6,10 +6,46 @@ import TextField from '@mui/material/TextField';
 import HideIcon from '@mui/icons-material/VisibilityOffOutlined';
 import ShowIcon from '@mui/icons-material/VisibilityOutlined';
 import { useController, type FieldValues } from 'react-hook-form';
-import { NO_RELATED } from './PasswordField.constants';
-import { usePasswordVerdict } from './PasswordField.hooks';
-import type { Props } from './PasswordField.types';
 import { StrengthMeter } from './StrengthMeter';
+import type { Control, FieldPath } from 'react-hook-form';
+import type { PasswordVerdict } from '../../../lib/passwordStrength';
+import { useEffect } from 'react';
+import { judgePassword } from '../../../lib/passwordStrength';
+
+export const STRENGTH_LABEL = ['Very weak', 'Weak', 'Fair', 'Good', 'Strong'] as const;
+
+export const STRENGTH_TONE = ['error', 'error', 'warning', 'success', 'success'] as const;
+
+const NO_RELATED: readonly string[] = [];
+
+function usePasswordVerdict(password: string, related: readonly string[]): PasswordVerdict | null {
+  const [verdict, setVerdict] = useState<Judged | null>(null);
+  const key = related.join('\n');
+
+  useEffect(() => {
+    if (password === '') return;
+    let current = true;
+    void judgePassword(password, key.split('\n')).then((judged) => {
+      if (current) setVerdict({ of: password, verdict: judged });
+    });
+    return () => {
+      current = false;
+    };
+  }, [password, key]);
+
+  return password !== '' && verdict?.of === password ? verdict.verdict : null;
+}
+
+export type Props<TValues extends FieldValues> = {
+  control: Control<TValues>;
+  name: FieldPath<TValues>;
+  label: string;
+  testId: string;
+  autoComplete: 'new-password' | 'current-password';
+  related?: readonly string[] | undefined;
+};
+
+type Judged = { of: string; verdict: PasswordVerdict };
 
 export function PasswordField<TValues extends FieldValues>({
   control,

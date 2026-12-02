@@ -11,10 +11,10 @@ import {
   type CreateRecordBody,
 } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
-import { toShortId } from '../../../../lib/ids';
-import { clinic, managerUser, vetUser } from '../../../../test-utils/fixtures';
-import { server } from '../../../../test-utils/msw';
-import { renderRoute } from '../../../../test-utils/router';
+import { toShortId } from '../../../../utils/ids';
+import { clinic, managerUser, vetUser } from '../../../../testing/fixtures';
+import { server } from '../../../../testing/msw';
+import { renderRoute } from '../../../../testing/router';
 import {
   appointment,
   invoiceDetail,
@@ -22,7 +22,7 @@ import {
   patient,
   PET_ID,
   priceList,
-} from '../../../../test-utils/vet-fixtures';
+} from '../../../../testing/vet-fixtures';
 import { AppointmentPage } from './AppointmentPage';
 import {
   handleCreateRecord,
@@ -43,8 +43,12 @@ import {
   handleListPetInvoices,
   handleListPetRecords,
 } from '../../../../api/generated/msw.gen';
-import { type PostedAction, type ResolverInfo } from './AppointmentPage.test.types';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
+import type { HttpResponseResolver } from 'msw';
+
+export type PostedAction = { action: string; body: unknown };
+
+export type ResolverInfo = Pick<Parameters<HttpResponseResolver>[0], 'request'>;
 
 const ID = 'a1000000-0000-4000-8000-000000000001';
 const PATH = '/clinic/appointments/:appointmentId';

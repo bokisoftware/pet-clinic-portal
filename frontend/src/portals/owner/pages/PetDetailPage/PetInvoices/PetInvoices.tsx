@@ -4,7 +4,8 @@ import Box from '@mui/material/Box';
 import { InvoiceTable } from '../../../components/InvoiceTable';
 import { useQuery } from '@tanstack/react-query';
 import { listPetInvoicesOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
-import type { Props } from './PetInvoices.types';
+
+export type Props = { petId: string };
 
 export function PetInvoices({ petId }: Props) {
   const invoices = useQuery(listPetInvoicesOptions({ path: { petId } }));

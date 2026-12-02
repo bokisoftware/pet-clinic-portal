@@ -4,7 +4,7 @@ import { LineChart } from '../../../../components/LineChart';
 import { dayLabel, percent, rangeLabel, wholePercent } from '../../AnalyticsPage.helpers';
 import { noShowAside } from '../DashboardView.helpers';
 
-import type { ChartProps } from '../DashboardView.types';
+import type { ChartProps } from '../DashboardView';
 
 export function NoShowChart({ dashboard, highlighted }: ChartProps) {
   const points = dashboard.noShowTrend;

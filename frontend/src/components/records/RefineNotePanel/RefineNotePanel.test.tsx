@@ -3,10 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { handleRefineNotes } from '../../../api/generated/msw.gen';
-import { useRefineNotes } from '../../../lib/useRefineNotes';
-import { server } from '../../../test-utils/msw';
-import { problem } from '../../../test-utils/problems';
-import { renderWithProviders } from '../../../test-utils/render';
+import { useRefineNotes } from '../../../hooks/useRefineNotes';
+import { server } from '../../../testing/msw';
+import { problem } from '../../../testing/problems';
+import { renderWithProviders } from '../../../testing/render';
 import { RefineNotePanel } from './RefineNotePanel';
 
 const onAccept = vi.fn();

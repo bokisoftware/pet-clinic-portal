@@ -3,7 +3,7 @@ import type {
   PriceListItemDto,
   ReplacePriceListRequest,
 } from '../../../../../api/generated';
-import type { Values } from './PricesSection.types';
+import type { Values } from './PricesSection';
 
 export function toRows(list: PriceListResponse): Values {
   return {
@@ -16,7 +16,7 @@ export function toRows(list: PriceListResponse): Values {
   };
 }
 
-export function codeFrom(name: string): string {
+function codeFrom(name: string): string {
   return name
     .trim()
     .toUpperCase()
@@ -24,7 +24,7 @@ export function codeFrom(name: string): string {
     .replace(/^_|_$/g, '');
 }
 
-export function toItems(values: Values): PriceListItemDto[] {
+function toItems(values: Values): PriceListItemDto[] {
   return values.items.map((row) => ({
     code: row.code.trim().toUpperCase() || codeFrom(row.name),
     name: row.name.trim(),

@@ -5,15 +5,28 @@ import './AppointmentTable.css';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { formatTime } from '../../../../lib/format';
+import { formatTime } from '../../../../utils/format';
 import type { Appointment } from '../../../../api/generated';
 import { DataTable } from '../../../../components/ui/DataTable/DataTable';
-import type { Column } from '../../../../components/ui/DataTable/DataTable.types';
+import type { Column } from '../../../../components/ui/DataTable/DataTable';
 import { PetAvatar } from '../../../../components/pets/PetAvatar';
 import { StatusDot } from '../../../../components/ui/StatusDot';
-import { appointmentStatusLabel, appointmentStatusTone } from '../../../../lib/status';
+import { appointmentStatusLabel, appointmentStatusTone } from '../../../../utils/status';
 import { formatWeekdayDate } from '../../lib/dates';
-import type { Props } from './AppointmentTable.types';
+import type { ReactNode } from 'react';
+import type { Pet } from '../../../../api/generated';
+
+export type Props = {
+  appointments: Appointment[];
+  pets: Pet[];
+  timeZone: string | undefined;
+  order: 'asc' | 'desc';
+  showPet: boolean;
+  emptyMessage: string;
+  testId: string;
+  toolbar?: ReactNode;
+  searchable?: boolean;
+};
 
 export function AppointmentTable({
   appointments,

@@ -1,8 +1,8 @@
 import { createRecord, type ExtractRecordsResponse } from '../../../../../api/generated';
 import { errorMessage } from '../../../../../api/problems';
 import { toCandidate } from '../../../lib/patientRecords';
-import type { RecordCandidate } from '../../../lib/patientRecords.types';
-import type { Extraction } from './RecordImportSheet.types';
+import type { RecordCandidate } from '../../../lib/patientRecords';
+import type { Extraction } from './RecordImportSheet';
 
 export class ImportStopped extends Error {
   added: number;

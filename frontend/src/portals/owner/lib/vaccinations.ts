@@ -1,10 +1,19 @@
 import type { PetRecord } from '../../../api/generated';
-import { addDaysIso } from '../../../lib/format';
-import type { VaccinationState, VaccinationDue } from './vaccinations.types';
+import { addDaysIso } from '../../../utils/format';
 
-export const DUE_SOON_DAYS = 45;
+export type VaccinationState = 'overdue' | 'due' | 'current';
 
-export function vaccinationStateOf(nextDueAt: string, today: string): VaccinationState {
+export type VaccinationDue = {
+  petId: string;
+  vaccine: string;
+  givenAt: string;
+  nextDueAt: string;
+  state: VaccinationState;
+};
+
+const DUE_SOON_DAYS = 45;
+
+function vaccinationStateOf(nextDueAt: string, today: string): VaccinationState {
   if (nextDueAt < today) return 'overdue';
   if (nextDueAt <= addDaysIso(today, DUE_SOON_DAYS)) return 'due';
   return 'current';

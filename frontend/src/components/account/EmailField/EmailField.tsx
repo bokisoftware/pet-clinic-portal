@@ -13,7 +13,10 @@ import { useAuth } from '../../../auth/useAuth';
 import { bodyResolver } from '../../../lib/bodyResolver';
 import { applyServerErrors } from '../../../lib/saveBarForm';
 import { FormSheet } from '../../ui/FormSheet';
-import type { Props, Values } from './EmailField.types';
+
+export type Props = { email: string; testId?: string };
+
+export type Values = { email: string; currentPassword: string };
 
 export function EmailField({ email, testId = 'account-email' }: Props) {
   const { user } = useAuth();

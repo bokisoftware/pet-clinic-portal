@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
-import { PRICES_FORM } from './PricesSection.constants';
+import { PRICES_FORM } from './PricesSection';
 import { priceField, toPriceListBody } from './PricesSection.helpers';
-import type { Values } from './PricesSection.types';
+import type { Values } from './PricesSection';
 
 const resolve = bodyResolver<Values>(PRICES_FORM, toPriceListBody, priceField);
 

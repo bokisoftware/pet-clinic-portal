@@ -16,12 +16,75 @@ import {
   saveLetterheadMutation,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../../../api/queryClient';
-import { useObjectUrl } from '../../../../../lib/useObjectUrl';
-import type { Values, Props } from './LetterheadSection.types';
-import { DEFAULT_ACCENT, FIELDS, LOGO_MAX_BYTES } from './LetterheadSection.constants';
-import { isAccent, letterheadField, toLetterheadBody, toValues } from './LetterheadSection.helpers';
+import { useObjectUrl } from '../../../../../hooks/useObjectUrl';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
 import { zLetterheadBody } from '../../../../../api/generated/zod.gen';
+import type { LetterheadResponse } from '../../../../../api/generated';
+import type { LetterheadBody } from '../../../../../api/generated';
+import { firstField } from '../../../../../lib/bodyResolver';
+
+const DEFAULT_ACCENT = zLetterheadBody.shape.accentColor.parse(undefined);
+
+const FIELDS: LetterheadField[] = [
+  { name: 'clinicName', label: 'Name on documents' },
+  { name: 'phone', label: 'Phone' },
+  { name: 'email', label: 'Email' },
+  { name: 'website', label: 'Website' },
+];
+
+const LOGO_MAX_BYTES = 5 * 1024 * 1024;
+
+function toValues(letterhead: LetterheadResponse): Values {
+  return {
+    clinicName: letterhead.clinicName,
+    address: (letterhead.addressLines ?? []).join('\n'),
+    phone: letterhead.phone,
+    email: letterhead.email,
+    website: letterhead.website,
+    accentColor: letterhead.accentColor,
+    footer: letterhead.footer,
+  };
+}
+
+function toLetterheadBody(values: Values): LetterheadBody {
+  return {
+    clinicName: values.clinicName.trim(),
+    addressLines: values.address
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean),
+    phone: values.phone.trim(),
+    email: values.email.trim(),
+    website: values.website.trim(),
+    accentColor: values.accentColor,
+    footer: values.footer.trim(),
+  };
+}
+
+function letterheadField(path: readonly PropertyKey[], values: Values): string | undefined {
+  return path[0] === 'addressLines' ? 'address' : firstField(path, values);
+}
+
+function isAccent(value: string): boolean {
+  return zLetterheadBody.shape.accentColor.safeParse(value).success;
+}
+
+export type Values = {
+  clinicName: string;
+  address: string;
+  phone: string;
+  email: string;
+  website: string;
+  accentColor: string;
+  footer: string;
+};
+
+export type Props = { clinicId: string; letterhead: LetterheadResponse; canEdit: boolean };
+
+type LetterheadField = {
+  name: Exclude<keyof Values, 'address' | 'accentColor' | 'footer'>;
+  label: string;
+};
 
 export function LetterheadSection({ clinicId, letterhead, canEdit }: Props) {
   const path = { clinic_id: clinicId };

@@ -1,5 +1,5 @@
 import SparkIcon from '@mui/icons-material/AutoAwesomeOutlined';
-import { useAiFeature } from '../../../../../lib/useAiFeature';
+import { useAiFeature } from '../../../../../hooks/useAiFeature';
 import './ArticleBodyEditor.css';
 import { useState } from 'react';
 import Alert from '@mui/material/Alert';
@@ -11,8 +11,22 @@ import TextField from '@mui/material/TextField';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
-import { bodyBlocks } from '../../../../../lib/articleBody';
-import type { Mode, Props } from './ArticleBodyEditor.types';
+import { bodyBlocks } from '../../../../../utils/articleBody';
+import type { ChangeEvent, Ref } from 'react';
+
+export type Mode = 'write' | 'preview';
+
+export type Props = {
+  value: string;
+  onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+  onBlur: () => void;
+  inputRef: Ref<HTMLInputElement>;
+  error?: string | undefined;
+  canDraft: boolean;
+  drafting: boolean;
+  draftError: string | null;
+  onDraft: () => void;
+};
 
 export function ArticleBodyEditor({
   value,

@@ -1,12 +1,12 @@
 import './HomePage.css';
 import { QueryView } from '../../../../components/ui/QueryView';
-import { useNow } from '../../../../lib/useNow';
+import { useNow } from '../../../../hooks/useNow';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import { Link as RouterLink, useParams } from 'react-router';
-import { todayIso } from '../../../../lib/format';
+import { todayIso } from '../../../../utils/format';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { Panel } from '../../components/Panel';
@@ -15,15 +15,16 @@ import { VaccinationList } from '../../components/VaccinationList';
 import { upcomingAppointments } from '../../lib/appointments';
 import { groupByVisit, needsAttention, vaccinationsOf } from '../../lib/vaccinations';
 import { UpcomingVisitList } from './UpcomingVisitList';
-import { useClinicTimeZone } from '../../../../lib/useClinicTimeZone';
+import { useClinicTimeZone } from '../../../../hooks/useClinicTimeZone';
 import { useQuery, useQueries } from '@tanstack/react-query';
 import {
   listPetsOptions,
   listAppointmentsOptions,
   listPetRecordsOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
-import { UPCOMING_SHOWN } from './HomePage.constants';
 import { ownerPath } from '../../../../app/paths';
+
+const UPCOMING_SHOWN = 3;
 
 export function HomePage() {
   const now = useNow();

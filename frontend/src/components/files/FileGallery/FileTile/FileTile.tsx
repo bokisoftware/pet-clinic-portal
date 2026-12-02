@@ -8,13 +8,25 @@ import Typography from '@mui/material/Typography';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
 import PdfIcon from '@mui/icons-material/PictureAsPdfOutlined';
 import ScanIcon from '@mui/icons-material/SettingsOverscanOutlined';
-import { formatDate } from '../../../../lib/format';
+import { formatDate } from '../../../../utils/format';
 import { useQuery } from '@tanstack/react-query';
 import { getFileThumbnailOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../../api/queryClient';
-import { useObjectUrl } from '../../../../lib/useObjectUrl';
-import type { Props } from './FileTile.types';
-import { describe } from './FileTile.helpers';
+import { useObjectUrl } from '../../../../hooks/useObjectUrl';
+import type { FileResponse } from '../../../../api/generated';
+
+const KIND_LABEL = { image: 'Photo', pdf: 'PDF', dicom: 'DICOM' } as const;
+
+function describe(file: FileResponse): string {
+  const dicom = file.dicom ? [file.dicom.modality, file.dicom.bodyPart].filter(Boolean).join(' · ') : '';
+  return dicom || KIND_LABEL[file.kind];
+}
+
+export type Props = {
+  file: FileResponse;
+  onOpen: () => void;
+  onDelete?: (() => void) | undefined;
+};
 
 export function FileTile({ file, onOpen, onDelete }: Props) {
   const thumbnail = useQuery({

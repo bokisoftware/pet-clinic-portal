@@ -4,7 +4,15 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { Link as RouterLink } from 'react-router';
-import type { Props } from './PageHeader.types';
+import type { ReactNode } from 'react';
+
+export type Props = {
+  title: ReactNode;
+  back?: { to: string; label: string; testId?: string | undefined } | undefined;
+  actions?: ReactNode | undefined;
+  children?: ReactNode | undefined;
+  testId?: string | undefined;
+};
 
 export function PageHeader({ title, back, actions, children, testId }: Props) {
   return (

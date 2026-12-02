@@ -9,7 +9,14 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 import { errorMessage } from '../../../../../../api/problems';
 import { updateStaffMemberMutation } from '../../../../../../api/generated/@tanstack/react-query.gen';
-import type { Props } from './ManagerDialog.types';
+import type { StaffDetail } from '../../../../../../api/generated';
+
+export type Props = {
+  open: boolean;
+  clinicId: string;
+  member: StaffDetail | null;
+  onClose: () => void;
+};
 
 export function ManagerDialog({ open, clinicId, member, onClose }: Props) {
   const update = useMutation(updateStaffMemberMutation());

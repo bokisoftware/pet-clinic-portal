@@ -5,8 +5,16 @@ import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import AddIcon from '@mui/icons-material/Add';
-import { formatCents } from '../../../../../lib/format';
-import type { Props } from './AddLineForm.types';
+import { formatCents } from '../../../../../utils/format';
+import type { PriceListResponse } from '../../../../../api/generated';
+import type { NewLine } from '../InvoiceView';
+
+export type Props = {
+  prices: PriceListResponse | undefined;
+  currency: string;
+  busy: boolean;
+  onAdd: (line: NewLine, onAdded: () => void) => void;
+};
 
 export function AddLineForm({ prices, currency, busy, onAdd }: Props) {
   const [code, setCode] = useState('');

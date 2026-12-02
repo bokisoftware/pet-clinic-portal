@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { renderWithProviders } from '../../test-utils/render';
+import { renderWithProviders } from '../../testing/render';
 import { AI_FEATURES } from './AiFeaturesPage.constants';
 import { AiFeaturesPage } from './AiFeaturesPage';
 

@@ -4,9 +4,19 @@ import { Controller } from 'react-hook-form';
 import TextField from '@mui/material/TextField';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Checkbox from '@mui/material/Checkbox';
-import { SEXES, SPECIES } from '../../../lib/petForm';
-import type { Props } from './PetFields.types';
-import { capitalize } from './PetFields.helpers';
+import { SEXES, SPECIES } from '../../../utils/petForm';
+import type { Control } from 'react-hook-form';
+import type { PetFormValues } from '../../../utils/petForm';
+
+function capitalize(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+export type Props = {
+  control: Control<PetFormValues>;
+  nameOnly?: boolean;
+  basics?: boolean;
+};
 
 export function PetFields({ control, nameOnly = false, basics = false }: Props) {
   return (

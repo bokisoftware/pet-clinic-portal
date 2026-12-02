@@ -2,18 +2,18 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, setSession } from '../../../../auth/store';
-import { adminClinics, analyticsDashboard } from '../../../../test-utils/admin-fixtures';
-import { adminClinicList } from '../../../../test-utils/campaign-fixtures';
-import { adminUser, demoAdminUser } from '../../../../test-utils/fixtures';
-import { server } from '../../../../test-utils/msw';
-import { renderRoute } from '../../../../test-utils/router';
+import { adminClinics, analyticsDashboard } from '../../../../testing/admin-fixtures';
+import { adminClinicList } from '../../../../testing/campaign-fixtures';
+import { adminUser, demoAdminUser } from '../../../../testing/fixtures';
+import { server } from '../../../../testing/msw';
+import { renderRoute } from '../../../../testing/router';
 import { OverviewPage } from './OverviewPage';
 import {
   handleGetAnalyticsDashboard,
   handleGetClinicBriefing,
   handleListAllClinics,
 } from '../../../../api/generated/msw.gen';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
 
 describe('admin OverviewPage', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));

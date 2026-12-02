@@ -3,11 +3,11 @@ import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { CreateStaffMemberBody, UpdateStaffMemberBody } from '../../../../../api/generated';
 import { clearSession, setSession } from '../../../../../auth/store';
-import { northPaws, southTails, team, vetAnn } from '../../../../../test-utils/admin-fixtures';
-import { adminUser } from '../../../../../test-utils/fixtures';
-import { setPhone } from '../../../../../test-utils/media';
-import { server } from '../../../../../test-utils/msw';
-import { renderRoute } from '../../../../../test-utils/router';
+import { northPaws, southTails, team, vetAnn } from '../../../../../testing/admin-fixtures';
+import { adminUser } from '../../../../../testing/fixtures';
+import { setPhone } from '../../../../../testing/media';
+import { server } from '../../../../../testing/msw';
+import { renderRoute } from '../../../../../testing/router';
 import { TeamTab } from './TeamTab';
 import {
   handleCreateStaffMember,
@@ -15,8 +15,9 @@ import {
   handleListClinicTeam,
   handleUpdateStaffMember,
 } from '../../../../../api/generated/msw.gen';
-import type { Call } from './TeamTab.test.types';
-import { problem } from '../../../../../test-utils/problems';
+import { problem } from '../../../../../testing/problems';
+
+export type Call = { method: string; userId?: string; body?: unknown };
 
 function names() {
   return screen.getAllByTestId('staff-name').map((node) => node.textContent);

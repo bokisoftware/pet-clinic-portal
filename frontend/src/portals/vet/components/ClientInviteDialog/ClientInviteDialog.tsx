@@ -1,4 +1,4 @@
-import { copyText } from '../../../../lib/copyText';
+import { copyText } from '../../../../utils/copyText';
 import './ClientInviteDialog.css';
 import { useState, type FormEvent } from 'react';
 import Alert from '@mui/material/Alert';
@@ -6,7 +6,16 @@ import Skeleton from '@mui/material/Skeleton';
 import TextField from '@mui/material/TextField';
 import { errorMessage } from '../../../../api/problems';
 import { FormSheet } from '../../../../components/ui/FormSheet';
-import type { Props } from './ClientInviteDialog.types';
+
+export type Props = {
+  open: boolean;
+  ownerName: string;
+  link: string | null;
+  pending: boolean;
+  error: unknown;
+  onClose: () => void;
+  onCopied: () => void;
+};
 
 export function ClientInviteDialog({ open, ownerName, link, pending, error, onClose, onCopied }: Props) {
   const [copyFailed, setCopyFailed] = useState(false);

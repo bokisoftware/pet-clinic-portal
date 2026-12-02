@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-export function plainMessage(issue: z.core.$ZodRawIssue): string | undefined {
+function plainMessage(issue: z.core.$ZodRawIssue): string | undefined {
   if (issue.input === undefined || issue.input === null || issue.input === '') return 'Required';
   switch (issue.code) {
     case 'too_small':

@@ -1,6 +1,8 @@
 import './DotList.css';
 import clsx from 'clsx';
-import type { Props } from './DotList.types';
+import type { ReactNode } from 'react';
+
+export type Props = { items: ReactNode[]; className?: string; testId?: string };
 
 export function DotList({ items, className, testId }: Props) {
   const shown = items.filter((item) => item !== null && item !== undefined && item !== false && item !== '');

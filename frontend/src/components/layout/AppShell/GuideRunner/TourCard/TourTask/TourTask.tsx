@@ -2,7 +2,8 @@ import './TourTask.css';
 import Typography from '@mui/material/Typography';
 import DoneIcon from '@mui/icons-material/CheckCircle';
 import clsx from 'clsx';
-import type { Props } from './TourTask.types';
+
+export type Props = { done: boolean };
 
 export function TourTask({ done }: Props) {
   return (

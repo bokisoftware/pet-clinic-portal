@@ -1,15 +1,15 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearSession, setSession } from '../../../../auth/store';
-import { toShortId } from '../../../../lib/ids';
-import { ownerUser } from '../../../../test-utils/fixtures';
-import { setPhone } from '../../../../test-utils/media';
-import { server } from '../../../../test-utils/msw';
-import { issuedInvoice, ownerData, ownerHandlers, pepperPet } from '../../../../test-utils/owner-fixtures';
-import { renderRoute } from '../../../../test-utils/router';
+import { toShortId } from '../../../../utils/ids';
+import { ownerUser } from '../../../../testing/fixtures';
+import { setPhone } from '../../../../testing/media';
+import { server } from '../../../../testing/msw';
+import { issuedInvoice, ownerData, ownerHandlers, pepperPet } from '../../../../testing/owner-fixtures';
+import { renderRoute } from '../../../../testing/router';
 import { InvoicesPage } from './InvoicesPage';
 import { handleListInvoices } from '../../../../api/generated/msw.gen';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
 
 const renderInvoices = (search = '') =>
   renderRoute(<InvoicesPage />, {

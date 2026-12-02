@@ -6,10 +6,20 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { useSearchParams } from 'react-router';
-import { isCategoryId, RECORD_CATEGORIES } from '../../../lib/records';
+import { isCategoryId, RECORD_CATEGORIES } from '../../../utils/records';
 import { EmptyState } from '../../ui/EmptyState';
-import type { Props } from './RecordCategoryView.types';
-import { ALL } from './RecordCategoryView.constants';
+import type { ReactNode } from 'react';
+import type { PetRecord } from '../../../api/generated';
+
+const ALL = 'all';
+
+export type Props = {
+  records: PetRecord[];
+  renderList: (records: PetRecord[]) => ReactNode;
+  actions?: ReactNode | undefined;
+  className?: string | undefined;
+  plain?: boolean;
+};
 
 export function RecordCategoryView({ records, renderList, actions, className, plain = false }: Props) {
   const [params, setParams] = useSearchParams();

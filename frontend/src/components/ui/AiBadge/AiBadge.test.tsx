@@ -3,9 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { handleGetAiSettings } from '../../../api/generated/msw.gen';
 import { clearSession, setSession } from '../../../auth/store';
-import { ownerUser, vetUser } from '../../../test-utils/fixtures';
-import { server } from '../../../test-utils/msw';
-import { renderWithProviders } from '../../../test-utils/render';
+import { ownerUser, vetUser } from '../../../testing/fixtures';
+import { server } from '../../../testing/msw';
+import { renderWithProviders } from '../../../testing/render';
 import { AiBadge } from '.';
 
 describe('AiBadge', () => {

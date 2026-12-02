@@ -2,11 +2,11 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearSession, getAuthState, setSession } from '../../../auth/store';
-import { stopTutorial } from '../../../lib/guide.store';
-import { clinic, ownerUser, vetUser } from '../../../test-utils/fixtures';
-import { setPhone } from '../../../test-utils/media';
-import { server } from '../../../test-utils/msw';
-import { LocationProbe, renderRoute } from '../../../test-utils/router';
+import { stopTutorial } from '../../../lib/guide';
+import { clinic, ownerUser, vetUser } from '../../../testing/fixtures';
+import { setPhone } from '../../../testing/media';
+import { server } from '../../../testing/msw';
+import { LocationProbe, renderRoute } from '../../../testing/router';
 
 vi.mock('../../../realtime/socket', () => ({
   socket: { on: () => undefined, off: () => undefined, connected: false },
@@ -15,7 +15,7 @@ vi.mock('../../../realtime/socket', () => ({
 }));
 
 import { AppShell } from '.';
-import type { NavItem } from './AppShell.types';
+import type { NavItem } from './AppShell';
 import {
   handleGetDemoScenarioProgress,
   handleGetDemoSession,
@@ -26,8 +26,9 @@ import {
   handleSwitchDemoRole,
   handleSwitchRole,
 } from '../../../api/generated/msw.gen';
-import type { Props } from './AppShell.test.types';
-import { problem } from '../../../test-utils/problems';
+import { problem } from '../../../testing/problems';
+
+export type Props = { withClinic?: boolean; route?: string };
 
 const nav: NavItem[] = [
   { to: '/clinic/today', label: 'Today', testId: 'nav-today', icon: <span>T</span> },

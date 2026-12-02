@@ -3,11 +3,16 @@ import { screen, waitFor } from '@testing-library/react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
-import { problemBody } from '../../../test-utils/problems';
+import { problemBody } from '../../../testing/problems';
 import { useSaveBarForm } from '../../../lib/saveBarForm';
-import { LocationProbe, renderRoute } from '../../../test-utils/router';
+import { LocationProbe, renderRoute } from '../../../testing/router';
 import { SaveBar } from '.';
-import type { Persist, PageProps, NameSectionProps } from './SaveBar.test.types';
+
+export type Persist = (values: { name: string }) => Promise<void>;
+
+export type NameSectionProps = { id: string; initial: string; persist: Persist };
+
+export type PageProps = { profile: Persist; hours: Persist };
 
 function NameSection({ id, initial, persist }: NameSectionProps) {
   const form = useForm({ defaultValues: { name: initial } });

@@ -1,7 +1,7 @@
 import type { AnalyticsPeriod } from '../../../api/generated';
-import { formatCalendarDate } from '../../../lib/format';
-import { DEFAULT_PERIOD, PERIOD_DAYS, PERIODS } from './PeriodPicker.constants';
-import type { PeriodDates } from './PeriodPicker.types';
+import { formatCalendarDate } from '../../../utils/format';
+import { DEFAULT_PERIOD, PERIOD_DAYS, PERIODS } from './PeriodPicker';
+import type { PeriodDates } from './PeriodPicker';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

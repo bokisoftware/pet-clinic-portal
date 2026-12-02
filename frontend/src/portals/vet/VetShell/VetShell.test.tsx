@@ -2,9 +2,9 @@ import { within, cleanup, screen, waitFor } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearSession, getAuthState, setSession } from '../../../auth/store';
-import { clinic, vetUser } from '../../../test-utils/fixtures';
-import { server } from '../../../test-utils/msw';
-import { renderRoute } from '../../../test-utils/router';
+import { clinic, vetUser } from '../../../testing/fixtures';
+import { server } from '../../../testing/msw';
+import { renderRoute } from '../../../testing/router';
 
 const { fakeSocket } = vi.hoisted(() => {
   const fakeSocket = {

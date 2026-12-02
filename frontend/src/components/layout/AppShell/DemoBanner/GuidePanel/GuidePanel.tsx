@@ -1,5 +1,7 @@
+import { useQuery } from '@tanstack/react-query';
+import { getDemoConfigOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { useAuth } from '../../../../../auth/useAuth';
-import { demoInboxUrl } from '../../../../../lib/demoInbox';
+import { demoInboxUrl } from '../../../../../lib/demo';
 import './GuidePanel.css';
 import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
@@ -10,11 +12,13 @@ import CloseIcon from '@mui/icons-material/Close';
 import { Link as RouterLink } from 'react-router';
 import { PUBLIC } from '../../../../../app/paths';
 import { TutorialList } from '../../../../ui/TutorialList';
-import type { Props } from './GuidePanel.types';
+
+export type Props = { open: boolean; onClose: () => void };
 
 export function GuidePanel({ open, onClose }: Props) {
   const { user } = useAuth();
-  const inbox = user?.demo ? demoInboxUrl(user.clinicSlug) : null;
+  const config = useQuery({ ...getDemoConfigOptions(), staleTime: Infinity, retry: 1 });
+  const inbox = user?.demo && config.data?.inbox ? demoInboxUrl(user.clinicSlug) : null;
   return (
     <Drawer anchor="right" open={open} onClose={onClose} classes={{ paper: 'guide-panel' }}>
       <Stack direction="row" className="head">

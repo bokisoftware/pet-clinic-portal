@@ -1,7 +1,8 @@
 import './ErrorState.css';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
-import type { Props } from './ErrorState.types';
+
+export type Props = { message: string; onRetry?: () => void };
 
 export function ErrorState({ message, onRetry }: Props) {
   return (

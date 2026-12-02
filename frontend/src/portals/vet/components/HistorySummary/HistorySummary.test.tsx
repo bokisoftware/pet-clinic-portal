@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { renderWithProviders } from '../../../../test-utils/render';
+import { renderWithProviders } from '../../../../testing/render';
 import { HistorySummary } from '.';
 
 describe('HistorySummary', () => {

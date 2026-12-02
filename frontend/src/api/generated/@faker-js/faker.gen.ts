@@ -438,7 +438,8 @@ export const fakeDemoConfig = (options?: Options): DemoConfig => {
         enabled: f.datatype.boolean(),
         turnstileSiteKey: f.datatype.boolean() ? f.string.sample() : null,
         resetHourUtc: f.number.int(),
-        leaseMinutes: f.number.int()
+        leaseMinutes: f.number.int(),
+        inbox: f.datatype.boolean()
     };
 };
 

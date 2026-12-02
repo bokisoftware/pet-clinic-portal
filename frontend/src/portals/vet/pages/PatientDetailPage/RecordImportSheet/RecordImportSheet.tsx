@@ -1,4 +1,4 @@
-import { DEMO_REFUSAL } from '../../../../../components/files/UploadSheet/UploadSheet.constants';
+import { DEMO_REFUSAL } from '../../../../../components/files/UploadSheet/UploadSheet';
 import { AiBadge } from '../../../../../components/ui/AiBadge';
 import './RecordImportSheet.css';
 import { useState, type FormEvent } from 'react';
@@ -6,16 +6,27 @@ import Alert from '@mui/material/Alert';
 import LinearProgress from '@mui/material/LinearProgress';
 import Stack from '@mui/material/Stack';
 import { errorMessage } from '../../../../../api/problems';
-import { fetchSampleLetter } from '../../../../../lib/demoAssets';
+import { fetchSampleLetter } from '../../../lib/demoAssets';
 import { FormSheet } from '../../../../../components/ui/FormSheet';
 import { useAuth } from '../../../../../auth/useAuth';
 import { useMutation } from '@tanstack/react-query';
 import { extractRecordsMutation } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../../api/queryClient';
-import type { Props } from './RecordImportSheet.types';
 import { FilePicker } from './FilePicker';
 import { ImportCandidates } from './ImportCandidates';
 import { addRecords, extractionOf, importFailure, submitLabelOf, without } from './RecordImportSheet.helpers';
+import type { RecordCandidate } from '../../../lib/patientRecords';
+
+export const ACCEPT = 'application/pdf,text/plain';
+
+export type Props = {
+  open: boolean;
+  petId: string;
+  onClose: () => void;
+  onImported: (count: number) => void;
+};
+
+export type Extraction = { candidates: RecordCandidate[]; dropped: number; truncated: boolean };
 
 export function RecordImportSheet({ open, petId, onClose, onImported }: Props) {
   const { user } = useAuth();

@@ -1,10 +1,10 @@
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { handleCreateRecord } from '../../../../../api/generated/msw.gen';
-import { server } from '../../../../../test-utils/msw';
-import { problem } from '../../../../../test-utils/problems';
-import { petRecord } from '../../../../../test-utils/records';
-import type { RecordCandidate } from '../../../lib/patientRecords.types';
+import { server } from '../../../../../testing/msw';
+import { problem } from '../../../../../testing/problems';
+import { petRecord } from '../../../../../testing/records';
+import type { RecordCandidate } from '../../../lib/patientRecords';
 import { addRecords, ImportStopped, importFailure } from './RecordImportSheet.helpers';
 
 const PET_ID = '66666666-6666-4666-8666-666666666666';

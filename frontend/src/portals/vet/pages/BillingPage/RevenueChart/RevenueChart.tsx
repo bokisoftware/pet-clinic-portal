@@ -1,9 +1,13 @@
 import './RevenueChart.css';
 import { BarChart } from '@mui/x-charts/BarChart';
-import { formatCalendar, formatCents, formatCentsShort } from '../../../../../lib/format';
-import { useChartColors } from '../../../../../lib/useChartColors';
-import { HEIGHT } from './RevenueChart.constants';
-import type { Props } from './RevenueChart.types';
+import { formatCalendar, formatCents, formatCentsShort } from '../../../../../utils/format';
+import { useChartColors } from '../../../../../hooks/useChartColors';
+
+const HEIGHT = 220;
+
+type RevenueMonth = { month: string; issuedCents: number; paidCents: number };
+
+export type Props = { months: RevenueMonth[]; currency: string };
 
 export function RevenueChart({ months, currency }: Props) {
   const colors = useChartColors();

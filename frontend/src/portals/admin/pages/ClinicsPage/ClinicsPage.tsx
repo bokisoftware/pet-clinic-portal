@@ -1,6 +1,6 @@
 import './ClinicsPage.css';
 import { QueryView } from '../../../../components/ui/QueryView';
-import { useSheet } from '../../../../lib/useSheet';
+import { useSheet } from '../../../../hooks/useSheet';
 import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
@@ -10,23 +10,48 @@ import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
 import type { AdminClinic } from '../../../../api/generated';
 import { ClinicFormDialog } from '../../components/ClinicFormDialog';
 import { DataTable } from '../../../../components/ui/DataTable';
-import type { Column } from '../../../../components/ui/DataTable/DataTable.types';
+import type { Column } from '../../../../components/ui/DataTable/DataTable';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { StatusDot } from '../../../../components/ui/StatusDot';
 import { TabBar } from '../../../../components/ui/TabBar';
-import { useTab } from '../../../../components/ui/TabBar/TabBar.hooks';
+import { useTab } from '../../../../components/ui/TabBar/TabBar';
 import { FilterMenu } from '../../components/FilterMenu';
 import { useQuery, useQueries } from '@tanstack/react-query';
 import {
   listAllClinicsOptions,
   listClinicTeamOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
-import { activeStatus } from '../../../../lib/status';
-import { STATUS_OPTIONS } from './ClinicsPage.constants';
-import { tabsFor, clinicHref } from './ClinicsPage.helpers';
+import { activeStatus } from '../../../../utils/status';
 import { adminPath } from '../../../../app/paths';
 
 import { useDemoClinic } from '../../scope';
+import type { Clinic } from '../../../../api/generated';
+import type { TabItem } from '../../../../components/ui/TabBar/TabBar';
+
+const STATUS_OPTIONS = [
+  { value: 'active', label: 'Active' },
+  { value: 'inactive', label: 'Inactive' },
+];
+
+function tabsFor(clinics: AdminClinic[] | undefined): TabItem<View>[] {
+  const demo = clinics?.filter((clinic) => clinic.demoSandbox).length;
+  const real = clinics === undefined || demo === undefined ? undefined : clinics.length - demo;
+  return [
+    { value: 'clinics', label: real === undefined ? 'Clinics' : `Clinics (${real})`, testId: 'clinics-tab' },
+    {
+      value: 'demo',
+      label: demo === undefined ? 'Demo clinics' : `Demo clinics (${demo})`,
+      testId: 'demo-clinics-tab',
+    },
+  ];
+}
+
+function clinicHref(clinic: Clinic): string {
+  return adminPath.clinic(clinic.id);
+}
+
+export type View = 'clinics' | 'demo';
+
 export function ClinicsPage() {
   const clinics = useQuery(listAllClinicsOptions());
   const navigate = useNavigate();

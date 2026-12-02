@@ -4,7 +4,16 @@ import Link from '@mui/material/Link';
 import { LinkLogin } from './LinkLogin';
 import { PasswordLogin } from './PasswordLogin';
 import { ProviderSignIn } from './ProviderSignIn';
-import type { Props } from './LoginForm.types';
+import type { LogInBody } from '../../../api/generated';
+
+export type LoginCredentials = Pick<LogInBody, 'email' | 'password'>;
+
+export type Props = {
+  onSubmit: (values: LoginCredentials) => Promise<void>;
+  disabled?: boolean;
+  forgotHref?: string;
+  clinicSlug?: string;
+};
 
 export function LoginForm({ onSubmit, disabled = false, forgotHref, clinicSlug }: Props) {
   const [withPassword, setWithPassword] = useState(false);

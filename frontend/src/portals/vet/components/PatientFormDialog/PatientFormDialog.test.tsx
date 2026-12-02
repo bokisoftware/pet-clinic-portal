@@ -3,13 +3,13 @@ import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AddClientBody, Client, CreatePatientBody } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
-import { vetUser } from '../../../../test-utils/fixtures';
-import { server } from '../../../../test-utils/msw';
-import { renderRoute } from '../../../../test-utils/router';
-import { patient } from '../../../../test-utils/vet-fixtures';
+import { vetUser } from '../../../../testing/fixtures';
+import { server } from '../../../../testing/msw';
+import { renderRoute } from '../../../../testing/router';
+import { patient } from '../../../../testing/vet-fixtures';
 import { PatientFormDialog } from './PatientFormDialog';
 import { handleAddClient, handleCreatePatient, handleListClients } from '../../../../api/generated/msw.gen';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
 
 const mia: Client = {
   id: '11111111-1111-4111-8111-111111111111',

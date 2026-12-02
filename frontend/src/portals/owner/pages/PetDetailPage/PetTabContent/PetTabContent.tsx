@@ -6,7 +6,17 @@ import { PetAppointments } from '../PetAppointments';
 import { PetInvoices } from '../PetInvoices';
 import { PetOverview } from '../PetOverview';
 import { PetRecords } from '../PetRecords';
-import type { Props } from './PetTabContent.types';
+import type { Pet } from '../../../../../api/generated';
+import type { PetQueries, PetTab } from '../PetDetailPage';
+
+export type Props = {
+  tab: PetTab;
+  pet: Pet;
+  queries: PetQueries;
+  timeZone: string | undefined;
+  userId: string | undefined;
+  onEdit: () => void;
+};
 
 export function PetTabContent({ tab, pet, queries, timeZone, userId, onEdit }: Props) {
   const petId = pet.id;

@@ -3,8 +3,11 @@ import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
 import CardIcon from '@mui/icons-material/CreditCardOutlined';
 import { Controller, useWatch } from 'react-hook-form';
-import { cardBrand, formatCardNumber, formatExpiry } from '../CardForm.helpers';
-import type { Props } from './CardFields.types';
+import { cardBrand, formatCardNumber, formatExpiry } from '../CardForm';
+import type { Control } from 'react-hook-form';
+import type { CardValues } from '../CardForm';
+
+export type Props = { control: Control<CardValues> };
 
 export function CardFields({ control }: Props) {
   const number = useWatch({ control, name: 'number' });

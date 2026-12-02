@@ -1,7 +1,14 @@
 import type { Me, Role } from '../api/generated';
-import { setRegional } from '../lib/regional';
-import type { AuthState } from './store.types';
-import { MOUNT, PUBLIC, adminPath, ownerPath, vetPath } from '../app/paths';
+import { setRegional } from '../utils/regional';
+import { PUBLIC, adminPath, ownerPath, vetPath } from '../app/paths';
+
+type AuthStatus = 'loading' | 'authenticated' | 'anonymous';
+
+export type AuthState = {
+  status: AuthStatus;
+  accessToken: string | null;
+  user: Me | null;
+};
 
 let state: AuthState = { status: 'loading', accessToken: null, user: null };
 let logoutGeneration = 0;
@@ -60,10 +67,4 @@ export function homeFor(user: Me): string {
 export function loginFor(role: Role, clinicSlug: string | null): string {
   if (role === 'owner' && clinicSlug) return ownerPath.login(clinicSlug);
   return PUBLIC.home;
-}
-
-export function portalBase(user: Me): string {
-  if (user.role === 'admin') return MOUNT.admin;
-  if (user.role === 'vet') return MOUNT.vet;
-  return ownerPath.login(user.clinicSlug ?? '');
 }

@@ -7,8 +7,8 @@ import {
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { useAuth } from '../../../../auth/useAuth';
 import { aroundId, stepsOf, tutorialById } from '../../../../lib/guide';
-import { guideRun, startTutorial, stopTutorial, subscribeGuide } from '../../../../lib/guide.store';
-import type { GuideState } from './GuideRunner.types';
+import { guideRun, startTutorial, stopTutorial, subscribeGuide } from '../../../../lib/guide';
+import type { GuideState } from './GuideRunner';
 
 export function useGuide(portal: Portal): GuideState {
   const { user } = useAuth();

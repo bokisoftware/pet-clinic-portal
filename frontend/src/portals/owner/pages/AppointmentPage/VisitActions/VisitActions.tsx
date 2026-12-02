@@ -12,13 +12,16 @@ import { ownerPath } from '../../../../../app/paths';
 import { AddToCalendarButton } from '../../../../../components/appointments/AddToCalendarButton';
 import { RescheduleDialog } from '../../../../../components/appointments/RescheduleDialog';
 import { ConfirmDialog } from '../../../../../components/ui/ConfirmDialog';
-import { useAiFeature } from '../../../../../lib/useAiFeature';
-import { useNow } from '../../../../../lib/useNow';
+import { useAiFeature } from '../../../../../hooks/useAiFeature';
+import { useNow } from '../../../../../hooks/useNow';
 import { PrepDialog } from '../../../components/PrepDialog';
 import { canOwnerCancel, isUpcoming } from '../../../lib/appointments';
-import type { Open, Props } from './VisitActions.types';
 
-export function VisitActions({ appointment }: Props) {
+import type { VisitProps } from '../AppointmentPage';
+
+export type Open = 'move' | 'prepare' | 'cancel' | null;
+
+export function VisitActions({ appointment }: VisitProps) {
   const { clinicSlug = '' } = useParams();
   const navigate = useNavigate();
   const now = useNow();

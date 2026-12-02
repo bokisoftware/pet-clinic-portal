@@ -4,8 +4,8 @@ import { errorMessage } from '../../../api/problems';
 import { type Clinic, type Portal, type StaffRole } from '../../../api/generated';
 import { useAuth } from '../../../auth/useAuth';
 import { homeFor, loginFor } from '../../../auth/store';
-import { FOOTER_PAGES, NAV_COLLAPSED_KEY } from './AppShell.constants';
-import type { ShowMenu } from './GuideRunner/GuideRunner.types';
+import { FOOTER_PAGES, NAV_COLLAPSED_KEY } from './AppShell';
+import type { ShowMenu } from './GuideRunner/GuideRunner';
 
 export function useAccountActions(beforeLeaving: () => void) {
   const { user, logout, switchRole } = useAuth();

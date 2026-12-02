@@ -4,10 +4,12 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { PAGE } from '../ConversationThread.constants';
-import { dayLabel, receiptOf } from '../ConversationThread.helpers';
+import { PAGE } from '../ConversationThread';
+import { dayLabel, receiptOf } from '../ConversationThread';
 import { MessageBubble } from './MessageBubble';
-import type { Props } from './ThreadMessages.types';
+import type { ConversationDetail } from '../../../../api/generated';
+
+export type Props = { detail: ConversationDetail; viewerIsClinic: boolean };
 
 export function ThreadMessages({ detail, viewerIsClinic }: Props) {
   const id = detail.conversation.id;

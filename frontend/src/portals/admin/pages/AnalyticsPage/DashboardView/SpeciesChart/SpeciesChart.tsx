@@ -2,9 +2,9 @@ import './SpeciesChart.css';
 import { ChartCard } from '../../../../components/ChartCard';
 import { RankedBars } from '../../../../components/RankedBars';
 import { percent } from '../../AnalyticsPage.helpers';
-import { SPECIES_PLURAL } from '../../../../../../lib/pets';
+import { SPECIES_PLURAL } from '../../../../../../utils/pets';
 
-import type { ChartProps } from '../DashboardView.types';
+import type { ChartProps } from '../DashboardView';
 
 export function SpeciesChart({ dashboard, highlighted }: ChartProps) {
   const species = dashboard.speciesMix.items.map((item) => ({

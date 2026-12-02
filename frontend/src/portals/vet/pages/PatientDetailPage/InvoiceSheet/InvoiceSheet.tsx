@@ -10,13 +10,14 @@ import CloseIcon from '@mui/icons-material/Close';
 import clsx from 'clsx';
 import { InvoiceView } from '../../../components/InvoiceView';
 import { PdfButton } from '../../../../../components/files/PdfButton';
-import { usePhone } from '../../../../../lib/usePhone';
+import { usePhone } from '../../../../../hooks/usePhone';
 import { useQuery } from '@tanstack/react-query';
 import {
   getInvoiceOptions,
   getInvoicePdfOptions,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
-import type { Props } from './InvoiceSheet.types';
+
+export type Props = { invoiceId: string | null; onClose: () => void };
 
 export function InvoiceSheet({ invoiceId, onClose }: Props) {
   const phone = usePhone();

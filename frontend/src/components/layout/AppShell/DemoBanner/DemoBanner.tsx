@@ -13,13 +13,69 @@ import { homeFor } from '../../../../auth/store';
 import { useAuth } from '../../../../auth/useAuth';
 import { markRoute } from '../../../../lib/scenarios';
 import { GuidePanel } from './GuidePanel';
-import { usePhone } from '../../../../lib/usePhone';
+import { usePhone } from '../../../../hooks/usePhone';
 import type { DemoRole } from '../../../../api/generated';
-import { roleLabel } from './DemoBanner.constants';
-import { useDemoSession, usePublishedHeight } from './DemoBanner.hooks';
 import { RoleMenu } from './RoleMenu';
-import { aiLabel } from './DemoBanner.helpers';
-import type { Props } from './DemoBanner.types';
+import type { DemoSession } from '../../../../api/generated';
+import { type RefObject } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  getDemoSessionOptions,
+  getDemoSessionQueryKey,
+} from '../../../../api/generated/@tanstack/react-query.gen';
+import { aiFallbackUsed, subscribeAiFallback } from '../../../../lib/aiFallback';
+
+const SESSION_REFRESH_MS = 60 * 1000;
+
+export const ROLE_OPTIONS: RoleOption[] = [
+  { role: 'vet', label: 'Vet', portal: 'Clinic portal' },
+  { role: 'owner', label: 'Pet owner', portal: 'Pet owner portal' },
+  { role: 'admin', label: 'Admin', portal: 'Admin console' },
+];
+
+function roleLabel(role: DemoRole): string {
+  return ROLE_OPTIONS.find((option) => option.role === role)?.label ?? role;
+}
+
+const AI_LEFT_SHOWN_FROM = 5;
+
+function aiLabel(session: DemoSession | undefined): string | null {
+  if (!session) return null;
+  if (!session.aiExhausted && session.aiCallsLeft > AI_LEFT_SHOWN_FROM) return null;
+  return session.aiExhausted ? 'AI used up' : `${session.aiCallsLeft} AI requests left`;
+}
+
+function useDemoSession(demo: boolean) {
+  const queryClient = useQueryClient();
+  useEffect(
+    () =>
+      subscribeAiFallback(() => {
+        if (aiFallbackUsed()) void queryClient.invalidateQueries({ queryKey: getDemoSessionQueryKey() });
+      }),
+    [queryClient],
+  );
+  return useQuery({ ...getDemoSessionOptions(), enabled: demo, refetchInterval: SESSION_REFRESH_MS });
+}
+
+function usePublishedHeight(root: RefObject<HTMLElement | null>, shown: boolean) {
+  useEffect(() => {
+    const element = root.current;
+    const style = document.documentElement.style;
+    if (!element) return;
+    const publish = () => style.setProperty('--demo-banner-height', `${element.offsetHeight}px`);
+    publish();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(publish);
+    observer?.observe(element);
+    return () => {
+      observer?.disconnect();
+      style.removeProperty('--demo-banner-height');
+    };
+  }, [root, shown]);
+}
+
+export type RoleOption = { role: DemoRole; label: string; portal: string };
+
+export type Props = { inBar?: boolean };
 
 export function DemoBanner({ inBar = false }: Props) {
   const { user, switchDemo } = useAuth();

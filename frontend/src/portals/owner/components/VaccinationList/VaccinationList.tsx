@@ -1,4 +1,4 @@
-import { vaccineName } from '../../../../lib/records';
+import { vaccineName } from '../../../../utils/records';
 import './VaccinationList.css';
 import Button from '@mui/material/Button';
 import List from '@mui/material/List';
@@ -9,10 +9,26 @@ import clsx from 'clsx';
 import { Link as RouterLink, useParams } from 'react-router';
 import { PetAvatar } from '../../../../components/pets/PetAvatar';
 import { StatusDot } from '../../../../components/ui/StatusDot';
-import { formatCalendarDate } from '../../../../lib/format';
-import type { Props } from './VaccinationList.types';
-import { STATE_LABEL, STATE_TONE } from './VaccinationList.constants';
+import { formatCalendarDate } from '../../../../utils/format';
 import { ownerPath } from '../../../../app/paths';
+import type { Pet } from '../../../../api/generated';
+import type { VaccinationDue } from '../../lib/vaccinations';
+import type { VaccinationState } from '../../lib/vaccinations';
+import type { Tone } from '../../../../utils/status';
+
+const STATE_LABEL: Record<VaccinationState, string> = {
+  overdue: 'Overdue',
+  due: 'Due soon',
+  current: 'Up to date',
+};
+
+const STATE_TONE: Record<VaccinationState, Tone> = {
+  overdue: 'error',
+  due: 'warning',
+  current: 'success',
+};
+
+export type Props = { vaccinations: VaccinationDue[]; pets?: Pet[]; bookable?: boolean };
 
 export function VaccinationList({ vaccinations, pets, bookable = false }: Props) {
   const { clinicSlug = '' } = useParams();

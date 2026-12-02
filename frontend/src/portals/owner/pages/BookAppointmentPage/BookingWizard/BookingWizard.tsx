@@ -15,13 +15,22 @@ import { errorMessage } from '../../../../../api/problems';
 import { ownerPath } from '../../../../../app/paths';
 import { AppointmentTimePicker } from '../../../../../components/appointments/AppointmentTimePicker';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
-import { toAppointmentBody } from '../../../../../lib/booking';
-import type { BookingValues } from '../../../../../lib/booking.types';
-import { useBookingValues } from '../../../../../lib/useBookingValues';
-import { initialPetId, stepsReady } from '../BookAppointmentPage.helpers';
+import { toAppointmentBody } from '../../../../../utils/booking';
+import type { BookingValues } from '../../../../../utils/booking';
+import { useBookingValues } from '../../../../../hooks/useBookingValues';
+import { initialPetId, stepsReady } from '../BookAppointmentPage';
 import { ClinicStaffPicker } from '../ClinicStaffPicker';
 import { PetPicker } from '../PetPicker';
-import type { Props } from './BookingWizard.types';
+import type { Pet, StaffMember } from '../../../../../api/generated';
+
+export type Props = {
+  clinicSlug: string;
+  pets: Pet[];
+  staff: StaffMember[];
+  timeZone: string | undefined;
+  today: string;
+  duration: number;
+};
 
 export function BookingWizard({ clinicSlug, pets, staff, timeZone, today, duration }: Props) {
   const [search] = useSearchParams();

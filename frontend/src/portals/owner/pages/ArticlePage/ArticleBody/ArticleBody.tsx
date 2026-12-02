@@ -1,7 +1,8 @@
 import './ArticleBody.css';
 import Typography from '@mui/material/Typography';
-import { bodyBlocks } from '../../../../../lib/articleBody';
-import type { Props } from './ArticleBody.types';
+import { bodyBlocks } from '../../../../../utils/articleBody';
+
+export type Props = { body: string };
 
 export function ArticleBody({ body }: Props) {
   return (

@@ -2,8 +2,9 @@ import './DashboardSkeleton.css';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Skeleton from '@mui/material/Skeleton';
-import { CHART_SKELETONS, TILE_SKELETONS } from '../DashboardView.constants';
-import type { Props } from './DashboardSkeleton.types';
+import { CHART_SKELETONS, TILE_SKELETONS } from '../DashboardView';
+
+export type Props = { part: 'tiles' | 'charts' };
 
 export function DashboardSkeleton({ part }: Props) {
   if (part === 'charts')

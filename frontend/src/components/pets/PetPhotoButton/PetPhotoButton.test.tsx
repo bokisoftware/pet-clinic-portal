@@ -2,10 +2,10 @@ import { cleanup, screen, waitFor } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearSession, setSession } from '../../../auth/store';
-import { ownerUser } from '../../../test-utils/fixtures';
-import { server } from '../../../test-utils/msw';
-import { maxPet } from '../../../test-utils/owner-fixtures';
-import { renderRoute } from '../../../test-utils/router';
+import { ownerUser } from '../../../testing/fixtures';
+import { server } from '../../../testing/msw';
+import { maxPet } from '../../../testing/owner-fixtures';
+import { renderRoute } from '../../../testing/router';
 import { PetPhotoButton } from '.';
 import { handleGetPetPhoto } from '../../../api/generated/msw.gen';
 

@@ -9,12 +9,48 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { Link as RouterLink } from 'react-router';
-import { urgencyTone } from '../../../lib/status';
+import { urgencyTone } from '../../../utils/status';
 import { EmptyState } from '../../ui/EmptyState';
 import { StatusDot } from '../../ui/StatusDot';
-import type { Props } from './ConversationList.types';
-import { SEARCH_FROM } from './ConversationList.constants';
-import { matching, when } from './ConversationList.helpers';
+import type { Conversation } from '../../../api/generated';
+import { dateIsoIn, formatTime } from '../../../utils/format';
+import { dateTimeFormat, displayZone } from '../../../utils/regional';
+
+const SEARCH_FROM = 7;
+
+export function when(iso: string): string {
+  const today = dateIsoIn(new Date().toISOString());
+  return dateIsoIn(iso) === today
+    ? formatTime(iso)
+    : dateTimeFormat({ day: 'numeric', month: 'short', timeZone: displayZone(undefined) }).format(
+        new Date(iso),
+      );
+}
+
+function matching(
+  conversations: Conversation[],
+  query: string,
+  counterpartOf: (conversation: Conversation) => string,
+): Conversation[] {
+  const wanted = query.trim().toLowerCase();
+  if (!wanted) return conversations;
+  return conversations.filter((conversation) =>
+    [
+      counterpartOf(conversation),
+      conversation.subject,
+      conversation.pet?.name ?? '',
+      conversation.lastMessagePreview,
+    ].some((text) => text.toLowerCase().includes(wanted)),
+  );
+}
+
+export type Props = {
+  conversations: Conversation[];
+  selectedId: string | undefined;
+  hrefFor: (conversation: Conversation) => string;
+  counterpartOf: (conversation: Conversation) => string;
+  emptyMessage: string;
+};
 
 export function ConversationList({ conversations, selectedId, hrefFor, counterpartOf, emptyMessage }: Props) {
   const [query, setQuery] = useState('');

@@ -3,15 +3,15 @@ import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handlePayInvoice } from '../../../../api/generated/msw.gen';
 import { clearSession, setSession } from '../../../../auth/store';
-import { toShortId } from '../../../../lib/ids';
-import { ownerUser } from '../../../../test-utils/fixtures';
-import { server } from '../../../../test-utils/msw';
-import { issuedInvoice, ownerData, ownerHandlers } from '../../../../test-utils/owner-fixtures';
-import type { OwnerData } from '../../../../test-utils/owner-fixtures.types';
-import { problem } from '../../../../test-utils/problems';
-import { renderRoute } from '../../../../test-utils/router';
+import { toShortId } from '../../../../utils/ids';
+import { ownerUser } from '../../../../testing/fixtures';
+import { server } from '../../../../testing/msw';
+import { issuedInvoice, ownerData, ownerHandlers } from '../../../../testing/owner-fixtures';
+import type { OwnerData } from '../../../../testing/owner-fixtures';
+import { problem } from '../../../../testing/problems';
+import { renderRoute } from '../../../../testing/router';
 import { PayInvoicePage } from './PayInvoicePage';
-import { cardLabel } from './PayInvoicePage.helpers';
+import { cardLabel } from './PayInvoicePage';
 
 vi.mock('./PayInvoicePage.constants', () => ({ MIN_PROCESSING_MS: 800 }));
 

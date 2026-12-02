@@ -1,7 +1,15 @@
 import './RecordChoiceField.css';
 import { Controller } from 'react-hook-form';
 import TextField from '@mui/material/TextField';
-import type { Props } from './RecordChoiceField.types';
+import type { ChoiceField, ChoiceOption, RecordControl } from '../RecordFormDialog';
+
+export type Props = {
+  control: RecordControl;
+  name: ChoiceField;
+  label: string;
+  testId: string;
+  options: readonly ChoiceOption[];
+};
 
 export function RecordChoiceField({ control, name, label, testId, options }: Props) {
   return (

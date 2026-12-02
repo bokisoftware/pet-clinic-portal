@@ -1,12 +1,13 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { SpeechRecognitionLike } from '../../../../../lib/useDictation.types';
-import { renderWithProviders } from '../../../../../test-utils/render';
-import { appointment } from '../../../../../test-utils/vet-fixtures';
+import type { SpeechRecognitionLike } from '../../../../../hooks/useDictation';
+import { renderWithProviders } from '../../../../../testing/render';
+import { appointment } from '../../../../../testing/vet-fixtures';
 import { toDraft } from './VisitNotesEditor.helpers';
 import { VisitNotesEditor } from './VisitNotesEditor';
-import type { TranscriptPart } from './VisitNotesEditor.test.types';
+
+export type TranscriptPart = { text: string; isFinal: boolean };
 
 class StubRecognition implements SpeechRecognitionLike {
   static instances: StubRecognition[] = [];

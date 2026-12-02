@@ -11,11 +11,40 @@ import SendIcon from '@mui/icons-material/ArrowUpward';
 import clsx from 'clsx';
 import { LoadingState } from '../../../../../components/ui/LoadingState';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
-import { urgencyTone } from '../../../../../lib/status';
+import { urgencyTone } from '../../../../../utils/status';
 import { ChatWelcome } from '../ChatWelcome';
 import { CitationList } from '../CitationList';
-import type { Props } from './ChatPanel.types';
-import { URGENCY_LABEL } from './ChatPanel.constants';
+import type { ReactNode } from 'react';
+import type { ChatMessage, ChatReply } from '../AssistantPage';
+
+const URGENCY_LABEL = { routine: 'Routine visit', soon: 'See a vet soon', urgent: 'Urgent' } as const;
+
+export function suggestionsFor(petName: string | undefined): string[] {
+  if (!petName)
+    return [
+      'Which vaccinations does a dog need each year?',
+      'How do I keep ticks and fleas away?',
+      'Which foods are poisonous to pets?',
+    ];
+  return [
+    `Is ${petName} due for any vaccinations?`,
+    `How much exercise does ${petName} need?`,
+    `What should I watch for after ${petName}'s last visit?`,
+  ];
+}
+
+export type Props = {
+  petName?: string | undefined;
+  picker?: ReactNode | undefined;
+  recordsHref?: string | undefined;
+  messages: ChatMessage[];
+  busy: boolean;
+  loading?: boolean | undefined;
+  error: string | null;
+  notice?: ReactNode | undefined;
+  onAsk: (question: string) => void;
+  onBook: (reply: ChatReply) => void;
+};
 
 export function ChatPanel({
   petName,

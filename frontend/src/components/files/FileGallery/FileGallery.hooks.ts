@@ -7,8 +7,8 @@ import {
   listPetFilesOptions,
 } from '../../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../api/queryClient';
-import { useSheetFor } from '../../../lib/useSheet';
-import type { FileScope } from './FileGallery.types';
+import { useSheetFor } from '../../../hooks/useSheet';
+import type { FileScope } from './FileGallery';
 
 export function useScopeFiles(scope: FileScope) {
   const petFiles = useQuery({

@@ -3,15 +3,15 @@ import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { CreatePetBody, Pet } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
-import { toShortId } from '../../../../lib/ids';
-import { ownerUser } from '../../../../test-utils/fixtures';
-import { server } from '../../../../test-utils/msw';
-import { maxPet, ownerData, ownerHandlers } from '../../../../test-utils/owner-fixtures';
-import type { OwnerData } from '../../../../test-utils/owner-fixtures.types';
-import { renderRoute } from '../../../../test-utils/router';
+import { toShortId } from '../../../../utils/ids';
+import { ownerUser } from '../../../../testing/fixtures';
+import { server } from '../../../../testing/msw';
+import { maxPet, ownerData, ownerHandlers } from '../../../../testing/owner-fixtures';
+import type { OwnerData } from '../../../../testing/owner-fixtures';
+import { renderRoute } from '../../../../testing/router';
 import { PetListPage } from './PetListPage';
 import { handleCreatePet, handleListPets } from '../../../../api/generated/msw.gen';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
 
 const renderPets = (search = '') =>
   renderRoute(<PetListPage />, {

@@ -1,5 +1,5 @@
 import { PasswordField } from '../../components/ui/PasswordField';
-import { strongPassword } from '../../lib/strongPassword';
+import { strongPassword } from '../../lib/passwordStrength';
 import './RegisterPage.css';
 import { QueryView } from '../../components/ui/QueryView';
 import Typography from '@mui/material/Typography';
@@ -22,10 +22,29 @@ import { DemoCallout } from '../components/DemoCallout';
 import { PublicPage } from '../../components/layout/PublicPage';
 import { bodyResolver } from '../../lib/bodyResolver';
 import { zRegisterOwnerBody } from '../../api/generated/zod.gen';
-import type { Values } from './RegisterPage.types';
-import { FIELDS } from './RegisterPage.constants';
-import { registration } from './RegisterPage.helpers';
 import { ownerPath } from '../../app/paths';
+import type { RegisterOwnerBody } from '../../api/generated';
+
+const FIELDS: Field[] = [
+  {
+    name: 'displayName',
+    label: 'Name',
+    type: 'text',
+    autoComplete: 'name',
+    testId: 'display-name-input',
+  },
+  { name: 'email', label: 'Email', type: 'email', autoComplete: 'email', testId: 'email-input' },
+  { name: 'phone', label: 'Phone', type: 'tel', autoComplete: 'tel', testId: 'phone-input' },
+];
+
+function registration(clinicSlug: string, values: Values, withPassword: boolean): RegisterOwnerBody {
+  const { password, ...rest } = values;
+  return { clinicSlug, ...rest, ...(withPassword ? { password } : {}) };
+}
+
+export type Values = { email: string; password: string; displayName: string; phone: string };
+
+type Field = { name: keyof Values; label: string; type: string; autoComplete: string; testId: string };
 
 export function RegisterPage() {
   const { clinicSlug = '' } = useParams();

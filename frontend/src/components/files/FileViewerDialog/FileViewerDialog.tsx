@@ -14,11 +14,31 @@ import ZoomInIcon from '@mui/icons-material/ZoomIn';
 import ZoomOutIcon from '@mui/icons-material/ZoomOut';
 import { cssVars } from '../../../lib/cssVars';
 import { ErrorState } from '../../ui/ErrorState';
-import { usePhone } from '../../../lib/usePhone';
-import type { Props } from './FileViewerDialog.types';
-import { ACTUAL_SIZE_STEP, ZOOMS } from './FileViewerDialog.constants';
+import { usePhone } from '../../../hooks/usePhone';
 import { errorMessage } from '../../../api/problems';
-import { useObjectUrl } from '../../../lib/useObjectUrl';
+import { useObjectUrl } from '../../../hooks/useObjectUrl';
+import type { FileKind } from '../../../api/generated';
+
+const ZOOMS = [0.5, 0.75, 1, 1.5, 2, 3];
+
+const ACTUAL_SIZE_STEP = ZOOMS.indexOf(1);
+
+type ViewerContent = {
+  data: Blob | undefined;
+  isError: boolean;
+  error: unknown;
+  refetch: () => unknown;
+};
+
+export type Props = {
+  open: boolean;
+  title: string;
+  subtitle?: string | undefined;
+  kind: Extract<FileKind, 'image' | 'pdf'>;
+  content: ViewerContent;
+  filename: string;
+  onClose: () => void;
+};
 
 export function FileViewerDialog({ open, title, subtitle, kind, content, filename, onClose }: Props) {
   const phone = usePhone();

@@ -1,16 +1,18 @@
 import { act, renderHook } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { recordRequests } from '../test-utils/logic-requests';
-import { ownerUser, vetUser } from '../test-utils/fixtures';
-import { server } from '../test-utils/msw';
-import { createTestQueryClient } from '../test-utils/router.helpers';
-import { TestProviders } from '../test-utils/router';
+import { recordRequests } from '../testing/logic-requests';
+import { ownerUser, vetUser } from '../testing/fixtures';
+import { server } from '../testing/msw';
+import { createTestQueryClient } from '../testing/router';
+import { TestProviders } from '../testing/router';
 import { clearSession, setSession } from './store';
 import { useAuth } from './useAuth';
 import { handleLogIn, handleLogOut } from '../api/generated/msw.gen';
-import type { WrapperProps } from './useAuth.test.types';
-import { problem } from '../test-utils/problems';
+import { problem } from '../testing/problems';
+import type { ReactNode } from 'react';
+
+export type WrapperProps = { children: ReactNode };
 
 function setup() {
   const queryClient = createTestQueryClient();

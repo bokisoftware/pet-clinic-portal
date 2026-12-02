@@ -1,5 +1,5 @@
 import { PasswordField } from '../../components/ui/PasswordField';
-import { strongPassword } from '../../lib/strongPassword';
+import { strongPassword } from '../../lib/passwordStrength';
 import './SignupPage.css';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
@@ -22,9 +22,25 @@ import { DemoCallout } from '../components/DemoCallout';
 import { PublicPage } from '../../components/layout/PublicPage';
 import { bodyResolver } from '../../lib/bodyResolver';
 import { zSignUpClinicBody } from '../../api/generated/zod.gen';
-import { TIME_ZONES } from './SignupPage.constants';
-import { browserTimeZone, prepared } from './SignupPage.helpers';
 import { PUBLIC } from '../../app/paths';
+
+const TIME_ZONES = Intl.supportedValuesOf('timeZone');
+
+function browserTimeZone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
+function prepared(values: SignUpClinicBody, withPassword: boolean): SignUpClinicBody {
+  const { password, ...rest } = values;
+  return {
+    ...rest,
+    ...(withPassword ? { password: password ?? '' } : {}),
+    clinicName: values.clinicName.trim(),
+    address: values.address.trim(),
+    displayName: values.displayName.trim(),
+    email: values.email.trim(),
+  };
+}
 
 export function SignupPage() {
   const { signup } = useAuth();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { partsOf } from './MessageText.helpers';
+import { partsOf } from './MessageText';
 
 describe('partsOf', () => {
   it('splits text around web addresses and leaves closing punctuation outside the link', () => {

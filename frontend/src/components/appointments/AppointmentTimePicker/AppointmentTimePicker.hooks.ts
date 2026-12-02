@@ -1,10 +1,10 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { getAvailabilityOptions } from '../../../api/generated/@tanstack/react-query.gen';
-import { addDaysIso } from '../../../lib/format';
-import { DAYS_AHEAD } from './AppointmentTimePicker.constants';
-import { daysBetween, mergeSlots } from './AppointmentTimePicker.helpers';
-import type { FreeTimesInput } from './AppointmentTimePicker.types';
+import { addDaysIso } from '../../../utils/format';
+import { DAYS_AHEAD } from './AppointmentTimePicker';
+import { daysBetween, mergeSlots } from './AppointmentTimePicker';
+import type { FreeTimesInput } from './AppointmentTimePicker';
 
 export function useFreeTimes({
   clinicSlug,

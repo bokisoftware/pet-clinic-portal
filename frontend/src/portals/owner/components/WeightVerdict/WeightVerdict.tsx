@@ -1,9 +1,23 @@
 import './WeightVerdict.css';
 import Box from '@mui/material/Box';
 import { StatusDot } from '../../../../components/ui/StatusDot';
-import type { Props } from './WeightVerdict.types';
-import { VERDICT_LABEL } from './WeightVerdict.constants';
-import { unusualLabel, verdictTone } from './WeightVerdict.helpers';
+import type { WeightTrendResponse } from '../../../../api/generated';
+import type { WeightVerdict as Verdict } from '../../../../api/generated';
+import type { Tone } from '../../../../utils/status';
+
+const VERDICT_LABEL = { stable: 'Stable', gaining: 'Gaining', losing: 'Losing' } as const;
+
+function verdictTone(anomaly: boolean, verdict: Verdict): Tone {
+  if (anomaly) return 'warning';
+  return verdict === 'stable' ? 'success' : 'neutral';
+}
+
+function unusualLabel({ lastKg, expectedKg }: Pick<WeightTrendResponse, 'lastKg' | 'expectedKg'>): string {
+  if (lastKg === null || expectedKg === null) return 'Unusual change';
+  return lastKg > expectedKg ? 'Heavier than usual' : 'Lighter than usual';
+}
+
+export type Props = { trend: WeightTrendResponse };
 
 export function WeightVerdict({ trend }: Props) {
   if (!trend.verdict) return null;

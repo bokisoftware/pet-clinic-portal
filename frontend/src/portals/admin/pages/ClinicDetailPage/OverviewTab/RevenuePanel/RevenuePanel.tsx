@@ -1,16 +1,17 @@
 import './RevenuePanel.css';
-import { DEFAULT_CURRENCY } from '../../../../../../lib/format.constants';
-import { formatCalendar, formatCents } from '../../../../../../lib/format';
+import { DEFAULT_CURRENCY } from '../../../../../../utils/format';
+import { formatCalendar, formatCents } from '../../../../../../utils/format';
 import { EmptyState } from '../../../../../../components/ui/EmptyState';
 import { QueryView } from '../../../../../../components/ui/QueryView';
 import { BarChart } from '../../../../components/BarChart';
 import { OverviewPanel } from '../OverviewPanel';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
-import { DEFAULT_PERIOD } from '../../../../../../components/ui/PeriodPicker/PeriodPicker.constants';
+import { DEFAULT_PERIOD } from '../../../../../../components/ui/PeriodPicker/PeriodPicker';
 import { periodDates } from '../../../../../../components/ui/PeriodPicker/PeriodPicker.helpers';
 import { getRevenueSummaryOptions } from '../../../../../../api/generated/@tanstack/react-query.gen';
-import type { Props } from './RevenuePanel.types';
+
+export type Props = { clinicId: string };
 
 export function RevenuePanel({ clinicId }: Props) {
   const [params] = useSearchParams();

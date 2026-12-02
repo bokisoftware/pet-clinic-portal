@@ -1,11 +1,12 @@
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { clearSession, getAuthState, setSession } from '../auth/store';
-import { vetUser } from '../test-utils/fixtures';
-import { server } from '../test-utils/msw';
+import { vetUser } from '../testing/fixtures';
+import { server } from '../testing/msw';
 import { connectSocket, disconnectSocket, socket } from './socket';
 import { handleRefreshSession } from '../api/generated/msw.gen';
-import { type SocketWithAuth } from './socket.test.types';
+
+export type SocketWithAuth = { auth: (cb: (data: object) => void) => void };
 
 function failConnect(message: string) {
   for (const listener of socket.listeners('connect_error')) listener(new Error(message));

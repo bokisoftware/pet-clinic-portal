@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { maxWeightTrend } from '../../../../test-utils/owner-fixtures';
+import { maxWeightTrend } from '../../../../testing/owner-fixtures';
 import { WeightVerdict } from './WeightVerdict';
 
 describe('WeightVerdict', () => {

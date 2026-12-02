@@ -11,7 +11,9 @@ import Typography from '@mui/material/Typography';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import clsx from 'clsx';
 import { describe, toolLabel } from '../AnalyticsPage.helpers';
-import type { Props } from './AnswerCard.types';
+import type { AnalyticsEntry } from '../AnalyticsPage';
+
+export type Props = { entry: AnalyticsEntry; clinicName: (id: string) => string | undefined };
 
 export function AnswerCard({ entry, clinicName }: Props) {
   const [traceOpen, setTraceOpen] = useState(false);

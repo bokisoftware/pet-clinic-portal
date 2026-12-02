@@ -9,8 +9,14 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { currentAccent, subscribeAccent } from '../appearance';
 import { createAppTheme } from '../theme';
 import { SocketProvider } from './SocketProvider';
-import type { Props } from './Providers.types';
-import { queryClient } from './Providers.constants';
+import type { ReactNode } from 'react';
+import { createQueryClient } from '../../api/queryClient';
+
+const queryClient = createQueryClient({
+  queries: { retry: 1, staleTime: 10_000, refetchOnWindowFocus: false },
+});
+
+export type Props = { children: ReactNode };
 
 export function Providers({ children }: Props) {
   const accent = useSyncExternalStore(subscribeAccent, currentAccent, currentAccent);

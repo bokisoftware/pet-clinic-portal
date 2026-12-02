@@ -1,6 +1,6 @@
 import './PetListPage.css';
 import { QueryView } from '../../../../components/ui/QueryView';
-import { useSheet } from '../../../../lib/useSheet';
+import { useSheet } from '../../../../hooks/useSheet';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import InputAdornment from '@mui/material/InputAdornment';
@@ -14,8 +14,16 @@ import { PetFormDialog } from '../../components/PetFormDialog';
 import { PetCard } from '../../components/PetCard';
 import { useQuery } from '@tanstack/react-query';
 import { listPetsOptions } from '../../../../api/generated/@tanstack/react-query.gen';
-import { SEARCH_FROM } from './PetListPage.constants';
-import { matches } from './PetListPage.helpers';
+import type { Pet } from '../../../../api/generated';
+
+const SEARCH_FROM = 7;
+
+function matches(pet: Pet, needle: string): boolean {
+  return [pet.name, pet.breed ?? '', pet.species, pet.microchip ?? '']
+    .join(' ')
+    .toLowerCase()
+    .includes(needle);
+}
 
 export function PetListPage() {
   const pets = useQuery(listPetsOptions());

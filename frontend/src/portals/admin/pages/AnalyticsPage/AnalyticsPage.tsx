@@ -1,4 +1,4 @@
-import { useAiFeature } from '../../../../lib/useAiFeature';
+import { useAiFeature } from '../../../../hooks/useAiFeature';
 import './AnalyticsPage.css';
 import { useRef, useState } from 'react';
 import Alert from '@mui/material/Alert';
@@ -7,7 +7,7 @@ import Stack from '@mui/material/Stack';
 import { useSearchParams } from 'react-router';
 import { errorMessage } from '../../../../api/problems';
 import { PageHeader } from '../../../../components/ui/PageHeader';
-import { toShortId, toUuid } from '../../../../lib/ids';
+import { toShortId, toUuid } from '../../../../utils/ids';
 import { FilterMenu } from '../../components/FilterMenu';
 import { shownClinic, useDemoClinic } from '../../scope';
 import { AnswerCard } from './AnswerCard';
@@ -26,10 +26,32 @@ import {
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { getAnalyticsInsights } from '../../../../api/generated';
 import { MANUAL_REFRESH, NO_REFRESH } from '../../../../api/queryClient';
-import type { AnalyticsEntry } from './AnalyticsPage.types';
 import { figureElement } from './AnalyticsPage.helpers';
 
 import { markScenarioStep } from '../../../../lib/scenarios';
+import type { ClinicDataAnswer, AnalyticsPeriod } from '../../../../api/generated';
+
+export const WEEKDAYS = [
+  { key: 1, label: 'Mon', title: 'Monday' },
+  { key: 2, label: 'Tue', title: 'Tuesday' },
+  { key: 3, label: 'Wed', title: 'Wednesday' },
+  { key: 4, label: 'Thu', title: 'Thursday' },
+  { key: 5, label: 'Fri', title: 'Friday' },
+  { key: 6, label: 'Sat', title: 'Saturday' },
+  { key: 7, label: 'Sun', title: 'Sunday' },
+];
+
+export type AnalyticsEntry = { id: number; question: string; scope: string; answer: ClinicDataAnswer | null };
+
+export type ChangeTone = 'good' | 'bad' | 'flat';
+
+export type AnalyticsScope = {
+  clinicId?: string;
+  period: AnalyticsPeriod;
+  from?: string;
+  to?: string;
+};
+
 export function AnalyticsPage() {
   const clinics = useQuery(listAllClinicsOptions());
   const demoClinic = useDemoClinic();

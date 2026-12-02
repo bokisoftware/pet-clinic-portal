@@ -1,9 +1,9 @@
 import type { FieldPath, UseFormSetError } from 'react-hook-form';
 import { fieldErrorsOf, isProblem } from '../../../api/problems';
-import type { RecordBuilders, RecordFormValues } from './RecordFormDialog.types';
+import type { RecordBuilders, RecordFormValues } from './RecordFormDialog';
 import type { CreateRecordBody, MedicationData, RecordKind } from '../../../api/generated';
-import { nowLocalInput } from '../../../lib/format';
-import { KIND_FIELDS } from './RecordFormDialog.constants';
+import { nowLocalInput } from '../../../utils/format';
+import { KIND_FIELDS } from './RecordFormDialog';
 
 function optional<K extends string>(key: K, value: string): Partial<Record<K, string>> {
   const trimmed = value.trim();
@@ -75,7 +75,7 @@ const BUILDERS: RecordBuilders = {
   }),
 };
 
-export function occurredAtOf(day: string, now: Date): string {
+function occurredAtOf(day: string, now: Date): string {
   if (!day) return '';
   if (day.length > 10) return new Date(day).toISOString();
   if (day === localDay(now)) return now.toISOString();

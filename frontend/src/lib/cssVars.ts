@@ -1,4 +1,6 @@
-import type { CssVars, RefCallback } from './cssVars.types';
+export type CssVars = Record<`--${string}`, string>;
+
+export type RefCallback = (element: HTMLElement | null) => void;
 
 const MAX_CACHED = 5000;
 const cache = new Map<string, RefCallback>();

@@ -4,9 +4,11 @@ import FormHelperText from '@mui/material/FormHelperText';
 import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
-import { MAX_LENGTH } from '../../CampaignEditorPage.constants';
-import type { TextFieldName } from '../CampaignEditor.types';
-import type { Props } from './MessageSection.types';
+import { MAX_LENGTH } from '../../CampaignEditorPage';
+import type { TextFieldName } from '../CampaignEditor';
+import type { CampaignForm } from '../CampaignEditor';
+
+export type Props = { form: CampaignForm };
 
 export function MessageSection({ form }: Props) {
   const { values, errors, set, setText } = form;

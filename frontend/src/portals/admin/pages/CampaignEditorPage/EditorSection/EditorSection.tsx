@@ -2,7 +2,15 @@ import './EditorSection.css';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { SettingsSection } from '../../../../../components/ui/SettingsSection';
-import type { Props } from './EditorSection.types';
+import type { ReactNode } from 'react';
+
+export type Props = {
+  id: string;
+  title: string;
+  flat: boolean;
+  actions?: ReactNode | undefined;
+  children: ReactNode;
+};
 
 export function EditorSection({ id, title, flat, actions, children }: Props) {
   if (!flat)

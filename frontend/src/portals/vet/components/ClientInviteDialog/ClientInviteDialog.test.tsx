@@ -1,9 +1,9 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { problemBody } from '../../../../test-utils/problems';
-import { renderRoute } from '../../../../test-utils/router';
+import { problemBody } from '../../../../testing/problems';
+import { renderRoute } from '../../../../testing/router';
 import { ClientInviteDialog } from './ClientInviteDialog';
-import type { Props } from './ClientInviteDialog.types';
+import type { Props } from './ClientInviteDialog';
 
 const LINK = 'http://localhost:3000/portal/north-paws/activate?token=abc';
 

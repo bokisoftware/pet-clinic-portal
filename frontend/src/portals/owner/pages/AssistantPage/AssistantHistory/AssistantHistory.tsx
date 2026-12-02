@@ -17,7 +17,21 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { ErrorState } from '../../../../../components/ui/ErrorState';
 import { LoadingState } from '../../../../../components/ui/LoadingState';
 import { groupByAge } from '../../../lib/historyGroups';
-import type { Props, MenuTarget } from './AssistantHistory.types';
+import type { AssistantConversation } from '../../../../../api/generated';
+
+export type Props = {
+  conversations: AssistantConversation[] | undefined;
+  petNames: Record<string, string>;
+  failed: boolean;
+  activeId: string | undefined;
+  disabled: boolean;
+  onRetry: () => void;
+  onNew: () => void;
+  onOpen: (conversation: AssistantConversation) => void;
+  onDelete: (conversation: AssistantConversation) => void;
+};
+
+export type MenuTarget = { anchor: HTMLElement; conversation: AssistantConversation };
 
 export function AssistantHistory({
   conversations,

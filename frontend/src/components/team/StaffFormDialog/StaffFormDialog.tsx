@@ -9,14 +9,41 @@ import Switch from '@mui/material/Switch';
 import { FormSheet } from '../../ui/FormSheet';
 import { bodyResolver } from '../../../lib/bodyResolver';
 import { zCreateStaffMemberBody, zUpdateStaffMemberBody } from '../../../api/generated/zod.gen';
-import type { StaffFormValues, Props } from './StaffFormDialog.types';
-import { toCreateStaffInput, toUpdateStaffInput } from './StaffFormDialog.helpers';
 import { useMutation } from '@tanstack/react-query';
 import {
   createStaffMemberMutation,
   updateStaffMemberMutation,
 } from '../../../api/generated/@tanstack/react-query.gen';
 import { applyServerErrors } from '../../../lib/saveBarForm';
+import type { StaffMember } from '../../../api/generated';
+import type { CreateStaffMemberBody, UpdateStaffMemberBody } from '../../../api/generated';
+
+export function toCreateStaffInput(values: StaffFormValues): CreateStaffMemberBody {
+  return {
+    email: values.email.trim(),
+    displayName: values.displayName.trim(),
+    specialties: values.specialties,
+    isManager: values.isManager,
+  };
+}
+
+export function toUpdateStaffInput(values: StaffFormValues): UpdateStaffMemberBody {
+  return { displayName: values.displayName.trim(), specialties: values.specialties };
+}
+
+export type StaffFormValues = {
+  email: string;
+  displayName: string;
+  specialties: string[];
+  isManager: boolean;
+};
+
+export type Props = {
+  open: boolean;
+  clinicId: string;
+  staff?: StaffMember | undefined;
+  onClose: () => void;
+};
 
 export function StaffFormDialog({ open, clinicId, staff, onClose }: Props) {
   const create = useMutation(createStaffMemberMutation());

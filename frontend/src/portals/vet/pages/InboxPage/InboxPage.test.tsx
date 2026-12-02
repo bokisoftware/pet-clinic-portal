@@ -3,9 +3,9 @@ import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Conversation, ConversationDetail } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
-import { toShortId } from '../../../../lib/ids';
-import { managerUser, vetUser } from '../../../../test-utils/fixtures';
-import { setPhone } from '../../../../test-utils/media';
+import { toShortId } from '../../../../utils/ids';
+import { managerUser, vetUser } from '../../../../testing/fixtures';
+import { setPhone } from '../../../../testing/media';
 import {
   chatMessage,
   clinicReply,
@@ -13,10 +13,10 @@ import {
   CONVERSATION_ID,
   detail,
   OTHER_CONVERSATION_ID,
-} from '../../../../test-utils/messaging-fixtures';
-import { server } from '../../../../test-utils/msw';
-import { renderRoute } from '../../../../test-utils/router';
-import { team } from '../../../../test-utils/vet-fixtures';
+} from '../../../../testing/messaging-fixtures';
+import { server } from '../../../../testing/msw';
+import { renderRoute } from '../../../../testing/router';
+import { team } from '../../../../testing/vet-fixtures';
 import { InboxPage } from './InboxPage';
 import {
   handleDraftConversationReply,
@@ -28,7 +28,7 @@ import {
   handleSuggestQuickReplies,
   handleUpdateConversation,
 } from '../../../../api/generated/msw.gen';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
 
 vi.mock('../../../../realtime/socket', () => ({
   socket: { on: () => undefined, off: () => undefined, connected: false },

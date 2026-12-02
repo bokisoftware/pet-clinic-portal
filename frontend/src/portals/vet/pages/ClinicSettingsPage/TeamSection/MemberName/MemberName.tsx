@@ -1,6 +1,8 @@
 import './MemberName.css';
 import Typography from '@mui/material/Typography';
-import type { Props } from './MemberName.types';
+import type { Member } from '../TeamSection';
+
+export type Props = { member: Member; isYou: boolean };
 
 export function MemberName({ member, isYou }: Props) {
   return (

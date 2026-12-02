@@ -7,7 +7,14 @@ import ListItemText from '@mui/material/ListItemText';
 import Tooltip from '@mui/material/Tooltip';
 import { NavLink } from 'react-router';
 import clsx from 'clsx';
-import type { Props } from './ShellNav.types';
+import type { NavItem } from '../AppShell';
+
+export type Props = {
+  nav: NavItem[];
+  rail: boolean;
+  large: boolean;
+  onNavigate: () => void;
+};
 
 export function ShellNav({ nav, rail, large, onNavigate }: Props) {
   return (

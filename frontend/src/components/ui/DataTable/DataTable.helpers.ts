@@ -1,6 +1,6 @@
 import { SEARCH_FROM } from './DataTable.constants';
-import type { SearchState } from './DataTable.types';
-import type { Column, PageView, Paging, RowOrder, SortDirection } from './DataTable.types';
+import type { SearchState } from './DataTable';
+import type { Column, PageView, Paging, RowOrder, SortDirection } from './DataTable';
 
 export function compareValues(first: string | number, second: string | number): number {
   if (typeof first === 'number' && typeof second === 'number') return first - second;

@@ -11,8 +11,20 @@ import { updateSessionUser } from '../../../../../auth/store';
 import { SettingsSection } from '../../../../../components/ui/SettingsSection';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
-import type { Props, Values } from './AccountProfileSection.types';
-import { toProfileInput, valuesOf } from './AccountProfileSection.helpers';
+import type { Me } from '../../../../../api/generated';
+import type { UpdateMeBody } from '../../../../../api/generated';
+
+function valuesOf(profile: Me): Values {
+  return { displayName: profile.displayName, phone: profile.phone ?? '' };
+}
+
+function toProfileInput(values: Values): UpdateMeBody {
+  return { displayName: values.displayName.trim(), phone: values.phone.trim() };
+}
+
+export type Props = { profile: Me };
+
+export type Values = { displayName: string; phone: string };
 
 export function AccountProfileSection({ profile }: Props) {
   const update = useMutation({ ...updateMeMutation(), onSuccess: updateSessionUser });

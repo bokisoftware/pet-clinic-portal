@@ -2,7 +2,7 @@ import './VisitOutcome.css';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { useNow } from '../../../../../lib/useNow';
+import { useNow } from '../../../../../hooks/useNow';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useParams } from 'react-router';
 import {
@@ -11,10 +11,24 @@ import {
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { ownerPath } from '../../../../../app/paths';
 import { PetRecordList } from '../../../components/PetRecordList';
-import { fromVisit } from './VisitOutcome.helpers';
-import type { Props } from './VisitOutcome.types';
 
-export function VisitOutcome({ appointment }: Props) {
+import type { VisitProps } from '../AppointmentPage';
+import type { Appointment, PetRecord } from '../../../../../api/generated';
+
+const BEFORE_MS = 12 * 60 * 60 * 1000;
+
+const AFTER_MS = 24 * 60 * 60 * 1000;
+
+function fromVisit(records: PetRecord[], visit: Appointment, now: number): PetRecord[] {
+  const start = Date.parse(visit.startsAt);
+  const from = Math.min(start, now) - BEFORE_MS;
+  return records.filter((record) => {
+    const at = Date.parse(record.occurredAt);
+    return !record.byOwner && at >= from && at <= start + AFTER_MS;
+  });
+}
+
+export function VisitOutcome({ appointment }: VisitProps) {
   const now = useNow();
   const { clinicSlug = '' } = useParams();
   const records = useQuery(listPetRecordsOptions({ path: { id: appointment.petId } }));

@@ -1,8 +1,17 @@
 import './LineChart.css';
 import { LineChart as XLineChart } from '@mui/x-charts/LineChart';
-import { CHART_HEIGHT } from '../../../../lib/charts';
-import { useChartColors } from '../../../../lib/useChartColors';
-import type { Props } from './LineChart.types';
+import { CHART_HEIGHT } from '../../lib/charts';
+import { useChartColors } from '../../../../hooks/useChartColors';
+
+type LinePoint = { label: string; title: string; value: number | null; detail?: string | undefined };
+
+export type Props = {
+  points: LinePoint[];
+  formatValue: (value: number) => string;
+  formatTick?: ((value: number) => string) | undefined;
+  label: string;
+  testId: string;
+};
 
 export function LineChart({ points, formatValue, formatTick = formatValue, label, testId }: Props) {
   const colors = useChartColors();

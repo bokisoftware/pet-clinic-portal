@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { QueryView } from './QueryView';
-import type { ViewedQuery } from './QueryView.types';
+import type { ViewedQuery } from './QueryView';
 
 function query(state: Partial<ViewedQuery<string[]>>): ViewedQuery<string[]> {
   return {

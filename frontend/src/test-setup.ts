@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest';
-import './test-utils/jsdom-request';
-import './test-utils/jsdom-object-url';
-import './test-utils/jsdom-resize-observer';
+import './testing/jsdom-request';
+import './testing/jsdom-object-url';
+import './testing/jsdom-resize-observer';
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 import type * as TableConstants from './components/ui/DataTable/DataTable.constants';

@@ -10,8 +10,8 @@ import { SAVE_FAILED } from '../../../../api/problems';
 import type { AddClientBody } from '../../../../api/generated';
 import { PetFields } from '../../../../components/pets/PetFields';
 import { FormSheet } from '../../../../components/ui/FormSheet';
-import { petFormValues, toPetInput } from '../../../../lib/petForm';
-import type { PetFormValues } from '../../../../lib/petForm.types';
+import { petFormValues, toPetInput } from '../../../../utils/petForm';
+import type { PetFormValues } from '../../../../utils/petForm';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   addClientMutation,
@@ -20,9 +20,60 @@ import {
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { bodyResolver } from '../../../../lib/bodyResolver';
 import { zAddClientBody, zCreatePetBody } from '../../../../api/generated/zod.gen';
-import type { Props, ClientOption } from './PatientFormDialog.types';
-import { EMPTY_CLIENT, CLIENT_FIELDS, filterClients } from './PatientFormDialog.constants';
-import { isNew, applyFieldErrors, unplacedMessage } from './PatientFormDialog.helpers';
+import type { Client, Patient } from '../../../../api/generated';
+import { createFilterOptions } from '@mui/material/Autocomplete';
+import type { FieldValues, UseFormReturn } from 'react-hook-form';
+import { isFormPath } from '../../../../lib/formPaths';
+import { errorMessage, fieldErrorsOf } from '../../../../api/problems';
+
+const EMPTY_CLIENT: AddClientBody = { displayName: '', email: '', phone: '' };
+
+const CLIENT_FIELDS: ClientField[] = [
+  { name: 'displayName', label: 'Client name', type: 'text', testId: 'client-name-input' },
+  { name: 'email', label: 'Email', type: 'email', testId: 'client-email-input' },
+  { name: 'phone', label: 'Phone', type: 'tel', testId: 'client-phone-input' },
+];
+
+const filterClients = createFilterOptions<ClientOption>({
+  stringify: (option) =>
+    'newClient' in option ? '' : `${option.displayName} ${option.email} ${option.phone}`,
+});
+
+function isNew(option: ClientOption | null): option is NewClientOption {
+  return option !== null && 'newClient' in option;
+}
+
+function placedErrors<T extends FieldValues>(form: UseFormReturn<T>, err: unknown) {
+  const values = form.getValues();
+  return fieldErrorsOf(err).filter((detail) => isFormPath(values, detail.path));
+}
+
+function applyFieldErrors<T extends FieldValues>(form: UseFormReturn<T>, err: unknown): void {
+  const values = form.getValues();
+  for (const detail of fieldErrorsOf(err))
+    if (isFormPath(values, detail.path)) form.setError(detail.path, { message: detail.message });
+}
+
+function unplacedMessage<T extends FieldValues>(
+  err: unknown,
+  form: UseFormReturn<T>,
+  fallback: string,
+): string | undefined {
+  if (!err || placedErrors(form, err).length > 0) return undefined;
+  return errorMessage(err, fallback);
+}
+
+export type Props = {
+  open: boolean;
+  onClose: () => void;
+  onCreated: (patient: Patient) => void;
+};
+
+export type NewClientOption = { newClient: true; inputValue: string };
+
+export type ClientOption = Client | NewClientOption;
+
+type ClientField = { name: keyof AddClientBody; label: string; type: string; testId: string };
 
 export function PatientFormDialog({ open, onClose, onCreated }: Props) {
   const clients = useQuery({ ...listClientsOptions(), enabled: open });

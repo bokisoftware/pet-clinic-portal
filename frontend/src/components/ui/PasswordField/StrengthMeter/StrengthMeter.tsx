@@ -2,8 +2,10 @@ import './StrengthMeter.css';
 import LinearProgress from '@mui/material/LinearProgress';
 import Typography from '@mui/material/Typography';
 import { MAX_PASSWORD_SCORE } from '../../../../lib/passwordStrength';
-import { STRENGTH_LABEL, STRENGTH_TONE } from '../PasswordField.constants';
-import type { Props } from './StrengthMeter.types';
+import { STRENGTH_LABEL, STRENGTH_TONE } from '../PasswordField';
+import type { PasswordVerdict } from '../../../../lib/passwordStrength';
+
+export type Props = { id: string; verdict: PasswordVerdict; testId: string };
 
 export function StrengthMeter({ id, verdict, testId }: Props) {
   return (

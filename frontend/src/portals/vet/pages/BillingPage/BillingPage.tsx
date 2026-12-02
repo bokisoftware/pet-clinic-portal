@@ -12,18 +12,30 @@ import {
   listInvoicesOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { DataTable } from '../../../../components/ui/DataTable';
-import type { Column } from '../../../../components/ui/DataTable/DataTable.types';
+import type { Column } from '../../../../components/ui/DataTable/DataTable';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { QueryView } from '../../../../components/ui/QueryView';
 import { SettingsSection } from '../../../../components/ui/SettingsSection';
 import { StatusDot } from '../../../../components/ui/StatusDot';
-import { formatCents, formatDate } from '../../../../lib/format';
-import { DEFAULT_CURRENCY } from '../../../../lib/format.constants';
-import { ALL_INVOICE_STATUSES, invoiceLabel, invoiceStatus } from '../../../../lib/invoices';
+import { formatCents, formatDate } from '../../../../utils/format';
+import { DEFAULT_CURRENCY } from '../../../../utils/format';
+import { ALL_INVOICE_STATUSES, invoiceLabel, invoiceStatus } from '../../../../utils/invoices';
 import { BILLING_PAGE_SIZE } from '../../lib/invoices';
-import { useRevenueRange } from './BillingPage.hooks';
 import { RevenueSection } from './RevenueSection';
-import { invoiceHref } from './BillingPage.helpers';
+import type { AnalyticsPeriod } from '../../../../api/generated';
+import { vetPath } from '../../../../app/paths';
+import { periodDates } from '../../../../components/ui/PeriodPicker/PeriodPicker.helpers';
+
+export const REVENUE_PERIOD: AnalyticsPeriod = '12m';
+
+function invoiceHref(invoice: InvoiceSummaryResponse): string {
+  return vetPath.patient(invoice.petId, 'invoices', invoice.id);
+}
+
+function useRevenueRange() {
+  const [params] = useSearchParams();
+  return { range: periodDates(params, REVENUE_PERIOD, 0) };
+}
 
 export function BillingPage() {
   const [params, setParams] = useSearchParams();

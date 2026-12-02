@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Me } from '../../../api/generated';
-import { isOtherClinic, roleToSwitchTo } from './RoleGate.helpers';
+import { isOtherClinic, roleToSwitchTo } from './RoleGate';
 
 const vet = { role: 'vet', roles: ['vet', 'admin'], clinicSlug: 'north-paws' } as Me;
 

@@ -2,10 +2,10 @@ import './NewPatientsChart.css';
 import { ChartCard } from '../../../../components/ChartCard';
 import { BarChart } from '../../../../components/BarChart';
 import { dayLabel, monthLabel, monthTitle, rangeLabel } from '../../AnalyticsPage.helpers';
-import { formatCount } from '../../../../../../lib/format';
+import { formatCount } from '../../../../../../utils/format';
 import { newPatientsEmpty } from '../DashboardView.helpers';
 
-import type { ChartProps } from '../DashboardView.types';
+import type { ChartProps } from '../DashboardView';
 
 export function NewPatientsChart({ dashboard, highlighted }: ChartProps) {
   const { buckets, unit } = dashboard.newPatients;

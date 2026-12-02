@@ -10,11 +10,11 @@ import type {
   PetRecord,
 } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
-import { toShortId } from '../../../../lib/ids';
-import { clinic, vetUser } from '../../../../test-utils/fixtures';
-import { setPhone } from '../../../../test-utils/media';
-import { server } from '../../../../test-utils/msw';
-import { renderRoute } from '../../../../test-utils/router';
+import { toShortId } from '../../../../utils/ids';
+import { clinic, vetUser } from '../../../../testing/fixtures';
+import { setPhone } from '../../../../testing/media';
+import { server } from '../../../../testing/msw';
+import { renderRoute } from '../../../../testing/router';
 import {
   appointment,
   invoiceDetail,
@@ -22,7 +22,7 @@ import {
   patient,
   PET_ID,
   priceList,
-} from '../../../../test-utils/vet-fixtures';
+} from '../../../../testing/vet-fixtures';
 import { PatientDetailPage } from './PatientDetailPage';
 import {
   handleCreateClientInvite,
@@ -41,9 +41,9 @@ import {
   handleGetPriceList,
   handleListPetInvoices,
 } from '../../../../api/generated/msw.gen';
-import { problem } from '../../../../test-utils/problems';
-import { petRecord } from '../../../../test-utils/records';
-import type { RecordContent, RecordFields } from '../../../../test-utils/records.types';
+import { problem } from '../../../../testing/problems';
+import { petRecord } from '../../../../testing/records';
+import type { RecordContent, RecordFields } from '../../../../testing/records';
 
 const PATH = '/clinic/patients/:petId';
 const ROUTE = `/clinic/patients/${toShortId(PET_ID)}`;

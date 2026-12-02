@@ -3,9 +3,9 @@ import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Administrator } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
-import { adminUser, clinic } from '../../../../test-utils/fixtures';
-import { server } from '../../../../test-utils/msw';
-import { renderRoute } from '../../../../test-utils/router';
+import { adminUser, clinic } from '../../../../testing/fixtures';
+import { server } from '../../../../testing/msw';
+import { renderRoute } from '../../../../testing/router';
 import { AdministratorsPage } from './AdministratorsPage';
 import {
   handleAddAdministrator,
@@ -13,7 +13,7 @@ import {
   handleListAllClinics,
   handleRemoveAdministrator,
 } from '../../../../api/generated/msw.gen';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
 
 const root: Administrator = {
   id: adminUser.id,

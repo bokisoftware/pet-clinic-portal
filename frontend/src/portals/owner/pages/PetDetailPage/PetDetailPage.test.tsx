@@ -3,9 +3,9 @@ import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CreateRecordBody, UpdatePetBody } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
-import { toShortId } from '../../../../lib/ids';
-import { ownerUser } from '../../../../test-utils/fixtures';
-import { server } from '../../../../test-utils/msw';
+import { toShortId } from '../../../../utils/ids';
+import { ownerUser } from '../../../../testing/fixtures';
+import { server } from '../../../../testing/msw';
 import {
   maxPet,
   maxRecords,
@@ -14,9 +14,9 @@ import {
   ownerHandlers,
   pepperPet,
   upcomingCheckup,
-} from '../../../../test-utils/owner-fixtures';
-import type { OwnerData } from '../../../../test-utils/owner-fixtures.types';
-import { LocationProbe, renderRoute } from '../../../../test-utils/router';
+} from '../../../../testing/owner-fixtures';
+import type { OwnerData } from '../../../../testing/owner-fixtures';
+import { LocationProbe, renderRoute } from '../../../../testing/router';
 import { PetDetailPage } from './PetDetailPage';
 import {
   handleCreateRecord,
@@ -27,8 +27,9 @@ import {
   handleReplacePetPhoto,
   handleUpdatePet,
 } from '../../../../api/generated/msw.gen';
-import type { RecordedCall } from './PetDetailPage.test.types';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
+
+export type RecordedCall = { method: string; path: string; body?: unknown };
 
 function renderPet(id: string, search = '') {
   return renderRoute(null, {

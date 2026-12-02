@@ -3,18 +3,18 @@ import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ConversationDetail, StartConversationBody } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
-import { toShortId } from '../../../../lib/ids';
-import { clinic, ownerUser, vetUser } from '../../../../test-utils/fixtures';
+import { toShortId } from '../../../../utils/ids';
+import { clinic, ownerUser, vetUser } from '../../../../testing/fixtures';
 import {
   chatMessage,
   clinicReply,
   conversation,
   CONVERSATION_ID,
   detail,
-} from '../../../../test-utils/messaging-fixtures';
-import { server } from '../../../../test-utils/msw';
-import { maxPet, pepperPet } from '../../../../test-utils/owner-fixtures';
-import { LocationProbe, renderRoute } from '../../../../test-utils/router';
+} from '../../../../testing/messaging-fixtures';
+import { server } from '../../../../testing/msw';
+import { maxPet, pepperPet } from '../../../../testing/owner-fixtures';
+import { LocationProbe, renderRoute } from '../../../../testing/router';
 import { MessagesPage } from './MessagesPage';
 import {
   handleGetClinic,
@@ -25,7 +25,7 @@ import {
   handleStartConversation,
   handleSuggestQuickReplies,
 } from '../../../../api/generated/msw.gen';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
 
 vi.mock('../../../../realtime/socket', () => ({
   socket: { on: () => undefined, off: () => undefined, connected: false },

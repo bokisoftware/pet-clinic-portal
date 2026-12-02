@@ -6,8 +6,15 @@ import { useAuth } from '../../../../../auth/useAuth';
 import { EmptyState } from '../../../../../components/ui/EmptyState';
 import { SettingsSection } from '../../../../../components/ui/SettingsSection';
 import { TodayAppointmentRow } from '../TodayAppointmentRow';
-import { REQUESTS_SHOWN } from '../TodayPage.helpers';
-import type { Props } from './RequestsSection.types';
+import { REQUESTS_SHOWN } from '../TodayPage';
+import type { Appointment } from '../../../../../api/generated';
+
+export type Props = {
+  pending: Appointment[] | undefined;
+  timeZone: string | undefined;
+  confirming: boolean;
+  onConfirm: (id: string) => void;
+};
 
 export function RequestsSection({ pending, timeZone, confirming, onConfirm }: Props) {
   const { user } = useAuth();

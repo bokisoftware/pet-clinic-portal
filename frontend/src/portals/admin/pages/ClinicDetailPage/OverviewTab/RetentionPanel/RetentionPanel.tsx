@@ -5,7 +5,7 @@ import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink } from 'react-router';
-import { formatDate } from '../../../../../../lib/format';
+import { formatDate } from '../../../../../../utils/format';
 import { EmptyState } from '../../../../../../components/ui/EmptyState';
 import { QueryView } from '../../../../../../components/ui/QueryView';
 import { OverviewPanel } from '../OverviewPanel';
@@ -14,8 +14,10 @@ import {
   getClinicRetentionOptions,
   listPatientsOptions,
 } from '../../../../../../api/generated/@tanstack/react-query.gen';
-import type { Props } from './RetentionPanel.types';
-import { SHOWN } from './RetentionPanel.constants';
+
+const SHOWN = 8;
+
+export type Props = { clinicId: string };
 
 export function RetentionPanel({ clinicId }: Props) {
   const retention = useQuery(getClinicRetentionOptions({ path: { clinic_id: clinicId } }));

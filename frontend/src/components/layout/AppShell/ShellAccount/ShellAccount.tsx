@@ -6,7 +6,15 @@ import Typography from '@mui/material/Typography';
 import LogoutIcon from '@mui/icons-material/LogoutOutlined';
 import AdminIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
 import ClinicIcon from '@mui/icons-material/LocalHospitalOutlined';
-import type { Props } from './ShellAccount.types';
+import type { StaffRole } from '../../../../api/generated';
+
+export type Props = {
+  userName: string | undefined;
+  otherRole: StaffRole | undefined;
+  switching: boolean;
+  onSwitch: (role: StaffRole) => void;
+  onLogout: () => void;
+};
 
 export function ShellAccount({ userName, otherRole, switching, onSwitch, onLogout }: Props) {
   return (

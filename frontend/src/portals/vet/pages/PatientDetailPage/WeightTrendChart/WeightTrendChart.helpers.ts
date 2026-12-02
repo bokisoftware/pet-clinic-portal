@@ -1,7 +1,7 @@
 import type { WeightTrendResponse } from '../../../../../api/generated';
-import { DAY_MS, formatNumber, signOf } from '../../../../../lib/format';
-import { AXIS_HEADROOM, DAYS_PER_MONTH, MIN_AXIS_SHARE } from './WeightTrendChart.constants';
-import type { AxisRange, TrendSeries } from './WeightTrendChart.types';
+import { DAY_MS, formatNumber, signOf } from '../../../../../utils/format';
+import { AXIS_HEADROOM, DAYS_PER_MONTH, MIN_AXIS_SHARE } from './WeightTrendChart';
+import type { AxisRange, TrendSeries } from './WeightTrendChart';
 
 export function formatSlope(kgPerMonth: number): string {
   const sign = signOf(kgPerMonth);

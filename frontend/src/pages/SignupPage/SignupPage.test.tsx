@@ -2,13 +2,13 @@ import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, getAuthState } from '../../auth/store';
-import { managerUser } from '../../test-utils/fixtures';
-import { server } from '../../test-utils/msw';
-import { authResult } from '../../test-utils/owner-session';
-import { LocationProbe, renderRoute } from '../../test-utils/router';
+import { managerUser } from '../../testing/fixtures';
+import { server } from '../../testing/msw';
+import { authResult } from '../../testing/owner-session';
+import { LocationProbe, renderRoute } from '../../testing/router';
 import { SignupPage } from './SignupPage';
 import { handleSignUpClinic } from '../../api/generated/msw.gen';
-import { problem } from '../../test-utils/problems';
+import { problem } from '../../testing/problems';
 
 function renderSignup() {
   return renderRoute(null, {

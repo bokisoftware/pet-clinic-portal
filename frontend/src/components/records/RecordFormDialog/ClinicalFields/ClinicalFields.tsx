@@ -2,8 +2,8 @@ import './ClinicalFields.css';
 import { RecordChoiceField } from '../RecordChoiceField';
 import { RecordTextField } from '../RecordTextField';
 import { VisitMedications } from '../VisitMedications';
-import { LAB_FLAGS, MODALITIES, SEVERITIES } from '../RecordFormDialog.constants';
-import type { KindFieldsProps } from '../RecordFormDialog.types';
+import { LAB_FLAGS, MODALITIES, SEVERITIES } from '../RecordFormDialog';
+import type { KindFieldsProps } from '../RecordFormDialog';
 
 export function ClinicalFields({ kind, control, species, refineAction }: KindFieldsProps) {
   return (

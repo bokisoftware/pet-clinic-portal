@@ -4,10 +4,18 @@ import Alert from '@mui/material/Alert';
 import { useMutation } from '@tanstack/react-query';
 import { rescheduleAppointmentMutation } from '../../../api/generated/@tanstack/react-query.gen';
 import { errorMessage } from '../../../api/problems';
-import { dateIsoIn, todayIso } from '../../../lib/format';
+import { dateIsoIn, todayIso } from '../../../utils/format';
 import { FormSheet } from '../../ui/FormSheet';
 import { AppointmentTimePicker } from '../AppointmentTimePicker';
-import type { Props } from './RescheduleDialog.types';
+import type { Appointment } from '../../../api/generated';
+
+export type Props = {
+  open: boolean;
+  appointment: Pick<Appointment, 'id' | 'petName' | 'vetUserId' | 'startsAt' | 'endsAt'>;
+  clinicSlug: string;
+  timeZone: string | undefined;
+  onClose: () => void;
+};
 
 export function RescheduleDialog({ open, appointment, clinicSlug, timeZone, onClose }: Props) {
   const move = useMutation(rescheduleAppointmentMutation());

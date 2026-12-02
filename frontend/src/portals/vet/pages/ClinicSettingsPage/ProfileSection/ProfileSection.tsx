@@ -8,7 +8,11 @@ import { SettingsSection } from '../../../../../components/ui/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
 import { zUpdateStaffMemberBody } from '../../../../../api/generated/zod.gen';
-import type { Values, Props } from './ProfileSection.types';
+import type { StaffDetail, UpdateStaffMemberBody } from '../../../../../api/generated';
+
+export type Values = { displayName: string; specialties: string[] };
+
+export type Props = { me: StaffDetail; onSave: (patch: UpdateStaffMemberBody) => Promise<void> };
 
 export function ProfileSection({ me, onSave }: Props) {
   const form = useForm<Values>({

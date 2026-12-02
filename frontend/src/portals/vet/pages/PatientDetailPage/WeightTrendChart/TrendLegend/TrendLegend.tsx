@@ -1,7 +1,7 @@
 import './TrendLegend.css';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
-import type { TrendPartProps } from '../WeightTrendChart.types';
+import type { TrendPartProps } from '../WeightTrendChart';
 
 export function TrendLegend({ plot }: TrendPartProps) {
   return (

@@ -2,11 +2,14 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
 import { describe, expect, it, vi } from 'vitest';
-import { problemBody } from '../test-utils/problems';
+import { problemBody } from '../testing/problems';
 import { SaveBarContext } from './saveBar';
-import type { SaveBarApi, SaveBarSection } from './saveBar.types';
+import type { SaveBarApi, SaveBarSection } from './saveBar';
 import { useSaveBarForm } from './saveBarForm';
-import type { Values, ProfileFormProps } from './saveBarForm.test.types';
+
+export type Values = { name: string; phone: string };
+
+export type ProfileFormProps = { persist: (values: Values) => Promise<void> };
 
 function ProfileForm({ persist }: ProfileFormProps) {
   const form = useForm<Values>({ defaultValues: { name: 'Mia', phone: '' } });

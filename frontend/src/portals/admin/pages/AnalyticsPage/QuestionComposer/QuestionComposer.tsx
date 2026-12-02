@@ -6,11 +6,19 @@ import Chip from '@mui/material/Chip';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import type { Props } from './QuestionComposer.types';
-import { EXAMPLES } from './QuestionComposer.constants';
 
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
+
+const EXAMPLES = [
+  'How many appointments were completed this month?',
+  'What is the no-show rate this year?',
+  'How many patients does each clinic have?',
+  'Which vet saw the most appointments last month?',
+];
+
+export type Props = { busy: boolean; onAsk: (question: string, onAnswered: () => void) => void };
+
 export function QuestionComposer({ busy, onAsk }: Props) {
   const [question, setQuestion] = useState('');
 

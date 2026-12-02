@@ -3,7 +3,7 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import clsx from 'clsx';
 import { ErrorState } from '../../../../../components/ui/ErrorState';
-import { usePhone } from '../../../../../lib/usePhone';
+import { usePhone } from '../../../../../hooks/usePhone';
 import { KpiTile } from '../KpiTile';
 import { BusiestTimesChart } from './BusiestTimesChart';
 import { DashboardSkeleton } from './DashboardSkeleton';
@@ -12,7 +12,30 @@ import { NoShowChart } from './NoShowChart';
 import { SpeciesChart } from './SpeciesChart';
 import { VisitReasonsChart } from './VisitReasonsChart';
 import { WeeklyAppointmentsChart } from './WeeklyAppointmentsChart';
-import type { Props } from './DashboardView.types';
+import type { ReactNode } from 'react';
+import type { AnalyticsDashboard } from '../../../../../api/generated';
+
+export const TILE_SKELETONS = 7;
+
+export const CHART_SKELETONS = 4;
+
+export type Props = {
+  dashboard: AnalyticsDashboard | undefined;
+  loading: boolean;
+  error: boolean;
+  stale: boolean;
+  onRetry: () => void;
+  highlight: string | null;
+  insights: ReactNode;
+};
+
+export type ChartProps = { dashboard: AnalyticsDashboard; highlighted: boolean };
+
+export type BusiestHour = { hour: number; count: number };
+
+export type RankedItem = { key: string; label: string; count: number; share: number };
+
+export type HourColumn = { key: number; label: string };
 
 export function DashboardView({ dashboard, loading, error, stale, onRetry, highlight, insights }: Props) {
   const phone = usePhone();

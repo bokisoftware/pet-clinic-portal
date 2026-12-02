@@ -24,9 +24,11 @@ import {
   listTemplatesOptions,
   previewTemplatePdfOptions,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
-import type { Props } from './TemplatesSection.types';
-import { KIND_LABEL } from './TemplatesSection.constants';
-import { useSheetFor } from '../../../../../lib/useSheet';
+import { useSheetFor } from '../../../../../hooks/useSheet';
+
+const KIND_LABEL = { visit_report: 'Visit report', invoice: 'Invoice' } as const;
+
+export type Props = { clinicId: string; canEdit: boolean };
 
 export function TemplatesSection({ clinicId, canEdit }: Props) {
   const templates = useQuery(listTemplatesOptions({ path: { clinic_id: clinicId } }));

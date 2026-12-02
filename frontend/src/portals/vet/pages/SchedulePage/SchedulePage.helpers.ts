@@ -1,7 +1,7 @@
-import { dateTimeFormat } from '../../../../lib/regional';
-import { minutesIn } from '../../../../lib/format';
+import { dateTimeFormat } from '../../../../utils/regional';
+import { minutesIn } from '../../../../utils/format';
 import type { Appointment, OpeningHours } from '../../../../api/generated';
-import type { CalendarColumn } from './CalendarGrid/CalendarGrid.types';
+import type { CalendarColumn } from './CalendarGrid/CalendarGrid';
 import type {
   CalendarWindow,
   ColumnSource,
@@ -9,7 +9,7 @@ import type {
   View,
   PlacedAppointment,
   VisibleRange,
-} from './SchedulePage.types';
+} from './SchedulePage';
 
 export function localDateIso(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -21,7 +21,7 @@ export function shiftDays(dateIso: string, days: number): string {
   return localDateIso(date);
 }
 
-export function weekStart(dateIso: string): string {
+function weekStart(dateIso: string): string {
   const date = new Date(`${dateIso}T12:00:00`);
   const offset = (date.getDay() + 6) % 7;
   return shiftDays(dateIso, -offset);
@@ -53,7 +53,7 @@ export function rangeLabel(view: View, days: string[]): string {
   return dateTimeFormat({ day: 'numeric', month: 'short', year: 'numeric' }).formatRange(at(first), at(last));
 }
 
-export function dayTitle(dateIso: string, view: View): string {
+function dayTitle(dateIso: string, view: View): string {
   const at = new Date(`${dateIso}T12:00:00`);
   return dateTimeFormat(view === 'week' ? { weekday: 'short', day: 'numeric' } : { weekday: 'long' }).format(
     at,

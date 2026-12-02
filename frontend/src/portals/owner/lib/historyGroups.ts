@@ -1,6 +1,7 @@
-import { dateTimeFormat } from '../../../lib/regional';
-import type { HistoryGroup } from './historyGroups.types';
+import { dateTimeFormat } from '../../../utils/regional';
 import { type AssistantConversation } from '../../../api/generated';
+
+export type HistoryGroup<T> = { label: string; items: T[] };
 
 const DAY_MS = 86_400_000;
 

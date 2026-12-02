@@ -1,6 +1,6 @@
 import type { TemplateResponse, TemplateBody, TemplatePatch } from '../../../../../../api/generated';
-import { SECTIONS } from './TemplateSheet.constants';
-import type { Values } from './TemplateSheet.types';
+import { SECTIONS } from './TemplateSheet';
+import type { Values } from './TemplateSheet';
 
 export function toValues(template: TemplateResponse | null): Values {
   return template

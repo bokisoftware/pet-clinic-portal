@@ -6,15 +6,40 @@ import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
 import { SettingsSection } from '../../../../../../components/ui/SettingsSection';
 import { useSaveBarForm } from '../../../../../../lib/saveBarForm';
-import { generalValuesOf, toGeneralInput } from './AdminGeneralSection.helpers';
 import { FormTextField } from '../../../../../../components/ui/FormTextField';
-import type { GeneralValues } from './AdminGeneralSection.types';
 import { useMutation } from '@tanstack/react-query';
 import { updateClinicMutation } from '../../../../../../api/generated/@tanstack/react-query.gen';
 import { bodyResolver } from '../../../../../../lib/bodyResolver';
 import { zUpdateClinicBody } from '../../../../../../api/generated/zod.gen';
-import type { Props } from './AdminGeneralSection.types';
-import { TIME_ZONES } from './AdminGeneralSection.constants';
+import type { Clinic } from '../../../../../../api/generated';
+import type { UpdateClinicBody } from '../../../../../../api/generated';
+
+const TIME_ZONES = timeZones();
+
+function generalValuesOf(clinic: Clinic): GeneralValues {
+  return { name: clinic.name, slug: clinic.slug, address: clinic.address, timezone: clinic.timezone };
+}
+
+export function toGeneralInput(values: GeneralValues): UpdateClinicBody {
+  return {
+    name: values.name.trim(),
+    slug: values.slug.trim().toLowerCase(),
+    address: values.address.trim(),
+    timezone: values.timezone.trim(),
+  };
+}
+
+function timeZones(): string[] {
+  try {
+    return Intl.supportedValuesOf('timeZone');
+  } catch {
+    return [];
+  }
+}
+
+export type Props = { clinic: Clinic };
+
+export type GeneralValues = { name: string; slug: string; address: string; timezone: string };
 
 export function AdminGeneralSection({ clinic }: Props) {
   const update = useMutation(updateClinicMutation());

@@ -1,4 +1,4 @@
-import { specialtyLabel } from '../../../../../lib/specialties';
+import { specialtyLabel } from '../../../../../utils/specialties';
 import './TeamTab.css';
 import { QueryView } from '../../../../../components/ui/QueryView';
 import { useState } from 'react';
@@ -10,7 +10,7 @@ import { useSearchParams } from 'react-router';
 import type { StaffDetail } from '../../../../../api/generated';
 import { ConfirmDialog } from '../../../../../components/ui/ConfirmDialog';
 import { DataTable } from '../../../../../components/ui/DataTable';
-import type { Column } from '../../../../../components/ui/DataTable/DataTable.types';
+import type { Column } from '../../../../../components/ui/DataTable/DataTable';
 import { StaffFormDialog } from '../../../../../components/team/StaffFormDialog';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
 import { FilterMenu } from '../../../components/FilterMenu';
@@ -21,11 +21,29 @@ import {
   deactivateStaffMemberMutation,
   listClinicTeamOptions,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
-import { teamRows } from './TeamTab.helpers';
-import type { Props } from './TeamTab.types';
-import { activeStatus } from '../../../../../lib/status';
-import { STATUS_OPTIONS, ROLE_OPTIONS } from './TeamTab.constants';
-import { useSheetFor } from '../../../../../lib/useSheet';
+import { activeStatus } from '../../../../../utils/status';
+import { useSheetFor } from '../../../../../hooks/useSheet';
+import type { Clinic } from '../../../../../api/generated';
+
+const STATUS_OPTIONS = [
+  { value: 'active', label: 'Active' },
+  { value: 'inactive', label: 'Inactive' },
+];
+
+const ROLE_OPTIONS = [
+  { value: 'manager', label: 'Manager' },
+  { value: 'vet', label: 'Vet' },
+];
+
+function teamRows(team: StaffDetail[], status: string | null, role: string | null): StaffDetail[] {
+  return team.filter(
+    (member) =>
+      (!status || (status === 'active') === member.isActive) &&
+      (!role || (role === 'manager') === member.isManager),
+  );
+}
+
+export type Props = { clinic: Clinic };
 
 export function TeamTab({ clinic }: Props) {
   const team = useQuery(listClinicTeamOptions({ path: { id: clinic.id } }));

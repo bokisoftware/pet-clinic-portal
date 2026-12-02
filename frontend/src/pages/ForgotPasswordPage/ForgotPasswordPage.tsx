@@ -12,7 +12,8 @@ import { zForgotPasswordBody } from '../../api/generated/zod.gen';
 import { ownerPath, PUBLIC } from '../../app/paths';
 import { PublicPage } from '../../components/layout/PublicPage';
 import { bodyResolver } from '../../lib/bodyResolver';
-import type { Values } from './ForgotPasswordPage.types';
+
+export type Values = { email: string };
 
 export function ForgotPasswordPage() {
   const [params] = useSearchParams();

@@ -12,9 +12,25 @@ import { MANUAL_REFRESH } from '../../../../../api/queryClient';
 import { adminPath } from '../../../../../app/paths';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
 import { analyticsScope, formatKpiValue } from '../../AnalyticsPage/AnalyticsPage.helpers';
-import { FIGURES, PERIOD_FIGURES, TONE } from './ClinicRow.constants';
-import { figureValue } from './ClinicRow.helpers';
-import type { Props } from './ClinicRow.types';
+import type { Clinic } from '../../../../../api/generated';
+
+const TONE = { good: 'success', watch: 'warning', bad: 'error' } as const;
+
+const PERIOD_FIGURES = [
+  { id: 'appointments', label: 'Appointments' },
+  { id: 'no_show_rate', label: 'No-shows' },
+] as const;
+
+const FIGURES = [
+  { id: 'outstanding', label: 'Unpaid' },
+  { id: 'drafts', label: 'Drafts' },
+] as const;
+
+function figureValue(value: string): string {
+  return value.split(' (')[0] ?? value;
+}
+
+export type Props = { clinic: Pick<Clinic, 'id' | 'name'>; withFigures: boolean; params: URLSearchParams };
 
 export function ClinicRow({ clinic, withFigures, params }: Props) {
   const period = useQuery({

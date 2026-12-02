@@ -2,7 +2,7 @@ import './PetOverview.css';
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import { Link as RouterLink, useSearchParams } from 'react-router';
-import { todayIso } from '../../../../../lib/format';
+import { todayIso } from '../../../../../utils/format';
 import { EmptyState } from '../../../../../components/ui/EmptyState';
 import { Panel } from '../../../components/Panel';
 import { PetRecordList } from '../../../components/PetRecordList';
@@ -13,8 +13,11 @@ import { vaccinationsOf } from '../../../lib/vaccinations';
 import { weightSeries } from '../../../lib/weights';
 import { useQuery } from '@tanstack/react-query';
 import { getPetWeightTrendOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
-import type { Props } from './PetOverview.types';
-import { RECENT_SHOWN } from './PetOverview.constants';
+import type { PetRecord } from '../../../../../api/generated';
+
+const RECENT_SHOWN = 4;
+
+export type Props = { petId: string; records: PetRecord[] };
 
 export function PetOverview({ petId, records }: Props) {
   const trend = useQuery({ ...getPetWeightTrendOptions({ path: { pet_id: petId } }), retry: false });

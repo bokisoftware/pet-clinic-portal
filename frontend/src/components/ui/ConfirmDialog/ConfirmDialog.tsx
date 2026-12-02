@@ -7,7 +7,18 @@ import DialogActions from '@mui/material/DialogActions';
 import Button from '@mui/material/Button';
 import Alert from '@mui/material/Alert';
 import { errorMessage } from '../../../api/problems';
-import type { Props } from './ConfirmDialog.types';
+
+export type Props = {
+  open: boolean;
+  title: string;
+  message?: string;
+  confirmLabel?: string;
+  busy?: boolean;
+  error?: unknown;
+  tone?: 'error' | 'primary';
+  onConfirm: () => void;
+  onClose: () => void;
+};
 
 export function ConfirmDialog({
   open,

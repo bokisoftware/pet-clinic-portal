@@ -9,8 +9,9 @@ import Typography from '@mui/material/Typography';
 import { useQuery } from '@tanstack/react-query';
 import { getMessageAttachmentOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../../api/queryClient';
-import { useObjectUrl } from '../../../../lib/useObjectUrl';
-import type { Props } from './MessageImage.types';
+import { useObjectUrl } from '../../../../hooks/useObjectUrl';
+
+export type Props = { conversationId: string; attachment: { id: string; width: number; height: number } };
 
 export function MessageImage({ conversationId, attachment }: Props) {
   const image = useQuery({

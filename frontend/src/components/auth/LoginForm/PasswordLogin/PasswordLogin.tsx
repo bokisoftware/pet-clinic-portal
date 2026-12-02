@@ -6,10 +6,16 @@ import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
 import Alert from '@mui/material/Alert';
 import { isProblem } from '../../../../api/problems';
-import type { LoginCredentials } from '../LoginForm.types';
-import type { Props } from './PasswordLogin.types';
+import type { LoginCredentials } from '../LoginForm';
 import { bodyResolver } from '../../../../lib/bodyResolver';
 import { zLogInBody } from '../../../../api/generated/zod.gen';
+
+export type Props = {
+  email: string;
+  onSubmit: (values: LoginCredentials) => Promise<void>;
+  disabled?: boolean;
+  forgotHref?: string | undefined;
+};
 
 export function PasswordLogin({ email, onSubmit, disabled = false, forgotHref }: Props) {
   const form = useForm<LoginCredentials>({

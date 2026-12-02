@@ -3,7 +3,15 @@ import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-import type { Props } from './OverviewPanel.types';
+import type { ReactNode } from 'react';
+
+export type Props = {
+  title: string;
+  aside?: ReactNode;
+  className?: string;
+  testId: string;
+  children: ReactNode;
+};
 
 export function OverviewPanel({ title, aside, className, testId, children }: Props) {
   return (

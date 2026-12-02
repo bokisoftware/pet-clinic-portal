@@ -1,5 +1,8 @@
 import type { ErrorEvent } from '@sentry/react';
-import type { ErrorTrackingOptions, TunnelOption } from './errorTracking.types';
+
+export type ErrorTrackingOptions = { dsn: string; environment: string; release: string };
+
+type TunnelOption = { tunnel?: string };
 
 const env = import.meta.env;
 

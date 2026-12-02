@@ -7,13 +7,13 @@ import {
   type AssistantMessageRole,
 } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
-import { toShortId } from '../../../../lib/ids';
-import { ownerUser } from '../../../../test-utils/fixtures';
-import { setPhone } from '../../../../test-utils/media';
-import { server } from '../../../../test-utils/msw';
-import { maxPet, ownerData, ownerHandlers, pepperPet } from '../../../../test-utils/owner-fixtures';
-import type { OwnerData } from '../../../../test-utils/owner-fixtures.types';
-import { LocationProbe, renderRoute } from '../../../../test-utils/router';
+import { toShortId } from '../../../../utils/ids';
+import { ownerUser } from '../../../../testing/fixtures';
+import { setPhone } from '../../../../testing/media';
+import { server } from '../../../../testing/msw';
+import { maxPet, ownerData, ownerHandlers, pepperPet } from '../../../../testing/owner-fixtures';
+import type { OwnerData } from '../../../../testing/owner-fixtures';
+import { LocationProbe, renderRoute } from '../../../../testing/router';
 import { AssistantPage } from './AssistantPage';
 import {
   handleAskAssistant,
@@ -23,8 +23,12 @@ import {
   handleListAssistantConversations,
   handleListPets,
 } from '../../../../api/generated/msw.gen';
-import type { AskedQuestion, Store } from './AssistantPage.test.types';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
+import type { AssistantConversation } from '../../../../api/generated';
+
+export type Store = { conversations: AssistantConversation[]; messages: Record<string, AssistantMessage[]> };
+
+export type AskedQuestion = { petId: string; body: unknown };
 
 const BASE = '/portal/north-paws/assistant';
 const OLD_ID = '77777777-7777-4777-8777-777777777771';

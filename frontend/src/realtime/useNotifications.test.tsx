@@ -3,10 +3,10 @@ import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Notification } from '../api/generated';
 import { clearSession, setSession } from '../auth/store';
-import { vetUser } from '../test-utils/fixtures';
-import { server } from '../test-utils/msw';
-import { createTestQueryClient } from '../test-utils/router.helpers';
-import { TestProviders } from '../test-utils/router';
+import { vetUser } from '../testing/fixtures';
+import { server } from '../testing/msw';
+import { createTestQueryClient } from '../testing/router';
+import { TestProviders } from '../testing/router';
 import { socket } from './socket';
 import { useNotifications } from './useNotifications';
 import {
@@ -19,10 +19,14 @@ import {
   handleMarkAllNotificationsRead,
   handleMarkNotificationRead,
 } from '../api/generated/msw.gen';
-import type { InvalidateSpy, WrapperProps } from './useNotifications.test.types';
 import { type InvalidateQueryFilters } from '@tanstack/react-query';
-import { notification as buildNotification } from '../test-utils/records';
-import type { NotificationContent, NotificationFields } from '../test-utils/records.types';
+import { notification as buildNotification } from '../testing/records';
+import type { NotificationContent, NotificationFields } from '../testing/records';
+import type { ReactNode } from 'react';
+
+export type WrapperProps = { children: ReactNode };
+
+export type InvalidateSpy = { mock: { calls: unknown[][] } };
 
 function notification(
   id: string,

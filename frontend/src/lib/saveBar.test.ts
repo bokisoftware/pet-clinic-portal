@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dirtyIdsOf, sameIds } from './saveBar';
-import type { SaveBarSection } from './saveBar.types';
+import type { SaveBarSection } from './saveBar';
 
 function section(dirty: boolean): SaveBarSection {
   return { dirty, save: async () => true, discard: () => undefined };

@@ -2,11 +2,13 @@ import { renderHook, screen } from '@testing-library/react';
 
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
-import { renderRoute } from '../../../test-utils/router';
+import { renderRoute } from '../../../testing/router';
 import { TabBar } from '.';
-import { useTab } from './TabBar.hooks';
-import type { TabItem } from './TabBar.types';
-import type { WrapperProps } from './TabBar.test.types';
+import { useTab } from './TabBar';
+import type { TabItem } from './TabBar';
+import type { ReactNode } from 'react';
+
+export type WrapperProps = { children: ReactNode };
 
 const tabs: TabItem<'overview' | 'team' | 'settings'>[] = [
   { value: 'overview', label: 'Overview', testId: 'tab-overview' },

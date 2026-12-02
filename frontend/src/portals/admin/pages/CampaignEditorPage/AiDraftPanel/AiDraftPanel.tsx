@@ -4,8 +4,15 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import { MAX_GOAL_LENGTH } from '../CampaignEditorPage.constants';
-import type { Props } from './AiDraftPanel.types';
+import { MAX_GOAL_LENGTH } from '../CampaignEditorPage';
+
+export type Props = {
+  goal: string;
+  onGoal: (goal: string) => void;
+  onDraft: () => void;
+  drafting: boolean;
+  error: string | null;
+};
 
 export function AiDraftPanel({ goal, onGoal, onDraft, drafting, error }: Props) {
   return (

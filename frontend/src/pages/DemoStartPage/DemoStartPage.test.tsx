@@ -2,13 +2,13 @@ import { cleanup, screen } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { clearSession } from '../../auth/store';
-import { vetUser } from '../../test-utils/fixtures';
-import { server } from '../../test-utils/msw';
-import { renderRoute } from '../../test-utils/router';
+import { vetUser } from '../../testing/fixtures';
+import { server } from '../../testing/msw';
+import { renderRoute } from '../../testing/router';
 import { DemoStartPage } from '.';
 import { handleGetDemoConfig, handleStartDemo } from '../../api/generated/msw.gen';
 
-const config = { enabled: true, turnstileSiteKey: null, resetHourUtc: 3, leaseMinutes: 120 };
+const config = { enabled: true, turnstileSiteKey: null, resetHourUtc: 3, inbox: true, leaseMinutes: 120 };
 
 describe('DemoStartPage', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));

@@ -6,7 +6,9 @@ import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import clsx from 'clsx';
 import { changeTone, formatChange, formatKpiValue } from '../AnalyticsPage.helpers';
-import type { Props } from './KpiTile.types';
+import type { Kpi } from '../../../../../api/generated';
+
+export type Props = { kpi: Kpi; highlighted: boolean };
 
 export function KpiTile({ kpi, highlighted }: Props) {
   const change = formatChange(kpi);

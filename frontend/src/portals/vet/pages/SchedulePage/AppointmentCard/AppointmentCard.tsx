@@ -4,14 +4,17 @@ import CardActionArea from '@mui/material/CardActionArea';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { Link } from 'react-router';
-import { formatTime } from '../../../../../lib/format';
-import { appointmentStatusLabel, appointmentStatusTone, urgencyTone } from '../../../../../lib/status';
+import { formatTime } from '../../../../../utils/format';
+import { appointmentStatusLabel, appointmentStatusTone, urgencyTone } from '../../../../../utils/status';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
-import { useClinicTimeZone } from '../../../../../lib/useClinicTimeZone';
-import type { Props } from './AppointmentCard.types';
+import { useClinicTimeZone } from '../../../../../hooks/useClinicTimeZone';
 import { vetPath } from '../../../../../app/paths';
 
 import { DotList } from '../../../../../components/ui/DotList/DotList';
+import type { Appointment } from '../../../../../api/generated';
+
+export type Props = { appointment: Appointment };
+
 export function AppointmentCard({ appointment }: Props) {
   const timeZone = useClinicTimeZone();
   return (

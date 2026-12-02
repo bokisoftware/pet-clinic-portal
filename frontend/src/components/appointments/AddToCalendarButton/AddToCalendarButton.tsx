@@ -5,9 +5,12 @@ import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Tooltip from '@mui/material/Tooltip';
 import CalendarIcon from '@mui/icons-material/EventAvailableOutlined';
-import { googleCalendarUrl, icsFile, outlookCalendarUrl } from '../../../lib/calendar';
-import { MENU_TEST_ID } from './AddToCalendarButton.constants';
-import type { Props } from './AddToCalendarButton.types';
+import { googleCalendarUrl, icsFile, outlookCalendarUrl } from '../../../utils/calendar';
+import type { CalendarVisit } from '../../../utils/calendar';
+
+const MENU_TEST_ID = { 'data-testid': 'add-to-calendar-menu' };
+
+export type Props = { visit: CalendarVisit };
 
 export function AddToCalendarButton({ visit }: Props) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);

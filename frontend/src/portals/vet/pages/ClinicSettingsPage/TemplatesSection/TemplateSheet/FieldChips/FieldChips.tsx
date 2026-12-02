@@ -1,8 +1,9 @@
 import './FieldChips.css';
 import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
-import { FIELDS } from '../TemplateSheet.constants';
-import type { Props } from './FieldChips.types';
+import { FIELDS } from '../TemplateSheet';
+
+export type Props = { onInsert: (code: string) => void };
 
 export function FieldChips({ onInsert }: Props) {
   return (

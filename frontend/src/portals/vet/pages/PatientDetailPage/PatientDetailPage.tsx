@@ -1,4 +1,4 @@
-import { petSummary } from '../../../../lib/pets';
+import { petSummary } from '../../../../utils/pets';
 import './PatientDetailPage.css';
 import { QueryView } from '../../../../components/ui/QueryView';
 import { useState } from 'react';
@@ -24,16 +24,58 @@ import { PetBadges } from '../../../../components/pets/PetBadges';
 import { PetPhotoButton } from '../../../../components/pets/PetPhotoButton';
 import { ObjectHeader } from '../../../../components/ui/ObjectHeader/ObjectHeader';
 import { TabBar } from '../../../../components/ui/TabBar';
-import { useTab } from '../../../../components/ui/TabBar/TabBar.hooks';
-import { toUuid } from '../../../../lib/ids';
-import { useClinicTimeZone } from '../../../../lib/useClinicTimeZone';
+import { useTab } from '../../../../components/ui/TabBar/TabBar';
+import { toUuid } from '../../../../utils/ids';
+import { useClinicTimeZone } from '../../../../hooks/useClinicTimeZone';
 import { OwnerContact } from './OwnerContact';
 import { PatientActionsMenu } from './PatientActionsMenu';
 import { PatientDialogs } from './PatientDialogs';
 import { PatientTabContent } from './PatientTabContent';
-import { TABS } from './PatientDetailPage.constants';
-import { newestFirst } from './PatientDetailPage.helpers';
-import { usePatientSheets } from './PatientDetailPage.hooks';
+import type { UseQueryResult } from '@tanstack/react-query';
+import type { Appointment, PetRecord, ProblemDetails } from '../../../../api/generated';
+import type { TabItem } from '../../../../components/ui/TabBar/TabBar';
+import { createClientInviteMutation } from '../../../../api/generated/@tanstack/react-query.gen';
+import { NO_REFRESH } from '../../../../api/queryClient';
+import { useSheet } from '../../../../hooks/useSheet';
+
+const TABS: readonly TabItem<PatientTab>[] = [
+  { value: 'overview', label: 'Overview', testId: 'tab-overview' },
+  { value: 'records', label: 'Records', testId: 'tab-records' },
+  { value: 'appointments', label: 'Appointments', testId: 'tab-appointments' },
+  { value: 'invoices', label: 'Invoices', testId: 'tab-invoices' },
+  { value: 'files', label: 'Files', testId: 'tab-files' },
+  { value: 'about', label: 'About', testId: 'tab-about' },
+];
+
+function newestFirst(appointments: Appointment[]): Appointment[] {
+  return [...appointments].sort((first, second) => Date.parse(second.startsAt) - Date.parse(first.startsAt));
+}
+
+export function importedNotice(count: number): string {
+  return count === 1 ? '1 record added' : `${count} records added`;
+}
+
+function usePatientSheets() {
+  const invite = useMutation({ ...createClientInviteMutation(), meta: NO_REFRESH });
+  return {
+    adding: useSheet(),
+    importing: useSheet(),
+    booking: useSheet(),
+    messaging: useSheet(),
+    inviting: useSheet(),
+    editing: useSheet(),
+    invite,
+  };
+}
+
+export type PatientTab = 'overview' | 'records' | 'appointments' | 'invoices' | 'files' | 'about';
+
+export type PatientQueries = {
+  records: UseQueryResult<PetRecord[], ProblemDetails>;
+  appointments: UseQueryResult<Appointment[], ProblemDetails>;
+};
+
+export type PatientSheets = ReturnType<typeof usePatientSheets>;
 
 export function PatientDetailPage() {
   const { petId: petParam = '' } = useParams();

@@ -1,5 +1,6 @@
 import type { AiFeature } from '../api/generated';
-import type { AiFeatureInfo } from './aiFeatures.types';
+
+export type AiFeatureInfo = { label: string; about: string };
 
 export const AI_FEATURE_INFO: Record<AiFeature, AiFeatureInfo> = {
   visit_notes: {

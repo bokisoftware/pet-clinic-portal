@@ -1,6 +1,28 @@
-import type { Judge, PasswordVerdict } from './passwordStrength.types';
+import { toNestErrors } from '@hookform/resolvers';
+import type { FieldError, FieldValues, Path, Resolver } from 'react-hook-form';
 
-export const MIN_PASSWORD_SCORE = 3;
+export function strongPassword<TValues extends FieldValues>(
+  resolver: Resolver<TValues>,
+  field: Path<TValues>,
+  relatedOf: (values: TValues) => readonly string[] = () => [],
+): Resolver<TValues> {
+  return async (values, context, options) => {
+    const checked = await resolver(values, context, options);
+    const password: unknown = values[field];
+    if (field in checked.errors || typeof password !== 'string' || password === '') return checked;
+    const verdict = await judgePassword(password, relatedOf(values));
+    if (verdict.strong) return checked;
+    const weak: Record<string, FieldError> = {
+      [field]: { type: 'weak', message: `Too easy to guess. ${verdict.advice}` },
+    };
+    return { values: {}, errors: Object.assign(toNestErrors<TValues>(weak, options), checked.errors) };
+  };
+}
+export type PasswordVerdict = { score: number; strong: boolean; advice: string };
+
+type Judge = (password: string, related: readonly string[]) => PasswordVerdict;
+
+const MIN_PASSWORD_SCORE = 3;
 export const MAX_PASSWORD_SCORE = 4;
 const FALLBACK_ADVICE = 'Use a longer password that is not a common word, name or pattern.';
 
@@ -29,7 +51,7 @@ async function load(): Promise<Judge> {
   };
 }
 
-export function passwordJudge(): Promise<Judge> {
+function passwordJudge(): Promise<Judge> {
   judge ??= load();
   return judge;
 }

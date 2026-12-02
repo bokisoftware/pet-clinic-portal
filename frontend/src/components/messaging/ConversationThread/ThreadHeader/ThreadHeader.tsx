@@ -6,9 +6,18 @@ import Typography from '@mui/material/Typography';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { Link as RouterLink } from 'react-router';
 import { StatusDot } from '../../../ui/StatusDot';
-import { urgencyTone } from '../../../../lib/status';
-import { TRIAGE_ACTION } from '../ConversationThread.constants';
-import type { Props } from './ThreadHeader.types';
+import { urgencyTone } from '../../../../utils/status';
+import { TRIAGE_ACTION } from '../ConversationThread';
+import type { ReactNode } from 'react';
+import type { Conversation } from '../../../../api/generated';
+
+export type Props = {
+  conversation: Conversation;
+  showTriage: boolean;
+  subtitle: ReactNode;
+  back?: { to: string; label: string } | undefined;
+  actions?: ReactNode | undefined;
+};
 
 export function ThreadHeader({ conversation, showTriage, subtitle, back, actions }: Props) {
   const triage = showTriage ? (conversation.triage ?? null) : null;

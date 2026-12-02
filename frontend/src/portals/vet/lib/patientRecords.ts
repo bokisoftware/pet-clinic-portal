@@ -1,12 +1,22 @@
-import { RECORD_KINDS, describeRecord } from '../../../lib/records';
+import { RECORD_KINDS, describeRecord } from '../../../utils/records';
 import type {
   CreateRecordBody,
   PetRecord,
   RecordKind,
   RecordCandidate as ExtractedRecord,
 } from '../../../api/generated';
-import { DAY_MS } from '../../../lib/format';
-import type { VaccinationState, VaccinationStatus, RecordCandidate } from './patientRecords.types';
+import { DAY_MS } from '../../../utils/format';
+
+type VaccinationState = 'overdue' | 'due' | 'current' | 'none';
+
+export type VaccinationStatus = {
+  vaccine: string;
+  givenAt: string;
+  nextDueAt: string | null;
+  state: VaccinationState;
+};
+
+export type RecordCandidate = { kind: RecordKind; occurredAt: string; input: CreateRecordBody };
 
 export const VET_RECORD_KINDS: readonly RecordKind[] = RECORD_KINDS;
 

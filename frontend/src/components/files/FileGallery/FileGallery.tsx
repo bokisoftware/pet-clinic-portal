@@ -14,11 +14,28 @@ import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { EmptyState } from '../../ui/EmptyState';
 import { FileTile } from './FileTile';
 import { FileViewerDialog } from '../FileViewerDialog';
-import type { Props } from './FileGallery.types';
-import { ACCEPTED_FILES, FILE_MAX_BYTES, FILES_AT_ONCE } from './FileGallery.constants';
-import { dicomSubtitle } from './FileGallery.helpers';
 import { useFileViewer, useScopeFiles } from './FileGallery.hooks';
 import { UploadSheet } from '../UploadSheet';
+
+const ACCEPTED_FILES = 'image/jpeg,image/png,application/pdf,application/dicom,.dcm';
+
+const FILE_MAX_BYTES = 25 * 1024 * 1024;
+
+const FILES_AT_ONCE = 10;
+
+function dicomSubtitle(file: FileResponse): string | undefined {
+  if (!file.dicom) return undefined;
+  return [file.dicom.modality, file.dicom.bodyPart, file.dicom.studyDate].filter(Boolean).join(' · ');
+}
+
+export type FileScope = { petId: string; appointmentId?: string | undefined };
+
+export type Props = {
+  scope: FileScope;
+  title?: string | undefined;
+  canDelete: (file: FileResponse) => boolean;
+  testId?: string | undefined;
+};
 
 export function FileGallery({ scope, title = 'Files', canDelete, testId = 'file-gallery' }: Props) {
   const files = useScopeFiles(scope);

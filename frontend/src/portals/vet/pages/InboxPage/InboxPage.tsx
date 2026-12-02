@@ -9,15 +9,35 @@ import { type Conversation, type ListConversationsData } from '../../../../api/g
 import { ConversationList } from '../../../../components/messaging/ConversationList';
 import { MessagingWorkspace } from '../../../../components/messaging/MessagingWorkspace';
 import { PageHeader } from '../../../../components/ui/PageHeader';
-import { toUuid } from '../../../../lib/ids';
+import { toUuid } from '../../../../utils/ids';
 import { ThreadActions } from './ThreadActions';
-import { usePhone } from '../../../../lib/usePhone';
+import { usePhone } from '../../../../hooks/usePhone';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { listConversationsOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 import { OpenConversation } from '../../../../components/messaging/OpenConversation';
-import { urgentFirst, counterpartOf, inboxEmptyMessage } from './InboxPage.helpers';
 import { vetPath } from '../../../../app/paths';
 import { useAuth } from '../../../../auth/useAuth';
+import type { ConversationStatus } from '../../../../api/generated';
+
+const URGENCY_RANK = { urgent: 0, soon: 1, routine: 2 };
+
+function urgentFirst(conversations: Conversation[]): Conversation[] {
+  const rank = (conversation: Conversation) =>
+    conversation.triage ? URGENCY_RANK[conversation.triage.urgency] : URGENCY_RANK.routine;
+  return [...conversations].sort((first, second) => rank(first) - rank(second));
+}
+
+function counterpartOf(conversation: Conversation, viewerId?: string): string {
+  const vet = conversation.assignedVet;
+  return vet && vet.id !== viewerId
+    ? `${conversation.owner.displayName} · ${vet.displayName}`
+    : conversation.owner.displayName;
+}
+
+function inboxEmptyMessage(unreadOnly: boolean, status: ConversationStatus): string {
+  if (unreadOnly) return 'Nothing unread';
+  return status === 'closed' ? 'No closed conversations' : 'Inbox zero';
+}
 
 export function InboxPage() {
   const { user } = useAuth();

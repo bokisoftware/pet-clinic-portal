@@ -4,13 +4,19 @@ import Alert from '@mui/material/Alert';
 import { useMutation } from '@tanstack/react-query';
 import { createPetMutation, updatePetMutation } from '../../../../api/generated/@tanstack/react-query.gen';
 import { applyServerErrors } from '../../../../lib/saveBarForm';
-import { petFormValues, toPetInput } from '../../../../lib/petForm';
-import type { PetFormValues } from '../../../../lib/petForm.types';
+import { petFormValues, toPetInput } from '../../../../utils/petForm';
+import type { PetFormValues } from '../../../../utils/petForm';
 import { FormSheet } from '../../../../components/ui/FormSheet';
 import { PetFields } from '../../../../components/pets/PetFields';
 import { bodyResolver } from '../../../../lib/bodyResolver';
 import { zCreatePetBody } from '../../../../api/generated/zod.gen';
-import type { Props } from './PetFormDialog.types';
+import type { Pet } from '../../../../api/generated';
+
+export type Props = {
+  open: boolean;
+  pet?: Pet;
+  onClose: () => void;
+};
 
 export function PetFormDialog({ open, pet, onClose }: Props) {
   const create = useMutation(createPetMutation());

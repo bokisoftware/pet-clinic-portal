@@ -1,22 +1,21 @@
-import { useAiFeature } from '../../../../lib/useAiFeature';
+import { useAiFeature } from '../../../../hooks/useAiFeature';
 import './SchedulePage.css';
 import { QueryView } from '../../../../components/ui/QueryView';
-import { useNow } from '../../../../lib/useNow';
+import { useNow } from '../../../../hooks/useNow';
 import Box from '@mui/material/Box';
 import LinearProgress from '@mui/material/LinearProgress';
 import clsx from 'clsx';
 import Stack from '@mui/material/Stack';
 import { useNavigate, useSearchParams } from 'react-router';
-import { dateIsoIn, todayIso } from '../../../../lib/format';
+import { dateIsoIn, todayIso } from '../../../../utils/format';
 import { useAuth } from '../../../../auth/useAuth';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { VetBookingDialog } from '../../components/VetBookingDialog';
 import { AgendaList } from './AgendaList';
-import type { ScheduleChange } from './SchedulePage.types';
 import { ScheduleNavigation } from './ScheduleNavigation';
 import { ScheduleSwitches } from './ScheduleSwitches';
 import { CalendarGrid } from './CalendarGrid';
-import { usePhone } from '../../../../lib/usePhone';
+import { usePhone } from '../../../../hooks/usePhone';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
   getClinicOptions,
@@ -34,7 +33,36 @@ import {
   dayColumns,
 } from './SchedulePage.helpers';
 import { vetPath } from '../../../../app/paths';
-import { useSheet } from '../../../../lib/useSheet';
+import { useSheet } from '../../../../hooks/useSheet';
+import type { Appointment, StaffMember } from '../../../../api/generated';
+
+export type CalendarWindow = { from: string; to: string; days: string[] };
+
+export type View = 'day' | 'week';
+
+export type Scope = 'mine' | 'clinic';
+
+export type PlacedAppointment = {
+  appointment: Appointment;
+  startMinute: number;
+  endMinute: number;
+  lane: number;
+  lanes: number;
+};
+
+export type VisibleRange = { start: number; end: number };
+
+export type ColumnSource = {
+  view: View;
+  scope: Scope;
+  date: string;
+  today: string;
+  days: string[];
+  staff: StaffMember[];
+  onDay: (day: string) => Appointment[];
+};
+
+export type ScheduleChange = Record<string, string | null>;
 
 export function SchedulePage() {
   const now = useNow();

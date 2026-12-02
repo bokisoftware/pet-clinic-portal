@@ -1,6 +1,6 @@
 import { VerifyNotice } from './VerifyNotice';
 import ArticlesIcon from '@mui/icons-material/MenuBookOutlined';
-import { useAiFeature } from '../../../lib/useAiFeature';
+import { useAiFeature } from '../../../hooks/useAiFeature';
 import './OwnerShell.css';
 import { useParams } from 'react-router';
 import HomeIcon from '@mui/icons-material/HomeOutlined';

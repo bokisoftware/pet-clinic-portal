@@ -16,10 +16,23 @@ import {
 import { errorMessage } from '../../../api/problems';
 import { PUBLIC } from '../../../app/paths';
 import { AI_FEATURE_INFO } from '../../../lib/aiFeatures';
-import { useAiSettings } from '../../../lib/useAiFeature';
+import { useAiSettings } from '../../../hooks/useAiFeature';
 import { QueryView } from '../../ui/QueryView';
 import { SettingsSection } from '../../ui/SettingsSection';
-import { SCOPE_NOTE } from './AiSettingsSection.constants';
+import type { AiSettingsScope } from '../../../api/generated';
+
+const SCOPE_NOTE: Record<AiSettingsScope, ScopeNote> = {
+  clinic: {
+    can: 'For every vet of the clinic.',
+    cannot: 'A clinic manager sets these for every vet of the clinic.',
+  },
+  personal: {
+    can: 'For your account only.',
+    cannot: 'These are set for your account.',
+  },
+};
+
+type ScopeNote = { can: string; cannot: string };
 
 export function AiSettingsSection() {
   const settings = useAiSettings();

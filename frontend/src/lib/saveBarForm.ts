@@ -2,7 +2,9 @@ import type { FieldValues, UseFormReturn } from 'react-hook-form';
 import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../api/problems';
 import { isFormPath } from './formPaths';
 import { useSaveBarSection } from './saveBar';
-import type { ServerField } from './saveBarForm.types';
+import type { Path } from 'react-hook-form';
+
+export type ServerField<T extends FieldValues> = (path: string) => Path<T> | 'root' | undefined;
 
 export function applyServerErrors<T extends FieldValues>(
   form: UseFormReturn<T>,

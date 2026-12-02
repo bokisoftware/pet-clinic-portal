@@ -4,8 +4,14 @@ import Button from '@mui/material/Button';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import { listSignInProvidersOptions } from '../../../../api/generated/@tanstack/react-query.gen';
-import { SIGN_IN_PROBLEMS } from './ProviderSignIn.constants';
-import type { Props } from './ProviderSignIn.types';
+
+const SIGN_IN_PROBLEMS: Record<string, string> = {
+  'no-account': 'No account uses that email here. Log in with your password, or ask the clinic to add you.',
+  unverified: 'Google or Microsoft has not confirmed the email of that account.',
+  failed: 'Signing in did not work. Try again, or log in with your password.',
+};
+
+export type Props = { clinicSlug?: string | undefined; disabled?: boolean };
 
 export function ProviderSignIn({ clinicSlug, disabled = false }: Props) {
   const [params] = useSearchParams();

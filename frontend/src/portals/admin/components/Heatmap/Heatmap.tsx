@@ -4,9 +4,20 @@ import Stack from '@mui/material/Stack';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { cssVars } from '../../../../lib/cssVars';
-import { formatNumber } from '../../../../lib/format';
-import type { Props } from './Heatmap.types';
-import { LEGEND_STEPS } from './Heatmap.constants';
+import { formatNumber } from '../../../../utils/format';
+
+const LEGEND_STEPS = [0.15, 0.4, 0.65, 0.9];
+
+type HeatCell = { row: number; column: number; count: number };
+
+export type Props = {
+  rows: { key: number; label: string; title: string }[];
+  columns: { key: number; label: string }[];
+  cells: HeatCell[];
+  unit: string;
+  label: string;
+  testId: string;
+};
 
 export function Heatmap({ rows, columns, cells, unit, label, testId }: Props) {
   const counts = new Map(cells.map((cell) => [`${cell.row}:${cell.column}`, cell.count]));

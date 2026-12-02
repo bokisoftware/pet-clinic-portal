@@ -4,7 +4,7 @@ import Typography from '@mui/material/Typography';
 import { Navigate, useNavigate } from 'react-router';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
-import type { LoginCredentials } from '../../components/auth/LoginForm/LoginForm.types';
+import type { LoginCredentials } from '../../components/auth/LoginForm/LoginForm';
 import { LoginForm } from '../../components/auth/LoginForm';
 import { PublicPage } from '../../components/layout/PublicPage';
 

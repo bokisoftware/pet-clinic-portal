@@ -3,10 +3,10 @@ import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FileResponse } from '../../../api/generated';
 import { clearSession, setSession } from '../../../auth/store';
-import { vetUser } from '../../../test-utils/fixtures';
-import { server } from '../../../test-utils/msw';
-import { renderRoute } from '../../../test-utils/router';
-import { PET_ID } from '../../../test-utils/vet-fixtures';
+import { vetUser } from '../../../testing/fixtures';
+import { server } from '../../../testing/msw';
+import { renderRoute } from '../../../testing/router';
+import { PET_ID } from '../../../testing/vet-fixtures';
 import { FileGallery } from './FileGallery';
 import {
   handleDeleteFile,
@@ -17,7 +17,7 @@ import {
   handleListPetFiles,
   handleUploadFile,
 } from '../../../api/generated/msw.gen';
-import { problem } from '../../../test-utils/problems';
+import { problem } from '../../../testing/problems';
 
 const APPOINTMENT_ID = 'a0000000-0000-4000-8000-000000000001';
 

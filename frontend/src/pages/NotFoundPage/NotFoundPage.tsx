@@ -7,7 +7,7 @@ import { Link, useNavigate } from 'react-router';
 import { PUBLIC } from '../../app/paths';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
-import { stopTutorial } from '../../lib/guide.store';
+import { stopTutorial } from '../../lib/guide';
 import { PublicPage } from '../../components/layout/PublicPage';
 
 export function NotFoundPage() {

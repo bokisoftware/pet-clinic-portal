@@ -7,12 +7,12 @@ import {
   listInvoicesOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { useAuth } from '../../../../auth/useAuth';
-import { DAY_MS, dateIsoIn } from '../../../../lib/format';
-import { useAiFeature } from '../../../../lib/useAiFeature';
-import { useNow } from '../../../../lib/useNow';
+import { DAY_MS, dateIsoIn } from '../../../../utils/format';
+import { useAiFeature } from '../../../../hooks/useAiFeature';
+import { useNow } from '../../../../hooks/useNow';
 import { BILLING_PAGE_SIZE } from '../../lib/invoices';
 import { appointmentRisksQuery } from '../../lib/queries';
-import { riskiest, startOfDay } from './TodayPage.helpers';
+import { riskiest, startOfDay } from './TodayPage';
 
 export function useToday() {
   const now = useNow();

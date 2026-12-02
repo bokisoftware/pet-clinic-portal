@@ -4,8 +4,19 @@ import { Navigate, Outlet, useParams } from 'react-router';
 import { homeFor, loginFor } from '../../../auth/store';
 import { useAuth } from '../../../auth/useAuth';
 import { LoadingState } from '../../../components/ui/LoadingState';
-import { isOtherClinic, roleToSwitchTo } from './RoleGate.helpers';
-import type { Props } from './RoleGate.types';
+import type { Role } from '../../../api/generated';
+import type { Me, StaffRole } from '../../../api/generated';
+
+export function isOtherClinic(user: Me | null, role: Role, clinicSlug: string | undefined): boolean {
+  return user !== null && role === 'owner' && clinicSlug !== undefined && user.clinicSlug !== clinicSlug;
+}
+
+export function roleToSwitchTo(user: Me | null, role: Role): StaffRole | null {
+  if (user === null || role === 'owner' || user.role === role) return null;
+  return user.roles.includes(role) ? role : null;
+}
+
+export type Props = { role: Role };
 
 export function RoleGate({ role }: Props) {
   const { status, user, logout, switchRole } = useAuth();

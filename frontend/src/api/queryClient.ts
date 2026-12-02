@@ -5,6 +5,14 @@ import {
   type DefaultOptions,
   type QueryKey,
 } from '@tanstack/react-query';
+import '@tanstack/react-query';
+
+declare module '@tanstack/react-query' {
+  interface Register {
+    queryMeta: { refresh?: 'manual' };
+    mutationMeta: { refresh?: 'none' };
+  }
+}
 
 export function refreshServerData(queryClient: QueryClient, keep: readonly QueryKey[] = []): Promise<void> {
   return queryClient.invalidateQueries({

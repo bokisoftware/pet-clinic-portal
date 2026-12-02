@@ -3,13 +3,20 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { formatTime } from '../../../../../lib/format';
+import { formatTime } from '../../../../../utils/format';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
-import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../lib/status';
-import type { Props } from './UpcomingVisitList.types';
-import { part } from './UpcomingVisitList.helpers';
+import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../utils/status';
 
 import { DotList } from '../../../../../components/ui/DotList/DotList';
+import type { Appointment } from '../../../../../api/generated';
+import { dateTimeFormat, displayZone } from '../../../../../utils/regional';
+
+function part(iso: string, options: Intl.DateTimeFormatOptions, timeZone: string | undefined): string {
+  return dateTimeFormat({ ...options, timeZone: displayZone(timeZone) }).format(new Date(iso));
+}
+
+export type Props = { appointments: Appointment[]; timeZone: string | undefined };
+
 export function UpcomingVisitList({ appointments, timeZone }: Props) {
   return (
     <List className="upcoming-visit-list" disablePadding>

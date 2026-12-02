@@ -1,4 +1,4 @@
-import type { AiFeatureRole, AiFeature, Explainer } from './AiFeaturesPage.types';
+import type { AiFeatureRole, AiFeature, Explainer } from './AiFeaturesPage';
 
 export const ROLE_LABEL: Record<AiFeatureRole, string> = {
   owner: 'Pet owner',

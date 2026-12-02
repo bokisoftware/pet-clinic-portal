@@ -1,7 +1,9 @@
 import './PetAppointments.css';
 import Box from '@mui/material/Box';
 import { AppointmentTable } from '../../../components/AppointmentTable';
-import type { Props } from './PetAppointments.types';
+import type { Appointment, Pet } from '../../../../../api/generated';
+
+export type Props = { pet: Pet; appointments: Appointment[]; timeZone: string | undefined };
 
 export function PetAppointments({ pet, appointments, timeZone }: Props) {
   const mine = appointments

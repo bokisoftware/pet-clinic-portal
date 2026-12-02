@@ -1,8 +1,16 @@
 import './OpenConversation.css';
-import { useOpenConversation } from '../../../lib/useOpenConversation';
+import { useOpenConversation } from '../../../hooks/useOpenConversation';
 import { QueryView } from '../../ui/QueryView';
 import { ConversationThread } from '../ConversationThread';
-import type { Props } from './OpenConversation.types';
+import type { ReactNode } from 'react';
+import type { ConversationDetail } from '../../../api/generated';
+import type { Props as ThreadProps } from '../ConversationThread/ConversationThread';
+
+export type Props = Omit<ThreadProps, 'detail' | 'subtitle' | 'actions'> & {
+  conversationId: string;
+  subtitleOf: (detail: ConversationDetail) => ReactNode;
+  actionsOf?: ((detail: ConversationDetail) => ReactNode) | undefined;
+};
 
 export function OpenConversation({ conversationId, subtitleOf, actionsOf, ...thread }: Props) {
   const detail = useOpenConversation(conversationId);

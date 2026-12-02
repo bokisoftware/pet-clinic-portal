@@ -1,6 +1,6 @@
-import { usePhone } from '../../../../lib/usePhone';
+import { usePhone } from '../../../../hooks/usePhone';
 import SparkIcon from '@mui/icons-material/AutoAwesomeOutlined';
-import { useAiFeature } from '../../../../lib/useAiFeature';
+import { useAiFeature } from '../../../../hooks/useAiFeature';
 import './ThreadComposer.css';
 import { useState, type KeyboardEvent } from 'react';
 import Alert from '@mui/material/Alert';
@@ -15,11 +15,18 @@ import {
   sendMessageMutation,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../api/queryClient';
-import { PHOTO_MAX_BYTES, PHOTO_TYPES } from '../../../../lib/photos';
+import { PHOTO_MAX_BYTES, PHOTO_TYPES } from '../../../../utils/photos';
 import { QuickReplies } from '../QuickReplies';
-import { composerError } from '../ConversationThread.helpers';
+import { composerError } from '../ConversationThread';
 import { UploadSheet } from '../../../files/UploadSheet';
-import type { Props } from './ThreadComposer.types';
+import type { Conversation } from '../../../../api/generated';
+
+export type Props = {
+  conversation: Conversation;
+  suggestReplies: boolean;
+  canSendPhotos: boolean;
+  canDraft: boolean;
+};
 
 export function ThreadComposer({ conversation, suggestReplies, canSendPhotos, canDraft }: Props) {
   const id = conversation.id;

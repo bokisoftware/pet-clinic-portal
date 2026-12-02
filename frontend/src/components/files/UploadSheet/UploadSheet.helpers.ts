@@ -3,8 +3,8 @@ import ImageEditor from '@uppy/image-editor';
 import XHRUpload from '@uppy/xhr-upload';
 import { refreshSession } from '../../../api/refreshSession';
 import { getAccessToken } from '../../../auth/store';
-import { UPLOAD_FAILED } from './UploadSheet.constants';
-import type { UploadOutcome, UploadTarget, UppyHandlers } from './UploadSheet.types';
+import { UPLOAD_FAILED } from './UploadSheet';
+import type { UploadOutcome, UploadTarget, UppyHandlers } from './UploadSheet';
 
 export function problemMessage(text: string | undefined): string {
   try {

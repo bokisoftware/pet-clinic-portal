@@ -18,9 +18,19 @@ import {
   getClinicBriefingQueryKey,
 } from '../../../../../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH, NO_REFRESH } from '../../../../../../api/queryClient';
-import type { Props } from './BriefingPanel.types';
-import { TONE } from './BriefingPanel.constants';
-import { factLine } from './BriefingPanel.helpers';
+import type { Briefing } from '../../../../../../api/generated';
+
+const TONE = { good: 'success', watch: 'warning', bad: 'error' } as const;
+
+function factLine(briefing: Briefing, ids: string[]): string {
+  return ids
+    .map((id) => briefing.facts.find((fact) => fact.id === id))
+    .filter((fact) => fact !== undefined)
+    .map((fact) => `${fact.label}: ${fact.value}`)
+    .join(' · ');
+}
+
+export type Props = { clinicId: string };
 
 export function BriefingPanel({ clinicId }: Props) {
   const queryClient = useQueryClient();

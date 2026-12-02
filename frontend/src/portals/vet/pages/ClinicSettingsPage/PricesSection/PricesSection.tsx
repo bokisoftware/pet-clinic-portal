@@ -12,16 +12,52 @@ import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/DeleteOutline';
 import { SettingsSection } from '../../../../../components/ui/SettingsSection';
 import { useSaveBarForm } from '../../../../../lib/saveBarForm';
-import { DEFAULT_CURRENCY } from '../../../../../lib/format.constants';
+import { DEFAULT_CURRENCY } from '../../../../../utils/format';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   getPriceListOptions,
   replacePriceListMutation,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
-import type { Values, Props } from './PricesSection.types';
 import { priceField, toPriceListBody, toRows } from './PricesSection.helpers';
-import { CURRENCIES, PRICES_FORM } from './PricesSection.constants';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
+import { zReplacePriceListRequest } from '../../../../../api/generated/zod.gen';
+import '../../../../../lib/zodMessages';
+
+export const PRICES_FORM = zReplacePriceListRequest.superRefine((body, ctx) => {
+  const codes = (body.items ?? []).map((item) => item.code);
+  codes.forEach((code, index) => {
+    if (code && codes.indexOf(code) !== index)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['items', index, 'code'],
+        message: 'This item is already on the list',
+      });
+  });
+});
+
+const CURRENCIES = [
+  'EUR',
+  'USD',
+  'GBP',
+  'CHF',
+  'RSD',
+  'PLN',
+  'CZK',
+  'HUF',
+  'RON',
+  'BGN',
+  'SEK',
+  'NOK',
+  'DKK',
+  'CAD',
+  'AUD',
+] as const;
+
+type Row = { code: string; name: string; price: string };
+
+export type Values = { currency: string; items: Row[] };
+
+export type Props = { canEdit: boolean };
 
 export function PricesSection({ canEdit }: Props) {
   const list = useQuery(getPriceListOptions());

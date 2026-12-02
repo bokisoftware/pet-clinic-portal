@@ -1,8 +1,10 @@
 import './ShellFooter.css';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { describeTodayHours } from '../../../../lib/clinic';
-import type { Props } from './ShellFooter.types';
+import { describeTodayHours } from '../../../../utils/clinic';
+import type { Clinic } from '../../../../api/generated';
+
+export type Props = { clinic: Clinic };
 
 export function ShellFooter({ clinic }: Props) {
   return (

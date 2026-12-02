@@ -1,25 +1,38 @@
 import './AppointmentsPage.css';
 import { QueryView } from '../../../../components/ui/QueryView';
-import { useNow } from '../../../../lib/useNow';
+import { useNow } from '../../../../hooks/useNow';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { TabBar } from '../../../../components/ui/TabBar';
-import { useTab } from '../../../../components/ui/TabBar/TabBar.hooks';
-import { appointmentStatusLabel } from '../../../../lib/status';
-import { toShortId, toUuid } from '../../../../lib/ids';
+import { useTab } from '../../../../components/ui/TabBar/TabBar';
+import { appointmentStatusLabel } from '../../../../utils/status';
+import { toShortId, toUuid } from '../../../../utils/ids';
 import { AppointmentTable } from '../../components/AppointmentTable';
 import { FilterSelect } from '../../components/FilterSelect';
 import { pastAppointments, upcomingAppointments } from '../../lib/appointments';
-import { useClinicTimeZone } from '../../../../lib/useClinicTimeZone';
+import { useClinicTimeZone } from '../../../../hooks/useClinicTimeZone';
 import { useQuery } from '@tanstack/react-query';
 import {
   listPetsOptions,
   listAppointmentsOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
-import { TABS, STATUSES } from './AppointmentsPage.constants';
 import { ownerPath } from '../../../../app/paths';
+import type { TabItem } from '../../../../components/ui/TabBar/TabBar';
+import { AppointmentStatus } from '../../../../api/generated';
+
+const TABS: readonly TabItem<View>[] = [
+  { value: 'upcoming', label: 'Upcoming', testId: 'tab-upcoming' },
+  { value: 'past', label: 'Past', testId: 'tab-past' },
+];
+
+const STATUSES: Record<View, AppointmentStatus[]> = {
+  upcoming: ['requested', 'confirmed'],
+  past: Object.values(AppointmentStatus),
+};
+
+type View = 'upcoming' | 'past';
 
 export function AppointmentsPage() {
   const { clinicSlug = '' } = useParams();

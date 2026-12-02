@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rangeStart, withinRange } from './WeightRangeToggle.helpers';
+import { rangeStart, withinRange } from './WeightRangeToggle';
 
 const NOW = Date.parse('2026-11-28T00:00:00Z');
 const points = ['2025-01-01', '2026-03-01', '2026-10-01'].map((day) => Date.parse(`${day}T00:00:00Z`));

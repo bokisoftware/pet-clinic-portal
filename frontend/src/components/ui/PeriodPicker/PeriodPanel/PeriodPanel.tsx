@@ -6,12 +6,13 @@ import MenuItem from '@mui/material/MenuItem';
 import MenuList from '@mui/material/MenuList';
 import Typography from '@mui/material/Typography';
 import { DayPicker, type DateRange } from 'react-day-picker';
-import { usePhone } from '../../../../lib/usePhone';
-import { QUICK_RANGES } from '../PeriodPicker.constants';
+import { usePhone } from '../../../../hooks/usePhone';
+import { QUICK_RANGES } from '../PeriodPicker';
 import { dayOf, isoOf, rangeText } from '../PeriodPicker.helpers';
-import type { Props } from './PeriodPanel.types';
 
-export function PeriodPanel({ dates, active, maxDay, testId, onQuick, onApply, onClose }: Props) {
+import type { PanelProps } from '../PeriodPicker';
+
+export function PeriodPanel({ dates, active, maxDay, testId, onQuick, onApply, onClose }: PanelProps) {
   const phone = usePhone();
   const [range, setRange] = useState<DateRange | undefined>({ from: dayOf(dates.from), to: dayOf(dates.to) });
   const chosen = range?.from && range.to ? { from: isoOf(range.from), to: isoOf(range.to) } : null;

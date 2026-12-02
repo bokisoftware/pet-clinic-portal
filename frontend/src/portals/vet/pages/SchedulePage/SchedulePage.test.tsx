@@ -3,11 +3,11 @@ import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AppointmentRisk, Appointment } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
-import { clinic, managerUser, vetUser } from '../../../../test-utils/fixtures';
-import { setPhone } from '../../../../test-utils/media';
-import { server } from '../../../../test-utils/msw';
-import { renderRoute } from '../../../../test-utils/router';
-import { appointment } from '../../../../test-utils/vet-fixtures';
+import { clinic, managerUser, vetUser } from '../../../../testing/fixtures';
+import { setPhone } from '../../../../testing/media';
+import { server } from '../../../../testing/msw';
+import { renderRoute } from '../../../../testing/router';
+import { appointment } from '../../../../testing/vet-fixtures';
 import { localDateIso, rangeLabel, windowFor } from './SchedulePage.helpers';
 import { SchedulePage } from './SchedulePage';
 import {
@@ -18,7 +18,7 @@ import {
   handleListPatients,
   handleListAppointmentRisks,
 } from '../../../../api/generated/msw.gen';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
 
 describe('SchedulePage windows', () => {
   it('day view shows one day and fetches a day either side, so clinic-time bucketing never misses one', () => {

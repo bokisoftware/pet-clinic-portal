@@ -5,7 +5,9 @@ import { EmptyState } from '../../../../../components/ui/EmptyState';
 import { SettingsSection } from '../../../../../components/ui/SettingsSection';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
 import { TodayAppointmentRow } from '../TodayAppointmentRow';
-import type { Props } from './NoShowsSection.types';
+import type { RiskyAppointment } from '../TodayPage';
+
+export type Props = { risky: RiskyAppointment[]; timeZone: string | undefined };
 
 export function NoShowsSection({ risky, timeZone }: Props) {
   return (

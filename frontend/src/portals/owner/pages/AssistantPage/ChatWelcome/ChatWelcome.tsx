@@ -2,8 +2,9 @@ import './ChatWelcome.css';
 import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 import AssistantIcon from '@mui/icons-material/AutoAwesomeOutlined';
-import { suggestionsFor } from '../ChatPanel/ChatPanel.helpers';
-import type { Props } from './ChatWelcome.types';
+import { suggestionsFor } from '../ChatPanel/ChatPanel';
+
+export type Props = { petName?: string | undefined; onPick: (question: string) => void };
 
 export function ChatWelcome({ petName, onPick }: Props) {
   return (

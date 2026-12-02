@@ -12,10 +12,12 @@ import Slide from '@mui/material/Slide';
 import Snackbar from '@mui/material/Snackbar';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { useLeaveGuard } from '../../../lib/useLeaveGuard';
+import { useLeaveGuard } from '../../../hooks/useLeaveGuard';
 import { dirtyIdsOf, SaveBarContext, sameIds } from '../../../lib/saveBar';
-import type { SaveBarSection } from '../../../lib/saveBar.types';
-import type { Props } from './SaveBar.types';
+import type { SaveBarSection } from '../../../lib/saveBar';
+import type { ReactNode } from 'react';
+
+export type Props = { children: ReactNode };
 
 export function SaveBar({ children }: Props) {
   const sections = useRef(new Map<string, SaveBarSection>());

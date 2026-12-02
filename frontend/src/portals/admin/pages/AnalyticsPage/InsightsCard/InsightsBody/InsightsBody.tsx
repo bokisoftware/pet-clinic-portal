@@ -7,8 +7,17 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { StatusDot } from '../../../../../../components/ui/StatusDot';
-import { TONE } from '../InsightsCard.constants';
-import type { Props } from './InsightsBody.types';
+import { TONE } from '../InsightsCard';
+import type { AnalyticsInsights } from '../../../../../../api/generated';
+
+export type Props = {
+  insights: AnalyticsInsights;
+  regenerateFailed: boolean;
+  highlight: string | null;
+  onSelect: (figure: string) => void;
+  onAsk: (question: string) => void;
+  askDisabled: boolean;
+};
 
 export function InsightsBody({ insights, regenerateFailed, highlight, onSelect, onAsk, askDisabled }: Props) {
   return (

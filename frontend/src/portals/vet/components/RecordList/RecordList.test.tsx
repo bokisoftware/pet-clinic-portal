@@ -1,10 +1,10 @@
 import { screen, within } from '@testing-library/react';
-import { renderRoute } from '../../../../test-utils/router';
+import { renderRoute } from '../../../../testing/router';
 import { describe, expect, it } from 'vitest';
 import type { PetRecord } from '../../../../api/generated';
 import { RecordList } from './RecordList';
-import { petRecord } from '../../../../test-utils/records';
-import type { RecordContent, RecordFields } from '../../../../test-utils/records.types';
+import { petRecord } from '../../../../testing/records';
+import type { RecordContent, RecordFields } from '../../../../testing/records';
 
 function record(id: string, content: RecordContent, fields: RecordFields = {}): PetRecord {
   return petRecord(content, {

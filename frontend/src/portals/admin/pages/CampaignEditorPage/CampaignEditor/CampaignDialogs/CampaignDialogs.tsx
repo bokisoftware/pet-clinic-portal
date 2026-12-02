@@ -2,7 +2,9 @@ import './CampaignDialogs.css';
 import Snackbar from '@mui/material/Snackbar';
 import { ConfirmDialog } from '../../../../../../components/ui/ConfirmDialog';
 import { sendMessage } from '../CampaignEditor.helpers';
-import type { Props } from './CampaignDialogs.types';
+import type { CampaignEditorState } from '../CampaignEditor';
+
+export type Props = { editor: CampaignEditorState };
 
 export function CampaignDialogs({ editor }: Props) {
   const { draft, sending, saving, blocker } = editor;

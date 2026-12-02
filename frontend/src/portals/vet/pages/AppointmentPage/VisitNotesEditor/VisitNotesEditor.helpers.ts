@@ -1,5 +1,5 @@
 import type { Appointment, VisitData } from '../../../../../api/generated';
-import type { Draft } from './VisitNotesEditor.types';
+import type { Draft } from './VisitNotesEditor';
 
 export function toDraft(visit: VisitData): Draft {
   return {

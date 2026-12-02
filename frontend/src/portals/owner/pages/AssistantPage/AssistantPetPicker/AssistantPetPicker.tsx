@@ -2,8 +2,16 @@ import './AssistantPetPicker.css';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import { PetAvatar } from '../../../../../components/pets/PetAvatar';
-import { GENERAL } from './AssistantPetPicker.constants';
-import type { Props } from './AssistantPetPicker.types';
+import type { Pet } from '../../../../../api/generated';
+
+const GENERAL = 'general';
+
+export type Props = {
+  pets: Pet[];
+  chosenId: string | null;
+  disabled: boolean;
+  onPick: (petId: string | null) => void;
+};
 
 export function AssistantPetPicker({ pets, chosenId, disabled, onPick }: Props) {
   return (

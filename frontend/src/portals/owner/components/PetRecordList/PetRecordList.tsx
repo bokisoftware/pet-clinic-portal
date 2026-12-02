@@ -1,4 +1,4 @@
-import { useAiFeature } from '../../../../lib/useAiFeature';
+import { useAiFeature } from '../../../../hooks/useAiFeature';
 import './PetRecordList.css';
 import { useState } from 'react';
 import IconButton from '@mui/material/IconButton';
@@ -8,14 +8,16 @@ import Stack from '@mui/material/Stack';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import SparkIcon from '@mui/icons-material/AutoAwesomeOutlined';
-import { formatDate } from '../../../../lib/format';
+import { formatDate } from '../../../../utils/format';
 import { RecordExplainPanel } from '../RecordExplainPanel';
 import { RecordDeleteButton } from '../../../../components/records/RecordDeleteButton';
 import { RecordKindIcon } from '../../../../components/records/RecordKindIcon';
-import { describeRecord, ownerTitle } from '../../../../lib/records';
+import { describeRecord, ownerTitle } from '../../../../utils/records';
 import { RecordNotes } from '../../../../components/records/RecordNotes';
 import { EmptyState } from '../../../../components/ui/EmptyState';
-import type { Props } from './PetRecordList.types';
+import type { PetRecord } from '../../../../api/generated';
+
+export type Props = { records: PetRecord[]; emptyMessage: string };
 
 export function PetRecordList({ records, emptyMessage }: Props) {
   const [explaining, setExplaining] = useState<string | null>(null);

@@ -37,7 +37,7 @@ export default defineConfig({
         'src/api/generated/**',
         'src/**/*.types.ts',
         'src/main.tsx',
-        'src/test-utils/**',
+        'src/testing/**',
         'src/test-setup.ts',
       ],
       reporter: ['text-summary', 'json-summary', 'html'],

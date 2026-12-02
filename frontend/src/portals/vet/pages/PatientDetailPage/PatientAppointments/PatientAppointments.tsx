@@ -2,14 +2,15 @@ import './PatientAppointments.css';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { formatDateTime } from '../../../../../lib/format';
+import { formatDateTime } from '../../../../../utils/format';
 import type { Appointment } from '../../../../../api/generated';
 import { DataTable } from '../../../../../components/ui/DataTable/DataTable';
-import type { Column } from '../../../../../components/ui/DataTable/DataTable.types';
+import type { Column } from '../../../../../components/ui/DataTable/DataTable';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
-import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../lib/status';
-import type { Props } from './PatientAppointments.types';
+import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../utils/status';
 import { vetPath } from '../../../../../app/paths';
+
+export type Props = { appointments: Appointment[]; timeZone: string | undefined };
 
 export function PatientAppointments({ appointments, timeZone }: Props) {
   function statusOf(appointment: Appointment) {

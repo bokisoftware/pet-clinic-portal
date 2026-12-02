@@ -6,10 +6,13 @@ import Tooltip from '@mui/material/Tooltip';
 import { useMutation } from '@tanstack/react-query';
 import { deleteRecordMutation } from '../../../api/generated/@tanstack/react-query.gen';
 import { useAuth } from '../../../auth/useAuth';
-import { useNow } from '../../../lib/useNow';
+import { useNow } from '../../../hooks/useNow';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
-import { DELETE_WINDOW_MS } from './RecordDeleteButton.constants';
-import type { Props } from './RecordDeleteButton.types';
+import type { PetRecord } from '../../../api/generated';
+
+const DELETE_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+export type Props = { record: PetRecord };
 
 export function RecordDeleteButton({ record }: Props) {
   const { user } = useAuth();

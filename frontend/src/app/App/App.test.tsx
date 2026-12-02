@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { getAuthState } from '../../auth/store';
-import { server } from '../../test-utils/msw';
+import { server } from '../../testing/msw';
 import { App } from './App';
 import { refreshSession } from '../../api/refreshSession';
 import { handleRefreshSession } from '../../api/generated/msw.gen';

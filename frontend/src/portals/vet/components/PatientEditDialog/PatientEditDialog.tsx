@@ -7,10 +7,12 @@ import { zCreatePetBody } from '../../../../api/generated/zod.gen';
 import { PetFields } from '../../../../components/pets/PetFields';
 import { FormSheet } from '../../../../components/ui/FormSheet';
 import { bodyResolver } from '../../../../lib/bodyResolver';
-import { petFormValues, toPetInput } from '../../../../lib/petForm';
-import type { PetFormValues } from '../../../../lib/petForm.types';
+import { petFormValues, toPetInput } from '../../../../utils/petForm';
+import type { PetFormValues } from '../../../../utils/petForm';
 import { applyServerErrors } from '../../../../lib/saveBarForm';
-import type { Props } from './PatientEditDialog.types';
+import type { Pet } from '../../../../api/generated';
+
+export type Props = { open: boolean; pet: Pet; onClose: () => void };
 
 export function PatientEditDialog({ open, pet, onClose }: Props) {
   const update = useMutation(updatePatientMutation());

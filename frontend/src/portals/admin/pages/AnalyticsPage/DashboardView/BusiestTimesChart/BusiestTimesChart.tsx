@@ -1,10 +1,10 @@
 import './BusiestTimesChart.css';
 import { ChartCard } from '../../../../components/ChartCard';
 import { Heatmap } from '../../../../components/Heatmap';
-import { WEEKDAYS } from '../../AnalyticsPage.constants';
+import { WEEKDAYS } from '../../AnalyticsPage';
 import { busiestTimesAside, hourColumns } from '../DashboardView.helpers';
 
-import type { ChartProps } from '../DashboardView.types';
+import type { ChartProps } from '../DashboardView';
 
 export function BusiestTimesChart({ dashboard, highlighted }: ChartProps) {
   const times = dashboard.busiestTimes;

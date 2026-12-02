@@ -7,10 +7,17 @@ import {
   getPetPhotoQueryKey,
 } from '../../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../api/queryClient';
-import { useObjectUrl } from '../../../lib/useObjectUrl';
+import { useObjectUrl } from '../../../hooks/useObjectUrl';
 import { useAuth } from '../../../auth/useAuth';
 import { SpeciesIcon } from './SpeciesIcon';
-import type { Props } from './PetAvatar.types';
+import type { Pet } from '../../../api/generated';
+
+export type Props = {
+  pet: Pick<Pet, 'id' | 'photoUpdatedAt' | 'name' | 'species'>;
+  size?: 'sm' | 'md' | 'lg' | 'cover';
+  clinicId?: string;
+  className?: string;
+};
 
 export function PetAvatar({ pet, size = 'md', clinicId, className }: Props) {
   const { user } = useAuth();

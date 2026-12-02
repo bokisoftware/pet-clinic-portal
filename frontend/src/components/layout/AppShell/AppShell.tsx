@@ -20,12 +20,33 @@ import { GuideRunner } from './GuideRunner';
 import { ShellAccount } from './ShellAccount';
 import { ShellFooter } from './ShellFooter';
 import { ShellNav } from './ShellNav';
-import { guideRun, subscribeGuide } from '../../../lib/guide.store';
-import { regionalKey } from '../../../lib/regional';
-import { usePhone } from '../../../lib/usePhone';
-import type { Props } from './AppShell.types';
-import { RAIL_QUERY } from './AppShell.constants';
+import { guideRun, subscribeGuide } from '../../../lib/guide';
+import { regionalKey } from '../../../utils/regional';
+import { usePhone } from '../../../hooks/usePhone';
 import { useAccountActions, useFooterClinic, useNavCollapsed, useTourMenu } from './AppShell.hooks';
+import type { ReactNode } from 'react';
+import { type Clinic, type Portal } from '../../../api/generated';
+
+export const FOOTER_PAGES = /\/(home|appointments\/new)$/;
+
+const RAIL_QUERY = '(min-width: 720px) and (max-width: 1099px)';
+
+export const NAV_COLLAPSED_KEY = 'pp-nav-collapsed';
+
+export type NavItem = {
+  to: string;
+  label: string;
+  testId: string;
+  icon: ReactNode;
+  badge?: number | undefined;
+};
+
+export type Props = {
+  title: string;
+  portal: Portal;
+  nav: NavItem[];
+  clinic?: Clinic | undefined;
+};
 
 export function AppShell({ title, portal, nav, clinic }: Props) {
   const phone = usePhone();

@@ -5,8 +5,13 @@ import { ForecastChart } from '../../../../components/ForecastChart';
 import { OverviewPanel } from '../OverviewPanel';
 import { useQuery } from '@tanstack/react-query';
 import { getClinicForecastOptions } from '../../../../../../api/generated/@tanstack/react-query.gen';
-import type { Props } from './ForecastPanel.types';
-import { hasHistory } from './ForecastPanel.helpers';
+import type { ForecastResponse } from '../../../../../../api/generated';
+
+function hasHistory(forecast: ForecastResponse): boolean {
+  return forecast.actuals.some((day) => day.count > 0) || forecast.days.some((day) => day.booked > 0);
+}
+
+export type Props = { clinicId: string };
 
 export function ForecastPanel({ clinicId }: Props) {
   const forecast = useQuery(getClinicForecastOptions({ path: { clinic_id: clinicId } }));

@@ -1,12 +1,12 @@
 import type { CampaignResponse, CampaignStats, TimelinePoint } from '../../../../api/generated';
-import { formatDateTime } from '../../../../lib/format';
+import { formatDateTime } from '../../../../utils/format';
 import { appOrigin } from '../../../../app/paths';
-import type { BarSeries } from '../../components/BarChart/BarChart.types';
-import type { RankedItem } from '../../components/RankedBars/RankedBars.types';
-import { dateTimeFormat } from '../../../../lib/regional';
-import { linkTarget, ratio } from '../../../../lib/campaigns';
-import { NOT_SENT } from './CampaignDetailPage.constants';
-import type { Funnel, Timeline } from './CampaignDetailPage.types';
+import type { BarSeries } from '../../components/BarChart/BarChart';
+import type { RankedItem } from '../../components/RankedBars/RankedBars';
+import { dateTimeFormat } from '../../../../utils/regional';
+import { linkTarget, ratio } from '../../../../utils/campaigns';
+import { NOT_SENT } from './CampaignDetailPage';
+import type { Funnel, Timeline } from './CampaignDetailPage';
 
 export function whenLabel(campaign: CampaignResponse): string {
   if (campaign.sentAt) return `Sent ${formatDateTime(campaign.sentAt)}`;

@@ -3,13 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearSession, setSession } from '../../../../auth/store';
-import { ownerUser } from '../../../../test-utils/fixtures';
-import { server } from '../../../../test-utils/msw';
-import { maxRecords } from '../../../../test-utils/owner-fixtures';
-import { renderWithProviders } from '../../../../test-utils/render';
+import { ownerUser } from '../../../../testing/fixtures';
+import { server } from '../../../../testing/msw';
+import { maxRecords } from '../../../../testing/owner-fixtures';
+import { renderWithProviders } from '../../../../testing/render';
 import { RecordExplainPanel } from './RecordExplainPanel';
 import { handleGetRecordExplanation } from '../../../../api/generated/msw.gen';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
 
 const visit = maxRecords.find((r) => r.kind === 'visit')!;
 

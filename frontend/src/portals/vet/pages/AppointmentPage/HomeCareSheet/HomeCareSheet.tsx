@@ -14,8 +14,12 @@ import {
   draftHomeCareOptions,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../../../api/queryClient';
-import type { Props } from './HomeCareSheet.types';
-import { HOME_CARE_MAX_CHARS } from './HomeCareSheet.constants';
+import type { Appointment } from '../../../../../api/generated';
+import { zNoteData } from '../../../../../api/generated/zod.gen';
+
+const HOME_CARE_MAX_CHARS = zNoteData.shape.text.maxLength ?? 0;
+
+export type Props = { appointment: Appointment; open: boolean; onClose: () => void; onSent: () => void };
 
 export function HomeCareSheet({ appointment, open, onClose, onSent }: Props) {
   const draft = useQuery({

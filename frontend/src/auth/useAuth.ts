@@ -19,7 +19,11 @@ import {
 } from '../api/generated';
 import { resetAiFallback } from '../lib/aiFallback';
 import { endSession, getAuthState, setSession, subscribeAuth } from './store';
-import type { SessionOrEmailedReply, SessionReply } from './useAuth.types';
+import type { LoginLinkSentResponse, Session } from '../api/generated';
+
+export type SessionReply = { data: Session };
+
+export type SessionOrEmailedReply = { data: Session | LoginLinkSentResponse };
 
 export function useAuth() {
   const state = useSyncExternalStore(subscribeAuth, getAuthState, getAuthState);

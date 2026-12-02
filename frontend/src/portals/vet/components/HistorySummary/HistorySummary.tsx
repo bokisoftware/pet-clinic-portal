@@ -4,7 +4,14 @@ import Typography from '@mui/material/Typography';
 import Skeleton from '@mui/material/Skeleton';
 import Button from '@mui/material/Button';
 import clsx from 'clsx';
-import type { Props } from './HistorySummary.types';
+
+export type Props = {
+  lines: string[] | undefined;
+  isPending: boolean;
+  isError: boolean;
+  onRetry: () => void;
+  className?: string;
+};
 
 export function HistorySummary({ lines, isPending, isError, onRetry, className }: Props) {
   return (

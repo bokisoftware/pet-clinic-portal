@@ -4,19 +4,41 @@ import Stack from '@mui/material/Stack';
 import { ChartsReferenceLine } from '@mui/x-charts/ChartsReferenceLine';
 import { LineChart } from '@mui/x-charts/LineChart';
 import { WeightRangeToggle } from '../../../../../components/pets/WeightRangeToggle';
-import { DEFAULT_RANGE } from '../../../../../components/pets/WeightRangeToggle/WeightRangeToggle.constants';
-import {
-  rangeStart,
-  withinRange,
-} from '../../../../../components/pets/WeightRangeToggle/WeightRangeToggle.helpers';
-import type { WeightRange } from '../../../../../components/pets/WeightRangeToggle/WeightRangeToggle.types';
-import { formatInstant, formatKg } from '../../../../../lib/format';
-import { useChartColors } from '../../../../../lib/useChartColors';
-import { HEIGHT } from './WeightTrendChart.constants';
+import { DEFAULT_RANGE } from '../../../../../components/pets/WeightRangeToggle/WeightRangeToggle';
+import { rangeStart, withinRange } from '../../../../../components/pets/WeightRangeToggle/WeightRangeToggle';
+import type { WeightRange } from '../../../../../components/pets/WeightRangeToggle/WeightRangeToggle';
+import { formatInstant, formatKg } from '../../../../../utils/format';
+import { useChartColors } from '../../../../../hooks/useChartColors';
 import { trendSeries, weightAxis } from './WeightTrendChart.helpers';
-import type { Props } from './WeightTrendChart.types';
 import { TrendLegend } from './TrendLegend';
 import { TrendSummary } from './TrendSummary';
+import type { WeightTrendResponse } from '../../../../../api/generated';
+
+const HEIGHT = 220;
+
+export const DAYS_PER_MONTH = 30.4375;
+
+export const VERDICT_LABEL = { stable: 'Stable', gaining: 'Gaining', losing: 'Losing' } as const;
+
+export const MIN_AXIS_SHARE = 0.1;
+
+export const AXIS_HEADROOM = 1.15;
+
+export type Props = { trend: WeightTrendResponse };
+
+export type TrendSeries = {
+  times: number[];
+  measured: (number | null)[];
+  trendLine: (number | null)[];
+  projection: (number | null)[];
+  hasTrend: boolean;
+  hasProjection: boolean;
+  now: number | null;
+};
+
+export type TrendPartProps = { trend: WeightTrendResponse; plot: TrendSeries };
+
+export type AxisRange = { min?: number; max?: number };
 
 export function WeightTrendChart({ trend }: Props) {
   const colors = useChartColors();

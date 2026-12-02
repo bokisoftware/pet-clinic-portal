@@ -1,8 +1,9 @@
 import './SpeciesFilter.css';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
-import { SPECIES_OPTIONS } from '../../../../../lib/pets';
-import type { Props } from './SpeciesFilter.types';
+import { SPECIES_OPTIONS } from '../../../../../utils/pets';
+
+export type Props = { value: string; onChange: (species: string) => void };
 
 export function SpeciesFilter({ value, onChange }: Props) {
   return (

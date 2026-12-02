@@ -2,9 +2,9 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { clearSession, setSession } from '../../../auth/store';
-import { guideRun, stopTutorial } from '../../../lib/guide.store';
-import { vetUser } from '../../../test-utils/fixtures';
-import { renderWithProviders } from '../../../test-utils/render';
+import { guideRun, stopTutorial } from '../../../lib/guide';
+import { vetUser } from '../../../testing/fixtures';
+import { renderWithProviders } from '../../../testing/render';
 import { TutorialSection } from '.';
 
 describe('TutorialSection', () => {

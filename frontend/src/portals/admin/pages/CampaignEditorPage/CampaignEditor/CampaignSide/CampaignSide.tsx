@@ -1,13 +1,13 @@
 import './CampaignSide.css';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
-import { campaignErrorMessage } from '../../../../../../lib/campaigns';
+import { campaignErrorMessage } from '../../../../../../utils/campaigns';
 import { CampaignPreview } from '../../CampaignPreview';
 import { scheduleBounds } from '../../CampaignEditorPage.helpers';
 import { EditorSection } from '../../EditorSection';
 import { RecipientsCard } from '../../RecipientsCard';
 import { SendPanel } from '../../SendPanel';
-import type { EditorPartProps } from '../CampaignEditor.types';
+import type { EditorPartProps } from '../CampaignEditor';
 
 export function CampaignSide({ editor, flat }: EditorPartProps) {
   const { data, form, sending } = editor;

@@ -2,9 +2,9 @@ import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearSession, setSession } from '../../../auth/store';
 import { socket } from '../../../realtime/socket';
-import { ownerUser, vetUser } from '../../../test-utils/fixtures';
-import { createTestQueryClient } from '../../../test-utils/router.helpers';
-import { TestProviders } from '../../../test-utils/router';
+import { ownerUser, vetUser } from '../../../testing/fixtures';
+import { createTestQueryClient } from '../../../testing/router';
+import { TestProviders } from '../../../testing/router';
 import { SocketProvider } from './SocketProvider';
 
 describe('SocketProvider', () => {

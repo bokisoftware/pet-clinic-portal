@@ -15,7 +15,15 @@ import Typography from '@mui/material/Typography';
 import DoneIcon from '@mui/icons-material/CheckCircle';
 import PlayIcon from '@mui/icons-material/PlayArrowRounded';
 import { ROLE_HINTS } from '../../../../lib/guide';
-import type { Props } from './TutorialCard.types';
+import type { GuideStep, Tutorial } from '../../../../lib/guide';
+
+export type Props = {
+  tutorial: Tutorial;
+  steps: GuideStep[];
+  ticks: boolean[];
+  roles: boolean;
+  onStart: (index?: number) => void;
+};
 
 export function TutorialCard({ tutorial, steps, ticks, roles, onStart }: Props) {
   const [open, setOpen] = useState(false);

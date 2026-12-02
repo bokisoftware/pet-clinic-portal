@@ -1,8 +1,10 @@
 import './PaymentSummary.css';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
-import { formatCalendarDate, formatCents } from '../../../../../lib/format';
-import type { Props } from './PaymentSummary.types';
+import { formatCalendarDate, formatCents } from '../../../../../utils/format';
+import type { InvoiceDetailResponse } from '../../../../../api/generated';
+
+export type Props = { invoice: InvoiceDetailResponse };
 
 export function PaymentSummary({ invoice }: Props) {
   return (

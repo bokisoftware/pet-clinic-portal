@@ -3,8 +3,14 @@ import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import clsx from 'clsx';
 import { EmptyState } from '../../ui/EmptyState';
-import { usePhone } from '../../../lib/usePhone';
-import type { Props } from './MessagingWorkspace.types';
+import { usePhone } from '../../../hooks/usePhone';
+import type { ReactNode } from 'react';
+
+export type Props = {
+  toolbar?: ReactNode | undefined;
+  list: ReactNode;
+  thread: ReactNode | null;
+};
 
 export function MessagingWorkspace({ toolbar, list, thread }: Props) {
   const phone = usePhone();

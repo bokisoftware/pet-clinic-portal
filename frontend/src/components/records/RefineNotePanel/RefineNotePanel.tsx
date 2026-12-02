@@ -10,7 +10,13 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
 import { errorMessage } from '../../../api/problems';
 import type { NoteFormat } from '../../../api/generated';
-import type { Props } from './RefineNotePanel.types';
+import type { RefineNotes } from '../../../hooks/useRefineNotes';
+
+export type Props = {
+  refine: RefineNotes;
+  onAccept: (refined: string) => void;
+  onClose: () => void;
+};
 
 export function RefineNotePanel({ refine, onAccept, onClose }: Props) {
   return (

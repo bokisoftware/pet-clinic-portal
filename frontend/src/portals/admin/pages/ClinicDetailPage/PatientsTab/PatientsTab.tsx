@@ -4,16 +4,24 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useSearchParams } from 'react-router';
 import { DataTable } from '../../../../../components/ui/DataTable';
-import type { Column } from '../../../../../components/ui/DataTable/DataTable.types';
+import type { Column } from '../../../../../components/ui/DataTable/DataTable';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
 import { FilterMenu } from '../../../components/FilterMenu';
 import { useQuery } from '@tanstack/react-query';
 import { listPatientsOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
-import type { PatientRow, Props } from './PatientsTab.types';
-import { petStatus } from '../../../../../lib/status';
-import { SPECIES_OPTIONS } from '../../../../../lib/pets';
-import { STATUS_OPTIONS } from './PatientsTab.constants';
-import { speciesLabel } from '../../../../../lib/pets';
+import { petStatus } from '../../../../../utils/status';
+import { SPECIES_OPTIONS } from '../../../../../utils/pets';
+import { speciesLabel } from '../../../../../utils/pets';
+import type { Patient } from '../../../../../api/generated';
+
+const STATUS_OPTIONS = [
+  { value: 'active', label: 'Active' },
+  { value: 'archived', label: 'Archived' },
+];
+
+type PatientRow = Patient;
+
+export type Props = { clinicId: string };
 
 export function PatientsTab({ clinicId }: Props) {
   const COLUMNS: Column<PatientRow>[] = [

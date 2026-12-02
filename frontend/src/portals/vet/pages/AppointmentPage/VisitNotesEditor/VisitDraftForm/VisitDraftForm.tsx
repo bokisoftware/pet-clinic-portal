@@ -5,8 +5,16 @@ import IconButton from '@mui/material/IconButton';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import DeleteIcon from '@mui/icons-material/Delete';
-import type { Medication } from '../VisitNotesEditor.types';
-import type { Props } from './VisitDraftForm.types';
+import type { Medication } from '../VisitNotesEditor';
+import type { Draft } from '../VisitNotesEditor';
+
+export type Props = {
+  draft: Draft;
+  onChange: (patch: Partial<Draft>) => void;
+  canSave: boolean;
+  onSave: () => void;
+  onDiscard: () => void;
+};
 
 export function VisitDraftForm({ draft, onChange, canSave, onSave, onDiscard }: Props) {
   function updateMedication(index: number, patch: Partial<Medication>) {

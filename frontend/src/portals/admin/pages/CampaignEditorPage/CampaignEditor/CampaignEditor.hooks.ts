@@ -19,11 +19,11 @@ import {
 import { errorMessage, fieldErrorsOf } from '../../../../../api/problems';
 import { NO_REFRESH } from '../../../../../api/queryClient';
 import { useAuth } from '../../../../../auth/useAuth';
-import { campaignErrorMessage, campaignsBase, isEditable } from '../../../../../lib/campaigns';
-import { toShortId } from '../../../../../lib/ids';
-import { noticeOf } from '../../../../../lib/navigationNotice';
-import { useDebouncedValue } from '../../../../../lib/useDebouncedValue';
-import { useLeaveGuard } from '../../../../../lib/useLeaveGuard';
+import { campaignErrorMessage, campaignsBase, isEditable } from '../../../../../utils/campaigns';
+import { toShortId } from '../../../../../utils/ids';
+import { noticeOf } from '../../../lib/navigationNotice';
+import { useDebouncedValue } from '../../../../../hooks/useDebouncedValue';
+import { useLeaveGuard } from '../../../../../hooks/useLeaveGuard';
 import { markScenarioStep } from '../../../../../lib/scenarios';
 import { shownClinic, useDemoClinic } from '../../../scope';
 import {
@@ -42,9 +42,9 @@ import {
   validate,
   valuesOf,
 } from '../CampaignEditorPage.helpers';
-import type { CampaignFormValues, FieldErrors } from '../CampaignEditorPage.types';
-import type { SendMode } from '../SendPanel/SendPanel.types';
-import { AUDIENCE_FIELDS, AUDIENCE_SYNC_MS, EVERYONE_KEY } from './CampaignEditor.constants';
+import type { CampaignFormValues, FieldErrors } from '../CampaignEditorPage';
+import type { SendMode } from '../SendPanel/SendPanel';
+import { AUDIENCE_FIELDS, AUDIENCE_SYNC_MS, EVERYONE_KEY } from './CampaignEditor';
 import {
   audienceQuery,
   clinicNameOf,
@@ -60,9 +60,9 @@ import type {
   SaveDeps,
   SendDeps,
   TextFieldName,
-} from './CampaignEditor.types';
+} from './CampaignEditor';
 
-export function useAudienceSync(data: CampaignResponse | undefined) {
+function useAudienceSync(data: CampaignResponse | undefined) {
   const queryClient = useQueryClient();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const sync = useMutation({
@@ -91,7 +91,7 @@ export function useAudienceSync(data: CampaignResponse | undefined) {
   return { schedule, error };
 }
 
-export function useCampaignValues(
+function useCampaignValues(
   data: CampaignResponse | undefined,
   initialClinic: string,
   onAudience: (audience: AudienceFilter) => void,
@@ -122,7 +122,7 @@ export function useCampaignValues(
   return { values, errors, setErrors, set, setText };
 }
 
-export function useAudiencePreview(data: CampaignResponse | undefined, values: CampaignFormValues) {
+function useAudiencePreview(data: CampaignResponse | undefined, values: CampaignFormValues) {
   const formAudience = audienceOf(values);
   const formKey = audienceKey(formAudience);
   const counted = useDebouncedValue(formAudience, formKey, AUDIENCE_SYNC_MS);
@@ -140,7 +140,7 @@ export function useAudiencePreview(data: CampaignResponse | undefined, values: C
   return { formKey, synced, preview: data ? savedPreview : newPreview };
 }
 
-export function useCampaignSave({ data, form, admin, base }: SaveDeps): CampaignSave {
+function useCampaignSave({ data, form, admin, base }: SaveDeps): CampaignSave {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
@@ -205,7 +205,7 @@ export function useCampaignSave({ data, form, admin, base }: SaveDeps): Campaign
   };
 }
 
-export function useSchedule(data: CampaignResponse | undefined, form: CampaignForm) {
+function useSchedule(data: CampaignResponse | undefined, form: CampaignForm) {
   const [mode, setMode] = useState<SendMode>(data?.scheduledAt ? 'later' : 'now');
   const [when, setWhen] = useState(() =>
     data?.scheduledAt ? localInput(new Date(data.scheduledAt)) : defaultScheduleInput(new Date()),
@@ -219,7 +219,7 @@ export function useSchedule(data: CampaignResponse | undefined, form: CampaignFo
   return { mode, setMode, when, changeWhen, later: mode === 'later' };
 }
 
-export function useCampaignSend({ data, form, saving, base }: SendDeps) {
+function useCampaignSend({ data, form, saving, base }: SendDeps) {
   const admin = useAuth().user?.role === 'admin';
   const sendCampaign = useMutation({
     ...sendCampaignMutation(),
@@ -296,7 +296,7 @@ export function useCampaignSend({ data, form, saving, base }: SendDeps) {
   };
 }
 
-export function useAiDraft({ form, formKey }: DraftDeps) {
+function useAiDraft({ form, formKey }: DraftDeps) {
   const draft = useMutation({ ...draftCampaignMutation(), meta: NO_REFRESH });
   const [goal, setGoal] = useState('');
   const [confirming, setConfirming] = useState(false);

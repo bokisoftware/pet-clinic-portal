@@ -4,8 +4,15 @@ import ListItemText from '@mui/material/ListItemText';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import CheckIcon from '@mui/icons-material/CheckOutlined';
-import { ROLE_OPTIONS } from '../DemoBanner.constants';
-import type { Props } from './RoleMenu.types';
+import { ROLE_OPTIONS } from '../DemoBanner';
+import type { DemoRole } from '../../../../../api/generated';
+
+export type Props = {
+  anchor: HTMLElement | null;
+  current: DemoRole;
+  onClose: () => void;
+  onChoose: (role: DemoRole) => void;
+};
 
 export function RoleMenu({ anchor, current, onClose, onChoose }: Props) {
   return (

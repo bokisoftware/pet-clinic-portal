@@ -1,7 +1,13 @@
 import './PetActionsMenu.css';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
-import type { Props } from './PetActionsMenu.types';
+
+export type Props = {
+  anchor: HTMLElement | null;
+  hasPhoto: boolean;
+  onClose: () => void;
+  onRemovePhoto: () => void;
+};
 
 export function PetActionsMenu({ anchor, hasPhoto, onClose, onRemovePhoto }: Props) {
   return (

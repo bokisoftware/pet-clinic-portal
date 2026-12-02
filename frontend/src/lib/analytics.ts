@@ -1,4 +1,8 @@
-import type { TrackedMatch, Tracker } from './analytics.types';
+type Tracker = {
+  track: (fill: (page: Record<string, unknown>) => Record<string, unknown>) => void;
+};
+
+export type TrackedMatch = { route: { path?: string | undefined } };
 
 const SCRIPT_URL = '/stats/script.js';
 let websiteId = '';

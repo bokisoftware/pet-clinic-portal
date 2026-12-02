@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatCalendarDate } from '../../../lib/format';
+import { formatCalendarDate } from '../../../utils/format';
 import { regionalCitationLabel } from './citations';
 
 describe('regionalCitationLabel', () => {

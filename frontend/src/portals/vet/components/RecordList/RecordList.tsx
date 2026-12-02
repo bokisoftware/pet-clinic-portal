@@ -6,13 +6,24 @@ import ListSubheader from '@mui/material/ListSubheader';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-import { formatDate } from '../../../../lib/format';
+import { formatDate } from '../../../../utils/format';
 import { RecordDeleteButton } from '../../../../components/records/RecordDeleteButton';
 import { RecordKindIcon } from '../../../../components/records/RecordKindIcon';
-import { describeRecord, labFlag } from '../../../../lib/records';
+import { describeRecord, labFlag } from '../../../../utils/records';
 import { RecordNotes } from '../../../../components/records/RecordNotes';
-import type { Props } from './RecordList.types';
-import { yearOf } from './RecordList.helpers';
+import type { PetRecord } from '../../../../api/generated';
+
+function yearOf(record: PetRecord): string {
+  return String(new Date(record.occurredAt).getFullYear());
+}
+
+export type Props = {
+  records: PetRecord[];
+  groupByYear?: boolean;
+  itemTestId?: string;
+  testId?: string;
+  className?: string;
+};
 
 export function RecordList({
   records,

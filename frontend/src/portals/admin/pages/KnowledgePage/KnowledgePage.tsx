@@ -7,24 +7,38 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import { Link as RouterLink, useSearchParams } from 'react-router';
-import { formatDate } from '../../../../lib/format';
+import { formatDate } from '../../../../utils/format';
 import type { KnowledgeArticle } from '../../../../api/generated';
 import { DataTable } from '../../../../components/ui/DataTable';
-import type { Column } from '../../../../components/ui/DataTable/DataTable.types';
+import type { Column } from '../../../../components/ui/DataTable/DataTable';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 
-import { toShortId, toUuid } from '../../../../lib/ids';
+import { toShortId, toUuid } from '../../../../utils/ids';
 import { FilterMenu } from '../../components/FilterMenu';
 import { useQuery } from '@tanstack/react-query';
 import {
   listAllClinicsOptions,
   listKnowledgeArticlesOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
-import { STATUS_OPTIONS } from './KnowledgePage.constants';
-import { articleHref, speciesText } from './KnowledgePage.helpers';
 import { adminPath } from '../../../../app/paths';
 
-import { keepHyphenated } from '../../../../lib/text';
+import { keepHyphenated } from '../../../../utils/text';
+
+const STATUS_OPTIONS = [
+  { value: 'published', label: 'Published' },
+  { value: 'draft', label: 'Draft' },
+];
+
+function articleHref(article: KnowledgeArticle): string {
+  return adminPath.article(article.id);
+}
+
+function speciesText(article: KnowledgeArticle): string {
+  if (!article.species?.length) return 'All species';
+  const text = article.species.join(', ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 export function KnowledgePage() {
   const articles = useQuery(listKnowledgeArticlesOptions());
   const clinics = useQuery(listAllClinicsOptions());

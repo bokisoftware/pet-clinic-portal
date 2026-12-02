@@ -1,6 +1,6 @@
 import type { AnalyticsDashboard } from '../../../../../api/generated';
 import { hourLabel, percent } from '../AnalyticsPage.helpers';
-import type { BusiestHour, HourColumn, RankedItem } from './DashboardView.types';
+import type { BusiestHour, HourColumn, RankedItem } from './DashboardView';
 
 export function newPatientsEmpty(buckets: number, total: number): string | null {
   if (buckets === 0) return 'No full month in this period.';

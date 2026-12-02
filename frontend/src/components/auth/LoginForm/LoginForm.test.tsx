@@ -2,9 +2,9 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { http, HttpResponse } from 'msw';
-import { problemBody } from '../../../test-utils/problems';
-import { server } from '../../../test-utils/msw';
-import { renderWithProviders } from '../../../test-utils/render';
+import { problemBody } from '../../../testing/problems';
+import { server } from '../../../testing/msw';
+import { renderWithProviders } from '../../../testing/render';
 import { LoginForm } from '.';
 
 describe('LoginForm', () => {

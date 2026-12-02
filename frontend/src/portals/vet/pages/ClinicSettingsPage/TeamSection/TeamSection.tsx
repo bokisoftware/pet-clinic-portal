@@ -1,9 +1,8 @@
 import Typography from '@mui/material/Typography';
 import { ReactivateStaffButton } from '../../../../../components/team/ReactivateStaffButton';
-import { specialtyLabel } from '../../../../../lib/specialties';
+import { specialtyLabel } from '../../../../../utils/specialties';
 import './TeamSection.css';
 import { QueryView } from '../../../../../components/ui/QueryView';
-import { memberLabel, memberTone } from './TeamSection.helpers';
 import { useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
@@ -17,7 +16,7 @@ import PersonAddIcon from '@mui/icons-material/PersonAddAlt1Outlined';
 import { errorMessage } from '../../../../../api/problems';
 import { ConfirmDialog } from '../../../../../components/ui/ConfirmDialog';
 import { DataTable } from '../../../../../components/ui/DataTable/DataTable';
-import type { Column } from '../../../../../components/ui/DataTable/DataTable.types';
+import type { Column } from '../../../../../components/ui/DataTable/DataTable';
 import { SettingsSection } from '../../../../../components/ui/SettingsSection';
 import { StaffFormDialog } from '../../../../../components/team/StaffFormDialog';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
@@ -27,9 +26,26 @@ import {
   listClinicTeamOptions,
   updateStaffMemberMutation,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
-import type { Member, Props, MenuTarget } from './TeamSection.types';
 import { MemberName } from './MemberName';
-import { useSheet } from '../../../../../lib/useSheet';
+import { useSheet } from '../../../../../hooks/useSheet';
+import type { StaffDetail } from '../../../../../api/generated';
+import type { Tone } from '../../../../../utils/status';
+
+function memberLabel(member: StaffDetail): string {
+  if (member.isManager) return 'manager';
+  return member.isActive ? 'active' : 'inactive';
+}
+
+function memberTone(member: StaffDetail): Tone {
+  if (!member.isActive) return 'neutral';
+  return member.isManager ? 'primary' : 'success';
+}
+
+export type Member = StaffDetail & { isManager: boolean };
+
+export type Props = { clinicId: string; currentUserId: string; isManager: boolean };
+
+export type MenuTarget = { anchor: HTMLElement; member: Member };
 
 export function TeamSection({ clinicId, currentUserId, isManager }: Props) {
   const team = useQuery(listClinicTeamOptions({ path: { id: clinicId } }));

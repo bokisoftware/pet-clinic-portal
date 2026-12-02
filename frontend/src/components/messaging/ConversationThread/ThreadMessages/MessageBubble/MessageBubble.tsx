@@ -12,13 +12,29 @@ import {
   editMessageMutation,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { errorMessage } from '../../../../../api/problems';
-import { RECEIPT_LABEL } from '../../ConversationThread.constants';
+import { RECEIPT_LABEL } from '../../ConversationThread';
 import { MessageImage } from '../../MessageImage';
-import { metaLine } from './MessageBubble.helpers';
 import { MessageEditor } from './MessageEditor';
 import { MessageMenu } from './MessageMenu';
 import { MessageText } from './MessageText';
-import type { Props } from './MessageBubble.types';
+import type { Message } from '../../../../../api/generated';
+import type { Receipt } from '../../ConversationThread';
+import { when } from '../../../ConversationList/ConversationList';
+
+function metaLine(message: Message, showAuthor: boolean): string {
+  const parts = [showAuthor ? message.author.displayName : null, when(message.createdAt)];
+  if (message.editedAt && !message.deleted) parts.push('edited');
+  return parts.filter(Boolean).join(' · ');
+}
+
+export type Props = {
+  conversationId: string;
+  message: Message;
+  own: boolean;
+  showAuthor: boolean;
+  receipt: Receipt['state'] | null;
+  now: number;
+};
 
 export function MessageBubble({ conversationId, message, own, showAuthor, receipt, now }: Props) {
   const edit = useMutation(editMessageMutation());

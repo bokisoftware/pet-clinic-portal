@@ -1,8 +1,13 @@
 import { generatePath } from 'react-router';
-import { toShortId } from '../lib/ids';
-import type { PetTab } from '../portals/owner/pages/PetDetailPage/PetDetailPage.types';
-import type { PatientTab } from '../portals/vet/pages/PatientDetailPage/PatientDetailPage.types';
-import type { BookingSearch, Search } from './paths.types';
+import { toShortId } from '../utils/ids';
+import type { PetTab } from '../portals/owner/pages/PetDetailPage/PetDetailPage';
+import type { PatientTab } from '../portals/vet/pages/PatientDetailPage/PatientDetailPage';
+
+type SearchValue = string | number | null | undefined;
+
+type Search = Record<string, SearchValue>;
+
+export type BookingSearch = { petId?: string; duration?: number; reason?: string };
 
 export const PUBLIC = {
   home: '/',

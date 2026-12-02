@@ -1,4 +1,4 @@
-import { specialtyLabel } from '../../../../../lib/specialties';
+import { specialtyLabel } from '../../../../../utils/specialties';
 import './ClinicStaffPicker.css';
 import Avatar from '@mui/material/Avatar';
 import Card from '@mui/material/Card';
@@ -8,8 +8,23 @@ import Typography from '@mui/material/Typography';
 import CheckIcon from '@mui/icons-material/CheckCircle';
 import AnyIcon from '@mui/icons-material/GroupsOutlined';
 import clsx from 'clsx';
-import type { Props } from './ClinicStaffPicker.types';
-import { initialsOf } from './ClinicStaffPicker.helpers';
+import type { StaffMember } from '../../../../../api/generated';
+
+function initialsOf(name: string): string {
+  return name
+    .replace(/^Dr\.?\s+/i, '')
+    .split(/\s+/)
+    .map((part) => part[0] ?? '')
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+}
+
+export type Props = {
+  staff: StaffMember[];
+  value: string | undefined;
+  onChange: (vetUserId: string) => void;
+};
 
 export function ClinicStaffPicker({ staff, value, onChange }: Props) {
   return (

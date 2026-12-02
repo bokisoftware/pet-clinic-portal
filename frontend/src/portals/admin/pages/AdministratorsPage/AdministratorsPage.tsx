@@ -12,9 +12,9 @@ import type { Administrator } from '../../../../api/generated';
 import { useAuth } from '../../../../auth/useAuth';
 import { ConfirmDialog } from '../../../../components/ui/ConfirmDialog';
 import { DataTable } from '../../../../components/ui/DataTable';
-import type { Column } from '../../../../components/ui/DataTable/DataTable.types';
+import type { Column } from '../../../../components/ui/DataTable/DataTable';
 import { PageHeader } from '../../../../components/ui/PageHeader';
-import { useSheet } from '../../../../lib/useSheet';
+import { useSheet } from '../../../../hooks/useSheet';
 import { GrantAdminSheet } from './GrantAdminSheet';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import {
@@ -22,6 +22,8 @@ import {
   listAdministratorsOptions,
   removeAdministratorMutation,
 } from '../../../../api/generated/@tanstack/react-query.gen';
+
+export type GrantValues = { email: string };
 
 export function AdministratorsPage() {
   const { user } = useAuth();

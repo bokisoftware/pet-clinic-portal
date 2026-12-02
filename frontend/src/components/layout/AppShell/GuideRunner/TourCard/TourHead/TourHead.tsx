@@ -3,7 +3,13 @@ import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import CloseIcon from '@mui/icons-material/Close';
-import type { Props } from './TourHead.types';
+import type { MouseEventHandler, ReactNode } from 'react';
+
+export type Props = {
+  titleId: string;
+  title: ReactNode;
+  onClose: MouseEventHandler<HTMLElement>;
+};
 
 export function TourHead({ titleId, title, onClose }: Props) {
   return (

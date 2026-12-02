@@ -4,7 +4,8 @@ import Chip from '@mui/material/Chip';
 import TextField from '@mui/material/TextField';
 import { useQuery } from '@tanstack/react-query';
 import { listClientsOptions } from '../../../../../../api/generated/@tanstack/react-query.gen';
-import type { Props } from './OwnerPicker.types';
+
+export type Props = { clinicId: string; value: string[]; onChange: (ownerUserIds: string[]) => void };
 
 export function OwnerPicker({ clinicId, value, onChange }: Props) {
   const clients = useQuery({

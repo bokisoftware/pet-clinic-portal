@@ -10,10 +10,70 @@ import { createClinicMutation } from '../../../../api/generated/@tanstack/react-
 import { FormSheet } from '../../../../components/ui/FormSheet';
 import { bodyResolver } from '../../../../lib/bodyResolver';
 import { FormTextField } from '../../../../components/ui/FormTextField';
-import type { ClinicFormValues, Props } from './ClinicFormDialog.types';
-import { DAYS, DAY_LABEL } from '../../../../lib/openingHours';
-import { CLINIC_FORM, NEW_CLINIC } from './ClinicFormDialog.constants';
-import { clinicField, showServerErrors, toClinicInput } from './ClinicFormDialog.helpers';
+import { DAYS, DAY_LABEL } from '../../../../utils/openingHours';
+import type { Clinic } from '../../../../api/generated';
+import type { HoursValues } from '../../../../utils/openingHours';
+import { zCreateClinicBody } from '../../../../api/generated/zod.gen';
+import { OPENING_HOURS_FORM, WEEKDAYS_NINE_TO_FIVE } from '../../../../utils/openingHours';
+import type { UseFormReturn } from 'react-hook-form';
+import type { CreateClinicBody } from '../../../../api/generated';
+import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../api/problems';
+import { firstField } from '../../../../lib/bodyResolver';
+import { hoursField, toOpeningHours } from '../../../../utils/openingHours';
+
+export const NEW_CLINIC: ClinicFormValues = {
+  slug: '',
+  name: '',
+  address: '',
+  timezone: 'Europe/Berlin',
+  hours: WEEKDAYS_NINE_TO_FIVE,
+};
+
+const TEXT_FIELDS = ['slug', 'name', 'address', 'timezone'] as const;
+
+const CLINIC_FORM = zCreateClinicBody.extend({ openingHours: OPENING_HOURS_FORM });
+
+export function toClinicInput(values: ClinicFormValues): CreateClinicBody {
+  return {
+    slug: values.slug.trim(),
+    name: values.name.trim(),
+    address: values.address.trim(),
+    timezone: values.timezone.trim(),
+    openingHours: toOpeningHours(values.hours),
+  };
+}
+
+function isTextField(field: string | undefined): field is (typeof TEXT_FIELDS)[number] {
+  return TEXT_FIELDS.some((name) => name === field);
+}
+
+function showServerErrors(form: UseFormReturn<ClinicFormValues>, err: unknown): void {
+  const details = fieldErrorsOf(err);
+  for (const detail of details) {
+    const field = detail.path.split('.')[0];
+    if (isTextField(field)) form.setError(field, { message: detail.message });
+    else form.setError('root', { message: `${detail.path}: ${detail.message}` });
+  }
+  if (details.length === 0) form.setError('root', { message: errorMessage(err, SAVE_FAILED) });
+}
+
+function clinicField(path: readonly PropertyKey[], values: ClinicFormValues): string | undefined {
+  return path[0] === 'openingHours' ? hoursField('hours.')(path.slice(1)) : firstField(path, values);
+}
+
+export type ClinicFormValues = {
+  slug: string;
+  name: string;
+  address: string;
+  timezone: string;
+  hours: HoursValues;
+};
+
+export type Props = {
+  open: boolean;
+  onClose: () => void;
+  onCreated: (clinic: Clinic) => void;
+};
 
 export function ClinicFormDialog({ open, onClose, onCreated }: Props) {
   const create = useMutation(createClinicMutation());

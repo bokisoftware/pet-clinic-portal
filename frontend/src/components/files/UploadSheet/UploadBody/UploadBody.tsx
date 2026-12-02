@@ -7,11 +7,13 @@ import Alert from '@mui/material/Alert';
 import { useColorScheme } from '@mui/material/styles';
 import Dashboard from '@uppy/react/dashboard';
 import { useAuth } from '../../../../auth/useAuth';
-import { usePhone } from '../../../../lib/usePhone';
-import { DEMO_REFUSAL } from '../UploadSheet.constants';
+import { usePhone } from '../../../../hooks/usePhone';
+import { DEMO_REFUSAL } from '../UploadSheet';
 import { createUppy, uploaded } from '../UploadSheet.helpers';
-import type { UploadOutcome } from '../UploadSheet.types';
-import type { Props } from './UploadBody.types';
+import type { UploadOutcome } from '../UploadSheet';
+import type { UploadTarget } from '../UploadSheet';
+
+export type Props = UploadTarget & { onDone: () => void };
 
 export function UploadBody({ onDone, ...target }: Props) {
   const { user } = useAuth();

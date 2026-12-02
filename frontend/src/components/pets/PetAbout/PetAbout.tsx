@@ -6,10 +6,21 @@ import Link from '@mui/material/Link';
 import Tooltip from '@mui/material/Tooltip';
 import CopyIcon from '@mui/icons-material/ContentCopy';
 import { SettingsSection } from '../../ui/SettingsSection';
-import { copyText } from '../../../lib/copyText';
-import { formatCalendarDate } from '../../../lib/format';
-import { describeAge, sexLabel, speciesLabel } from '../../../lib/pets';
-import type { Props } from './PetAbout.types';
+import { copyText } from '../../../utils/copyText';
+import { formatCalendarDate } from '../../../utils/format';
+import { describeAge, sexLabel, speciesLabel } from '../../../utils/pets';
+import type { Pet } from '../../../api/generated';
+
+type AboutPet = Pick<Pet, 'species' | 'breed' | 'sex' | 'neutered' | 'birthDate' | 'microchip'>;
+
+type AboutOwner = { displayName: string; phone: string; email: string };
+
+export type Props = {
+  pet: AboutPet;
+  owner?: AboutOwner | undefined;
+  onEdit?: (() => void) | undefined;
+  editLabel?: string;
+};
 
 export function PetAbout({ pet, owner, onEdit, editLabel = 'Edit' }: Props) {
   const [copied, setCopied] = useState(false);

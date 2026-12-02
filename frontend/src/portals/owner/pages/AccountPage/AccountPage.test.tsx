@@ -3,9 +3,9 @@ import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Me } from '../../../../api/generated';
 import { clearSession, getAuthState, setSession } from '../../../../auth/store';
-import { clinic, ownerUser } from '../../../../test-utils/fixtures';
-import { server } from '../../../../test-utils/msw';
-import { renderRoute } from '../../../../test-utils/router';
+import { clinic, ownerUser } from '../../../../testing/fixtures';
+import { server } from '../../../../testing/msw';
+import { renderRoute } from '../../../../testing/router';
 import { AccountPage } from './AccountPage';
 import {
   handleChangePassword,
@@ -13,7 +13,7 @@ import {
   handleGetMe,
   handleUpdateMe,
 } from '../../../../api/generated/msw.gen';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
 
 const renderAccount = () =>
   renderRoute(<AccountPage />, { path: '/portal/:clinicSlug/account', route: '/portal/north-paws/account' });

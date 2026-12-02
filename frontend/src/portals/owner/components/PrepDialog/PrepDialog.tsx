@@ -9,8 +9,11 @@ import Typography from '@mui/material/Typography';
 import { useQuery } from '@tanstack/react-query';
 import { getAppointmentPrepOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 import { MANUAL_REFRESH } from '../../../../api/queryClient';
-import type { Props } from './PrepDialog.types';
-import { PREP_STALE_MS } from './PrepDialog.constants';
+import type { Appointment } from '../../../../api/generated';
+
+const PREP_STALE_MS = 24 * 60 * 60 * 1000;
+
+export type Props = { appointment: Appointment | null; onClose: () => void };
 
 export function PrepDialog({ appointment, onClose }: Props) {
   const prep = useQuery({

@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PetRecord } from '../../../api/generated';
-import { formatCents, formatCalendarDate, hourIn } from '../../../lib/format';
+import { formatCents, formatCalendarDate, hourIn } from '../../../utils/format';
 import { formatDayMonth, formatWeekdayDate } from './dates';
-import { speciesLabel } from '../../../lib/pets';
-import { RECORD_KIND_LABEL } from '../../../lib/records';
+import { speciesLabel } from '../../../utils/pets';
+import { RECORD_KIND_LABEL } from '../../../utils/records';
 import { formatKg, formatKgChange, weightSeries } from './weights';
 
 describe('owner date helpers', () => {

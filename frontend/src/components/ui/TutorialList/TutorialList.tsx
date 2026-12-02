@@ -2,10 +2,28 @@ import './TutorialList.css';
 import Typography from '@mui/material/Typography';
 import { useAuth } from '../../../auth/useAuth';
 import { GROUP_TITLES, GROUPS, stepsOf, stepTick, tutorialsFor } from '../../../lib/guide';
-import { startTutorial } from '../../../lib/guide.store';
+import { startTutorial } from '../../../lib/guide';
 import { TutorialCard } from './TutorialCard';
-import { useTicks } from './TutorialList.hooks';
-import type { Props } from './TutorialList.types';
+import { useCallback, useSyncExternalStore } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { getDemoScenarioProgressOptions } from '../../../api/generated/@tanstack/react-query.gen';
+import { clientTicks, subscribeScenarios } from '../../../lib/scenarios';
+
+const PROGRESS_REFRESH_MS = 15_000;
+
+function useTicks(): (tick: string) => boolean {
+  const { user } = useAuth();
+  const server = useQuery({
+    ...getDemoScenarioProgressOptions(),
+    enabled: user?.demo === true,
+    refetchInterval: PROGRESS_REFRESH_MS,
+  });
+  const local = useSyncExternalStore(subscribeScenarios, clientTicks, clientTicks);
+  const data = server.data;
+  return useCallback((tick: string) => data?.[tick] === true || local[tick] === true, [data, local]);
+}
+
+export type Props = { onStart?: () => void };
 
 export function TutorialList({ onStart }: Props) {
   const { user } = useAuth();

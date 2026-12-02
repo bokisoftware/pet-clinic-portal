@@ -2,9 +2,9 @@ import './WeeklyAppointmentsChart.css';
 import { ChartCard } from '../../../../components/ChartCard';
 import { BarChart } from '../../../../components/BarChart';
 import { dayLabel, rangeLabel } from '../../AnalyticsPage.helpers';
-import { formatCount } from '../../../../../../lib/format';
+import { formatCount } from '../../../../../../utils/format';
 
-import type { ChartProps } from '../DashboardView.types';
+import type { ChartProps } from '../DashboardView';
 
 export function WeeklyAppointmentsChart({ dashboard, highlighted }: ChartProps) {
   const weeks = dashboard.appointmentsByWeek;

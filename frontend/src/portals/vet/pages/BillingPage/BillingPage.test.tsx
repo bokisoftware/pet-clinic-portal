@@ -3,13 +3,13 @@ import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InvoiceSummaryResponse, RevenueSummary } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
-import { vetUser } from '../../../../test-utils/fixtures';
-import { server } from '../../../../test-utils/msw';
-import { renderRoute } from '../../../../test-utils/router';
-import { invoiceSummary } from '../../../../test-utils/vet-fixtures';
+import { vetUser } from '../../../../testing/fixtures';
+import { server } from '../../../../testing/msw';
+import { renderRoute } from '../../../../testing/router';
+import { invoiceSummary } from '../../../../testing/vet-fixtures';
 import { BillingPage } from './BillingPage';
 import { handleGetRevenueSummary, handleListInvoices } from '../../../../api/generated/msw.gen';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
 
 const summary: RevenueSummary = {
   from: '2026-01-01',

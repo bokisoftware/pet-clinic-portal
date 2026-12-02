@@ -32,7 +32,7 @@ export const colors = {
   night: '#111111',
 };
 
-import type { AccentId } from './colors.types';
+export type AccentId = keyof typeof ACCENTS;
 
 export const darkColors = {
   canvas: '#0e1116',

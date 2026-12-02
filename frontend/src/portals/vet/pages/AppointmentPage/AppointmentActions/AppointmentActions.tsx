@@ -1,9 +1,9 @@
 import { useAuth } from '../../../../../auth/useAuth';
 import { RescheduleDialog } from '../../../../../components/appointments/RescheduleDialog';
-import { useClinicTimeZone } from '../../../../../lib/useClinicTimeZone';
+import { useClinicTimeZone } from '../../../../../hooks/useClinicTimeZone';
 import { AddToCalendarButton } from '../../../../../components/appointments/AddToCalendarButton';
 import SparkIcon from '@mui/icons-material/AutoAwesomeOutlined';
-import { useAiFeature } from '../../../../../lib/useAiFeature';
+import { useAiFeature } from '../../../../../hooks/useAiFeature';
 import './AppointmentActions.css';
 import { useState } from 'react';
 import Button from '@mui/material/Button';
@@ -16,7 +16,15 @@ import { Link as RouterLink } from 'react-router';
 import { getVisitReportPdfOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { vetPath } from '../../../../../app/paths';
 import { PdfButton } from '../../../../../components/files/PdfButton';
-import type { Props } from './AppointmentActions.types';
+import type { Appointment } from '../../../../../api/generated';
+import type { AppointmentActions } from '../AppointmentPage';
+
+export type Props = {
+  appointment: Appointment;
+  isAssigned: boolean;
+  actions: AppointmentActions;
+  onHomeCare: () => void;
+};
 
 export function AppointmentActions({ appointment, isAssigned, actions, onHomeCare }: Props) {
   const [cancelOpen, setCancelOpen] = useState(false);

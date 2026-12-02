@@ -2,14 +2,14 @@ import { screen, within, waitFor } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, setSession } from '../../../../../auth/store';
-import { northPaws, patients } from '../../../../../test-utils/admin-fixtures';
-import { adminUser } from '../../../../../test-utils/fixtures';
-import { setPhone } from '../../../../../test-utils/media';
-import { server } from '../../../../../test-utils/msw';
-import { renderRoute } from '../../../../../test-utils/router';
+import { northPaws, patients } from '../../../../../testing/admin-fixtures';
+import { adminUser } from '../../../../../testing/fixtures';
+import { setPhone } from '../../../../../testing/media';
+import { server } from '../../../../../testing/msw';
+import { renderRoute } from '../../../../../testing/router';
 import { PatientsTab } from './PatientsTab';
 import { handleListPatients } from '../../../../../api/generated/msw.gen';
-import { problem } from '../../../../../test-utils/problems';
+import { problem } from '../../../../../testing/problems';
 
 function petNames() {
   return screen.getAllByTestId('patient-item').map((row) => row.querySelector('.pet-name')?.textContent);

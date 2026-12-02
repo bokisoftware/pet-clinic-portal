@@ -2,22 +2,22 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearSession, setSession } from '../../../../auth/store';
-import { toShortId } from '../../../../lib/ids';
-import { northPaws } from '../../../../test-utils/admin-fixtures';
+import { toShortId } from '../../../../utils/ids';
+import { northPaws } from '../../../../testing/admin-fixtures';
 import {
   adminClinicList,
   draftCampaign,
   sandboxCampaign,
   sentCampaign,
   southCampaign,
-} from '../../../../test-utils/campaign-fixtures';
-import { adminUser, demoAdminUser, managerUser } from '../../../../test-utils/fixtures';
-import { setPhone } from '../../../../test-utils/media';
-import { server } from '../../../../test-utils/msw';
-import { renderRoute } from '../../../../test-utils/router';
+} from '../../../../testing/campaign-fixtures';
+import { adminUser, demoAdminUser, managerUser } from '../../../../testing/fixtures';
+import { setPhone } from '../../../../testing/media';
+import { server } from '../../../../testing/msw';
+import { renderRoute } from '../../../../testing/router';
 import { CampaignsPage } from './CampaignsPage';
 import { handleListAllClinics, handleListCampaigns } from '../../../../api/generated/msw.gen';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
 
 describe('CampaignsPage', () => {
   let queries: URLSearchParams[] = [];

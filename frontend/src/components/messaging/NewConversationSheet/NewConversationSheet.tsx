@@ -10,7 +10,19 @@ import { FormSheet } from '../../ui/FormSheet';
 import { bodyResolver } from '../../../lib/bodyResolver';
 import { zStartConversationBody } from '../../../api/generated/zod.gen';
 import { type StartConversationBody } from '../../../api/generated';
-import type { Props, Values } from './NewConversationSheet.types';
+import type { ConversationDetail } from '../../../api/generated';
+
+export type Props = {
+  open: boolean;
+  title: string;
+  pets: { id: string; name: string }[];
+  petId?: string | undefined;
+  ownerId?: string | undefined;
+  onClose: () => void;
+  onStarted: (detail: ConversationDetail) => void;
+};
+
+export type Values = { subject: string; petId: string; body: string };
 
 export function NewConversationSheet({ open, title, pets, petId, ownerId, onClose, onStarted }: Props) {
   const start = useMutation(startConversationMutation());

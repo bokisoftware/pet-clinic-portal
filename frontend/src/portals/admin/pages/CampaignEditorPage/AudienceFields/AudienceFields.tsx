@@ -7,11 +7,31 @@ import TextField from '@mui/material/TextField';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
-import { NO_VISIT_MONTHS, SPECIES, TRI_STATES } from '../CampaignEditorPage.constants';
-import { oneOf } from '../../../../../lib/oneOf';
+import { NO_VISIT_MONTHS, SPECIES, TRI_STATES } from '../CampaignEditorPage';
+import { oneOf } from '../../../../../utils/oneOf';
 import { OwnerPicker } from './OwnerPicker';
-import type { Props } from './AudienceFields.types';
-import { VACCINATION, UPCOMING } from './AudienceFields.constants';
+import type { TriState, AudienceValues } from '../CampaignEditorPage';
+
+const VACCINATION: TriStateOption[] = [
+  { value: 'any', label: 'Any' },
+  { value: 'yes', label: 'Due or overdue' },
+  { value: 'no', label: 'Up to date' },
+];
+
+const UPCOMING: TriStateOption[] = [
+  { value: 'any', label: 'Any' },
+  { value: 'yes', label: 'Booked' },
+  { value: 'no', label: 'Not booked' },
+];
+
+export type Props = {
+  values: AudienceValues;
+  clinicId: string;
+  onChange: (patch: Partial<AudienceValues>) => void;
+  error?: string | undefined;
+};
+
+type TriStateOption = { value: TriState; label: string };
 
 export function AudienceFields({ values, clinicId, onChange, error }: Props) {
   const [choosing, setChoosing] = useState(values.ownerUserIds.length > 0);

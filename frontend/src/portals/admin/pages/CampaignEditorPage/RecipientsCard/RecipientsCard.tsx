@@ -4,7 +4,15 @@ import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-import type { Props } from './RecipientsCard.types';
+import type { AudiencePreview } from '../../../../../api/generated';
+
+export type Props = {
+  preview: AudiencePreview | undefined;
+  hint: string | null;
+  loading: boolean;
+  stale: boolean;
+  error: string | null;
+};
 
 export function RecipientsCard({ preview, hint, loading, stale, error }: Props) {
   if (hint) {

@@ -6,7 +6,8 @@ import { useNavigate } from 'react-router';
 import { deleteKnowledgeArticleMutation } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { adminPath } from '../../../../../app/paths';
 import { ConfirmDialog } from '../../../../../components/ui/ConfirmDialog';
-import type { Props } from './ArticleDelete.types';
+
+export type Props = { articleId: string; title: string };
 
 export function ArticleDelete({ articleId, title }: Props) {
   const navigate = useNavigate();

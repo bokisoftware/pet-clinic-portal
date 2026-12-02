@@ -2,21 +2,21 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, setSession } from '../../../../auth/store';
-import { toShortId } from '../../../../lib/ids';
-import { stubChartWidth } from '../../../../test-utils/admin-charts';
+import { toShortId } from '../../../../utils/ids';
+import { stubChartWidth } from '../../../../testing/admin-charts';
 import {
   adminClinics,
   analyticsDashboard,
   analyticsInsights,
   answer,
   northPaws,
-} from '../../../../test-utils/admin-fixtures';
-import { adminClinicList } from '../../../../test-utils/campaign-fixtures';
-import { adminUser, demoAdminUser } from '../../../../test-utils/fixtures';
+} from '../../../../testing/admin-fixtures';
+import { adminClinicList } from '../../../../testing/campaign-fixtures';
+import { adminUser, demoAdminUser } from '../../../../testing/fixtures';
 import { clientTicks } from '../../../../lib/scenarios';
-import { setPhone } from '../../../../test-utils/media';
-import { server } from '../../../../test-utils/msw';
-import { renderRoute } from '../../../../test-utils/router';
+import { setPhone } from '../../../../testing/media';
+import { server } from '../../../../testing/msw';
+import { renderRoute } from '../../../../testing/router';
 import { AnalyticsPage } from './AnalyticsPage';
 import {
   handleAskClinicData,
@@ -24,8 +24,11 @@ import {
   handleGetAnalyticsInsights,
   handleListAllClinics,
 } from '../../../../api/generated/msw.gen';
-import type { AskBody, Reply } from './AnalyticsPage.test.types';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
+
+export type AskBody = { question: string; clinicId?: string };
+
+export type Reply = 'fail' | 'empty';
 
 function renderPage(route = '/admin/analytics') {
   return renderRoute(<AnalyticsPage />, { path: '/admin/analytics', route });

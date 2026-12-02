@@ -7,10 +7,12 @@ import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
 import CloseIcon from '@mui/icons-material/Close';
 import CameraIcon from '@mui/icons-material/PhotoCameraOutlined';
-import { PHOTO_MAX_BYTES, PHOTO_TYPES } from '../../../lib/photos';
+import { PHOTO_MAX_BYTES, PHOTO_TYPES } from '../../../utils/photos';
 import { UploadSheet } from '../../files/UploadSheet';
 import { PetAvatar } from '../PetAvatar';
-import type { Props } from './PetPhotoButton.types';
+import type { Pet } from '../../../api/generated';
+
+export type Props = { pet: Pet; canUpload: boolean; onError: (message: string | null) => void };
 
 export function PetPhotoButton({ pet, canUpload }: Props) {
   const [viewing, setViewing] = useState(false);

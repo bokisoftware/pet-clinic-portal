@@ -6,12 +6,21 @@ import { vetPath } from '../../../../../app/paths';
 import { useAuth } from '../../../../../auth/useAuth';
 import { PetAvatar } from '../../../../../components/pets/PetAvatar';
 import { ObjectHeader } from '../../../../../components/ui/ObjectHeader/ObjectHeader';
-import type { ObjectFact } from '../../../../../components/ui/ObjectHeader/ObjectHeader.types';
+import type { ObjectFact } from '../../../../../components/ui/ObjectHeader/ObjectHeader';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
-import { formatDateTime, formatTime } from '../../../../../lib/format';
-import { speciesLabel } from '../../../../../lib/pets';
-import { appointmentStatusLabel, appointmentStatusTone, urgencyTone } from '../../../../../lib/status';
-import type { Props } from './AppointmentHeader.types';
+import { formatDateTime, formatTime } from '../../../../../utils/format';
+import { speciesLabel } from '../../../../../utils/pets';
+import { appointmentStatusLabel, appointmentStatusTone, urgencyTone } from '../../../../../utils/status';
+import type { ReactNode } from 'react';
+import type { Appointment, Patient } from '../../../../../api/generated';
+
+export type Props = {
+  appointment: Appointment;
+  patient: Patient | undefined;
+  timeZone: string | undefined;
+  actions: ReactNode;
+  tabs: ReactNode;
+};
 
 export function AppointmentHeader({ appointment, patient, timeZone, actions, tabs }: Props) {
   const owner = patient?.owner;

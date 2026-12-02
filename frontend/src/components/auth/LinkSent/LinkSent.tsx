@@ -2,7 +2,8 @@ import './LinkSent.css';
 import Alert from '@mui/material/Alert';
 import Link from '@mui/material/Link';
 import { Link as RouterLink } from 'react-router';
-import type { Props } from './LinkSent.types';
+
+export type Props = { email: string; loginHref: string };
 
 export function LinkSent({ email, loginHref }: Props) {
   return (

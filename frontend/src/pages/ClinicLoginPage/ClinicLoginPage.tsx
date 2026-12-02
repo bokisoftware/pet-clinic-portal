@@ -2,7 +2,7 @@ import './ClinicLoginPage.css';
 import Typography from '@mui/material/Typography';
 import Link from '@mui/material/Link';
 import { Link as RouterLink, Navigate, useNavigate } from 'react-router';
-import type { LoginCredentials } from '../../components/auth/LoginForm/LoginForm.types';
+import type { LoginCredentials } from '../../components/auth/LoginForm/LoginForm';
 import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
 import { LoginForm } from '../../components/auth/LoginForm';

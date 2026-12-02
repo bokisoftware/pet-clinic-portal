@@ -3,7 +3,7 @@ import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Briefing, UpdateClinicBody } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
-import { toShortId } from '../../../../lib/ids';
+import { toShortId } from '../../../../utils/ids';
 import {
   adminClinics,
   demoClinic,
@@ -15,11 +15,11 @@ import {
   revenue,
   southTails,
   team,
-} from '../../../../test-utils/admin-fixtures';
-import { stubChartWidth } from '../../../../test-utils/admin-charts';
-import { adminUser } from '../../../../test-utils/fixtures';
-import { server } from '../../../../test-utils/msw';
-import { renderRoute } from '../../../../test-utils/router';
+} from '../../../../testing/admin-fixtures';
+import { stubChartWidth } from '../../../../testing/admin-charts';
+import { adminUser } from '../../../../testing/fixtures';
+import { server } from '../../../../testing/msw';
+import { renderRoute } from '../../../../testing/router';
 import { ClinicDetailPage } from './ClinicDetailPage';
 import {
   handleDeactivateClinic,
@@ -34,7 +34,7 @@ import {
   handleGetClinicNoShowStats,
   handleGetClinicRetention,
 } from '../../../../api/generated/msw.gen';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
 
 const failure = () => problem(500, 'boom');
 

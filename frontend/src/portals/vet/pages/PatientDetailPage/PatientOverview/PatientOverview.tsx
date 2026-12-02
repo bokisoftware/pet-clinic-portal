@@ -1,8 +1,8 @@
 import { AiBadge } from '../../../../../components/ui/AiBadge';
-import { useAiFeature } from '../../../../../lib/useAiFeature';
+import { useAiFeature } from '../../../../../hooks/useAiFeature';
 import './PatientOverview.css';
 import { QueryView } from '../../../../../components/ui/QueryView';
-import { useNow } from '../../../../../lib/useNow';
+import { useNow } from '../../../../../hooks/useNow';
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import List from '@mui/material/List';
@@ -11,12 +11,12 @@ import ListItemButton from '@mui/material/ListItemButton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink, useSearchParams } from 'react-router';
-import { formatDate, formatDateTime } from '../../../../../lib/format';
+import { formatDate, formatDateTime } from '../../../../../utils/format';
 import { EmptyState } from '../../../../../components/ui/EmptyState';
 import { HistorySummary } from '../../../components/HistorySummary';
 import { LoadingState } from '../../../../../components/ui/LoadingState';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
-import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../lib/status';
+import { appointmentStatusLabel, appointmentStatusTone } from '../../../../../utils/status';
 import { DetailPanel } from '../../../components/DetailPanel';
 import { vaccinationStatuses } from '../../../lib/patientRecords';
 import { WeightTrendChart } from '../WeightTrendChart';
@@ -25,10 +25,40 @@ import {
   getPatientSynopsisOptions,
   getPetWeightTrendOptions,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
-import type { Props } from './PatientOverview.types';
-import { UPCOMING_SHOWN, VACCINATION_TONE } from './PatientOverview.constants';
-import { vaccinationLabel, isUpcoming } from './PatientOverview.helpers';
 import { vetPath } from '../../../../../app/paths';
+import type { Appointment, PetRecord } from '../../../../../api/generated';
+import type { VaccinationStatus } from '../../../lib/patientRecords';
+import type { Tone } from '../../../../../utils/status';
+
+const UPCOMING_SHOWN = 4;
+
+const VACCINATION_TONE: Record<VaccinationStatus['state'], Tone> = {
+  overdue: 'error',
+  due: 'warning',
+  current: 'success',
+  none: 'neutral',
+};
+
+function vaccinationLabel(status: VaccinationStatus): string {
+  if (!status.nextDueAt) return 'No booster set';
+  const date = formatDate(status.nextDueAt);
+  if (status.state === 'overdue') return `Overdue since ${date}`;
+  return `Due ${date}`;
+}
+
+function isUpcoming(appointment: Appointment, now: number): boolean {
+  return (
+    (appointment.status === 'requested' || appointment.status === 'confirmed') &&
+    Date.parse(appointment.endsAt) >= now
+  );
+}
+
+export type Props = {
+  petId: string;
+  records: PetRecord[];
+  appointments: Appointment[] | undefined;
+  timeZone: string | undefined;
+};
 
 export function PatientOverview({ petId, records, appointments, timeZone }: Props) {
   const summaryOn = useAiFeature('patient_summary');

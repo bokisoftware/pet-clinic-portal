@@ -7,17 +7,27 @@ import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
 import type { Patient } from '../../../../api/generated';
-import type { Column } from '../../../../components/ui/DataTable/DataTable.types';
+import type { Column } from '../../../../components/ui/DataTable/DataTable';
 import { DataTable } from '../../../../components/ui/DataTable';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { PetAvatar } from '../../../../components/pets/PetAvatar';
-import { describeAge, speciesLabel } from '../../../../lib/pets';
+import { describeAge, speciesLabel } from '../../../../utils/pets';
 import { PatientFormDialog } from '../../components/PatientFormDialog';
 import { useQuery } from '@tanstack/react-query';
 import { listPatientsOptions } from '../../../../api/generated/@tanstack/react-query.gen';
-import { patientHref, patientSearchText } from './PatientsPage.helpers';
 import { SpeciesFilter } from './SpeciesFilter';
-import { useSheet } from '../../../../lib/useSheet';
+import { useSheet } from '../../../../hooks/useSheet';
+import { vetPath } from '../../../../app/paths';
+
+function patientHref(row: Patient): string {
+  return vetPath.patient(row.pet.id);
+}
+
+function patientSearchText({ pet, owner }: Patient): string {
+  return [pet.name, pet.breed, owner.displayName, owner.email, owner.phone, pet.microchip]
+    .filter(Boolean)
+    .join(' ');
+}
 
 export function PatientsPage() {
   const columns: Column<Patient>[] = [

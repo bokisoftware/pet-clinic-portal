@@ -6,8 +6,10 @@ import Typography from '@mui/material/Typography';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { Link, useParams } from 'react-router';
 import { PetAvatar } from '../../../../components/pets/PetAvatar';
-import type { Props } from './PetTile.types';
 import { ownerPath } from '../../../../app/paths';
+import type { Pet } from '../../../../api/generated';
+
+export type Props = { pet: Pet };
 
 export function PetTile({ pet }: Props) {
   const { clinicSlug = '' } = useParams();

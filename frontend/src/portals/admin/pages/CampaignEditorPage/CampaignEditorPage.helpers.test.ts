@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { draftCampaign } from '../../../../test-utils/campaign-fixtures';
+import { draftCampaign } from '../../../../testing/campaign-fixtures';
 import {
   audienceInput,
   audienceKey,

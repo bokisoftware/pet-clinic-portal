@@ -1,6 +1,6 @@
 import './PetDetailPage.css';
 import { useState } from 'react';
-import { useSheet } from '../../../../lib/useSheet';
+import { useSheet } from '../../../../hooks/useSheet';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -12,10 +12,10 @@ import { useAuth } from '../../../../auth/useAuth';
 import { ObjectHeader } from '../../../../components/ui/ObjectHeader/ObjectHeader';
 import { PetFormDialog } from '../../components/PetFormDialog';
 import { TabBar } from '../../../../components/ui/TabBar';
-import { useTab } from '../../../../components/ui/TabBar/TabBar.hooks';
-import { toUuid } from '../../../../lib/ids';
+import { useTab } from '../../../../components/ui/TabBar/TabBar';
+import { toUuid } from '../../../../utils/ids';
 import { PetPhotoButton } from '../../../../components/pets/PetPhotoButton';
-import { useClinicTimeZone } from '../../../../lib/useClinicTimeZone';
+import { useClinicTimeZone } from '../../../../hooks/useClinicTimeZone';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import {
   listAppointmentsOptions,
@@ -23,12 +23,30 @@ import {
   listPetRecordsOptions,
   removePetPhotoMutation,
 } from '../../../../api/generated/@tanstack/react-query.gen';
-import { TABS } from './PetDetailPage.constants';
 import { PetActionsMenu } from './PetActionsMenu';
 import { PetTabContent } from './PetTabContent';
 import { PetBadges } from '../../../../components/pets/PetBadges';
 import { QueryView } from '../../../../components/ui/QueryView';
 import { ownerPath } from '../../../../app/paths';
+import type { UseQueryResult } from '@tanstack/react-query';
+import type { Appointment, PetRecord, ProblemDetails } from '../../../../api/generated';
+import type { TabItem } from '../../../../components/ui/TabBar/TabBar';
+
+const TABS: readonly TabItem<PetTab>[] = [
+  { value: 'overview', label: 'Overview', testId: 'tab-overview' },
+  { value: 'records', label: 'Records', testId: 'tab-records' },
+  { value: 'appointments', label: 'Appointments', testId: 'tab-appointments' },
+  { value: 'invoices', label: 'Invoices', testId: 'tab-invoices' },
+  { value: 'files', label: 'Files', testId: 'tab-files' },
+  { value: 'about', label: 'About', testId: 'tab-about' },
+];
+
+export type PetTab = 'overview' | 'records' | 'appointments' | 'invoices' | 'files' | 'about';
+
+export type PetQueries = {
+  records: UseQueryResult<PetRecord[], ProblemDetails>;
+  appointments: UseQueryResult<Appointment[], ProblemDetails>;
+};
 
 export function PetDetailPage() {
   const { clinicSlug = '', petId: petParam = '' } = useParams();

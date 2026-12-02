@@ -1,8 +1,22 @@
 import './BarChart.css';
 import { BarChart as XBarChart } from '@mui/x-charts/BarChart';
-import { CHART_HEIGHT } from '../../../../lib/charts';
-import { useChartColors } from '../../../../lib/useChartColors';
-import type { Props } from './BarChart.types';
+import { CHART_HEIGHT } from '../../lib/charts';
+import { useChartColors } from '../../../../hooks/useChartColors';
+
+type BarTone = 'primary' | 'muted' | 'accent' | 'faint';
+
+export type BarSeries = { key: string; label: string; tone: BarTone; values: (number | null)[] };
+
+export type Props = {
+  categories: string[];
+  series: BarSeries[];
+  formatValue: (value: number) => string;
+  formatTick?: ((value: number) => string) | undefined;
+  tooltipTitles?: string[] | undefined;
+  label: string;
+  testId: string;
+  stacked?: boolean | undefined;
+};
 
 export function BarChart({
   categories,

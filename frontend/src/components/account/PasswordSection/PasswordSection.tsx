@@ -1,5 +1,5 @@
 import { PasswordField } from '../../../components/ui/PasswordField';
-import { strongPassword } from '../../../lib/strongPassword';
+import { strongPassword } from '../../../lib/passwordStrength';
 import './PasswordSection.css';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
@@ -12,8 +12,16 @@ import { useMutation } from '@tanstack/react-query';
 import { changePasswordMutation } from '../../../api/generated/@tanstack/react-query.gen';
 import { setSession } from '../../../auth/store';
 import { bodyResolver } from '../../../lib/bodyResolver';
-import type { Values } from './PasswordSection.types';
-import { EMPTY, PASSWORD_FORM } from './PasswordSection.constants';
+import { zChangePasswordBody } from '../../../api/generated/zod.gen';
+import * as z from 'zod';
+
+const EMPTY: Values = { currentPassword: '', newPassword: '', repeat: '' };
+
+const PASSWORD_FORM = zChangePasswordBody
+  .extend({ repeat: z.string() })
+  .refine((values) => values.repeat === values.newPassword, { path: ['repeat'], message: 'Does not match' });
+
+export type Values = { currentPassword: string; newPassword: string; repeat: string };
 
 export function PasswordSection() {
   const change = useMutation({

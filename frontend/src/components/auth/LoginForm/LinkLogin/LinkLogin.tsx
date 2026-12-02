@@ -6,7 +6,13 @@ import TextField from '@mui/material/TextField';
 import { useMutation } from '@tanstack/react-query';
 import { sendLoginLinkMutation } from '../../../../api/generated/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../api/queryClient';
-import type { Props } from './LinkLogin.types';
+
+export type Props = {
+  email: string;
+  onEmail: (email: string) => void;
+  clinicSlug?: string | undefined;
+  disabled?: boolean;
+};
 
 export function LinkLogin({ email, onEmail, clinicSlug, disabled = false }: Props) {
   const send = useMutation({ ...sendLoginLinkMutation(), meta: NO_REFRESH });

@@ -1,4 +1,4 @@
-import type { Section, SiteSetup } from './PrivacyPage.types';
+import type { Section, SiteSetup } from './PrivacyPage';
 
 const HUMAN_CHECK =
   'Verification. Before a demo session starts, Cloudflare Turnstile verifies that the request comes from a person. Cloudflare processes your IP address and browser information for this purpose.';

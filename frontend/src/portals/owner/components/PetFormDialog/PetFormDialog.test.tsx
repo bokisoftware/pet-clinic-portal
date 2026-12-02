@@ -4,11 +4,11 @@ import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CreatePetBody, Pet } from '../../../../api/generated';
 import { handleCreatePet, handleUpdatePet } from '../../../../api/generated/msw.gen';
-import { server } from '../../../../test-utils/msw';
-import { problem } from '../../../../test-utils/problems';
-import { renderWithProviders } from '../../../../test-utils/render';
+import { server } from '../../../../testing/msw';
+import { problem } from '../../../../testing/problems';
+import { renderWithProviders } from '../../../../testing/render';
 import { PetFormDialog } from '.';
-import { toPetInput } from '../../../../lib/petForm';
+import { toPetInput } from '../../../../utils/petForm';
 
 const pet: Pet = {
   id: 'p1',

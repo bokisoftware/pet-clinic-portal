@@ -1,9 +1,14 @@
 import './ForecastChart.css';
 import { LineChart as XLineChart } from '@mui/x-charts/LineChart';
-import { CHART_HEIGHT } from '../../../../lib/charts';
-import { formatCalendar, formatNumber } from '../../../../lib/format';
-import { useChartColors } from '../../../../lib/useChartColors';
-import type { Props } from './ForecastChart.types';
+import { CHART_HEIGHT } from '../../lib/charts';
+import { formatCalendar, formatNumber } from '../../../../utils/format';
+import { useChartColors } from '../../../../hooks/useChartColors';
+
+type ActualPoint = { date: string; count: number };
+
+type ForecastPoint = { date: string; expected: number; lower: number; upper: number };
+
+export type Props = { actuals: ActualPoint[]; forecast: ForecastPoint[]; testId: string };
 
 export function ForecastChart({ actuals, forecast, testId }: Props) {
   const colors = useChartColors();

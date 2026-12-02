@@ -2,9 +2,11 @@ import './NotificationItem.css';
 import MenuItem from '@mui/material/MenuItem';
 import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
-import { firstLine } from '../../../../../../lib/campaigns';
-import { when } from '../../../../../messaging/ConversationList/ConversationList.helpers';
-import type { Props } from './NotificationItem.types';
+import { firstLine } from '../../../../../../utils/campaigns';
+import { when } from '../../../../../messaging/ConversationList/ConversationList';
+import type { Notification } from '../../../../../../api/generated';
+
+export type Props = { notification: Notification; onSelect: (notification: Notification) => void };
 
 export function NotificationItem({ notification, onSelect }: Props) {
   const unread = notification.readAt === null;

@@ -299,7 +299,8 @@ export const zDemoConfig = z.object({
     enabled: z.boolean(),
     turnstileSiteKey: z.string().nullable(),
     resetHourUtc: z.int(),
-    leaseMinutes: z.int()
+    leaseMinutes: z.int(),
+    inbox: z.boolean()
 });
 
 export const zDemoRole = z.enum([

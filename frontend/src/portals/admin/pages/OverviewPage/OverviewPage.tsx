@@ -11,12 +11,12 @@ import {
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { PeriodPicker } from '../../../../components/ui/PeriodPicker';
-import { toShortId, toUuid } from '../../../../lib/ids';
+import { toShortId, toUuid } from '../../../../utils/ids';
 import { FilterMenu } from '../../components/FilterMenu';
 import { analyticsScope } from '../AnalyticsPage/AnalyticsPage.helpers';
 import { QueryView } from '../../../../components/ui/QueryView';
 import { SettingsSection } from '../../../../components/ui/SettingsSection';
-import { useAiFeature } from '../../../../lib/useAiFeature';
+import { useAiFeature } from '../../../../hooks/useAiFeature';
 import { shownClinic, useDemoClinic } from '../../scope';
 import { WeeklyAppointmentsChart } from '../AnalyticsPage/DashboardView/WeeklyAppointmentsChart';
 import { KpiTile } from '../AnalyticsPage/KpiTile';

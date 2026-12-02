@@ -18,10 +18,10 @@ import {
 import { errorMessage } from '../../../../api/problems';
 import { NO_REFRESH, refreshServerData } from '../../../../api/queryClient';
 import { ownerPath } from '../../../../app/paths';
-import { toUuid } from '../../../../lib/ids';
+import { toUuid } from '../../../../utils/ids';
 import { markScenarioStep } from '../../../../lib/scenarios';
 import { chatKey, threadAfterAnswer, toChatMessage } from './AssistantPage.helpers';
-import type { Asked, ChatMessage, ChatScope } from './AssistantPage.types';
+import type { Asked, ChatMessage, ChatScope } from './AssistantPage';
 
 export function useAsk({ clinicSlug, conversationId, chosen, thread }: ChatScope) {
   const navigate = useNavigate();

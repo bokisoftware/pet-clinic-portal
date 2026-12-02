@@ -1,4 +1,4 @@
-import { formatCalendarDate } from '../../../lib/format';
+import { formatCalendarDate } from '../../../utils/format';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DATED_LABEL = /^(.+), (\d{1,2}) ([A-Z][a-z]{2}) (\d{4})$/;

@@ -12,10 +12,10 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
-    "lint": "eslint . && stylelint \"src/**/*.css\" && prettier --check . && node scripts/check-contract-copies.mjs",
+    "lint": "eslint . && stylelint \"src/**/*.css\" && prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run --maxWorkers=4",
-    "generate:client": "openapi-ts && node scripts/finish-generated.mjs",
+    "generate:client": "openapi-ts",
     "test:coverage": "vitest run --coverage --maxWorkers=4"
   },
   "dependencies": {

@@ -1,4 +1,4 @@
-import { useAiFeature } from '../../../../../lib/useAiFeature';
+import { useAiFeature } from '../../../../../hooks/useAiFeature';
 import './PatientActionsMenu.css';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
@@ -8,7 +8,18 @@ import ArchiveIcon from '@mui/icons-material/Inventory2Outlined';
 import LinkIcon from '@mui/icons-material/LinkOutlined';
 import MessageIcon from '@mui/icons-material/MailOutlineOutlined';
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
-import type { Props } from './PatientActionsMenu.types';
+import type { PatientOwner } from '../../../../../api/generated';
+
+export type Props = {
+  anchor: HTMLElement | null;
+  owner: PatientOwner;
+  onClose: () => void;
+  onImport: () => void;
+  onMessage: () => void;
+  onInvite: () => void;
+  archived: boolean;
+  onArchive: () => void;
+};
 
 export function PatientActionsMenu({
   anchor,

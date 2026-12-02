@@ -2,7 +2,17 @@ import { PickerField } from '../../../../components/ui/PickerField';
 import './RecordTextField.css';
 import { Controller } from 'react-hook-form';
 import TextField from '@mui/material/TextField';
-import type { Props } from './RecordTextField.types';
+import type { RecordControl, TextFieldName } from '../RecordFormDialog';
+
+export type Props = {
+  control: RecordControl;
+  name: TextFieldName;
+  label: string;
+  testId: string;
+  type?: 'text' | 'number' | 'date' | 'datetime-local';
+  step?: string;
+  min?: string;
+};
 
 export function RecordTextField({ control, name, label, testId, type = 'text', step, min }: Props) {
   const shrink = type !== 'text';

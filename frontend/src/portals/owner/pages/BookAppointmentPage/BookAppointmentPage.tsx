@@ -10,9 +10,26 @@ import { EmptyState } from '../../../../components/ui/EmptyState';
 import { ErrorState } from '../../../../components/ui/ErrorState';
 import { LoadingState } from '../../../../components/ui/LoadingState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
-import { useBookingDefaults } from '../../../../lib/useBookingDefaults';
-import { useClinicTimeZone } from '../../../../lib/useClinicTimeZone';
+import { useBookingDefaults } from '../../../../hooks/useBookingDefaults';
+import { useClinicTimeZone } from '../../../../hooks/useClinicTimeZone';
 import { BookingWizard } from './BookingWizard';
+import type { Pet } from '../../../../api/generated';
+import type { BookingValues } from '../../../../utils/booking';
+import { toUuid } from '../../../../utils/ids';
+
+export function initialPetId(pets: Pet[], requested: string | null): string {
+  const wanted = toUuid(requested ?? '');
+  return pets.find((pet) => pet.id === wanted)?.id ?? pets[0]?.id ?? '';
+}
+
+export function stepsReady(values: BookingValues): boolean[] {
+  return [
+    Boolean(values.petId),
+    Boolean(values.startsAt && values.vetUserId),
+    Boolean(values.reason.trim()),
+    true,
+  ];
+}
 
 export function BookAppointmentPage() {
   const { clinicSlug = '' } = useParams();

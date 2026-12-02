@@ -6,7 +6,16 @@ import { Link as RouterLink } from 'react-router';
 import { PUBLIC } from '../../../app/paths';
 import PetsIcon from '@mui/icons-material/PetsOutlined';
 import clsx from 'clsx';
-import type { Props } from './PublicPage.types';
+import type { ReactNode } from 'react';
+
+export type Props = {
+  className: string;
+  testId: string;
+  width?: 'xs' | 'sm' | 'md' | undefined;
+  layout?: 'form' | 'document' | undefined;
+  brand?: string | null | undefined;
+  children: ReactNode;
+};
 
 export function PublicPage({
   className,

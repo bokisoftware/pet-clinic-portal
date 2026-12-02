@@ -1,4 +1,4 @@
-import { useAiFeature } from '../../../../../../lib/useAiFeature';
+import { useAiFeature } from '../../../../../../hooks/useAiFeature';
 import './CampaignMain.css';
 import Alert from '@mui/material/Alert';
 import Stack from '@mui/material/Stack';
@@ -8,7 +8,7 @@ import { AiDraftPanel } from '../../AiDraftPanel';
 import { AudienceFields } from '../../AudienceFields';
 import { EditorSection } from '../../EditorSection';
 import { MessageSection } from '../MessageSection';
-import type { EditorPartProps } from '../CampaignEditor.types';
+import type { EditorPartProps } from '../CampaignEditor';
 
 export function CampaignMain({ editor, flat }: EditorPartProps) {
   const { form, saving, draft, admin, isNew } = editor;

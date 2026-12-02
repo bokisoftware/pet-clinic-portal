@@ -1,7 +1,14 @@
 import './MessageMenu.css';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
-import type { Props } from './MessageMenu.types';
+
+export type Props = {
+  anchor: HTMLElement | null;
+  canEdit: boolean;
+  onClose: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+};
 
 export function MessageMenu({ anchor, canEdit, onClose, onEdit, onDelete }: Props) {
   return (

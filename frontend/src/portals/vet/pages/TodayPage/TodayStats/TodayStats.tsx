@@ -2,7 +2,11 @@ import './TodayStats.css';
 import ButtonBase from '@mui/material/ButtonBase';
 import Typography from '@mui/material/Typography';
 import { Link } from 'react-router';
-import type { Props } from './TodayStats.types';
+import type { ReactNode } from 'react';
+
+type Stat = { id: string; label: string; value: number | undefined; to: string; icon: ReactNode };
+
+export type Props = { stats: Stat[] };
 
 export function TodayStats({ stats }: Props) {
   return (

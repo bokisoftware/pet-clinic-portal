@@ -2,7 +2,14 @@ import './MessageEditor.css';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import type { Props } from './MessageEditor.types';
+
+export type Props = {
+  value: string;
+  busy: boolean;
+  onChange: (value: string) => void;
+  onCancel: () => void;
+  onSave: () => void;
+};
 
 export function MessageEditor({ value, busy, onChange, onCancel, onSave }: Props) {
   return (

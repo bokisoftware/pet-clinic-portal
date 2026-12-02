@@ -4,9 +4,9 @@ import { delay, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Notification } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
-import { server } from '../../../../test-utils/msw';
-import { renderWithProviders } from '../../../../test-utils/render';
-import { LocationProbe } from '../../../../test-utils/router';
+import { server } from '../../../../testing/msw';
+import { renderWithProviders } from '../../../../testing/render';
+import { LocationProbe } from '../../../../testing/router';
 const { handlers, fakeSocket } = vi.hoisted(() => {
   const handlers = new Map<string, Set<Handler>>();
   const fakeSocket = {
@@ -42,10 +42,13 @@ import {
   handleMarkNotificationRead,
   handleRecordDeliveryClick,
 } from '../../../../api/generated/msw.gen';
-import type { Handler, RecordedClick } from './NotificationBell.test.types';
-import { problem } from '../../../../test-utils/problems';
-import { notification } from '../../../../test-utils/records';
-import type { NotificationContent, NotificationFields } from '../../../../test-utils/records.types';
+import { problem } from '../../../../testing/problems';
+import { notification } from '../../../../testing/records';
+import type { NotificationContent, NotificationFields } from '../../../../testing/records';
+
+export type Handler = (...args: unknown[]) => void;
+
+export type RecordedClick = { id: string; link: unknown; at: string };
 
 const vet = {
   id: 'v1',

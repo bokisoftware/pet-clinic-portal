@@ -1,10 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { server } from '../../test-utils/msw';
+import { server } from '../../testing/msw';
 import { App } from './App';
 import { handleGetDemoConfig, handleRefreshSession, handleStartDemo } from '../../api/generated/msw.gen';
-import { problem } from '../../test-utils/problems';
+import { problem } from '../../testing/problems';
 
 describe('App in demo mode', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -14,7 +14,13 @@ describe('App in demo mode', () => {
     server.use(
       handleRefreshSession(() => new HttpResponse(null, { status: 204 })),
       handleGetDemoConfig(() =>
-        HttpResponse.json({ enabled: true, turnstileSiteKey: null, resetHourUtc: 3, leaseMinutes: 120 }),
+        HttpResponse.json({
+          enabled: true,
+          turnstileSiteKey: null,
+          resetHourUtc: 3,
+          inbox: true,
+          leaseMinutes: 120,
+        }),
       ),
       handleStartDemo(() => problem(503, 'The demo is busy: every sandbox clinic is in use.')),
     );

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { needsAttention } from './vaccinations';
-import type { VaccinationDue } from './vaccinations.types';
+import type { VaccinationDue } from './vaccinations';
 
 function due(state: VaccinationDue['state']): VaccinationDue {
   return { state } as VaccinationDue;

@@ -9,9 +9,25 @@ import Typography from '@mui/material/Typography';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { DateCalendar } from '@mui/x-date-pickers/DateCalendar';
-import { toDay, toIso } from './ScheduleNavigation.helpers';
 import { rangeLabel, shiftDays } from '../SchedulePage.helpers';
-import type { Props } from './ScheduleNavigation.types';
+import type { ScheduleChange, View } from '../SchedulePage';
+import dayjs, { type Dayjs } from 'dayjs';
+
+function toIso(value: Dayjs | null): string | null {
+  return value?.isValid() ? value.format('YYYY-MM-DD') : null;
+}
+
+function toDay(iso: string | null | undefined): Dayjs | null {
+  return iso ? dayjs(iso) : null;
+}
+
+export type Props = {
+  view: View;
+  date: string;
+  days: string[];
+  today: string;
+  onChange: (changes: ScheduleChange) => void;
+};
 
 export function ScheduleNavigation({ view, date, days, today, onChange }: Props) {
   const step = view === 'day' ? 1 : 7;

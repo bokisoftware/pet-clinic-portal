@@ -1,8 +1,8 @@
 import type { Appointment } from '../../../api/generated';
 
-export const OWNER_CANCEL_CUTOFF_MS = 2 * 60 * 60 * 1000;
+const OWNER_CANCEL_CUTOFF_MS = 2 * 60 * 60 * 1000;
 
-export function isOpenAppointment(appointment: Appointment): boolean {
+function isOpenAppointment(appointment: Appointment): boolean {
   return appointment.status === 'requested' || appointment.status === 'confirmed';
 }
 

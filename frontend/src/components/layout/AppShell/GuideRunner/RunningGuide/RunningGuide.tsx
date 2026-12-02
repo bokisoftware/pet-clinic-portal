@@ -5,13 +5,53 @@ import { useNavigate } from 'react-router';
 import { homeFor } from '../../../../../auth/store';
 import { useAuth } from '../../../../../auth/useAuth';
 import { stepHref, stepTick } from '../../../../../lib/guide';
-import { moveTutorial } from '../../../../../lib/guide.store';
+import { moveTutorial } from '../../../../../lib/guide';
 import { markScenarioStep } from '../../../../../lib/scenarios';
-import { AUTO_NEXT_MS, NEVER, TARGET_WAIT_MS, TOUR_OPTIONS, TOUR_STYLES } from '../GuideRunner.constants';
+import { AUTO_NEXT_MS, NEVER, TARGET_WAIT_MS, TOUR_OPTIONS, TOUR_STYLES } from '../GuideRunner';
 import { TourCard } from '../TourCard';
 import { joyrideSteps, nextFrame, onPage, settleOn } from './RunningGuide.helpers';
-import { useGuideProgress } from './RunningGuide.hooks';
-import type { Props } from './RunningGuide.types';
+import type { Portal, TutorialState } from '../../../../../api/generated';
+import type { GuidePlace, GuideStep, Tutorial } from '../../../../../lib/guide';
+import type { ShowMenu } from '../GuideRunner';
+import { useSyncExternalStore } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { getDemoScenarioProgressOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
+import { clientTicks, subscribeScenarios } from '../../../../../lib/scenarios';
+import { PROGRESS_REFRESH_MS } from '../GuideRunner';
+
+function useGuideProgress(watch: boolean): (tick: string) => boolean {
+  const { user } = useAuth();
+  const server = useQuery({
+    ...getDemoScenarioProgressOptions(),
+    enabled: user?.demo === true,
+    refetchInterval: watch ? PROGRESS_REFRESH_MS : false,
+  });
+  const local = useSyncExternalStore(subscribeScenarios, clientTicks, clientTicks);
+  const data = server.data;
+  return useCallback((tick: string) => data?.[tick] === true || local[tick] === true, [data, local]);
+}
+
+export type Props = {
+  tutorial: Tutorial;
+  steps: GuideStep[];
+  start: number;
+  portal: Portal;
+  place: GuidePlace | null;
+  onMenu: ShowMenu;
+  onEnd: (state: TutorialState) => void;
+};
+
+export type StepData = { kind: 'show' | 'do'; tick: string; done: boolean };
+
+type Arrive = (index: number) => Promise<void>;
+
+export type StepSource = {
+  tutorial: Tutorial;
+  steps: GuideStep[];
+  done: (tick: string) => boolean;
+  arrive: Arrive;
+  missing: ReadonlySet<number>;
+};
 
 export function RunningGuide({ tutorial, steps, start, portal, place, onMenu, onEnd }: Props) {
   const navigate = useNavigate();

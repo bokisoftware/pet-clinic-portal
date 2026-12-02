@@ -3,10 +3,10 @@ import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { InvoiceDetailResponse } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
-import { vetUser } from '../../../../test-utils/fixtures';
-import { server } from '../../../../test-utils/msw';
-import { renderRoute } from '../../../../test-utils/router';
-import { invoiceDetail, priceList } from '../../../../test-utils/vet-fixtures';
+import { vetUser } from '../../../../testing/fixtures';
+import { server } from '../../../../testing/msw';
+import { renderRoute } from '../../../../testing/router';
+import { invoiceDetail, priceList } from '../../../../testing/vet-fixtures';
 import { InvoiceView } from './InvoiceView';
 import {
   handleAddInvoiceLine,
@@ -15,7 +15,7 @@ import {
   handleRemoveInvoiceLine,
   handleVoidInvoice,
 } from '../../../../api/generated/msw.gen';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
 
 const INVOICE_ID = 'e0000000-0000-4000-8000-000000000001';
 

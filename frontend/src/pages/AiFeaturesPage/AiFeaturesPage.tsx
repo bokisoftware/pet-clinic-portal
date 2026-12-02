@@ -9,6 +9,12 @@ import { PublicPage } from '../../components/layout/PublicPage';
 import { ROLE_LABEL, AI_FEATURES, EXPLAINERS, MODEL_NOTES } from './AiFeaturesPage.constants';
 import { PUBLIC } from '../../app/paths';
 
+export type AiFeatureRole = 'owner' | 'vet' | 'admin' | 'api';
+
+export type AiFeature = { title: string; where: string; role: AiFeatureRole; body: string };
+
+export type Explainer = { id: string; title: string; points: string[] };
+
 export function AiFeaturesPage() {
   return (
     <PublicPage className="ai-features-page" testId="ai-features-page" width="sm" layout="document">

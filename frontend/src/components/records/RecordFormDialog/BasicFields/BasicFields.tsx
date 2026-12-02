@@ -4,7 +4,7 @@ import './BasicFields.css';
 import { Controller } from 'react-hook-form';
 import { MedicationField } from '../MedicationField';
 import { RecordTextField } from '../RecordTextField';
-import type { KindFieldsProps } from '../RecordFormDialog.types';
+import type { KindFieldsProps } from '../RecordFormDialog';
 
 export function BasicFields({ kind, control, species, refineAction }: KindFieldsProps) {
   return (

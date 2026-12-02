@@ -2,15 +2,15 @@ import { screen, within, waitFor } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, setSession } from '../../../../auth/store';
-import { toShortId } from '../../../../lib/ids';
-import { adminClinics, articles, demoClinic, northPaws } from '../../../../test-utils/admin-fixtures';
-import { adminUser } from '../../../../test-utils/fixtures';
-import { setPhone } from '../../../../test-utils/media';
-import { server } from '../../../../test-utils/msw';
-import { renderRoute } from '../../../../test-utils/router';
+import { toShortId } from '../../../../utils/ids';
+import { adminClinics, articles, demoClinic, northPaws } from '../../../../testing/admin-fixtures';
+import { adminUser } from '../../../../testing/fixtures';
+import { setPhone } from '../../../../testing/media';
+import { server } from '../../../../testing/msw';
+import { renderRoute } from '../../../../testing/router';
 import { KnowledgePage } from './KnowledgePage';
 import { handleListAllClinics, handleListKnowledgeArticles } from '../../../../api/generated/msw.gen';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
 
 function titles() {
   return screen.getAllByTestId('article-title').map((node) => node.textContent);

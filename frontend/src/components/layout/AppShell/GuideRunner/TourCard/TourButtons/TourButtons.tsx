@@ -1,7 +1,15 @@
 import './TourButtons.css';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
-import type { Props } from './TourButtons.types';
+import type { MouseEventHandler } from 'react';
+
+export type Props = {
+  first: boolean;
+  last: boolean;
+  onSkip: MouseEventHandler<HTMLElement>;
+  onBack: MouseEventHandler<HTMLElement>;
+  onNext: MouseEventHandler<HTMLElement>;
+};
 
 export function TourButtons({ first, last, onSkip, onBack, onNext }: Props) {
   return (

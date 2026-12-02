@@ -1,4 +1,4 @@
-import { usePhone } from '../../../../lib/usePhone';
+import { usePhone } from '../../../../hooks/usePhone';
 import './NotificationBell.css';
 import { useState, type MouseEvent } from 'react';
 import IconButton from '@mui/material/IconButton';
@@ -12,12 +12,15 @@ import {
   type Notification,
 } from '../../../../api/generated';
 import { useAuth } from '../../../../auth/useAuth';
-import { linkTarget } from '../../../../lib/campaigns';
+import { linkTarget } from '../../../../utils/campaigns';
 import { markScenarioStep } from '../../../../lib/scenarios';
 import { notificationLink } from '../../../../realtime/notificationLink';
 import { useNotifications } from '../../../../realtime/useNotifications';
 import { NotificationList } from './NotificationList';
-import { BADGE_TEST_ID, MENU_TEST_ID } from './NotificationBell.constants';
+
+const BADGE_TEST_ID: Record<string, string> = { 'data-testid': 'notification-badge' };
+
+const MENU_TEST_ID: Record<string, string> = { 'data-testid': 'notification-menu' };
 
 export function NotificationBell() {
   const { user } = useAuth();

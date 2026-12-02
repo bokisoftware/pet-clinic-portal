@@ -1,5 +1,6 @@
 import { useAuth } from '../../auth/useAuth';
-import type { ScopedClinic } from './scope.types';
+
+export type ScopedClinic = { id: string; demoSandbox: boolean };
 
 export function useDemoClinic(): string | null {
   const { user } = useAuth();

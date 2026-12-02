@@ -1,13 +1,13 @@
 import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { problem } from '../../../test-utils/problems';
-import { server } from '../../../test-utils/msw';
+import { problem } from '../../../testing/problems';
+import { server } from '../../../testing/msw';
 import { handleCreateStaffMember, handleUpdateStaffMember } from '../../../api/generated/msw.gen';
 import type { StaffMember } from '../../../api/generated';
-import { renderRoute } from '../../../test-utils/router';
+import { renderRoute } from '../../../testing/router';
 import { StaffFormDialog } from '.';
-import { toCreateStaffInput, toUpdateStaffInput } from './StaffFormDialog.helpers';
+import { toCreateStaffInput, toUpdateStaffInput } from './StaffFormDialog';
 
 describe('StaffFormDialog mapping', () => {
   it('builds create and update bodies', () => {

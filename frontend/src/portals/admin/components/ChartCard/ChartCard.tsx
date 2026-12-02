@@ -14,9 +14,23 @@ import BarChartIcon from '@mui/icons-material/BarChart';
 import TableRowsOutlinedIcon from '@mui/icons-material/TableRowsOutlined';
 import clsx from 'clsx';
 import { EmptyState } from '../../../../components/ui/EmptyState';
-import type { Props } from './ChartCard.types';
 
 import { keepUnitsTogether } from '../../text/keepTogether';
+import type { ReactNode } from 'react';
+
+type ChartTable = { columns: string[]; rows: { key: string; cells: string[] }[] };
+
+export type Props = {
+  figure: string;
+  title: string;
+  aside?: string | undefined;
+  highlighted: boolean;
+  wide?: boolean | undefined;
+  empty: string | null;
+  table: ChartTable;
+  children: ReactNode;
+};
+
 export function ChartCard({
   figure,
   title,

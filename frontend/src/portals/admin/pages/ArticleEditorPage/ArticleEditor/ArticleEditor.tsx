@@ -15,15 +15,27 @@ import { adminPath } from '../../../../../app/paths';
 import { ConfirmDialog } from '../../../../../components/ui/ConfirmDialog';
 import { PageHeader } from '../../../../../components/ui/PageHeader';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
-import { useLeaveGuard } from '../../../../../lib/useLeaveGuard';
-import { articleValuesOf, toArticleInput } from '../ArticleEditorPage.helpers';
+import { useLeaveGuard } from '../../../../../hooks/useLeaveGuard';
+import { articleValuesOf, toArticleInput } from '../ArticleEditorPage';
 import { useArticleSave } from './ArticleEditor.hooks';
-import type { ArticleFormValues } from '../ArticleEditorPage.types';
+import type { ArticleFormValues } from '../ArticleEditorPage';
 import { ArticleBodyEditor } from '../ArticleBodyEditor';
 import { ArticleDelete } from '../ArticleDelete';
 import { ArticleDetails } from '../ArticleDetails';
-import { saveLabel } from './ArticleEditor.helpers';
-import type { Props } from './ArticleEditor.types';
+import type { AdminClinic, KnowledgeArticle } from '../../../../../api/generated';
+
+export const FIELD_PATHS = ['title', 'body', 'clinicId'] as const;
+
+export function isFieldPath(path: string): path is (typeof FIELD_PATHS)[number] {
+  return FIELD_PATHS.some((field) => field === path);
+}
+
+function saveLabel(isNew: boolean, saving: boolean): string {
+  if (isNew) return 'Create article';
+  return saving ? 'Saving' : 'Save';
+}
+
+export type Props = { article?: KnowledgeArticle | undefined; clinics: AdminClinic[] };
 
 export function ArticleEditor({ article, clinics }: Props) {
   const isNew = article === undefined;

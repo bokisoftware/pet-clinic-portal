@@ -2,10 +2,10 @@ import { cleanup, screen, waitFor } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearSession, getAuthState, setSession } from '../../../auth/store';
-import { ownerUser } from '../../../test-utils/fixtures';
-import { server } from '../../../test-utils/msw';
-import { NOW, ownerData, ownerHandlers } from '../../../test-utils/owner-fixtures';
-import { LocationProbe, renderRoute } from '../../../test-utils/router';
+import { ownerUser } from '../../../testing/fixtures';
+import { server } from '../../../testing/msw';
+import { NOW, ownerData, ownerHandlers } from '../../../testing/owner-fixtures';
+import { LocationProbe, renderRoute } from '../../../testing/router';
 import { OwnerShell } from './OwnerShell';
 import {
   handleGetUnreadConversationCount,

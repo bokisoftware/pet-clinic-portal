@@ -4,7 +4,9 @@ import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 import { useQuery } from '@tanstack/react-query';
 import { suggestQuickRepliesOptions } from '../../../../api/generated/@tanstack/react-query.gen';
-import type { Props } from './QuickReplies.types';
+import type { AiFeature } from '../../../../api/generated';
+
+export type Props = { conversationId: string; feature: AiFeature; onPick: (text: string) => void };
 
 export function QuickReplies({ conversationId, feature, onPick }: Props) {
   const { data } = useQuery({

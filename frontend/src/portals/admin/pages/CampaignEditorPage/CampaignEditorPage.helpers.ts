@@ -7,7 +7,7 @@ import {
   type FieldError,
 } from '../../../../api/generated';
 import { zCreateCampaignRequest } from '../../../../api/generated/zod.gen';
-import { SPECIES, MAX_SCHEDULE_DAYS } from './CampaignEditorPage.constants';
+import { SPECIES, MAX_SCHEDULE_DAYS } from './CampaignEditorPage';
 import type {
   TriState,
   CampaignFormValues,
@@ -15,7 +15,7 @@ import type {
   FieldErrors,
   AudienceValues,
   ScheduleBounds,
-} from './CampaignEditorPage.types';
+} from './CampaignEditorPage';
 
 const CAMPAIGN_FORM = zCreateCampaignRequest.superRefine((body, ctx) => {
   if (!body.channels?.inApp && !body.channels?.email)
@@ -153,7 +153,7 @@ const CONTENT_KEYS: (keyof CampaignFormValues)[] = [
   'ctaUrl',
 ];
 
-export function contentChanged(values: CampaignFormValues, saved: CampaignFormValues): boolean {
+function contentChanged(values: CampaignFormValues, saved: CampaignFormValues): boolean {
   return CONTENT_KEYS.some((key) => {
     const current = values[key];
     const stored = saved[key];

@@ -8,8 +8,14 @@ import TableFooter from '@mui/material/TableFooter';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import CloseIcon from '@mui/icons-material/Close';
-import { formatCents } from '../../../../../lib/format';
-import type { Props } from './InvoiceLines.types';
+import { formatCents } from '../../../../../utils/format';
+import type { InvoiceDetailResponse } from '../../../../../api/generated';
+
+export type Props = {
+  invoice: InvoiceDetailResponse;
+  busy: boolean;
+  onRemove: (lineId: string) => void;
+};
 
 export function InvoiceLines({ invoice, busy, onRemove }: Props) {
   const isDraft = invoice.status === 'draft';

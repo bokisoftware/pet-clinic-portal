@@ -9,7 +9,9 @@ import {
   listClinicStaffOptions,
   updateConversationMutation,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
-import type { Props } from './ThreadActions.types';
+import type { ConversationDetail } from '../../../../../api/generated';
+
+export type Props = { detail: ConversationDetail };
 
 export function ThreadActions({ detail }: Props) {
   const { user } = useAuth();

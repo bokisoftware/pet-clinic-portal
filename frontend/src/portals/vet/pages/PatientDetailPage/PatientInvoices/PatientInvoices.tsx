@@ -4,18 +4,23 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
-import { formatCents, formatDate } from '../../../../../lib/format';
+import { formatCents, formatDate } from '../../../../../utils/format';
 import type { InvoiceSummaryResponse } from '../../../../../api/generated';
 import { DataTable } from '../../../../../components/ui/DataTable/DataTable';
-import type { Column } from '../../../../../components/ui/DataTable/DataTable.types';
+import type { Column } from '../../../../../components/ui/DataTable/DataTable';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
-import { invoiceLabel, invoiceTone } from '../../../../../lib/invoices';
+import { invoiceLabel, invoiceTone } from '../../../../../utils/invoices';
 import { InvoiceSheet } from '../InvoiceSheet';
 import { useQuery } from '@tanstack/react-query';
 import { listPetInvoicesOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
-import type { Props } from './PatientInvoices.types';
-import { INVOICE_PARAM } from './PatientInvoices.constants';
-import { dateOf } from './PatientInvoices.helpers';
+
+const INVOICE_PARAM = 'invoice';
+
+function dateOf(invoice: InvoiceSummaryResponse): string {
+  return invoice.issuedAt ?? invoice.createdAt;
+}
+
+export type Props = { petId: string };
 
 export function PatientInvoices({ petId }: Props) {
   function statusOf(invoice: InvoiceSummaryResponse) {

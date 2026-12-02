@@ -4,8 +4,15 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import UploadFileIcon from '@mui/icons-material/UploadFileOutlined';
-import { ACCEPT } from '../RecordImportSheet.constants';
-import type { Props } from './FilePicker.types';
+import { ACCEPT } from '../RecordImportSheet';
+
+export type Props = {
+  file: File | null;
+  busy: boolean;
+  offerSample: boolean;
+  onPick: (file: File | undefined) => void;
+  onSample: () => void;
+};
 
 export function FilePicker({ file, busy, offerSample, onPick, onSample }: Props) {
   const input = useRef<HTMLInputElement>(null);

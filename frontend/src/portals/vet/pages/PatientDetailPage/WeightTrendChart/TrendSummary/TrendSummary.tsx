@@ -1,11 +1,13 @@
 import './TrendSummary.css';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { formatKg } from '../../../../../../lib/format';
+import { formatKg } from '../../../../../../utils/format';
 import { StatusDot } from '../../../../../../components/ui/StatusDot';
-import { VERDICT_LABEL } from '../WeightTrendChart.constants';
+import { VERDICT_LABEL } from '../WeightTrendChart';
 import { formatSlope } from '../WeightTrendChart.helpers';
-import type { Props } from './TrendSummary.types';
+import type { WeightTrendResponse } from '../../../../../../api/generated';
+
+export type Props = { trend: WeightTrendResponse };
 
 export function TrendSummary({ trend }: Props) {
   const last = trend.history.at(-1);

@@ -1,7 +1,8 @@
 import './TourDots.css';
 import Stack from '@mui/material/Stack';
 import clsx from 'clsx';
-import type { Props } from './TourDots.types';
+
+export type Props = { index: number; size: number; onGo: (index: number) => void };
 
 export function TourDots({ index, size, onGo }: Props) {
   return (

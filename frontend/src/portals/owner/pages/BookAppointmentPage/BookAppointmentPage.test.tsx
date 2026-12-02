@@ -3,9 +3,9 @@ import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CreateAppointmentBody } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
-import { toShortId } from '../../../../lib/ids';
-import { ownerUser } from '../../../../test-utils/fixtures';
-import { server } from '../../../../test-utils/msw';
+import { toShortId } from '../../../../utils/ids';
+import { ownerUser } from '../../../../testing/fixtures';
+import { server } from '../../../../testing/msw';
 import {
   maxPet,
   NOW,
@@ -14,16 +14,16 @@ import {
   pepperPet,
   upcomingCheckup,
   vetBen,
-} from '../../../../test-utils/owner-fixtures';
-import type { OwnerData } from '../../../../test-utils/owner-fixtures.types';
-import { LocationProbe, renderRoute } from '../../../../test-utils/router';
+} from '../../../../testing/owner-fixtures';
+import type { OwnerData } from '../../../../testing/owner-fixtures';
+import { LocationProbe, renderRoute } from '../../../../testing/router';
 import { BookAppointmentPage } from './BookAppointmentPage';
 import {
   handleCreateAppointment,
   handleGetAvailability,
   handleListClinicStaff,
 } from '../../../../api/generated/msw.gen';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
 
 function renderBooking(search = '') {
   return renderRoute(null, {

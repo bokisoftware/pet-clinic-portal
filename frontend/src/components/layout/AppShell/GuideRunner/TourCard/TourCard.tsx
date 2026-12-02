@@ -10,7 +10,19 @@ import { TourButtons } from './TourButtons';
 import { TourDots } from './TourDots';
 import { TourHead } from './TourHead';
 import { TourTask } from './TourTask';
-import { useEscape } from './TourCard.hooks';
+import { useEffect } from 'react';
+
+function useEscape(onEscape: () => void) {
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      onEscape();
+    }
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onEscape]);
+}
 
 export function TourCard({
   backProps,

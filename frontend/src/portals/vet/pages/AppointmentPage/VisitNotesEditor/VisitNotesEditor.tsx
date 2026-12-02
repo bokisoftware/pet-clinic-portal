@@ -1,5 +1,5 @@
 import SparkIcon from '@mui/icons-material/AutoAwesomeOutlined';
-import { useAiFeature } from '../../../../../lib/useAiFeature';
+import { useAiFeature } from '../../../../../hooks/useAiFeature';
 import './VisitNotesEditor.css';
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
@@ -9,18 +9,45 @@ import Button from '@mui/material/Button';
 import Alert from '@mui/material/Alert';
 import { errorMessage, SAVE_FAILED } from '../../../../../api/problems';
 import { RefineNotePanel } from '../../../../../components/records/RefineNotePanel';
-import { useRefineNotes } from '../../../../../lib/useRefineNotes';
+import { useRefineNotes } from '../../../../../hooks/useRefineNotes';
 import {
   createRecordMutation,
   structureVisitNotesMutation,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { NO_REFRESH } from '../../../../../api/queryClient';
-import type { Draft, Props } from './VisitNotesEditor.types';
 import { draftComplete, occurredAt, toDraft, visitData } from './VisitNotesEditor.helpers';
-import { useNoteDictation } from './VisitNotesEditor.hooks';
 import { VisitDraftForm } from './VisitDraftForm';
 import { DictationButton } from './DictationButton';
-import { EMPTY_DRAFT } from './VisitNotesEditor.constants';
+import type { Appointment } from '../../../../../api/generated';
+import { useCallback, useRef } from 'react';
+import { appendSpeech, useDictation } from '../../../../../hooks/useDictation';
+import type { Transcript } from '../../../../../hooks/useDictation';
+
+const EMPTY_DRAFT: Draft = { diagnosis: '', medications: [], followUpAt: '' };
+
+export function useNoteDictation(notes: string, setNotes: (notes: string) => void) {
+  const base = useRef('');
+  const dictation = useDictation(
+    useCallback((transcript: Transcript) => setNotes(appendSpeech(base.current, transcript)), [setNotes]),
+  );
+
+  function toggle() {
+    if (dictation.listening) {
+      dictation.stop();
+      return;
+    }
+    base.current = notes;
+    dictation.start();
+  }
+
+  return { ...dictation, toggle };
+}
+
+export type Medication = { name: string; dosage: string; durationDays: string };
+
+export type Draft = { diagnosis: string; medications: Medication[]; followUpAt: string };
+
+export type Props = { appointment: Appointment };
 
 export function VisitNotesEditor({ appointment }: Props) {
   const petId = appointment.petId;

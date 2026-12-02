@@ -2,7 +2,11 @@ import { toNestErrors } from '@hookform/resolvers';
 import { get, type FieldError, type FieldValues, type Resolver } from 'react-hook-form';
 import type * as z from 'zod';
 import './zodMessages';
-import type { FieldOf } from './bodyResolver.types';
+
+export type FieldOf<TValues extends FieldValues> = (
+  path: readonly PropertyKey[],
+  values: TValues,
+) => string | undefined;
 
 export function firstField(path: readonly PropertyKey[], values: FieldValues): string | undefined {
   const [field] = path;

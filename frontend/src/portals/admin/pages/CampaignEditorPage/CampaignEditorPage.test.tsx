@@ -9,19 +9,19 @@ import {
   type DraftCampaignBody,
 } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
-import { toShortId } from '../../../../lib/ids';
-import { northPaws } from '../../../../test-utils/admin-fixtures';
+import { toShortId } from '../../../../utils/ids';
+import { northPaws } from '../../../../testing/admin-fixtures';
 import {
   adminClinicList,
   CAMPAIGN_ID,
   draftCampaign,
   preview,
   sentCampaign,
-} from '../../../../test-utils/campaign-fixtures';
-import { adminUser, clinic, managerUser } from '../../../../test-utils/fixtures';
-import { setPhone } from '../../../../test-utils/media';
-import { server } from '../../../../test-utils/msw';
-import { LocationProbe, renderRoute } from '../../../../test-utils/router';
+} from '../../../../testing/campaign-fixtures';
+import { adminUser, clinic, managerUser } from '../../../../testing/fixtures';
+import { setPhone } from '../../../../testing/media';
+import { server } from '../../../../testing/msw';
+import { LocationProbe, renderRoute } from '../../../../testing/router';
 import { CampaignEditorPage } from './CampaignEditorPage';
 import {
   handleDraftCampaign,
@@ -36,9 +36,27 @@ import {
   handleSendCampaignTest,
   handleUpdateCampaign,
 } from '../../../../api/generated/msw.gen';
-import type { PreviewRequest } from './CampaignEditorPage.test.types';
-import { previewRequestOf } from './CampaignEditorPage.test.helpers';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
+import type { AudienceFilter } from '../../../../api/generated';
+
+function flag(value: string | null): boolean | undefined {
+  return value === null ? undefined : value === 'true';
+}
+
+export function previewRequestOf(params: URLSearchParams): PreviewRequest {
+  const audience: AudienceFilter = {};
+  const species = params.getAll('species');
+  if (species.length > 0) audience.species = species;
+  const vaccinationDue = flag(params.get('vaccinationDue'));
+  if (vaccinationDue !== undefined) audience.vaccinationDue = vaccinationDue;
+  const months = params.get('noVisitForMonths');
+  if (months !== null) audience.noVisitForMonths = Number(months);
+  const upcoming = flag(params.get('upcomingAppointment'));
+  if (upcoming !== undefined) audience.upcomingAppointment = upcoming;
+  return { clinicId: params.get('clinicId'), audience };
+}
+
+export type PreviewRequest = { clinicId: string | null; audience: AudienceFilter };
 
 const SHORT = toShortId(CAMPAIGN_ID);
 

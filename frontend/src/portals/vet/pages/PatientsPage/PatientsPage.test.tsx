@@ -3,18 +3,18 @@ import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Patient } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
-import { vetUser } from '../../../../test-utils/fixtures';
-import { setPhone } from '../../../../test-utils/media';
-import { server } from '../../../../test-utils/msw';
-import { renderRoute } from '../../../../test-utils/router';
-import { patient } from '../../../../test-utils/vet-fixtures';
+import { vetUser } from '../../../../testing/fixtures';
+import { setPhone } from '../../../../testing/media';
+import { server } from '../../../../testing/msw';
+import { renderRoute } from '../../../../testing/router';
+import { patient } from '../../../../testing/vet-fixtures';
 import { PatientsPage } from './PatientsPage';
 import {
   handleCreatePatient,
   handleListClients,
   handleListPatients,
 } from '../../../../api/generated/msw.gen';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
 
 const patients: Patient[] = [
   patient('d0000000-0000-4000-8000-000000000001', { name: 'Rex', species: 'dog', breed: 'Labrador' }),

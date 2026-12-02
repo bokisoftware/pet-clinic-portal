@@ -1,4 +1,4 @@
-import { useAiFeature } from '../../../../lib/useAiFeature';
+import { useAiFeature } from '../../../../hooks/useAiFeature';
 import './AssistantPage.css';
 import { QueryView } from '../../../../components/ui/QueryView';
 import { useState } from 'react';
@@ -9,7 +9,6 @@ import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import HistoryIcon from '@mui/icons-material/History';
 import { useNavigate, useParams } from 'react-router';
-import type { ChatReply } from './AssistantPage.types';
 import { useAsk, useAssistantScope, useChatRemoval } from './AssistantPage.hooks';
 import { bookingFor } from './AssistantPage.helpers';
 import { AssistantPetPicker } from './AssistantPetPicker';
@@ -17,11 +16,26 @@ import { ConfirmDialog } from '../../../../components/ui/ConfirmDialog';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { ErrorState } from '../../../../components/ui/ErrorState';
 import { PageHeader } from '../../../../components/ui/PageHeader';
-import { usePhone } from '../../../../lib/usePhone';
+import { usePhone } from '../../../../hooks/usePhone';
 import { AssistantHistory } from './AssistantHistory';
 import { ChatPanel } from './ChatPanel';
 import { type AssistantConversation } from '../../../../api/generated';
 import { ownerPath } from '../../../../app/paths';
+import type { AssistantAnswer, AssistantThread, Pet } from '../../../../api/generated';
+
+export type ChatReply = Pick<AssistantAnswer, 'answer' | 'citations' | 'suggestedAppointment'>;
+
+export type ChatMessage =
+  { id: string; role: 'user'; text: string } | { id: string; role: 'assistant'; reply: ChatReply };
+
+export type Asked = { petId: string | null; body: { question: string; conversationId?: string } };
+
+export type ChatScope = {
+  clinicSlug: string;
+  conversationId: string | undefined;
+  chosen: Pet | null;
+  thread: AssistantThread | undefined;
+};
 
 export function AssistantPage() {
   const assistantOn = useAiFeature('assistant');

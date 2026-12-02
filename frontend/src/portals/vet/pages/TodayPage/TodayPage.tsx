@@ -14,9 +14,45 @@ import { SettingsSection } from '../../../../components/ui/SettingsSection';
 import { NoShowsSection } from './NoShowsSection';
 import { RequestsSection } from './RequestsSection';
 import { TodayAppointmentRow } from './TodayAppointmentRow';
-import { longDate } from './TodayPage.helpers';
 import { useToday } from './TodayPage.hooks';
 import { TodayStats } from './TodayStats';
+import type { Appointment, AppointmentRisk } from '../../../../api/generated';
+import { dateTimeFormat, displayZone } from '../../../../utils/regional';
+
+export const REQUESTS_SHOWN = 4;
+
+const RISKY_SHOWN = 3;
+
+function longDate(now: number, timeZone: string | undefined): string {
+  return dateTimeFormat({
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: displayZone(timeZone),
+  }).format(new Date(now));
+}
+
+export function startOfDay(): Date {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return today;
+}
+
+export function riskiest(
+  upcoming: Appointment[],
+  risks: Map<string, AppointmentRisk> | undefined,
+): RiskyAppointment[] {
+  const risky: RiskyAppointment[] = [];
+  for (const appointment of upcoming) {
+    const risk = risks?.get(appointment.id);
+    if (risk && risk.level !== 'low') risky.push({ appointment, risk });
+  }
+  return risky
+    .sort((first, second) => second.risk.probability - first.risk.probability)
+    .slice(0, RISKY_SHOWN);
+}
+
+export type RiskyAppointment = { appointment: Appointment; risk: AppointmentRisk };
 
 export function TodayPage() {
   const day = useToday();

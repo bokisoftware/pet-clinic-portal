@@ -1,11 +1,11 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { handleGetDemoConfig } from '../../api/generated/msw.gen';
-import { demoOff, server } from '../../test-utils/msw';
-import { renderWithProviders } from '../../test-utils/render';
+import { demoOff, server } from '../../testing/msw';
+import { renderWithProviders } from '../../testing/render';
 import { PrivacyPage } from './PrivacyPage';
 import { builtWith, sections } from './PrivacyPage.helpers';
-import type { SiteSetup } from './PrivacyPage.types';
+import type { SiteSetup } from './PrivacyPage';
 
 describe('PrivacyPage', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));

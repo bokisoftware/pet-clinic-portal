@@ -12,7 +12,9 @@ import {
 import { NO_REFRESH, refreshServerData } from '../api/queryClient';
 import { useAuth } from '../auth/useAuth';
 import { socket } from './socket';
-import type { NotificationPush } from './useNotifications.types';
+import type { Notification } from '../api/generated';
+
+export type NotificationPush = { notification: Notification };
 
 const PAGE = 20;
 const MOST = 100;

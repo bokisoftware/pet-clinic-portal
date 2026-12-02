@@ -5,7 +5,11 @@ import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { EmptyState } from '../../../../../components/ui/EmptyState';
 import { AppointmentCard } from '../AppointmentCard';
-import type { Props } from './AgendaList.types';
+import type { Appointment } from '../../../../../api/generated';
+
+type AgendaDay = { date: string; label: string; isToday: boolean; appointments: Appointment[] };
+
+export type Props = { days: AgendaDay[] };
 
 export function AgendaList({ days }: Props) {
   const total = days.reduce((sum, day) => sum + day.appointments.length, 0);

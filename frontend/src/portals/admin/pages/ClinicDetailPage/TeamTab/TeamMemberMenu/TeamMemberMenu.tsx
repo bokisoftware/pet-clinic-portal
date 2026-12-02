@@ -6,7 +6,15 @@ import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { ReactivateStaffButton } from '../../../../../../components/team/ReactivateStaffButton';
-import type { Props } from './TeamMemberMenu.types';
+import type { StaffDetail } from '../../../../../../api/generated';
+
+export type Props = {
+  member: StaffDetail;
+  onEdit: () => void;
+  onToggleManager: () => void;
+  onDeactivate: () => void;
+  clinicId: string;
+};
 
 export function TeamMemberMenu({ clinicId, member, onEdit, onToggleManager, onDeactivate }: Props) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);

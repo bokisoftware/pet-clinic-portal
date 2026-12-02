@@ -1,9 +1,14 @@
 import './RevenueSection.css';
 import { PeriodPicker } from '../../../../../components/ui/PeriodPicker';
-import { REVENUE_PERIOD } from '../BillingPage.constants';
+import { REVENUE_PERIOD } from '../BillingPage';
 import { SettingsSection } from '../../../../../components/ui/SettingsSection';
 import { RevenueChart } from '../RevenueChart';
-import type { Props } from './RevenueSection.types';
+import type { RevenueSummary } from '../../../../../api/generated';
+
+export type Props = {
+  currency: string;
+  months: RevenueSummary['months'] | undefined;
+};
 
 export function RevenueSection({ currency, months }: Props) {
   return (

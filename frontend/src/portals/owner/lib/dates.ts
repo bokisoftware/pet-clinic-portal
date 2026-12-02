@@ -1,4 +1,4 @@
-import { dateTimeFormat, displayZone } from '../../../lib/regional';
+import { dateTimeFormat, displayZone } from '../../../utils/regional';
 
 export function formatDayMonth(iso: string, timeZone?: string): string {
   return dateTimeFormat({ day: 'numeric', month: 'short', timeZone: displayZone(timeZone) }).format(

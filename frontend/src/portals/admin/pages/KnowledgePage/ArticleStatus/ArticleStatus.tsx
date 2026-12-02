@@ -1,7 +1,9 @@
 import './ArticleStatus.css';
 import Stack from '@mui/material/Stack';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
-import type { Props } from './ArticleStatus.types';
+import type { KnowledgeArticle } from '../../../../../api/generated';
+
+export type Props = { article: KnowledgeArticle };
 
 export function ArticleStatus({ article }: Props) {
   return (

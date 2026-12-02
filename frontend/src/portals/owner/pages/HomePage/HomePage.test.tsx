@@ -2,19 +2,19 @@ import { cleanup, screen, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearSession, setSession } from '../../../../auth/store';
-import { toShortId } from '../../../../lib/ids';
-import { ownerUser } from '../../../../test-utils/fixtures';
-import { server } from '../../../../test-utils/msw';
-import { NOW, ownerData, ownerHandlers, pepperPet } from '../../../../test-utils/owner-fixtures';
-import type { OwnerData } from '../../../../test-utils/owner-fixtures.types';
-import { renderRoute } from '../../../../test-utils/router';
+import { toShortId } from '../../../../utils/ids';
+import { ownerUser } from '../../../../testing/fixtures';
+import { server } from '../../../../testing/msw';
+import { NOW, ownerData, ownerHandlers, pepperPet } from '../../../../testing/owner-fixtures';
+import type { OwnerData } from '../../../../testing/owner-fixtures';
+import { renderRoute } from '../../../../testing/router';
 import { HomePage } from './HomePage';
 import {
   handleListAppointments,
   handleListPetRecords,
   handleListPets,
 } from '../../../../api/generated/msw.gen';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
 
 const renderHome = () =>
   renderRoute(<HomePage />, { path: '/portal/:clinicSlug/home', route: '/portal/north-paws/home' });

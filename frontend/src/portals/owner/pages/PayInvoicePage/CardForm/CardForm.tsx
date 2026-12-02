@@ -8,9 +8,56 @@ import LockIcon from '@mui/icons-material/LockOutlined';
 import { useForm } from 'react-hook-form';
 import { errorMessage } from '../../../../../api/problems';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
-import { CARD_FORM, EMPTY_CARD, TEST_CARD } from './CardForm.constants';
 import { CardFields } from './CardFields';
-import type { CardValues, Props } from './CardForm.types';
+import valid from 'card-validator';
+import * as z from 'zod';
+
+const EMPTY_CARD: CardValues = { name: '', number: '', expiry: '', cvc: '' };
+
+const TEST_CARD: CardValues = {
+  name: 'Test Card',
+  number: '4242 4242 4242 4242',
+  expiry: '12/34',
+  cvc: '123',
+};
+
+const CARD_FORM = z
+  .object({
+    name: z.string().trim().min(1),
+    number: z.string().refine((value) => valid.number(value).isValid, 'Check the card number'),
+    expiry: z.string().refine((value) => valid.expirationDate(value).isValid, 'Use MM/YY, in the future'),
+    cvc: z.string(),
+  })
+  .refine((card) => valid.cvv(card.cvc, valid.number(card.number).card?.code.size ?? 3).isValid, {
+    path: ['cvc'],
+    message: 'Check the security code',
+  });
+
+export function formatCardNumber(typed: string): string {
+  const digits = typed.replace(/\D/g, '').slice(0, 19);
+  const gaps = valid.number(digits).card?.gaps ?? [4, 8, 12];
+  let out = '';
+  for (const [index, digit] of [...digits].entries()) out += gaps.includes(index) ? ` ${digit}` : digit;
+  return out;
+}
+
+export function formatExpiry(typed: string): string {
+  const digits = typed.replace(/\D/g, '').slice(0, 4);
+  return digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+}
+
+export function cardBrand(number: string): string | null {
+  return valid.number(number).card?.niceType ?? null;
+}
+
+export type CardValues = { name: string; number: string; expiry: string; cvc: string };
+
+export type Props = {
+  amount: string;
+  busy: boolean;
+  error: unknown;
+  onPay: (card: CardValues) => void;
+};
 
 export function CardForm({ amount, busy, error, onPay }: Props) {
   const form = useForm<CardValues>({

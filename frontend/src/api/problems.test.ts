@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { problemBody } from '../test-utils/problems';
+import { problemBody } from '../testing/problems';
 import { errorMessage, fieldErrorsOf, isProblem } from './problems';
 
 describe('problem details', () => {

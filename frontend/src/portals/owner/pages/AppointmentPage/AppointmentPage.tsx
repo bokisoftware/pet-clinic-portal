@@ -8,13 +8,16 @@ import { ownerPath } from '../../../../app/paths';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { QueryView } from '../../../../components/ui/QueryView';
 import { StatusDot } from '../../../../components/ui/StatusDot';
-import { formatTime } from '../../../../lib/format';
-import { toUuid } from '../../../../lib/ids';
-import { appointmentStatusLabel, appointmentStatusTone } from '../../../../lib/status';
-import { useClinicTimeZone } from '../../../../lib/useClinicTimeZone';
+import { formatTime } from '../../../../utils/format';
+import { toUuid } from '../../../../utils/ids';
+import { appointmentStatusLabel, appointmentStatusTone } from '../../../../utils/status';
+import { useClinicTimeZone } from '../../../../hooks/useClinicTimeZone';
 import { formatWeekdayDate } from '../../lib/dates';
 import { VisitActions } from './VisitActions';
 import { VisitOutcome } from './VisitOutcome';
+import type { Appointment } from '../../../../api/generated';
+
+export type VisitProps = { appointment: Appointment };
 
 export function AppointmentPage() {
   const { clinicSlug = '', appointmentId: param = '' } = useParams();

@@ -8,9 +8,20 @@ import { errorMessage } from '../../../api/problems';
 import { homeFor } from '../../../auth/store';
 import { useAuth } from '../../../auth/useAuth';
 import { bodyResolver } from '../../../lib/bodyResolver';
-import { strongPassword } from '../../../lib/strongPassword';
+import { strongPassword } from '../../../lib/passwordStrength';
 import { PasswordField } from '../../ui/PasswordField';
-import type { Props, Values } from './SetPasswordForm.types';
+import type { ReactNode } from 'react';
+
+export type Values = { password: string };
+
+export type Props = {
+  token: string;
+  submitLabel: string;
+  failed: string;
+  errorTestId: string;
+  submitTestId: string;
+  afterError?: ReactNode;
+};
 
 export function SetPasswordForm({
   token,

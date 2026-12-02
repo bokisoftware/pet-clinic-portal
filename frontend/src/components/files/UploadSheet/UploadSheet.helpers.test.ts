@@ -1,8 +1,8 @@
 import { HttpResponse, http } from 'msw';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { clearSession, setSession } from '../../../auth/store';
-import { ownerUser } from '../../../test-utils/fixtures';
-import { server } from '../../../test-utils/msw';
+import { ownerUser } from '../../../testing/fixtures';
+import { server } from '../../../testing/msw';
 import { createUppy, problemMessage, uploaded } from './UploadSheet.helpers';
 
 const TARGET = {

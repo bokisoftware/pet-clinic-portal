@@ -13,14 +13,23 @@ import {
   hoursField,
   OPENING_HOURS_FORM,
   toOpeningHours,
-} from '../../../../../../lib/openingHours';
+} from '../../../../../../utils/openingHours';
 import { bodyResolver } from '../../../../../../lib/bodyResolver';
 import { SettingsSection } from '../../../../../../components/ui/SettingsSection';
 import { useSaveBarForm } from '../../../../../../lib/saveBarForm';
 import { useMutation } from '@tanstack/react-query';
 import { updateClinicMutation } from '../../../../../../api/generated/@tanstack/react-query.gen';
-import type { HoursValues, Props } from './AdminHoursSection.types';
-import { hoursOf } from './AdminHoursSection.helpers';
+import type { Clinic } from '../../../../../../api/generated';
+import type { HoursValues as WeekValues } from '../../../../../../utils/openingHours';
+import { hoursValuesOf } from '../../../../../../utils/openingHours';
+
+function hoursOf(clinic: Clinic): HoursValues {
+  return { hours: hoursValuesOf(clinic.openingHours) };
+}
+
+export type HoursValues = { hours: WeekValues };
+
+export type Props = { clinic: Clinic };
 
 export function AdminHoursSection({ clinic }: Props) {
   const update = useMutation(updateClinicMutation());

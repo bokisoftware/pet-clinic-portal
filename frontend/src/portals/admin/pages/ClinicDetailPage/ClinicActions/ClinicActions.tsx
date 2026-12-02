@@ -13,8 +13,10 @@ import {
   deactivateClinicMutation,
   reactivateClinicMutation,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
-import type { Props } from './ClinicActions.types';
 import { ownerPath } from '../../../../../app/paths';
+import type { Clinic } from '../../../../../api/generated';
+
+export type Props = { clinic: Clinic };
 
 export function ClinicActions({ clinic }: Props) {
   const deactivate = useMutation(deactivateClinicMutation());

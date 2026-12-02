@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { chooseAccent, currentAccent } from '../../../app/appearance';
 import { ACCENT_IDS } from '../../../app/colors';
-import { renderWithProviders } from '../../../test-utils/render';
+import { renderWithProviders } from '../../../testing/render';
 import { ThemeSection } from '.';
 
 describe('ThemeSection', () => {

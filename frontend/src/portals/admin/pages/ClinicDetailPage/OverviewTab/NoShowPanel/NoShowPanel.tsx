@@ -7,8 +7,12 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import { periodDates } from '../../../../../../components/ui/PeriodPicker/PeriodPicker.helpers';
 import { getClinicNoShowStatsOptions } from '../../../../../../api/generated/@tanstack/react-query.gen';
-import type { Props } from './NoShowPanel.types';
-import { percent } from './NoShowPanel.helpers';
+
+function percent(rate: number): string {
+  return `${(Math.round(rate * 1000) / 10).toFixed(1)}%`;
+}
+
+export type Props = { clinicId: string };
 
 export function NoShowPanel({ clinicId }: Props) {
   const [params] = useSearchParams();

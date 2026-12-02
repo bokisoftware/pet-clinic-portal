@@ -8,7 +8,23 @@ import Typography from '@mui/material/Typography';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { ErrorState } from '../../../../../components/ui/ErrorState';
 import { InsightsBody } from './InsightsBody';
-import type { Props } from './InsightsCard.types';
+import type { AnalyticsInsights } from '../../../../../api/generated';
+
+export const TONE = { good: 'success', watch: 'warning', bad: 'error' } as const;
+
+export type Props = {
+  insights: AnalyticsInsights | undefined;
+  loading: boolean;
+  error: boolean;
+  regenerating: boolean;
+  regenerateFailed: boolean;
+  onRetry: () => void;
+  onRegenerate: () => void;
+  highlight: string | null;
+  onSelect: (figure: string) => void;
+  onAsk: (question: string) => void;
+  askDisabled: boolean;
+};
 
 export function InsightsCard({
   insights,

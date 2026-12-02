@@ -9,7 +9,7 @@ import {
   shadows,
   tint,
 } from './colors';
-import type { AccentId } from './colors.types';
+import type { AccentId } from './colors';
 
 const FONT = "'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif";
 const OVERLAY = {

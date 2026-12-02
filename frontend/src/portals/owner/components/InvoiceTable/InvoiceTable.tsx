@@ -3,15 +3,27 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useParams } from 'react-router';
-import { formatCents, formatDate } from '../../../../lib/format';
+import { formatCents, formatDate } from '../../../../utils/format';
 import type { InvoiceSummaryResponse } from '../../../../api/generated';
 import { DataTable } from '../../../../components/ui/DataTable/DataTable';
-import type { Column } from '../../../../components/ui/DataTable/DataTable.types';
+import type { Column } from '../../../../components/ui/DataTable/DataTable';
 import { StatusDot } from '../../../../components/ui/StatusDot';
-import { invoiceLabel, invoiceTone } from '../../../../lib/invoices';
-import type { Props } from './InvoiceTable.types';
-import { dateOf } from './InvoiceTable.helpers';
+import { invoiceLabel, invoiceTone } from '../../../../utils/invoices';
 import { ownerPath } from '../../../../app/paths';
+import type { ReactNode } from 'react';
+
+function dateOf(invoice: InvoiceSummaryResponse): string {
+  return invoice.issuedAt ?? invoice.createdAt;
+}
+
+export type Props = {
+  invoices: InvoiceSummaryResponse[];
+  showPet: boolean;
+  searchable: boolean;
+  emptyMessage: string;
+  testId: string;
+  toolbar?: ReactNode;
+};
 
 export function InvoiceTable({ invoices, showPet, searchable, emptyMessage, testId, toolbar }: Props) {
   const { clinicSlug = '' } = useParams();

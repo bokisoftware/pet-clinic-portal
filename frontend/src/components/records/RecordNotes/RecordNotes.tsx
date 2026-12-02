@@ -1,7 +1,9 @@
 import './RecordNotes.css';
 import Typography from '@mui/material/Typography';
-import { recordDetails } from '../../../lib/records';
-import type { Props } from './RecordNotes.types';
+import { recordDetails } from '../../../utils/records';
+import type { PetRecord } from '../../../api/generated';
+
+export type Props = { record: PetRecord; plain?: boolean };
 
 export function RecordNotes({ record, plain = false }: Props) {
   return (

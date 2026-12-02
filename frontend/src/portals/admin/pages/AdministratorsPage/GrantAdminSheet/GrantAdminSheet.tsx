@@ -8,8 +8,9 @@ import { zAddAdministratorBody } from '../../../../../api/generated/zod.gen';
 import { FormSheet } from '../../../../../components/ui/FormSheet';
 import { bodyResolver } from '../../../../../lib/bodyResolver';
 import { applyServerErrors } from '../../../../../lib/saveBarForm';
-import type { GrantValues } from '../AdministratorsPage.types';
-import type { Props } from './GrantAdminSheet.types';
+import type { GrantValues } from '../AdministratorsPage';
+
+export type Props = { open: boolean; onClose: () => void };
 
 export function GrantAdminSheet({ open, onClose }: Props) {
   const grant = useMutation(addAdministratorMutation());

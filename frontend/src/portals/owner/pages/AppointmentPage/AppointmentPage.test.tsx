@@ -7,12 +7,12 @@ import {
   handleGetAppointmentPrep,
 } from '../../../../api/generated/msw.gen';
 import { clearSession, setSession } from '../../../../auth/store';
-import { toShortId } from '../../../../lib/ids';
-import { ownerUser } from '../../../../test-utils/fixtures';
-import { server } from '../../../../test-utils/msw';
-import { NOW, ownerData, ownerHandlers, upcomingCheckup } from '../../../../test-utils/owner-fixtures';
-import { problem } from '../../../../test-utils/problems';
-import { renderRoute } from '../../../../test-utils/router';
+import { toShortId } from '../../../../utils/ids';
+import { ownerUser } from '../../../../testing/fixtures';
+import { server } from '../../../../testing/msw';
+import { NOW, ownerData, ownerHandlers, upcomingCheckup } from '../../../../testing/owner-fixtures';
+import { problem } from '../../../../testing/problems';
+import { renderRoute } from '../../../../testing/router';
 import { AppointmentPage } from './AppointmentPage';
 
 const renderVisit = () =>

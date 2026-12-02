@@ -1,11 +1,11 @@
-import { formatNumber } from '../../../../../lib/format';
+import { formatNumber } from '../../../../../utils/format';
 import './CampaignCharts.css';
 import Stack from '@mui/material/Stack';
-import { formatRate } from '../../../../../lib/campaigns';
+import { formatRate } from '../../../../../utils/campaigns';
 import { BarChart } from '../../../components/BarChart';
 import { ChartCard } from '../../../components/ChartCard';
 import { RankedBars } from '../../../components/RankedBars';
-import { NOT_SENT } from '../CampaignDetailPage.constants';
+import { NOT_SENT } from '../CampaignDetailPage';
 import {
   funnelItems,
   funnelOf,
@@ -16,7 +16,9 @@ import {
   rateItems,
   timelineOf,
 } from '../CampaignDetailPage.helpers';
-import type { Props } from './CampaignCharts.types';
+import type { CampaignResponse, CampaignStats } from '../../../../../api/generated';
+
+export type Props = { campaign: CampaignResponse; stats: CampaignStats };
 
 export function CampaignCharts({ campaign, stats }: Props) {
   const sent = campaign.status === 'sending' || campaign.status === 'sent';

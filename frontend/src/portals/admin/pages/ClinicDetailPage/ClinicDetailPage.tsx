@@ -7,13 +7,13 @@ import { useParams } from 'react-router';
 import type { Clinic } from '../../../../api/generated';
 import { ErrorState } from '../../../../components/ui/ErrorState';
 import { ObjectHeader } from '../../../../components/ui/ObjectHeader';
-import type { ObjectFact } from '../../../../components/ui/ObjectHeader/ObjectHeader.types';
+import type { ObjectFact } from '../../../../components/ui/ObjectHeader/ObjectHeader';
 import { SaveBar } from '../../../../components/ui/SaveBar';
 import { StatusDot } from '../../../../components/ui/StatusDot';
 import { TabBar } from '../../../../components/ui/TabBar';
-import { useTab } from '../../../../components/ui/TabBar/TabBar.hooks';
-import { todayKey } from '../../../../lib/clinic';
-import { toUuid } from '../../../../lib/ids';
+import { useTab } from '../../../../components/ui/TabBar/TabBar';
+import { todayKey } from '../../../../utils/clinic';
+import { toUuid } from '../../../../utils/ids';
 import { ClinicActions } from './ClinicActions';
 import { OverviewTab } from './OverviewTab';
 import { PatientsTab } from './PatientsTab';
@@ -21,11 +21,18 @@ import { SettingsTab } from './SettingsTab';
 import { TeamTab } from './TeamTab';
 import { useQuery } from '@tanstack/react-query';
 import { listAllClinicsOptions } from '../../../../api/generated/@tanstack/react-query.gen';
-import { TABS } from './ClinicDetailPage.constants';
 import { adminPath } from '../../../../app/paths';
 import { ownerPath } from '../../../../app/paths';
 
 import { markScenarioStep } from '../../../../lib/scenarios';
+
+const TABS = [
+  { value: 'overview', label: 'Overview', testId: 'tab-overview' },
+  { value: 'team', label: 'Team', testId: 'tab-team' },
+  { value: 'patients', label: 'Patients', testId: 'tab-patients' },
+  { value: 'settings', label: 'Settings', testId: 'tab-settings' },
+] as const;
+
 export function ClinicDetailPage() {
   function factsOf(clinic: Clinic): ObjectFact[] {
     const today = clinic.openingHours[todayKey(clinic.timezone)];

@@ -2,15 +2,15 @@ import { cleanup, screen, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, setSession } from '../../../../auth/store';
-import { toShortId } from '../../../../lib/ids';
-import { stubChartWidth } from '../../../../test-utils/admin-charts';
-import { draftCampaign, sentCampaign, stats } from '../../../../test-utils/campaign-fixtures';
-import { adminUser, managerUser } from '../../../../test-utils/fixtures';
-import { server } from '../../../../test-utils/msw';
-import { renderRoute } from '../../../../test-utils/router';
+import { toShortId } from '../../../../utils/ids';
+import { stubChartWidth } from '../../../../testing/admin-charts';
+import { draftCampaign, sentCampaign, stats } from '../../../../testing/campaign-fixtures';
+import { adminUser, managerUser } from '../../../../testing/fixtures';
+import { server } from '../../../../testing/msw';
+import { renderRoute } from '../../../../testing/router';
 import { CampaignDetailPage } from './CampaignDetailPage';
 import { handleGetCampaign, handleGetCampaignStats } from '../../../../api/generated/msw.gen';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
 
 function renderDetail(id: string, path = '/clinic/campaigns/:campaignId') {
   return renderRoute(<CampaignDetailPage />, {

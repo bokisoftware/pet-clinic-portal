@@ -2,12 +2,12 @@ import { cleanup, screen, waitFor } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, getAuthState } from '../../auth/store';
-import { clinic, ownerUser } from '../../test-utils/fixtures';
-import { server } from '../../test-utils/msw';
-import { LocationProbe, renderRoute } from '../../test-utils/router';
+import { clinic, ownerUser } from '../../testing/fixtures';
+import { server } from '../../testing/msw';
+import { LocationProbe, renderRoute } from '../../testing/router';
 import { ActivatePage } from './ActivatePage';
 import { handleActivateAccount, handleGetClinic } from '../../api/generated/msw.gen';
-import { problem } from '../../test-utils/problems';
+import { problem } from '../../testing/problems';
 
 function renderActivate(search: string) {
   return renderRoute(null, {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toGeneralInput } from './AdminGeneralSection.helpers';
+import { toGeneralInput } from './AdminGeneralSection';
 
 describe('clinic general settings', () => {
   it('trims values and lowercases the portal name', () => {

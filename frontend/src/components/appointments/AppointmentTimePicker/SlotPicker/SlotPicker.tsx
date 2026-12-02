@@ -3,9 +3,17 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
-import { formatTime } from '../../../../lib/format';
+import { formatTime } from '../../../../utils/format';
 import { EmptyState } from '../../../ui/EmptyState';
-import type { Props } from './SlotPicker.types';
+import type { Slot } from '../../../../api/generated';
+
+export type Props = {
+  slots: Slot[] | undefined;
+  isPending: boolean;
+  value: string | undefined;
+  timeZone?: string | undefined;
+  onChange: (startsAt: string) => void;
+};
 
 export function SlotPicker({ slots, isPending, value, timeZone, onChange }: Props) {
   if (isPending) {

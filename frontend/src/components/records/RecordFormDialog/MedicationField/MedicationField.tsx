@@ -6,10 +6,23 @@ import Typography from '@mui/material/Typography';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { searchMedicationsOptions } from '../../../../api/generated/@tanstack/react-query.gen';
 import type { Medication } from '../../../../api/generated';
-import type { Props } from './MedicationField.types';
-import { SEARCH_DELAY_MS } from './MedicationField.constants';
-import { detail } from './MedicationField.helpers';
-import { useDebouncedValue } from '../../../../lib/useDebouncedValue';
+import { useDebouncedValue } from '../../../../hooks/useDebouncedValue';
+import type { PetSpecies } from '../../../../api/generated';
+
+const SEARCH_DELAY_MS = 250;
+
+function detail(product: Medication): string {
+  return [product.activeSubstances.join(', '), product.form, product.category].filter(Boolean).join(' · ');
+}
+
+export type Props = {
+  value: string;
+  onChange: (value: string) => void;
+  label: string;
+  testId: string;
+  species?: PetSpecies | undefined;
+  error?: string | undefined;
+};
 
 export function MedicationField({ value, onChange, label, testId, species, error }: Props) {
   const query = useDebouncedValue(value, value, SEARCH_DELAY_MS);

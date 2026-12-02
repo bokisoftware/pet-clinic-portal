@@ -8,11 +8,10 @@ import FormLabel from '@mui/material/FormLabel';
 import MenuItem from '@mui/material/MenuItem';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
-import { SECTIONS } from './TemplateSheet.constants';
 import { FormSheet } from '../../../../../../components/ui/FormSheet';
 import { applyServerErrors } from '../../../../../../lib/saveBarForm';
 import { TemplateKind } from '../../../../../../api/generated';
-import { oneOf } from '../../../../../../lib/oneOf';
+import { oneOf } from '../../../../../../utils/oneOf';
 import { useMutation } from '@tanstack/react-query';
 import {
   createTemplateMutation,
@@ -20,9 +19,54 @@ import {
 } from '../../../../../../api/generated/@tanstack/react-query.gen';
 import { bodyResolver } from '../../../../../../lib/bodyResolver';
 import { zTemplateBody, zTemplatePatch } from '../../../../../../api/generated/zod.gen';
-import type { Props, Values } from './TemplateSheet.types';
 import { FieldChips } from './FieldChips';
 import { toValues, toBody, toPatch, withField } from './TemplateSheet.helpers';
+import type { TemplateResponse, TemplateSection } from '../../../../../../api/generated';
+
+export const FIELDS = [
+  { label: 'Pet name', code: '{{ pet.name }}' },
+  { label: 'Owner name', code: '{{ owner.name }}' },
+  { label: 'Vet name', code: '{{ vet.name }}' },
+  { label: 'Clinic name', code: '{{ clinic.name }}' },
+  { label: 'Date', code: '{{ date }}' },
+] as const;
+
+export const SECTIONS: Record<TemplateKind, SectionOption[]> = {
+  visit_report: [
+    { value: 'reason', label: 'Reason for the visit' },
+    { value: 'visit', label: 'Findings and diagnosis' },
+    { value: 'medications', label: 'Medications' },
+    { value: 'vaccinations', label: 'Vaccinations' },
+    { value: 'labs', label: 'Lab results' },
+    { value: 'imaging', label: 'Imaging' },
+    { value: 'procedures', label: 'Procedures' },
+    { value: 'weights', label: 'Weight' },
+    { value: 'notes', label: 'Notes' },
+    { value: 'summary', label: 'Summary for the owner' },
+  ],
+  invoice: [
+    { value: 'lines', label: 'Invoice lines' },
+    { value: 'payment', label: 'Payment details' },
+  ],
+};
+
+export type Props = {
+  open: boolean;
+  clinicId: string;
+  template: TemplateResponse | null;
+  onClose: () => void;
+};
+
+export type Values = {
+  kind: TemplateKind;
+  name: string;
+  isDefault: boolean;
+  intro: string;
+  closing: string;
+  sections: string[];
+};
+
+export type SectionOption = { value: TemplateSection; label: string };
 
 export function TemplateSheet({ open, clinicId, template, onClose }: Props) {
   const create = useMutation(createTemplateMutation());

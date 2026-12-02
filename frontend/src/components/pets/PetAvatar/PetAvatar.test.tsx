@@ -2,9 +2,9 @@ import { cleanup, screen, waitFor } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearSession, setSession } from '../../../auth/store';
-import { ownerUser, vetUser } from '../../../test-utils/fixtures';
-import { server } from '../../../test-utils/msw';
-import { renderRoute } from '../../../test-utils/router';
+import { ownerUser, vetUser } from '../../../testing/fixtures';
+import { server } from '../../../testing/msw';
+import { renderRoute } from '../../../testing/router';
 import { PetAvatar } from '.';
 import { handleGetPatientPhoto, handleGetPetPhoto } from '../../../api/generated/msw.gen';
 

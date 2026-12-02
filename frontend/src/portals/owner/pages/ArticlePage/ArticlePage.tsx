@@ -7,7 +7,7 @@ import { ownerPath } from '../../../../app/paths';
 import { ArticleBody } from './ArticleBody';
 import { PageHeader } from '../../../../components/ui/PageHeader';
 import { QueryView } from '../../../../components/ui/QueryView';
-import { toUuid } from '../../../../lib/ids';
+import { toUuid } from '../../../../utils/ids';
 
 export function ArticlePage() {
   const { clinicSlug = '', articleId = '' } = useParams();

@@ -6,8 +6,8 @@ import {
   listCampaignsOptions,
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { useAuth } from '../../../../auth/useAuth';
-import { CAMPAIGN_STATUSES, campaignsBase, isEditable } from '../../../../lib/campaigns';
-import { toShortId, toUuid } from '../../../../lib/ids';
+import { CAMPAIGN_STATUSES, campaignsBase, isEditable } from '../../../../utils/campaigns';
+import { toShortId, toUuid } from '../../../../utils/ids';
 
 import { shownClinic, useDemoClinic } from '../../scope';
 export function useCampaignList() {

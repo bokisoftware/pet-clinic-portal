@@ -1,8 +1,8 @@
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { clearSession, setSession } from '../../../auth/store';
-import { managerUser, vetUser } from '../../../test-utils/fixtures';
-import { LocationProbe, renderRoute } from '../../../test-utils/router';
+import { managerUser, vetUser } from '../../../testing/fixtures';
+import { LocationProbe, renderRoute } from '../../../testing/router';
 import { ManagerGate } from './ManagerGate';
 
 function renderGate() {

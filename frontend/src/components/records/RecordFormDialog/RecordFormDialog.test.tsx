@@ -8,13 +8,13 @@ import {
   handleRefineNotes,
   handleSearchMedications,
 } from '../../../api/generated/msw.gen';
-import { server } from '../../../test-utils/msw';
-import { problem } from '../../../test-utils/problems';
-import { petRecord } from '../../../test-utils/records';
-import { renderWithProviders } from '../../../test-utils/render';
+import { server } from '../../../testing/msw';
+import { problem } from '../../../testing/problems';
+import { petRecord } from '../../../testing/records';
+import { renderWithProviders } from '../../../testing/render';
 import { RecordFormDialog } from '.';
 import { toRecordInput } from './RecordFormDialog.helpers';
-import type { RecordFormValues } from './RecordFormDialog.types';
+import type { RecordFormValues } from './RecordFormDialog';
 
 const OWNER_KINDS = ['weight', 'medication', 'note'] as const;
 const VET_KINDS = ['vaccination', 'visit', 'weight', 'medication', 'note'] as const;

@@ -7,11 +7,11 @@ import {
   type DraftKnowledgeArticleBody,
 } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
-import { toShortId } from '../../../../lib/ids';
-import { adminClinics, articles, demoClinic, northPaws } from '../../../../test-utils/admin-fixtures';
-import { adminUser } from '../../../../test-utils/fixtures';
-import { server } from '../../../../test-utils/msw';
-import { renderRoute } from '../../../../test-utils/router';
+import { toShortId } from '../../../../utils/ids';
+import { adminClinics, articles, demoClinic, northPaws } from '../../../../testing/admin-fixtures';
+import { adminUser } from '../../../../testing/fixtures';
+import { server } from '../../../../testing/msw';
+import { renderRoute } from '../../../../testing/router';
 import { ArticleEditorPage } from './ArticleEditorPage';
 import {
   handleCreateKnowledgeArticle,
@@ -20,8 +20,9 @@ import {
   handleListKnowledgeArticles,
   handleUpdateKnowledgeArticle,
 } from '../../../../api/generated/msw.gen';
-import type { PatchedArticle } from './ArticleEditorPage.test.types';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
+
+export type PatchedArticle = { id: string; body: Partial<CreateKnowledgeArticleBody> };
 
 const puppies = articles[0]!;
 const parking = articles[1]!;

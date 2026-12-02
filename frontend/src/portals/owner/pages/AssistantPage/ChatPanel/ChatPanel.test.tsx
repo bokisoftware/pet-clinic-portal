@@ -1,8 +1,8 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { renderWithProviders } from '../../../../../test-utils/render';
-import type { ChatMessage } from '../AssistantPage.types';
+import { renderWithProviders } from '../../../../../testing/render';
+import type { ChatMessage } from '../AssistantPage';
 import { ChatPanel } from './ChatPanel';
 
 describe('ChatPanel', () => {

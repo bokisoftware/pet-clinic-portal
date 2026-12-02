@@ -9,10 +9,10 @@ import {
 } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { errorMessage, fieldErrorsOf, SAVE_FAILED } from '../../../../../api/problems';
 import { adminPath } from '../../../../../app/paths';
-import { noticeOf } from '../../../../../lib/navigationNotice';
-import { toArticleInput } from '../ArticleEditorPage.helpers';
-import type { ArticleFormValues } from '../ArticleEditorPage.types';
-import { isFieldPath } from './ArticleEditor.helpers';
+import { noticeOf } from '../../../lib/navigationNotice';
+import { toArticleInput } from '../ArticleEditorPage';
+import type { ArticleFormValues } from '../ArticleEditorPage';
+import { isFieldPath } from './ArticleEditor';
 
 export function useArticleSave(
   article: KnowledgeArticle | undefined,

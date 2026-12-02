@@ -4,7 +4,18 @@ import Button from '@mui/material/Button';
 import { ErrorState } from '../../../../ui/ErrorState';
 import { LoadingState } from '../../../../ui/LoadingState';
 import { NotificationItem } from './NotificationItem';
-import type { Props } from './NotificationList.types';
+import type { Notification } from '../../../../../api/generated';
+
+export type Props = {
+  items: Notification[];
+  isPending: boolean;
+  isError: boolean;
+  unreadCount: number;
+  onSelect: (notification: Notification) => void;
+  onMarkAllRead: () => void;
+  hasEarlier: boolean;
+  onEarlier: () => void;
+};
 
 export function NotificationList({
   items,

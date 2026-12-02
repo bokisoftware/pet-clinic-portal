@@ -6,8 +6,10 @@ import { RecordFormDialog } from '../../../../../components/records/RecordFormDi
 import { PetRecordList } from '../../../components/PetRecordList';
 import { useQuery } from '@tanstack/react-query';
 import { getMetaOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
-import type { Props } from './PetRecords.types';
-import { useSheet } from '../../../../../lib/useSheet';
+import { useSheet } from '../../../../../hooks/useSheet';
+import type { PetRecord } from '../../../../../api/generated';
+
+export type Props = { petId: string; records: PetRecord[] };
 
 export function PetRecords({ petId, records }: Props) {
   const adding = useSheet();

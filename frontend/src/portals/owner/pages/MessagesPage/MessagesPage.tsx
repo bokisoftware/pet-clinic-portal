@@ -9,8 +9,8 @@ import { ConversationList } from '../../../../components/messaging/ConversationL
 import { MessagingWorkspace } from '../../../../components/messaging/MessagingWorkspace';
 import { NewConversationSheet } from '../../../../components/messaging/NewConversationSheet';
 import { PageHeader } from '../../../../components/ui/PageHeader';
-import { toUuid } from '../../../../lib/ids';
-import { usePhone } from '../../../../lib/usePhone';
+import { toUuid } from '../../../../utils/ids';
+import { usePhone } from '../../../../hooks/usePhone';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import {
   listPetsOptions,
@@ -19,7 +19,7 @@ import {
 } from '../../../../api/generated/@tanstack/react-query.gen';
 import { OpenConversation } from '../../../../components/messaging/OpenConversation';
 import { ownerPath } from '../../../../app/paths';
-import { useSheet } from '../../../../lib/useSheet';
+import { useSheet } from '../../../../hooks/useSheet';
 
 export function MessagesPage() {
   const { clinicSlug = '', conversationId } = useParams();

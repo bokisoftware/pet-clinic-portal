@@ -1,4 +1,4 @@
-import { useAiFeature } from '../../../../../lib/useAiFeature';
+import { useAiFeature } from '../../../../../hooks/useAiFeature';
 import './OverviewTab.css';
 import Stack from '@mui/material/Stack';
 import { PeriodPicker } from '../../../../../components/ui/PeriodPicker';
@@ -8,7 +8,9 @@ import { NoShowPanel } from './NoShowPanel';
 import { RecentActivity } from './RecentActivity';
 import { RetentionPanel } from './RetentionPanel';
 import { RevenuePanel } from './RevenuePanel';
-import type { Props } from './OverviewTab.types';
+import type { Clinic } from '../../../../../api/generated';
+
+export type Props = { clinic: Clinic };
 
 export function OverviewTab({ clinic }: Props) {
   const briefingOn = useAiFeature('briefing');

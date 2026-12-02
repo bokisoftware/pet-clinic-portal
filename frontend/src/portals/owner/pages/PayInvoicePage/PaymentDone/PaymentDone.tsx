@@ -6,8 +6,11 @@ import Typography from '@mui/material/Typography';
 import { Link as RouterLink } from 'react-router';
 import { getInvoicePdfOptions } from '../../../../../api/generated/@tanstack/react-query.gen';
 import { PdfButton } from '../../../../../components/files/PdfButton';
-import { formatDateTime } from '../../../../../lib/format';
-import type { Props } from './PaymentDone.types';
+import { formatDateTime } from '../../../../../utils/format';
+import type { InvoiceDetailResponse } from '../../../../../api/generated';
+import type { Receipt } from '../PayInvoicePage';
+
+export type Props = { invoice: InvoiceDetailResponse; amount: string; receipt: Receipt; back: string };
 
 export function PaymentDone({ invoice, amount, receipt, back }: Props) {
   return (

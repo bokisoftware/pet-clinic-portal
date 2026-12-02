@@ -9,7 +9,18 @@ import TableRow from '@mui/material/TableRow';
 import TableSortLabel from '@mui/material/TableSortLabel';
 import clsx from 'clsx';
 import { useNavigate } from 'react-router';
-import type { Props } from './DataTableGrid.types';
+import type { Column, SortDirection } from '../DataTable';
+
+export type Props<T> = {
+  rows: T[];
+  columns: Column<T>[];
+  getRowId: (row: T) => string;
+  rowHref?: ((row: T) => string) | undefined;
+  rowTestId?: string | undefined;
+  sortKey: string | undefined;
+  sortDirection: SortDirection;
+  onSort: (key: string) => void;
+};
 
 export function DataTableGrid<T>({
   rows,

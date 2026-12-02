@@ -3,12 +3,12 @@ import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Clinic, CreateClinicBody } from '../../../../api/generated';
 import { handleCreateClinic } from '../../../../api/generated/msw.gen';
-import { server } from '../../../../test-utils/msw';
-import { problem } from '../../../../test-utils/problems';
-import { renderRoute } from '../../../../test-utils/router';
+import { server } from '../../../../testing/msw';
+import { problem } from '../../../../testing/problems';
+import { renderRoute } from '../../../../testing/router';
 import { ClinicFormDialog } from '.';
-import { NEW_CLINIC } from './ClinicFormDialog.constants';
-import { toClinicInput } from './ClinicFormDialog.helpers';
+import { NEW_CLINIC } from './ClinicFormDialog';
+import { toClinicInput } from './ClinicFormDialog';
 
 const clinic: Clinic = {
   id: 'c1',

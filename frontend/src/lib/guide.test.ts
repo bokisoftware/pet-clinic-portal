@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { aroundId, stepHref, stepsOf, stepTick, TUTORIALS, tutorialById, tutorialsFor } from './guide';
-import { guideRun, moveTutorial, startTutorial, stopTutorial } from './guide.store';
+import { guideRun, moveTutorial, startTutorial, stopTutorial } from './guide';
 
 const demo = { demo: true, manager: true };
 const real = { demo: false, manager: false };

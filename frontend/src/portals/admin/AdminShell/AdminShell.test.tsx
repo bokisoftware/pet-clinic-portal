@@ -2,10 +2,10 @@ import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { clearSession, getAuthState, setSession } from '../../../auth/store';
-import { adminUser } from '../../../test-utils/fixtures';
-import { setPhone } from '../../../test-utils/media';
-import { server } from '../../../test-utils/msw';
-import { LocationProbe, renderRoute } from '../../../test-utils/router';
+import { adminUser } from '../../../testing/fixtures';
+import { setPhone } from '../../../testing/media';
+import { server } from '../../../testing/msw';
+import { LocationProbe, renderRoute } from '../../../testing/router';
 import { AdminShell } from './AdminShell';
 import {
   handleGetUnreadNotificationCount,

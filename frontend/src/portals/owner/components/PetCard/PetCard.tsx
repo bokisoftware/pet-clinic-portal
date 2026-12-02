@@ -5,8 +5,10 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link, useParams } from 'react-router';
 import { PetAvatar } from '../../../../components/pets/PetAvatar';
-import type { Props } from './PetCard.types';
 import { ownerPath } from '../../../../app/paths';
+import type { Pet } from '../../../../api/generated';
+
+export type Props = { pet: Pet };
 
 export function PetCard({ pet }: Props) {
   const { clinicSlug = '' } = useParams();

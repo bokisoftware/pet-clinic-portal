@@ -7,13 +7,42 @@ import Typography from '@mui/material/Typography';
 import clsx from 'clsx';
 import { Link } from 'react-router';
 import { cssVars } from '../../../../../lib/cssVars';
-import { minutesIn } from '../../../../../lib/format';
+import { minutesIn } from '../../../../../utils/format';
 import { formatClock, formatHour, placeInLanes, visibleRange } from '../SchedulePage.helpers';
-import type { Props } from './CalendarGrid.types';
-import { PX_PER_MINUTE } from './CalendarGrid.constants';
-import { closedBands } from './CalendarGrid.helpers';
 import { vetPath } from '../../../../../app/paths';
-import { useNow } from '../../../../../lib/useNow';
+import { useNow } from '../../../../../hooks/useNow';
+import type { AppointmentRisk, Appointment, OpeningHours } from '../../../../../api/generated';
+import { weekdayOf, toMinutes } from '../SchedulePage.helpers';
+
+const PX_PER_MINUTE = 1.6;
+
+function closedBands(hours: OpeningHours | undefined, date: string, start: number, end: number) {
+  const span = hours?.[weekdayOf(date)];
+  if (!span) return [{ from: start, to: end }];
+  const bands = [];
+  if (toMinutes(span.open) > start) bands.push({ from: start, to: toMinutes(span.open) });
+  if (toMinutes(span.close) < end) bands.push({ from: toMinutes(span.close), to: end });
+  return bands;
+}
+
+export type CalendarColumn = {
+  key: string;
+  title: string;
+  subtitle?: string | undefined;
+  date: string;
+  isToday: boolean;
+  appointments: Appointment[];
+  dayTestId: boolean;
+};
+
+export type Props = {
+  columns: CalendarColumn[];
+  hours: OpeningHours | undefined;
+  timeZone: string | undefined;
+  risks: Map<string, AppointmentRisk> | undefined;
+  showVet: boolean;
+  dayTestIdOnGrid?: string | undefined;
+};
 
 export function CalendarGrid({ columns, hours, timeZone, risks, showVet, dayTestIdOnGrid }: Props) {
   const now = useNow();

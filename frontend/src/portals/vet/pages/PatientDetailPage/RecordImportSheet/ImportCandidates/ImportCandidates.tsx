@@ -5,11 +5,19 @@ import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Typography from '@mui/material/Typography';
-import { formatDate } from '../../../../../../lib/format';
-import { RECORD_KIND_LABEL } from '../../../../../../lib/records';
+import { formatDate } from '../../../../../../utils/format';
+import { RECORD_KIND_LABEL } from '../../../../../../utils/records';
 import { describeData } from '../../../../lib/patientRecords';
 import { skippedText } from '../RecordImportSheet.helpers';
-import type { Props } from './ImportCandidates.types';
+import type { Extraction } from '../RecordImportSheet';
+
+export type Props = {
+  extraction: Extraction;
+  selected: Set<number>;
+  saved: Set<number>;
+  disabled: boolean;
+  onToggle: (index: number) => void;
+};
 
 export function ImportCandidates({ extraction, selected, saved, disabled, onToggle }: Props) {
   return (

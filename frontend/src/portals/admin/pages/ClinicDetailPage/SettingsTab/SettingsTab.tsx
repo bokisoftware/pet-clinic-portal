@@ -3,7 +3,9 @@ import Stack from '@mui/material/Stack';
 import clsx from 'clsx';
 import { AdminGeneralSection } from './AdminGeneralSection';
 import { AdminHoursSection } from './AdminHoursSection';
-import type { Props } from './SettingsTab.types';
+import type { Clinic } from '../../../../../api/generated';
+
+export type Props = { clinic: Clinic; hidden: boolean };
 
 export function SettingsTab({ clinic, hidden }: Props) {
   return (

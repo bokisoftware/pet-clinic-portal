@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ANIMALS } from './LandingArt.constants';
-import { nextIndex } from './LandingArt.helpers';
+import { ANIMALS } from './LandingArt';
+import { nextIndex } from './LandingArt';
 
 describe('nextIndex', () => {
   it('never returns the animal shown last, whatever the roll', () => {

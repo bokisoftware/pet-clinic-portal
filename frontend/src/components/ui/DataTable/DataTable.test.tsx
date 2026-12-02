@@ -1,12 +1,13 @@
 import { worthSearching } from './DataTable.helpers';
 import { screen, within, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { setPhone } from '../../../test-utils/media';
-import { renderRoute } from '../../../test-utils/router';
+import { setPhone } from '../../../testing/media';
+import { renderRoute } from '../../../testing/router';
 import { DataTable } from '.';
 import { compareValues } from './DataTable.helpers';
-import type { Column } from './DataTable.types';
-import type { Pet } from './DataTable.test.types';
+import type { Column } from './DataTable';
+
+export type Pet = { id: string; name: string; age: number };
 
 const pets: Pet[] = [
   { id: 'p1', name: 'Max', age: 7 },

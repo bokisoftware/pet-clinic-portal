@@ -3,10 +3,10 @@ import { HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CreateAppointmentBody } from '../../../../api/generated';
 import { clearSession, setSession } from '../../../../auth/store';
-import { clinic, managerUser, vetUser } from '../../../../test-utils/fixtures';
-import { server } from '../../../../test-utils/msw';
-import { renderRoute } from '../../../../test-utils/router';
-import { appointment, patient, team } from '../../../../test-utils/vet-fixtures';
+import { clinic, managerUser, vetUser } from '../../../../testing/fixtures';
+import { server } from '../../../../testing/msw';
+import { renderRoute } from '../../../../testing/router';
+import { appointment, patient, team } from '../../../../testing/vet-fixtures';
 import { VetBookingDialog } from './VetBookingDialog';
 import {
   handleCreateAppointment,
@@ -15,7 +15,7 @@ import {
   handleListClinicStaff,
   handleListPatients,
 } from '../../../../api/generated/msw.gen';
-import { problem } from '../../../../test-utils/problems';
+import { problem } from '../../../../testing/problems';
 
 const rex = patient('d0000000-0000-4000-8000-000000000001', { name: 'Rex' });
 const bella = patient(

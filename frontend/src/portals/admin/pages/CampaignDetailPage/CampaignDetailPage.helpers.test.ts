@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stats } from '../../../../test-utils/campaign-fixtures';
+import { stats } from '../../../../testing/campaign-fixtures';
 import {
   funnelItems,
   funnelOf,

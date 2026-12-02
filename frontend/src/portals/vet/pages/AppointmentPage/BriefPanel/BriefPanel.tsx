@@ -1,5 +1,5 @@
 import { AiBadge } from '../../../../../components/ui/AiBadge';
-import { useAiFeature } from '../../../../../lib/useAiFeature';
+import { useAiFeature } from '../../../../../hooks/useAiFeature';
 import './BriefPanel.css';
 import { QueryView } from '../../../../../components/ui/QueryView';
 import Box from '@mui/material/Box';
@@ -10,7 +10,7 @@ import Typography from '@mui/material/Typography';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import TrendingDownIcon from '@mui/icons-material/TrendingDown';
 import TrendingFlatIcon from '@mui/icons-material/TrendingFlat';
-import { formatDate, formatKg } from '../../../../../lib/format';
+import { formatDate, formatKg } from '../../../../../utils/format';
 import { EmptyState } from '../../../../../components/ui/EmptyState';
 import { HistorySummary } from '../../../components/HistorySummary';
 import { StatusDot } from '../../../../../components/ui/StatusDot';
@@ -21,10 +21,17 @@ import {
   getAppointmentBriefOptions,
   getAppointmentSynopsisOptions,
 } from '../../../../../api/generated/@tanstack/react-query.gen';
-import type { Props } from './BriefPanel.types';
-import { signed } from './BriefPanel.helpers';
 
 import { DotList } from '../../../../../components/ui/DotList/DotList';
+import type { Appointment } from '../../../../../api/generated';
+import { signOf } from '../../../../../utils/format';
+
+function signed(kg: number): string {
+  return `${signOf(kg)}${formatKg(Math.abs(kg))}`;
+}
+
+export type Props = { appointment: Appointment };
+
 export function BriefPanel({ appointment }: Props) {
   const path = { id: appointment.id };
   const brief = useQuery(getAppointmentBriefOptions({ path }));
