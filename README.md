@@ -11,7 +11,6 @@ License: MIT ([`LICENSE`](LICENSE)).
 
 | Clinic portal | Owner portal on a phone | Guide | Telemetry |
 |---|---|---|---|
-| ![Today in the clinic portal](docs/images/clinic-today.png) | ![Owner home on a phone](docs/images/owner-home-phone.png) | ![Guide](docs/images/tour.png) | ![Grafana dashboard](docs/images/grafana.png) |
 
 ## Scope
 
@@ -27,16 +26,16 @@ how the seams are cut and tested.
 | TypeScript api | `services/portal/src/app.ts` (wiring), `services/portal/src/features/appointments/appointments.service.ts`, `services/portal/src/db/migrations/0006_event_triggers.sql` (outbox triggers) |
 | React | `frontend/src/components/layout/AppShell/AppShell.tsx`, `frontend/src/app/theme.ts`, `frontend/src/portals/vet/pages/TodayPage/TodayPage.tsx`, `frontend/src/lib/guide.ts` |
 | Web contract | `services/gateway/merge-openapi.sh`, `frontend/openapi-ts.config.ts`, `frontend/src/api/queryClient.ts`, `frontend/src/lib/bodyResolver.ts` |
-| .NET billing | `services/billing/src/Billing.Application/Appointments/AppointmentBillingHandler.cs`, `.../Scheduling/InvoiceScheduler.cs` |
-| .NET campaigns | `services/campaigns/src/Campaigns.Application/Campaigns/CampaignDispatcher.cs`, `.../Tracking/TrackingService.cs` |
-| Python insights | `services/insights/src/insights/analytics/no_show_model.py`, `.../services/detector.py`, `.../records_import/extraction.py` |
+| .NET billing | `services/billing/src/Billing.Core/Services/AppointmentBillingHandler.cs`, `.../Services/InvoiceScheduler.cs` |
+| .NET campaigns | `services/campaigns/src/Campaigns.Core/Services/CampaignDispatcher.cs`, `.../Services/TrackingService.cs` |
+| Python insights | `services/insights/src/insights/no_show_model/model.py`, `.../events/detector.py`, `.../records/extraction.py` |
 | Python documents | [`services/documents/README.md`](services/documents/README.md) and its PDF rendering |
 | AI | `services/portal/src/common/ai/` (provider interface, agents, budgets, feature catalog), `services/portal/src/features/ai-settings/` (switches and the gate) |
 | Demo sandboxes | `services/portal/src/features/demo/demo.repository.ts` (`SKIP LOCKED` leasing), `services/portal/src/db/seed/rebuild.ts`, `tools/seedgen/` |
-| Quality gates | `Makefile`, `.githooks/pre-push`, `e2e/tests/layout/`, [`e2e/README.md`](e2e/README.md) |
+| Quality gates | `Makefile`, `e2e/tests/layout/`, [`e2e/README.md`](e2e/README.md) |
 | Deployment | `docker-compose*.yml`, [`deploy/README.md`](deploy/README.md) |
-| Security | [`SECURITY.md`](SECURITY.md), [threat model](docs/README.md#threat-model-the-public-demo) |
-| Design reasoning | [`docs/README.md`](docs/README.md): outbox, delivery, ordering, failures, contracts, the monolith trade-off |
+| Security | [`SECURITY.md`](SECURITY.md), [threat model](docs/threat-model.md) |
+| Design reasoning | [`docs/decisions.md`](docs/decisions.md): outbox, delivery, ordering, failures, contracts, the monolith trade-off |
 
 Each service has its own README with its endpoints, events and tests; [`services/README.md`](services/README.md)
 compares them.
@@ -80,7 +79,7 @@ flowchart LR
 | `gateway` (`services/gateway/`) | nginx | the single entry point; serves the merged OpenAPI document at `/api/openapi.json` |
 | `web` (`frontend/`) | React 19, MUI 7, TanStack Query | the three portals |
 | `billing` (`services/billing/`) | C#, ASP.NET Core, EF Core | price lists, invoices, payments |
-| `campaigns` (`services/campaigns/`) | C#, ASP.NET Core minimal API, EF Core, MailKit | campaigns to pet owners (in-app and email), opens and clicks, unsubscribes, transactional email |
+| `campaigns` (`services/campaigns/`) | C#, ASP.NET Core controllers, EF Core, MailKit | campaigns to pet owners (in-app and email), opens and clicks, unsubscribes, transactional email |
 | `insights` (`services/insights/`) | Python, FastAPI, scikit-learn | no-show risk, weight trends, demand forecasts, records import from PDF |
 | `documents` (`services/documents/`) | Python, FastAPI, WeasyPrint, pydicom | uploaded photos, PDFs and DICOM scans, letterheads, PDF invoices and visit reports |
 
@@ -114,6 +113,7 @@ Three switches in the root `.env` change what starts:
 | `AI=local` (default) or `AI=openrouter` | models in Docker (llama.cpp, needs an NVIDIA GPU with 16 GB) or hosted through OpenRouter with `OPENROUTER_API_KEY`. `AI_PROVIDER=fake` in `services/portal/.env` runs without any model. |
 | `DEMO=1` | the public demo: sandbox clinics, the demo bar, budgets |
 | `TELEMETRY=1`, `ERRORS=1`, `ANALYTICS=1` | Grafana with Tempo, Loki and Prometheus; GlitchTip; Umami |
+| `PUBLIC=1` | settings for a site reachable from the internet, see [Public site](#public-site) |
 
 ### Ports
 
@@ -229,7 +229,8 @@ from the Guide, filtered to their own clinic.
 |---|---|---|
 | `DEMO_LEASE_MINUTES` | 10 | idle minutes before a session ends |
 | `DEMO_SESSIONS_PER_IP_HOUR` | 6 | new sessions per network per hour |
-| `DEMO_AI_SESSION_CALLS` | 40 | model calls per session |
+| `DEMO_SANDBOXES` | 10 | demo clinics that can be in use at once (at most the 10 that are seeded) |
+| `DEMO_AI_SESSION_CALLS` | 10 | AI requests per demo session, which is one demo clinic |
 | `DEMO_AI_IP_DAILY_CALLS` | 120 | model calls per network per day |
 | `DEMO_AI_DAILY_CALLS`, `DEMO_AI_DAILY_USD` | 3000, 2 | model calls and dollars per day for everyone |
 | `Campaigns__DemoCampaignLimit` | 5 | campaigns a demo session can send |
@@ -237,6 +238,24 @@ from the Guide, filtered to their own clinic.
 
 When a budget is spent, AI features answer from canned text; responses carry
 `x-ai-fallback: budget` and the demo bar says so.
+
+## Public site
+
+`PUBLIC=1` in the root `.env` is for a deployment behind HTTPS that strangers can reach. It adds
+`compose/public.yml` to `make serve` and:
+
+- sets the login cookie's `Secure` flag;
+- binds the gateway to 127.0.0.1, so only a reverse proxy or tunnel on the same host reaches it;
+- makes the gateway answer 404 for the test inbox (`/mailpit/`) and for the API documentation and
+  OpenAPI documents, and hides the Guide's "Demo inbox" link;
+- refuses to run without `SEED_PASSWORD`. The fixed accounts are then seeded with that password
+  instead of the one printed above. Use at least 12 characters and run `make reset` after
+  changing it;
+- refuses to run without `POSTGRES_PASSWORD`, the password of the stack's Postgres user (letters
+  and digits). Postgres stores it when the database volume is first created, so set it before the
+  first `make serve` on that host.
+
+`COOKIE_SECURE=true` alone switches only the cookie flag.
 
 ## AI features
 
@@ -280,7 +299,7 @@ Campaign email and the transactional emails (login link, appointment confirmed, 
 issued) go out over SMTP. Locally and in the test stacks the SMTP server is Mailpit, which catches
 every email and delivers none. Sending real email is configuration only: `SMTP_HOST`, `SMTP_PORT`,
 `SMTP_SECURITY`, `SMTP_USERNAME`, `SMTP_PASSWORD` and `MAIL_FROM_ADDRESS` in the root `.env`
-([details](services/campaigns/README.md#email)). Mailpit holds every email the app sent: set
+([details](docs/email.md)). Mailpit holds every email the app sent: set
 `MAILPIT_UI_AUTH=<user>:<password>` before binding it to anything but 127.0.0.1.
 
 ## Telemetry and errors
@@ -298,12 +317,11 @@ every email and delivers none. Sending real email is configuration only: `SMTP_H
 
 ## Tests and quality gates
 
-Every gate runs locally through `make`; `make hooks` installs a pre-push hook that runs
-`make check` and `make test-e2e-layout`.
+Every gate runs locally through `make`.
 
 | Command | What |
 |---|---|
-| `make check` | stale-contract check, typecheck, ESLint, Stylelint, Prettier, layer rules (dependency-cruiser), component structure, copied code (jscpd), api and web unit tests |
+| `make check` | stale-contract check, typecheck, ESLint, Stylelint, Prettier, api and web unit tests |
 | `make test-int` | api integration tests against a disposable Postgres, including the outbox triggers validated against the event schemas |
 | `make test-e2e` | Playwright against the production images with the fake AI provider: desktop and phone specs, axe accessibility checks, screenshot comparisons and the geometry gate |
 | `make test-e2e-layout` | the geometry gate alone: every page and overlay at desktop and phone size with normal and larger fonts; fails when anything sticks out of its container or text is cut off while its row has room |
@@ -341,7 +359,7 @@ then `make clean-deps && make up`.
 - **Podman:** `make podman-images podman-up` runs the stack as one pod.
 
 Details in [`deploy/README.md`](deploy/README.md). Credentials, where each lives and how to change
-it: [`docs/README.md#credentials-and-secrets`](docs/README.md#credentials-and-secrets).
+it: [`docs/operations.md#credentials-and-secrets`](docs/operations.md#credentials-and-secrets).
 
 ## Code rules
 
@@ -349,6 +367,5 @@ it: [`docs/README.md#credentials-and-secrets`](docs/README.md#credentials-and-se
   Linters in all three languages enforce it.
 - Component folders have a fixed shape and a component file holds only the component
   ([`frontend/README.md`](frontend/README.md)).
-- Layer rules in the api are checked by dependency-cruiser.
 - Medication search uses the UK Veterinary Medicines Directorate Product Information Database
   (`tools/meddata`), public sector information licensed under the Open Government Licence v3.0.

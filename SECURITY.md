@@ -26,6 +26,6 @@ non-commercial demo with fictional data; there is no bounty.
   listed in the threat model.
 - **Secrets:** real values live only in untracked `.env` files and the git-ignored
   `deploy/k8s/overlays/cluster/secrets.env`; tracked files hold placeholders or local development
-  values ([`docs/README.md#credentials-and-secrets`](docs/README.md#credentials-and-secrets)).
+  values ([`docs/operations.md#credentials-and-secrets`](docs/operations.md#credentials-and-secrets)).
 
-The threat model is in [`docs/README.md`](docs/README.md#threat-model-the-public-demo).
+The threat model is in [`docs/threat-model.md`](docs/threat-model.md).
