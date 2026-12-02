@@ -5,8 +5,8 @@ from alembic.migration import MigrationContext
 from sqlalchemy import create_engine
 from sqlalchemy.engine import make_url
 
-from insights.db.bootstrap import MIGRATIONS
-from insights.db.tables import metadata
+from insights.database import MIGRATIONS
+from insights.models import metadata
 from petportal_service.database import ensure_database, migrations_config, run_migrations
 
 

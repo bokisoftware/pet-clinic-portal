@@ -3,7 +3,7 @@ from collections.abc import Callable
 import httpx
 import pytest
 
-from insights.records_import.upload_scan import REFUSED, UNCHECKED, check_upload
+from insights.records.upload_scan import REFUSED, UNCHECKED, check_upload
 from petportal_service.errors import ApiError
 
 URL = "http://documents:8000/internal/scan"

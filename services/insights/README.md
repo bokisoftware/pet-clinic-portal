@@ -114,11 +114,17 @@ make check
 `make check` runs `ruff check`, `ruff format --check`, `mypy --strict` and pytest with coverage
 (at least 85%). `make test-unit` skips the tests marked `integration`. Records import reads at most
 `MAX_PROMPT_CHARS` (12000) characters from a PDF and sends the same number to the model; both come
-from `records_import/limits.py`. Contract tests read the JSON
+from `records/constants.py`. Contract tests read the JSON
 Schemas from `../../contracts/events`. After changing a route or a response model, run `make openapi`
 to rewrite `openapi.json` through `src/insights/openapi_export.py` (a test fails while it is stale);
 then `make contract` from the repo root exports it and regenerates the web client. Response models extend
-`CamelModel` in `src/insights/api/schemas.py`, so JSON fields are camelCase.
+`CamelModel` in `petportal_service.models`, so JSON fields are camelCase.
+
+The package follows the layout of zhanymkanov/fastapi-best-practices: one package per feature
+(`appointments`, `clinics`, `pets`, `no_show_model`, `records`), each with `router.py` (routes),
+`schemas.py` (request and response models) and `service.py` (the use case), next to the modules
+only that feature uses. `events/` publishes, `projection/` consumes, and `config.py`,
+`models.py` (tables), `repository.py`, `dependencies.py` and `main.py` are shared.
 
 ## Retrieval evaluation
 
@@ -126,7 +132,7 @@ Scores the api assistant's knowledge citations: logs in as each case's owner, as
 for the named pet and finds the expected article title among the cited articles.
 
 ```sh
-uv run python -m insights.eval retrieval --base-url http://localhost:7402 --cases evals/retrieval_cases.yaml
+uv run python -m insights.eval retrieval --base-url http://localhost:7402 --cases src/insights/eval/retrieval_cases.yaml
 ```
 
 Prints hit@1, hit@3, hit@5 and MRR and writes the per-case results to `--out`

@@ -6,8 +6,7 @@ from uuid import uuid4
 import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from insights.db.repository import appointment_by_id, clinic_profile, pet_weights
-from insights.db.tables import appointments, clinics, processed_events
+from insights.models import appointments, clinics, processed_events
 from insights.projection.apply import (
     AppointmentProjected,
     ProjectionOutcome,
@@ -15,6 +14,7 @@ from insights.projection.apply import (
     apply_event,
 )
 from insights.projection.records import ClinicProfile
+from insights.repository import appointment_by_id, clinic_profile, pet_weights
 from petportal_service.envelope import CloudEvent
 from petportal_service.projection import Duplicate, Skipped
 from tests.factories import NOW, appointment, appointment_event, record_event, weight_event

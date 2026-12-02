@@ -4,7 +4,8 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from insights.analytics.no_show_features import (
+from insights.events.types import AppointmentStatus
+from insights.no_show_model.features import (
     FEATURE_NAMES,
     GLOBAL_NO_SHOW_PRIOR,
     OwnerPrior,
@@ -15,7 +16,6 @@ from insights.analytics.no_show_features import (
     owner_priors,
     pet_age_years,
 )
-from insights.events.types import AppointmentStatus
 from insights.projection.records import AppointmentRecord
 from tests.factories import NOW, OWNER_USER_ID, appointment
 

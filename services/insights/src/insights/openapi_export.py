@@ -2,8 +2,8 @@ import sys
 
 from fastapi import FastAPI
 
-from insights.application import create_app
-from insights.settings import Settings
+from insights.config import Settings
+from insights.main import create_app
 from petportal_service.app import openapi_document as render_openapi
 from petportal_service.app import write_openapi
 

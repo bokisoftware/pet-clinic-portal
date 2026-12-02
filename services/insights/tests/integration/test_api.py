@@ -5,7 +5,7 @@ from uuid import uuid4
 import pytest
 
 from insights.llm.client import LlmError
-from insights.records_import.source_text import MAX_UPLOAD_BYTES
+from insights.records.source_text import MAX_UPLOAD_BYTES
 from tests.factories import (
     CLINIC_ID,
     NOW,

@@ -2,8 +2,8 @@ from datetime import timedelta
 
 import pytest
 
-from insights.analytics.robust_line import theil_sen
-from insights.analytics.weight_trend import (
+from insights.pets.robust_line import theil_sen
+from insights.pets.weight_trend import (
     AnomalyThresholds,
     WeightPoint,
     classify_verdict,

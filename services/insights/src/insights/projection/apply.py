@@ -9,7 +9,6 @@ from pydantic import ValidationError
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from insights.db.tables import appointments, clinics, processed_events, weights
 from insights.events.payloads import AppointmentData, RecordCreatedData, RecordDeletedData
 from insights.events.types import (
     APPOINTMENT_TYPES,
@@ -17,6 +16,7 @@ from insights.events.types import (
     RECORD_DELETED_TYPE,
     AppointmentStatus,
 )
+from insights.models import appointments, clinics, processed_events, weights
 from petportal_service.contracts.records import WeightData
 from petportal_service.envelope import CloudEvent
 from petportal_service.projection import Duplicate, Skipped, mark_processed

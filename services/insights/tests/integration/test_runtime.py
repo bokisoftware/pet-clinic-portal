@@ -9,8 +9,8 @@ import httpx
 from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from insights.application import create_app
-from insights.kafka.publisher import RecordingPublisher
+from insights.events.publisher import RecordingPublisher
+from insights.main import create_app
 from insights.runtime import Runtime, RuntimeOverrides
 from petportal_service.kafka_consumer import ConsumerState
 from tests.factories import NOW, appointment, appointment_event, bearer

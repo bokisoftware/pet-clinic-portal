@@ -12,12 +12,12 @@ from jsonschema import Draft202012Validator, FormatChecker
 from sqlalchemy.ext.asyncio import AsyncEngine
 from testcontainers.kafka import KafkaContainer
 
-from insights.application import create_app
-from insights.db.repository import appointment_by_id, pet_weights
 from insights.events.types import APPOINTMENTS_TOPIC, INSIGHTS_TOPIC, RECORDS_TOPIC, WEIGHT_ANOMALY_TYPE
+from insights.main import create_app
+from insights.repository import appointment_by_id, pet_weights
 from petportal_service.kafka_consumer import ConsumerState
 from petportal_service.telemetry import TRACEPARENT, header_value, traceparent_headers
-from petportal_service.telemetry_testing import InMemoryTelemetry
+from petportal_service.testing.telemetry import InMemoryTelemetry
 from tests.factories import (
     CONTRACTS_DIR,
     INCOMING_SPAN_ID,

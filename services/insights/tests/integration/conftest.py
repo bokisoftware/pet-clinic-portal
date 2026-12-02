@@ -9,15 +9,15 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine
 from testcontainers.postgres import PostgresContainer
 
-from insights.application import create_app
-from insights.db.bootstrap import MIGRATIONS
-from insights.db.tables import metadata
-from insights.kafka.publisher import RecordingPublisher
+from insights.config import Settings
+from insights.database import MIGRATIONS
+from insights.events.publisher import RecordingPublisher
 from insights.llm.fake import FakeJsonChatClient
+from insights.main import create_app
+from insights.models import metadata
 from insights.projection.apply import ProjectionOutcome
 from insights.runtime import Runtime, RuntimeOverrides
-from insights.settings import Settings
-from petportal_service.database_testing import (
+from petportal_service.testing.database import (
     POSTGRES_IMAGE,
     POSTGRES_SETTINGS,
     emptied_engine,

@@ -10,17 +10,17 @@ import pytest
 
 from insights.llm.client import LlmError
 from insights.llm.fake import FakeJsonChatClient
-from insights.llm.prompts import load_prompt
-from insights.records_import.candidates import candidate_to_wire, parse_candidate
-from insights.records_import.extraction import (
+from insights.records.candidates import candidate_to_wire, parse_candidate
+from insights.records.constants import MAX_PROMPT_CHARS
+from insights.records.extraction import (
+    EXTRACT_PROMPT,
     date_mentioned,
     extract_records,
     ordinal,
     validated_candidates,
 )
-from insights.records_import.limits import MAX_PROMPT_CHARS
-from insights.records_import.pdf_worker import extract_limited, run
-from insights.records_import.source_text import (
+from insights.records.pdf_worker import extract_limited, run
+from insights.records.source_text import (
     UnreadableDocumentError,
     is_pdf,
     normalise_whitespace,
@@ -230,7 +230,7 @@ def test_whitespace_is_normalised() -> None:
 
 
 def test_prompts_load() -> None:
-    assert "occurredAt" in load_prompt("records-extract")
+    assert "occurredAt" in EXTRACT_PROMPT
 
 
 def test_lab_imaging_procedure_and_allergy_candidates_round_trip() -> None:

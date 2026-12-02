@@ -40,7 +40,7 @@ def reciprocal_rank(rank: int | None) -> float:
 
 def score(outcomes: Sequence[CaseOutcome], ks: Sequence[int] = (1, 3, 5)) -> RetrievalScore:
     if not outcomes:
-        return RetrievalScore(cases=0, errors=0, mrr=0.0, hit_at={k: 0.0 for k in ks})
+        return RetrievalScore(cases=0, errors=0, mrr=0.0, hit_at=dict.fromkeys(ks, 0.0))
     total = len(outcomes)
     return RetrievalScore(
         cases=total,

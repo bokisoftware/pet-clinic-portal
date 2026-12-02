@@ -1,7 +1,7 @@
 from datetime import UTC, date, datetime, timedelta
 
-from insights.analytics.local_time import local_date, zone
-from insights.analytics.no_show_stats import lead_bucket_label, no_show_stats, previous_months
+from insights.clinics.local_time import local_date, zone
+from insights.clinics.no_show_stats import lead_bucket_label, no_show_stats, previous_months
 from tests.factories import appointment
 
 TODAY = date(2026, 10, 31)

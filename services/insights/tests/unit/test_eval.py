@@ -75,7 +75,7 @@ def test_article_titles_keep_only_article_citations_in_order() -> None:
 
 
 def test_shipped_cases_reference_seeded_article_titles() -> None:
-    suite = load_suite(SERVICE_ROOT / "evals" / "retrieval_cases.yaml")
+    suite = load_suite(SERVICE_ROOT / "src" / "insights" / "eval" / "retrieval_cases.yaml")
     assert len(suite.cases) >= 15
     assert len({case.id for case in suite.cases}) == len(suite.cases)
     if KNOWLEDGE_SEED.exists():

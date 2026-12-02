@@ -2,7 +2,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from insights.analytics.demand_forecast import (
+from insights.clinics.demand_forecast import (
     backtest_residuals,
     estimate_day,
     forecast_demand,

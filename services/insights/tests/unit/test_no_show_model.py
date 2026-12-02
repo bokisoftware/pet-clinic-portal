@@ -5,8 +5,9 @@ from uuid import uuid4
 import numpy as np
 import pytest
 
-from insights.analytics.no_show_features import FEATURE_NAMES, GLOBAL_NO_SHOW_PRIOR, as_of_booking
-from insights.analytics.no_show_model import (
+from insights.appointments.service import assess
+from insights.no_show_model.features import FEATURE_NAMES, GLOBAL_NO_SHOW_PRIOR, as_of_booking
+from insights.no_show_model.model import (
     MIN_TRAINING_ROWS,
     InsufficientData,
     TrainedModel,
@@ -14,8 +15,7 @@ from insights.analytics.no_show_model import (
     risk_level,
     train_no_show_model,
 )
-from insights.services.model_registry import ModelRegistry
-from insights.services.risk import assess
+from insights.no_show_model.registry import ModelRegistry
 from tests.factories import CLINIC_ID, NOW, OTHER_CLINIC_ID, appointment, drifting_history, synthetic_history
 
 

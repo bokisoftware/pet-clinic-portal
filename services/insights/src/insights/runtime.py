@@ -6,16 +6,16 @@ from typing import Any, Final
 
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from insights.db.bootstrap import MIGRATIONS
+from insights.config import Settings
+from insights.database import MIGRATIONS
+from insights.events.detector import InsightDetector
+from insights.events.outbox import OutboxRelay, pending_count
+from insights.events.publisher import EventPublisher, KafkaEventPublisher
 from insights.events.types import CONSUMED_TOPICS
-from insights.kafka.consumer import insight_projection
-from insights.kafka.publisher import EventPublisher, KafkaEventPublisher
 from insights.llm.client import JsonChatClient, LlmSettings, OpenAiCompatibleClient
-from insights.services.detector import InsightDetector
-from insights.services.model_registry import ModelRegistry
-from insights.services.outbox import OutboxRelay, pending_count
-from insights.services.trainer import ModelTrainer, TrainingSchedule
-from insights.settings import Settings
+from insights.no_show_model.registry import ModelRegistry
+from insights.no_show_model.trainer import ModelTrainer, TrainingSchedule
+from insights.projection.consumer import insight_projection
 from petportal_service.app import BackgroundTasks
 from petportal_service.clock import Clock, system_clock
 from petportal_service.database import Database

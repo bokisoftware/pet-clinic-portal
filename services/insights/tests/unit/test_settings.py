@@ -1,6 +1,6 @@
 import pytest
 
-from insights.settings import Settings
+from insights.config import Settings
 
 
 def test_settings_read_environment(monkeypatch: pytest.MonkeyPatch) -> None:

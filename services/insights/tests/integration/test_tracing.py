@@ -6,9 +6,9 @@ from uuid import uuid4
 import sqlalchemy as sa
 from opentelemetry.trace import SpanKind
 
-from insights.db.tables import insight_outbox
 from insights.events.types import RECORDS_TOPIC
-from petportal_service.telemetry_testing import InMemoryTelemetry
+from insights.models import insight_outbox
+from petportal_service.testing.telemetry import InMemoryTelemetry
 from tests.factories import INCOMING_SPAN_ID, INCOMING_TRACE_ID, INCOMING_TRACEPARENT, NOW, weight_event
 from tests.integration.conftest import ApiHarness
 

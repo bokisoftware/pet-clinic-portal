@@ -8,12 +8,12 @@ import pytest
 import sqlalchemy as sa
 from jsonschema import Draft202012Validator, FormatChecker
 
-from insights.db.repository import pet_weights
-from insights.db.tables import insight_outbox, processed_events
 from insights.events.builder import encode_event
+from insights.events.detector import InsightDetector, no_show_risk_key, weight_anomaly_key
+from insights.events.outbox import insight_event_id, retry_delay
 from insights.events.types import INSIGHTS_TOPIC, NO_SHOW_RISK_TYPE, WEIGHT_ANOMALY_TYPE
-from insights.services.detector import InsightDetector, no_show_risk_key, weight_anomaly_key
-from insights.services.outbox import insight_event_id, retry_delay
+from insights.models import insight_outbox, processed_events
+from insights.repository import pet_weights
 from tests.factories import CONTRACTS_DIR, NOW, appointment, appointment_event, weight_event
 from tests.integration.conftest import ApiHarness
 

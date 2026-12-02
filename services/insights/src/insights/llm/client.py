@@ -117,5 +117,5 @@ class OpenAiCompatibleClient:
         except (ValueError, KeyError, IndexError, TypeError, AttributeError) as error:
             raise LlmError("The model server returned an unexpected response shape") from error
         if finish_reason == "length" or not str(text).strip():
-            raise TruncatedAnswerError()
+            raise TruncatedAnswerError
         return parse_json_text(str(text))
