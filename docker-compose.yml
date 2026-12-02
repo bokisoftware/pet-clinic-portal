@@ -3,6 +3,8 @@ name: pet-portal
 x-backend-env: &backend-env
   env_file: services/portal/.env
 
+x-api-database-url: &api-database-url postgres://pet_portal:${POSTGRES_PASSWORD:-pet_portal}@db:5432/pet_portal
+
 x-llama-server: &llama-server
   image: ghcr.io/ggml-org/llama.cpp:server-cuda-b9935
   profiles: [ai]
@@ -36,7 +38,7 @@ services:
     image: pgvector/pgvector:pg16
     environment:
       POSTGRES_USER: pet_portal
-      POSTGRES_PASSWORD: pet_portal
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pet_portal}
       POSTGRES_DB: pet_portal
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -52,6 +54,8 @@ services:
     build: { context: ./services/portal, target: runtime }
     command: node dist/db/migrate.js
     <<: *backend-env
+    environment:
+      DATABASE_URL: *api-database-url
     depends_on:
       db: { condition: service_healthy }
     profiles: [tools]
@@ -60,6 +64,9 @@ services:
     build: { context: ./services/portal, target: runtime }
     command: node dist/db/seed/index.js
     <<: *backend-env
+    environment:
+      DATABASE_URL: *api-database-url
+      SEED_PASSWORD: ${SEED_PASSWORD:-}
     depends_on:
       db: { condition: service_healthy }
     profiles: [tools]
@@ -79,6 +86,8 @@ services:
     logging: *logging
     build: { context: ./services/portal, target: runtime }
     <<: *backend-env
+    environment:
+      DATABASE_URL: *api-database-url
     expose: ["3000"]
     depends_on:
       db: { condition: service_healthy }
@@ -118,6 +127,7 @@ services:
     build: { context: ./services/portal, target: dev }
     <<: *backend-env
     environment:
+      DATABASE_URL: *api-database-url
       NODE_ENV: development
       LOG_LEVEL: debug
     expose: ["3000"]
@@ -134,6 +144,7 @@ services:
     build: { context: ./services/portal, target: dev }
     <<: *backend-env
     environment:
+      DATABASE_URL: *api-database-url
       NODE_ENV: development
     command: ["pnpm", "exec", "tsx", "watch", "--clear-screen=false", "src/openapi-export.ts"]
 
@@ -153,7 +164,7 @@ services:
   client-watch:
     profiles: [dev]
     build: { context: ./frontend, target: dev }
-    command: ["node", "scripts/watch-contract.mjs"]
+    command: ["pnpm", "exec", "openapi-ts", "--watch"]
 
   web-dev:
     logging: *logging
@@ -206,7 +217,7 @@ services:
     profiles: [platform]
     <<: *backend-env
     environment:
-      ConnectionStrings__Billing: Host=db;Database=billing;Username=pet_portal;Password=pet_portal
+      ConnectionStrings__Billing: Host=db;Database=billing;Username=pet_portal;Password=${POSTGRES_PASSWORD:-pet_portal}
       Kafka__BootstrapServers: kafka:9092
       Billing__AutoIssueAfterHours: "48"
       Billing__AutoPayIssuedOlderThanDays: "${BILLING_AUTO_PAY_DAYS:-1}"
@@ -230,7 +241,7 @@ services:
     profiles: [platform]
     <<: *backend-env
     environment:
-      ConnectionStrings__Campaigns: Host=db;Database=campaigns;Username=pet_portal;Password=pet_portal
+      ConnectionStrings__Campaigns: Host=db;Database=campaigns;Username=pet_portal;Password=${POSTGRES_PASSWORD:-pet_portal}
       Kafka__BootstrapServers: kafka:9092
       Campaigns__ApiBaseUrl: http://api:3000
       Mail__SmtpHost: ${SMTP_HOST:-mailpit}
@@ -271,7 +282,7 @@ services:
     profiles: [platform]
     <<: *backend-env
     environment:
-      DATABASE_URL: postgresql+psycopg://pet_portal:pet_portal@db:5432/insights
+      DATABASE_URL: postgresql+psycopg://pet_portal:${POSTGRES_PASSWORD:-pet_portal}@db:5432/insights
       KAFKA_BROKERS: kafka:9092
       AI_BASE_URL: http://llm:8080/v1
       AI_CHAT_MODEL: chat
@@ -289,7 +300,7 @@ services:
     profiles: [platform]
     <<: *backend-env
     environment:
-      DATABASE_URL: postgresql+psycopg://pet_portal:pet_portal@db:5432/documents
+      DATABASE_URL: postgresql+psycopg://pet_portal:${POSTGRES_PASSWORD:-pet_portal}@db:5432/documents
       KAFKA_BROKERS: kafka:9092
       API_BASE_URL: http://api:3000
       BILLING_BASE_URL: http://billing:8080

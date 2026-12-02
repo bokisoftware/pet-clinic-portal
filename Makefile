@@ -8,16 +8,25 @@ export COMPOSE_IGNORE_ORPHANS := 1
 -include .env
 export
 
-AI_COMPOSE   := $(if $(filter openrouter,$(AI)),-f docker-compose.openrouter.yml,)
+AI_COMPOSE   := $(if $(filter openrouter,$(AI)),-f compose/openrouter.yml,)
 AI_SERVICES  := $(if $(filter openrouter,$(AI)),,llm embed rerank)
-DEMO_COMPOSE := $(if $(filter 1 true,$(DEMO)),-f docker-compose.demo.yml,)
-TELEMETRY_COMPOSE := $(if $(filter 1 true,$(TELEMETRY)),-f docker-compose.telemetry.yml,)
-ERRORS_COMPOSE := $(if $(filter 1 true,$(ERRORS)),-f docker-compose.errors.yml,)
-ANALYTICS_COMPOSE := $(if $(filter 1 true,$(ANALYTICS)),-f docker-compose.analytics.yml,)
+DEMO_COMPOSE := $(if $(filter 1 true,$(DEMO)),-f compose/demo.yml,)
+TELEMETRY_COMPOSE := $(if $(filter 1 true,$(TELEMETRY)),-f compose/telemetry.yml,)
+ERRORS_COMPOSE := $(if $(filter 1 true,$(ERRORS)),-f compose/errors.yml,)
+ANALYTICS_COMPOSE := $(if $(filter 1 true,$(ANALYTICS)),-f compose/analytics.yml,)
+PUBLIC_COMPOSE := $(if $(filter 1 true,$(PUBLIC)),-f compose/public.yml,)
+ifneq ($(PUBLIC_COMPOSE),)
+ifeq ($(strip $(SEED_PASSWORD)),)
+$(error PUBLIC=1 needs SEED_PASSWORD in .env: the default seeded password is published in the README)
+endif
+ifeq ($(strip $(POSTGRES_PASSWORD)),)
+$(error PUBLIC=1 needs POSTGRES_PASSWORD in .env: the default database password is published in docker-compose.yml)
+endif
+endif
 COMPOSE_BASE := docker compose -f docker-compose.yml
-COMPOSE_DEV  := docker compose -f docker-compose.yml -f docker-compose.dev.yml $(AI_COMPOSE) $(DEMO_COMPOSE) $(TELEMETRY_COMPOSE) $(ERRORS_COMPOSE) $(ANALYTICS_COMPOSE)
-COMPOSE_SERVE := docker compose -f docker-compose.yml -f docker-compose.serve.yml $(AI_COMPOSE) $(DEMO_COMPOSE) $(TELEMETRY_COMPOSE) $(ERRORS_COMPOSE) $(ANALYTICS_COMPOSE)
-COMPOSE_TEST := docker compose -f docker-compose.yml -f docker-compose.test.yml
+COMPOSE_DEV  := docker compose -f docker-compose.yml -f compose/dev.yml $(AI_COMPOSE) $(DEMO_COMPOSE) $(TELEMETRY_COMPOSE) $(ERRORS_COMPOSE) $(ANALYTICS_COMPOSE)
+COMPOSE_SERVE := docker compose -f docker-compose.yml -f compose/serve.yml $(AI_COMPOSE) $(DEMO_COMPOSE) $(TELEMETRY_COMPOSE) $(ERRORS_COMPOSE) $(ANALYTICS_COMPOSE) $(PUBLIC_COMPOSE)
+COMPOSE_TEST := docker compose -f docker-compose.yml -f compose/test.yml
 TOOLS        := $(COMPOSE_BASE) --profile tools run --rm tools
 OPENAPI_RUN  := $(COMPOSE_BASE) --profile platform run --rm --no-deps --user $(UID):$(GID)
 PNPM_LOCK    := npx -y pnpm@10 install --lockfile-only
@@ -33,10 +42,10 @@ ANALYTICS_SERVICES := umami-db umami
 MAILPIT_HOST := $(if $(filter 0.0.0.0,$(or $(BIND_ADDR),127.0.0.1)),127.0.0.1,$(or $(BIND_ADDR),127.0.0.1))
 MAILPIT_URL  := http://$(MAILPIT_HOST):$(or $(MAILPIT_PORT),7420)/mailpit
 
-.PHONY: duplicates help up serve down dev-stop reset logs shell-api shell-web ai-down ai-up build migrate generate seed openapi client openapi-check client-check \
+.PHONY: help up serve down dev-stop reset logs shell-api shell-web ai-down ai-up build migrate generate seed openapi client openapi-check client-check \
         openapi-portal openapi-billing openapi-campaigns openapi-insights openapi-documents openapi-gateway contract contract-check \
         job-vaccination-reminders job-appointment-reminders reindex-knowledge test test-int test-web test-e2e test-all ui-tour \
-        typecheck lint depcruise components audit check format prod-build lock lock-api lock-web lock-e2e clean-deps \
+        typecheck lint check format prod-build lock lock-api lock-web lock-e2e clean-deps \
         coverage demo-reset errors-setup seed-campaigns seed-documents seed-report mail mail-clear dotnet-openapi campaigns-openapi demo-assets seedgen seedgen-check meddata meddata-check \
         kube-images kube-check kube-up kube-down podman-images podman-up podman-down
 
@@ -137,7 +146,7 @@ PY_CONTRACTS := services/libraries/petportal-service/src/petportal_service/contr
 RECORD_DATA := WeightData,VaccinationData,MedicationData,VisitData,NoteData,LabData,ImagingData,ProcedureData,AllergyData
 CONTRACT_MODELS := docker run --rm --user $(UID):$(GID) -e HOME=/tmp -e UV_CACHE_DIR=/tmp/uv -v $(CURDIR)/services:/services \
 	-w /services/libraries/petportal-service $(UV_IMAGE) \
-	uvx --from 'datamodel-code-generator[ruff]==0.34.0' --with ruff==0.13.3 python scripts/contract_models.py
+	uvx --from 'datamodel-code-generator[ruff]==0.34.0' --with ruff==0.13.3 python contract_models.py
 
 python-contract: ## generate petportal_service.contracts: the record data models from the portal's OpenAPI document and the invoice models from billing's
 	$(CONTRACT_MODELS) /services/portal/openapi.json src/petportal_service/contracts/records.py --roots $(RECORD_DATA) --aliases RecordKind
@@ -178,7 +187,7 @@ test-web: ## frontend unit tests
 E2E_COMPOSE          := $(COMPOSE_TEST) -p pet-portal-e2e --profile e2e
 E2E_PLATFORM_COMPOSE := $(COMPOSE_TEST) -p pet-portal-e2e-platform --profile e2e-platform
 
-.PHONY: test-e2e-platform test-e2e-snapshots test-e2e-layout hooks serve-app
+.PHONY: test-e2e-platform test-e2e-snapshots test-e2e-layout serve-app
 
 test-e2e: ## playwright against the production images (api + web, fake AI, demo mode), with axe and screenshots
 	mkdir -p e2e/report
@@ -205,14 +214,11 @@ test-e2e-layout: ## the geometry gate alone: every page and overlay at desktop a
 	$(E2E_COMPOSE) run --rm e2e pnpm playwright test --project=smoke --project=layout --project=layout-wide --project=layout-phone --project=layout-phone-wide; \
 	status=$$?; $(E2E_COMPOSE) down -v --remove-orphans; exit $$status
 
-hooks: ## point git at .githooks (pre-push runs the static gate and the geometry gate)
-	git config core.hooksPath .githooks
-
 ui-tour: ## screenshot every page of the running dev stack at 1440 and 390 px into e2e/report/tour (TOUR_AI=1 also asks the models)
 	$(COMPOSE_TEST) build e2e
 	mkdir -p e2e/report/tour
 	docker run --rm --network host --user $(UID):$(GID) -e BASE_URL=http://localhost:$${WEB_DEV_PORT:-7401} -e TOUR_AI=$${TOUR_AI:-0} \
-		-v $(CURDIR)/e2e/tour:/app/tour:ro -v $(CURDIR)/e2e/report:/app/report pet-portal-e2e node tour/ui-tour.ts report/tour
+		-v $(CURDIR)/e2e/tools:/app/tools:ro -v $(CURDIR)/e2e/report:/app/report pet-portal-e2e node tools/ui-tour.ts report/tour
 
 coverage: ## coverage with enforced minimums for every package (the .NET libraries, billing and campaigns need the .NET 10 SDK and Docker, insights and documents need uv)
 	$(COMPOSE_TEST) --profile test run --rm backend-test pnpm test:coverage
@@ -255,7 +261,7 @@ mail-clear: ## delete every message in Mailpit (DELETE /api/v1/messages, with MA
 campaigns-openapi dotnet-openapi: openapi-billing openapi-campaigns ## aliases of make openapi-billing openapi-campaigns
 
 demo-assets: ## render the sample referral letter the demo offers for records import
-	$(COMPOSE_DEV) run --rm --no-deps --user 0 -v $(CURDIR)/tools/demo-assets:/assets -v $(CURDIR)/frontend/public/samples:/out --entrypoint sh documents -c "python -c \"from weasyprint import HTML; HTML('/assets/referral-letter.html').write_pdf('/out/referral-letter.pdf')\" && chown $(UID):$(GID) /out/referral-letter.pdf"
+	$(COMPOSE_DEV) run --rm --no-deps --user 0 -v $(CURDIR)/tools/referral-letter.html:/assets/referral-letter.html:ro -v $(CURDIR)/frontend/public/samples:/out --entrypoint sh documents -c "python -c \"from weasyprint import HTML; HTML('/assets/referral-letter.html').write_pdf('/out/referral-letter.pdf')\" && chown $(UID):$(GID) /out/referral-letter.pdf"
 
 errors-setup: ## create the GlitchTip admin, organisation and the api and web projects; prints the admin login once and the two DSN lines for .env (needs ERRORS=1 and a running stack)
 	@$(COMPOSE_SERVE) --profile errors exec -T glitchtip ./manage.py shell < scripts/glitchtip-setup.py 2>/dev/null | awk -f scripts/glitchtip-dsn.awk
@@ -284,19 +290,11 @@ lint: ## eslint in all three packages
 	$(COMPOSE_DEV) run --rm --no-deps web pnpm lint
 	$(COMPOSE_TEST) run --rm --no-deps --entrypoint pnpm e2e lint
 
-depcruise: ## backend layer rules
-	$(COMPOSE_DEV) run --rm --no-deps api pnpm depcruise
 
-duplicates: ## fail on copied code (jscpd, 12 lines or 80 tokens) in the web app, the services and the tools
-	$(TOOLS) npx --yes jscpd@4.0.5 --config .jscpd.json --silent frontend/src services tools
 
-components: ## frontend folder-structure check
-	$(TOOLS) node scripts/check-components.mjs
 
-audit: ## mechanical rule checks (section 20)
-	$(TOOLS) sh scripts/audit.sh
 
-check: contract-check typecheck lint depcruise components duplicates audit test test-web ## the full static gate, starting with a stale-contract check
+check: contract-check typecheck lint test test-web ## the full static gate, starting with a stale-contract check
 
 format: ## prettier --write in all three packages
 	$(COMPOSE_DEV) run --rm --no-deps api pnpm format

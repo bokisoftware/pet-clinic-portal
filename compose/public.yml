@@ -1,0 +1,11 @@
+services:
+  api:
+    environment:
+      COOKIE_SECURE: "true"
+      DEMO_INBOX: "false"
+
+  gateway:
+    environment:
+      INTERNAL_TOOLS: "off"
+    ports: !override
+      - "127.0.0.1:${WEB_PORT:-7400}:80"

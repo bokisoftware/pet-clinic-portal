@@ -84,8 +84,7 @@ services:
       - ./e2e/package.json:/app/package.json
       - ./e2e/tests:/app/tests
       - ./e2e/fixtures:/app/fixtures
-      - ./e2e/stubs:/app/stubs
-      - ./e2e/tour:/app/tour
+      - ./e2e/tools:/app/tools
       - ./e2e/playwright.config.ts:/app/playwright.config.ts
       - ./e2e/eslint.config.js:/app/eslint.config.js
       - ./e2e/.prettierrc:/app/.prettierrc
@@ -131,9 +130,9 @@ services:
 
   llm-e2e:
     image: node:24-alpine
-    command: node /stubs/llm.ts
+    command: node /tools/llm-stub.ts
     volumes:
-      - ./e2e/stubs:/stubs:ro
+      - ./e2e/tools:/tools:ro
     environment:
       PORT: "8080"
     expose: ["8080"]

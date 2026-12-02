@@ -6,7 +6,7 @@ uses:
 - `k8s/`: Kubernetes manifests built with kustomize.
 - `podman/`: one pod for `podman kube play`.
 - `telemetry/`: OpenTelemetry Collector, Tempo, Loki, Prometheus and Grafana config, shared by
-  `docker-compose.telemetry.yml`, the k8s `telemetry` component and the Podman
+  `compose/telemetry.yml`, the k8s `telemetry` component and the Podman
   telemetry pods. Its `kustomization.yaml` turns the files into ConfigMaps.
 
 Both run the same ten workloads: Postgres (pgvector), Kafka (KRaft, one node), api, billing,
@@ -196,7 +196,7 @@ separated by spaces). The component sets `MP_WEBROOT=mailpit` and moves the prob
 
 Compose uses the same settings under the names `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`,
 `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM_ADDRESS` and `MAIL_FROM_NAME`
-([`../services/campaigns/README.md#email`](../services/campaigns/README.md#email)).
+([`docs/email.md`](../docs/email.md)).
 
 To send real mail instead, merge the provider into `campaigns-config` in the overlay and put the
 SMTP login into the Secret:
@@ -265,7 +265,7 @@ and validates them with kubeconform (pinned in the Makefile). Without a local ku
 ## Telemetry
 
 `make up TELEMETRY=1` (or `make serve TELEMETRY=1`) adds the `telemetry` profile from
-`docker-compose.telemetry.yml`, which mounts the files in `telemetry/`:
+`compose/telemetry.yml`, which mounts the files in `telemetry/`:
 
 | File | What |
 |---|---|
