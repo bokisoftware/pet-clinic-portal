@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-export type Role = 'owner' | 'vet' | 'admin';
+type Role = 'owner' | 'vet' | 'admin';
 
 export type ManifestClinic = { id: string; slug: string; name: string; timezone: string };
 export type ManifestUser = {

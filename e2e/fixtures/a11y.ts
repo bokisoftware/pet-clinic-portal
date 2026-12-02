@@ -1,11 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, type TestInfo } from '@playwright/test';
 
-export type Impact = 'minor' | 'moderate' | 'serious' | 'critical';
+type Impact = 'minor' | 'moderate' | 'serious' | 'critical';
 
 export type KnownViolation = { rule: string; page: string; why: string; projects?: string[] };
 
-export type Finding = { rule: string; impact: Impact; help: string; targets: string[] };
+type Finding = { rule: string; impact: Impact; help: string; targets: string[] };
 
 const BLOCKING: readonly Impact[] = ['serious', 'critical'];
 
@@ -15,7 +15,7 @@ export async function settle(page: Page): Promise<void> {
   await page.evaluate(() => document.fonts.ready);
 }
 
-export async function axeFindings(page: Page): Promise<Finding[]> {
+async function axeFindings(page: Page): Promise<Finding[]> {
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   return results.violations.map((violation) => ({
     rule: violation.id,

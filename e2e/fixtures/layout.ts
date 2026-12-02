@@ -1,8 +1,8 @@
 import { expect, type BrowserContext, type Page, type TestInfo } from '@playwright/test';
 
-export type LayoutKind = 'outside-container' | 'outside-screen' | 'cut-off-text';
+type LayoutKind = 'outside-container' | 'outside-screen' | 'cut-off-text';
 
-export type LayoutFinding = { kind: LayoutKind; element: string; container: string; by: number };
+type LayoutFinding = { kind: LayoutKind; element: string; container: string; by: number };
 
 export type KnownLayoutIssue = { page: string; element: string; why: string; projects?: string[] };
 
@@ -154,7 +154,7 @@ async function settled(page: Page): Promise<void> {
   );
 }
 
-export async function layoutFindings(page: Page): Promise<LayoutFinding[]> {
+async function layoutFindings(page: Page): Promise<LayoutFinding[]> {
   await settled(page);
   return page.evaluate(scan);
 }

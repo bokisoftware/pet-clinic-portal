@@ -14,7 +14,7 @@ Both stacks use their own compose project name, so they run next to each other, 
 and next to `make test-int` (which uses `db-test` in the default project). Each target removes its
 containers and volumes when it ends.
 
-**Fast stack** (`e2e` profile of `docker-compose.test.yml`): Postgres on tmpfs, the api runtime image
+**Fast stack** (`e2e` profile of `compose/test.yml`): Postgres on tmpfs, the api runtime image
 (migrates, seeds, serves with `DEMO_MODE=true`, `AI_PROVIDER=fake`, jobs and events off), the web image with the
 built SPA, the gateway in front of both (the runner's `BASE_URL`), and the runner (the Playwright image with `tests/`, `fixtures/`, `stubs/` and the
 config mounted). Tests that need billing data here mock it with `fixtures/billing.ts`; the campaign
@@ -24,7 +24,7 @@ platform stack.
 **Platform stack** (`e2e-platform` profile): the same api with `EVENTS_ENABLED=true`, Kafka on tmpfs,
 billing (scheduler every 5 s, drafts auto-issued without grace, demo auto-pay after 21 days),
 campaigns (due campaigns picked up every 2 s, links pointing at `http://gateway-platform-e2e`) with
-Mailpit, insights, documents, and `llm-e2e`, a Node stub of the OpenAI-compatible chat API (`stubs/llm.ts`).
+Mailpit, insights, documents, and `llm-e2e`, a Node stub of the OpenAI-compatible chat API (`tools/llm-stub.ts`).
 Insights has no fake model of its own, so records import talks to the stub: for a document that
 mentions Hillside Animal Hospital and Biscuit it answers with six records from the sample referral
 letter and one record dated 2019-01-01 that the letter never mentions (insights drops it as
@@ -48,7 +48,7 @@ Reports land in `report/` (`report/html`, `report/test-results`) for the fast st
 `MAILPIT_URL` (default `http://localhost:7420`, platform only) point the tests at another stack, `SEED_MANIFEST` at the seed manifest, and `E2E_STACK=platform` selects
 the platform project. `make typecheck`, `make lint` and `make format` cover this package too.
 
-`make ui-tour` runs `tour/ui-tour.ts` against the running dev stack and saves a screenshot of every
+`make ui-tour` runs `tools/ui-tour.ts` against the running dev stack and saves a screenshot of every
 page at 1440 and 390 px into `report/tour` (`TOUR_AI=1` also asks the models).
 
 ## Projects
@@ -95,7 +95,7 @@ the ellipsis check. The `-wide` projects run the same specs with the root font s
 Windows font metrics are wider than the Linux ones in the image and tight rows only break there.
 Known defects go in `KNOWN` in the spec by page and element with the reason; every page's findings
 are attached as JSON, and a failing page attaches its screenshot. `make test-e2e-layout` runs only
-these projects; the pre-push hook (`make hooks`) runs them with `make check`.
+these projects.
 
 ## Screenshots
 

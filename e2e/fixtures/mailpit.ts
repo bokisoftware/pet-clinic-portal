@@ -1,6 +1,6 @@
 import { expect, request } from '@playwright/test';
 
-export const MAILPIT_URL = process.env['MAILPIT_URL'] ?? 'http://localhost:7420';
+const MAILPIT_URL = process.env['MAILPIT_URL'] ?? 'http://localhost:7420';
 
 export type CaughtEmail = {
   id: string;
