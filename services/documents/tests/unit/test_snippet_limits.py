@@ -4,9 +4,9 @@ import time
 
 import pytest
 
-from documents.pdf import snippets
-from documents.pdf.snippet_worker import render_request, run
-from documents.pdf.snippets import (
+from documents.pdfs import snippets
+from documents.pdfs.snippet_worker import render_request, run
+from documents.pdfs.snippets import (
     BROKEN_MESSAGE,
     MAX_RENDERED_CHARS,
     TOO_LONG_MESSAGE,
@@ -78,4 +78,4 @@ async def test_snippets_within_limits_render_in_the_worker() -> None:
 
 
 def test_the_worker_module_name_points_at_the_worker() -> None:
-    assert snippets.WORKER_MODULE == "documents.pdf.snippet_worker"
+    assert snippets.WORKER_MODULE == "documents.pdfs.snippet_worker"

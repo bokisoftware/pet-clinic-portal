@@ -1,7 +1,7 @@
 from alembic import context
 from sqlalchemy.engine import Connection
 
-from documents.db.tables import metadata
+from documents.models import metadata
 
 
 def run_with_connection(connection: Connection) -> None:

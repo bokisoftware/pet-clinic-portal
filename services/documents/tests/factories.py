@@ -12,7 +12,7 @@ from pydicom.dataset import Dataset, FileMetaDataset
 from pydicom.uid import ExplicitVRLittleEndian, SecondaryCaptureImageStorage, generate_uid
 from pypdf import PdfWriter
 
-from documents.clients.models import Invoice, ReportData
+from documents.upstream.schemas import Invoice, ReportData
 from petportal_service.contracts.billing import InvoiceDetailResponse
 
 NOW = datetime(2026, 11, 1, 9, 0, tzinfo=UTC)

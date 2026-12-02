@@ -4,9 +4,9 @@ from datetime import date
 import pytest
 from pypdf import PdfReader
 
-from documents.pdf.builders import BUILT_IN
-from documents.pdf.invoice import invoice_context
-from documents.pdf.render import (
+from documents.pdfs.builders import BUILT_IN
+from documents.pdfs.invoice import invoice_context
+from documents.pdfs.render import (
     BlockedResourceError,
     Letterhead,
     inline_only_fetcher,
@@ -14,8 +14,8 @@ from documents.pdf.render import (
     render_html,
     render_pdf,
 )
-from documents.pdf.report import report_context
-from documents.pdf.samples import SAMPLE_INVOICE, SAMPLE_REPORT
+from documents.pdfs.report import report_context
+from documents.pdfs.samples import SAMPLE_INVOICE, SAMPLE_REPORT
 from tests.factories import image_bytes
 
 TODAY = date(2026, 11, 2)

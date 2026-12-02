@@ -6,14 +6,13 @@ from typing import Any
 import httpx
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from documents.api.auth import documents_service_token
-from documents.clients.upstream import Upstream
-from documents.db.bootstrap import MIGRATIONS
+from documents.config import Settings
+from documents.database import MIGRATIONS
 from documents.events.types import CONSUMED_TOPICS
-from documents.projection.apply import project
+from documents.projection import project
 from documents.safety import UploadSafety
 from documents.safety.check import SafetySettings
-from documents.settings import Settings
+from documents.upstream.client import Upstream, documents_service_token
 from petportal_service.app import BackgroundTasks
 from petportal_service.clock import Clock, system_clock
 from petportal_service.database import Database

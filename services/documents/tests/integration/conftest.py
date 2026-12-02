@@ -9,13 +9,13 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine
 from testcontainers.postgres import PostgresContainer
 
-from documents.application import create_app
-from documents.db.bootstrap import MIGRATIONS
-from documents.db.tables import metadata
-from documents.projection.apply import ProjectionOutcome
+from documents.config import Settings
+from documents.database import MIGRATIONS
+from documents.main import create_app
+from documents.models import metadata
+from documents.projection import ProjectionOutcome
 from documents.runtime import Runtime, RuntimeOverrides
-from documents.settings import Settings
-from petportal_service.database_testing import (
+from petportal_service.testing.database import (
     POSTGRES_IMAGE,
     POSTGRES_SETTINGS,
     emptied_engine,

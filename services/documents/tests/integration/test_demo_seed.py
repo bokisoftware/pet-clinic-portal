@@ -11,9 +11,9 @@ import sqlalchemy as sa
 from pypdf import PdfReader
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from documents.clients.upstream import Upstream
-from documents.db.tables import files
-from documents.demo_seed import DemoFilePlan, demo_file_id, main, run, seed_demo_files
+from documents.demo_seed.seed import DemoFilePlan, demo_file_id, main, run, seed_demo_files
+from documents.models import files
+from documents.upstream.client import Upstream
 from petportal_service.errors import ApiError
 from tests.factories import APPOINTMENT_ID, CLINIC_ID, PET_ID, VET_USER_ID, FakeClock, report_data
 from tests.integration.conftest import Upstreams, settings_for

@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 
-from documents.clients.models import ReportData
-from documents.demo_seed import demo_file_id, document_title, uploaded_at
+from documents.demo_seed.seed import demo_file_id, document_title, uploaded_at
+from documents.upstream.schemas import ReportData
 from tests.factories import APPOINTMENT_ID, report_data, typed_report
 
 

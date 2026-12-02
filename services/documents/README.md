@@ -20,10 +20,11 @@ publishes no events.
 25 MB; content, preview, thumbnail, delete), the clinic letterhead and logo, PDF templates with a
 preview, `invoices/{id}.pdf` and `appointments/{id}/report.pdf`. `GET /health` and
 `GET /api/documents/health` need no auth. OpenAPI docs are served at `/api/documents/docs`.
-Who may read or change a clinic's documents is decided in `src/documents/api/access.py`; the
-routes keep HTTP concerns and hand uploads, reads and deletes to `src/documents/files/storage.py`.
-A demo admin (admin token with a `demo` claim) reads only the token's `clinicId`; another clinic's
-documents are 404, and it changes nothing.
+The package follows the layout of zhanymkanov/fastapi-best-practices: one package per feature
+(`files`, `letterheads`, `templates`, `pdfs`, `safety`), each with `router.py`, `schemas.py` and
+`service.py`. Who may read or change a clinic's documents is decided in `dependencies.py`;
+`models.py` holds the tables, `repository.py` the queries and their typed rows, and `upstream/`
+the clients for billing and the api.
 
 **Limits:** previews decode at most 40 million pixels (JPEGs decode at a reduced scale first); a
 larger image or DICOM is stored without a preview. Template intro and closing are Jinja snippets in a

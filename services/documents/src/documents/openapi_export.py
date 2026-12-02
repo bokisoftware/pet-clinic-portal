@@ -1,7 +1,7 @@
 import sys
 
-from documents.application import create_app
-from documents.settings import Settings
+from documents.config import Settings
+from documents.main import create_app
 from petportal_service.app import openapi_document as render_openapi
 from petportal_service.app import write_openapi
 

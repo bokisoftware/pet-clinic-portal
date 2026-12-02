@@ -8,8 +8,8 @@ import pytest
 import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from documents.db.repository import insert_template
-from documents.db.tables import templates
+from documents.models import templates
+from documents.repository import TemplateRow, insert_template
 from tests.factories import CLINIC_ID, vet
 from tests.integration.conftest import ApiHarness
 
@@ -18,7 +18,7 @@ TEMPLATES = f"{BASE}/clinics/{CLINIC_ID}/templates"
 REPORT = {"kind": "visit_report", "name": "Report", "isDefault": False, "sections": ["reason"]}
 
 
-def template_row(is_default: bool) -> dict[str, object]:
+def template_values(is_default: bool) -> dict[str, object]:
     now = datetime.now(UTC)
     return {
         "id": uuid.uuid4(),
@@ -32,6 +32,22 @@ def template_row(is_default: bool) -> dict[str, object]:
         "created_at": now,
         "updated_at": now,
     }
+
+
+def template_row(is_default: bool) -> TemplateRow:
+    now = datetime.now(UTC)
+    return TemplateRow(
+        id=uuid.uuid4(),
+        clinic_id=CLINIC_ID,
+        kind="visit_report",
+        name="Saved elsewhere",
+        is_default=is_default,
+        intro="",
+        closing="",
+        sections=("reason",),
+        created_at=now,
+        updated_at=now,
+    )
 
 
 async def waiting_on_a_lock(engine: AsyncEngine) -> None:
@@ -51,7 +67,7 @@ async def race_with_a_concurrent_default(
 ) -> httpx.Response:
     async with engine.connect() as other:
         transaction = await other.begin()
-        await other.execute(sa.insert(templates).values(**template_row(is_default=True)))
+        await other.execute(sa.insert(templates).values(**template_values(is_default=True)))
         pending = asyncio.ensure_future(request)
         await waiting_on_a_lock(engine)
         await transaction.commit()

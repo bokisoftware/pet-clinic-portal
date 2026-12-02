@@ -5,19 +5,19 @@ import pytest
 from markupsafe import Markup
 from pydantic import ValidationError
 
-from documents.clients.models import ReportData, ReportRecord
-from documents.pdf.builders import (
+from documents.pdfs.builders import (
     BUILT_IN,
     FALLBACK_TIMEZONE,
+    TemplateSpec,
     clinic_zone,
     date_text,
     letterhead_with_defaults,
     money,
-    spec_from_row,
+    spec_of,
 )
-from documents.pdf.invoice import invoice_context
-from documents.pdf.render import Letterhead
-from documents.pdf.report import (
+from documents.pdfs.invoice import invoice_context
+from documents.pdfs.render import Letterhead
+from documents.pdfs.report import (
     ImagingLine,
     LabLine,
     ProcedureLine,
@@ -26,7 +26,8 @@ from documents.pdf.report import (
     report_context,
     report_records,
 )
-from documents.pdf.snippets import SnippetError, render_snippets, validate_snippet
+from documents.pdfs.snippets import SnippetError, render_snippets, validate_snippet
+from documents.upstream.schemas import ReportData, ReportRecord
 from petportal_service.contracts.records import RecordKind
 from tests.factories import report_data, typed_invoice, typed_report
 
@@ -96,7 +97,7 @@ async def test_report_context_uses_clinic_time_and_the_template() -> None:
     data["pet"] = {**data["pet"], "species": "cat", "breed": None}
     bare = await report_context(
         ReportData.model_validate(data),
-        spec_from_row({"name": "x", "intro": "", "closing": "", "sections": ["notes", "lines"]}),
+        spec_of(TemplateSpec(name="x", intro="", closing="", sections=("notes", "lines"))),
         TODAY,
     )
     assert bare["pet"]["description"] == "Cat"

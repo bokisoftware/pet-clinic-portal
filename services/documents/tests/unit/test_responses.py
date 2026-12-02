@@ -1,4 +1,4 @@
-from documents.api.responses import (
+from documents.responses import (
     FALLBACK_FILENAME,
     ascii_filename,
     content_disposition,

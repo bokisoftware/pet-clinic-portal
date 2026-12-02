@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator, FormatChecker
 
+from documents.config import Settings
 from documents.events.payloads import PetData
-from documents.settings import Settings
 from petportal_service.envelope import parse_envelope
 from petportal_service.logging_setup import JsonFormatter, configure_logging
 from tests.factories import CONTRACTS_DIR

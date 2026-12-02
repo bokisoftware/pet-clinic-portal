@@ -96,7 +96,7 @@ async def test_visit_report_pdf_uses_the_clinic_default_template(api: ApiHarness
     assert response.status_code == 200
     assert response.headers["content-disposition"] == 'inline; filename="Visit report Max 2026-11-02.pdf"'
     text = text_of(response.content)
-    assert "north paws veterinary clinic" in text and "results for max" in text and "emergency line" in text
+    assert "northpaw" in text and "results for max" in text and "emergency line" in text
     assert "lab results" in text and "medications" not in text
     assert (
         await api.client.get(

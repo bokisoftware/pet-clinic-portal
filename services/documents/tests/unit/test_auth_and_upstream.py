@@ -6,10 +6,9 @@ import httpx
 import jwt
 import pytest
 
-from documents.api.access import ensure_editor, ensure_reader
-from documents.api.auth import SERVICE_SUBJECT, documents_service_token
-from documents.clients.models import ReportData
-from documents.clients.upstream import Upstream
+from documents.dependencies import ensure_editor, ensure_reader
+from documents.upstream.client import SERVICE_SUBJECT, Upstream, documents_service_token
+from documents.upstream.schemas import ReportData
 from petportal_service.auth import SERVICE_TOKEN_LIFETIME_SECONDS, Principal, decode_token
 from petportal_service.errors import ApiError
 from tests.factories import CLINIC_ID, JWT_SECRET, OTHER_CLINIC_ID, OWNER_USER_ID, billing_invoice, token

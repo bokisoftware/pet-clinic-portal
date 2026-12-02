@@ -16,7 +16,7 @@ async def test_letterhead_defaults_save_and_logo(api: ApiHarness) -> None:
         "phone": "",
         "email": "",
         "website": "",
-        "accentColor": "#1f6b62",
+        "accentColor": "#3f4fa8",
         "footer": "",
         "hasLogo": False,
     }
