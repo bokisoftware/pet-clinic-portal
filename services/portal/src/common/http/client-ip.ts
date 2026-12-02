@@ -1,7 +1,17 @@
 import type { FastifyRequest } from 'fastify';
 
-export function clientIp(request: FastifyRequest, trustCloudflare: boolean): string {
-  const forwarded = request.headers['cf-connecting-ip'];
+type Headers = Record<string, string | string[] | undefined>;
+
+export function addressOf(
+  headers: Headers,
+  ip: string | undefined,
+  trustCloudflare: boolean,
+): string | undefined {
+  const forwarded = headers['cf-connecting-ip'];
   if (trustCloudflare && typeof forwarded === 'string' && forwarded.length > 0) return forwarded.trim();
-  return request.ip;
+  return ip;
+}
+
+export function clientIp(request: FastifyRequest, trustCloudflare: boolean): string {
+  return addressOf(request.headers, request.ip, trustCloudflare) ?? request.ip;
 }

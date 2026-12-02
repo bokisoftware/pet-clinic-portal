@@ -257,6 +257,17 @@ When a budget is spent, AI features answer from canned text; responses carry
 
 `COOKIE_SECURE=true` alone switches only the cookie flag.
 
+Behind Cloudflare, set `DEMO_TRUST_CF_IP=true`: sign-up limits, demo limits and the request log
+then use the visitor address Cloudflare reports in `CF-Connecting-IP`, which a visitor cannot set.
+
+`make serve` also loads `compose/local.yml` when that file exists and starts the services it
+defines after the gateway. It is git-ignored, for services that belong to one host only, such as
+a tunnel client.
+
+For an uptime monitor: `/api/v1/health`, `/api/billing/health`, `/api/campaigns/health`,
+`/api/insights/health` and `/api/documents/health` answer 200 when the service and its database
+are up and 503 when they are not.
+
 ## AI features
 
 Every AI feature carries a small AI mark that says what it does and links to its switch. A clinic

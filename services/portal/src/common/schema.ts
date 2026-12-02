@@ -99,7 +99,7 @@ export const NoBody = Type.Unsafe<undefined>({ type: 'null' });
 
 export const HealthResponse = Type.Object(
   {
-    status: Type.Literal('ok'),
+    status: StringEnum(['ok', 'fail'], { title: 'HealthStatus' }),
     db: StringEnum(['ok', 'fail'], { title: 'DatabaseHealth' }),
   },
   { title: 'Health' },

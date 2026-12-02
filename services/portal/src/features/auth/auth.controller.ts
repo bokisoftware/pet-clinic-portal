@@ -24,6 +24,7 @@ import {
   SignupBody,
   UpdateProfileBody,
 } from './auth.schema.js';
+import { clientIp } from '../../common/http/client-ip.js';
 import { errorResponses, NoBody, secured } from '../../common/schema.js';
 import type { AuthServices } from './auth.services.js';
 import type { AuthResult } from './auth.types.js';
@@ -31,7 +32,7 @@ import type { AuthResult } from './auth.types.js';
 export function authController(
   service: AuthServices,
   tokens: TokenService,
-  cookieSecure: boolean,
+  { cookieSecure, trustCloudflare }: { cookieSecure: boolean; trustCloudflare: boolean },
 ): FastifyPluginAsyncTypebox {
   const cookie = { secure: cookieSecure, maxAgeSeconds: tokens.refreshTtlSeconds };
   const send = (reply: FastifyReply, status: number, result: AuthResult) =>
@@ -67,7 +68,10 @@ export function authController(
         },
       },
       async (request, reply) =>
-        created(reply, await service.registration.signupClinic(request.body, request.ip)),
+        created(
+          reply,
+          await service.registration.signupClinic(request.body, clientIp(request, trustCloudflare)),
+        ),
     );
 
     app.post(

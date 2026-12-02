@@ -3,7 +3,12 @@ import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 import { type FastifyPluginAsyncTypebox, type TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import { sql } from 'drizzle-orm';
-import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
+import Fastify, {
+  type FastifyInstance,
+  type FastifyReply,
+  type FastifyRequest,
+  type FastifyServerOptions,
+} from 'fastify';
 import { ActiveUsers } from './common/limits/active-users.js';
 import { jwtPlugin } from './common/auth/auth.js';
 import { UploadScanner } from './common/http/upload-scan.js';
@@ -45,7 +50,6 @@ import { startEventPlatform } from './jobs/event-platform.js';
 import { startScheduler } from './jobs/scheduler.js';
 import { HealthResponse } from './common/schema.js';
 import { logRequests, requestIdOf } from './common/observability/request-log.js';
-import type { Static } from '@sinclair/typebox';
 
 import { buildDeps, schedulerDeps, type DepOverrides, type Deps } from './deps.js';
 
@@ -73,7 +77,10 @@ const filePlugin: AjvPlugin = (ajv) => {
 
 function createServer(config: Config) {
   return Fastify({
-    logger: buildLoggerOptions(config, config.demo.ipSalt),
+    logger: buildLoggerOptions(config, {
+      ipSalt: config.demo.ipSalt,
+      trustCloudflare: config.demo.trustCfIp,
+    }),
     disableRequestLogging: true,
     genReqId: requestIdOf,
     trustProxy: config.trustProxy,
@@ -113,18 +120,21 @@ async function registerPlugins(app: FastifyInstance, opts: BuildOptions): Promis
 }
 
 function registerHealth(app: FastifyInstance, deps: Deps): void {
-  const healthHandler = async () => {
-    let db: Static<typeof HealthResponse>['db'] = 'ok';
+  const healthHandler = async (_request: FastifyRequest, reply: FastifyReply) => {
     try {
       await deps.db.execute(sql`select 1`);
     } catch (err) {
       app.log.warn({ err }, 'health: database check failed');
-      db = 'fail';
+      return reply.status(503).send({ status: 'fail' as const, db: 'fail' as const });
     }
-    return { status: 'ok' as const, db };
+    return { status: 'ok' as const, db: 'ok' as const };
   };
   for (const url of ['/api/v1/health', '/health'])
-    app.get(url, { schema: { hide: true, response: { 200: HealthResponse } } }, healthHandler);
+    app.get(
+      url,
+      { schema: { hide: true, response: { 200: HealthResponse, 503: HealthResponse } } },
+      healthHandler,
+    );
 }
 
 async function registerControllers(
@@ -145,7 +155,13 @@ async function registerControllers(
       '/api/v1/demo',
     ],
     [metaController(), '/api/v1/meta'],
-    [authController(services.auth, tokens, config.cookieSecure), '/api/v1'],
+    [
+      authController(services.auth, tokens, {
+        cookieSecure: config.cookieSecure,
+        trustCloudflare: config.demo.trustCfIp,
+      }),
+      '/api/v1',
+    ],
     [
       signInController(services.signIn, {
         secure: config.cookieSecure,

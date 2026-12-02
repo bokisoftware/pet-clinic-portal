@@ -12,3 +12,5 @@ e2e/playwright-report/
 .mcp.json
 /models/
 /local
+compose/local.yml
+tunnel-token.txt

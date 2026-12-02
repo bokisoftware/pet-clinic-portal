@@ -15,6 +15,8 @@ TELEMETRY_COMPOSE := $(if $(filter 1 true,$(TELEMETRY)),-f compose/telemetry.yml
 ERRORS_COMPOSE := $(if $(filter 1 true,$(ERRORS)),-f compose/errors.yml,)
 ANALYTICS_COMPOSE := $(if $(filter 1 true,$(ANALYTICS)),-f compose/analytics.yml,)
 PUBLIC_COMPOSE := $(if $(filter 1 true,$(PUBLIC)),-f compose/public.yml,)
+LOCAL_COMPOSE := $(if $(wildcard compose/local.yml),-f compose/local.yml,)
+LOCAL_SERVICES := $(if $(LOCAL_COMPOSE),$(shell docker compose -f compose/local.yml config --services 2>/dev/null),)
 ifneq ($(PUBLIC_COMPOSE),)
 ifeq ($(strip $(SEED_PASSWORD)),)
 $(error PUBLIC=1 needs SEED_PASSWORD in .env: the default seeded password is published in the README)
@@ -25,7 +27,7 @@ endif
 endif
 COMPOSE_BASE := docker compose -f docker-compose.yml
 COMPOSE_DEV  := docker compose -f docker-compose.yml -f compose/dev.yml $(AI_COMPOSE) $(DEMO_COMPOSE) $(TELEMETRY_COMPOSE) $(ERRORS_COMPOSE) $(ANALYTICS_COMPOSE)
-COMPOSE_SERVE := docker compose -f docker-compose.yml -f compose/serve.yml $(AI_COMPOSE) $(DEMO_COMPOSE) $(TELEMETRY_COMPOSE) $(ERRORS_COMPOSE) $(ANALYTICS_COMPOSE) $(PUBLIC_COMPOSE)
+COMPOSE_SERVE := docker compose -f docker-compose.yml -f compose/serve.yml $(AI_COMPOSE) $(DEMO_COMPOSE) $(TELEMETRY_COMPOSE) $(ERRORS_COMPOSE) $(ANALYTICS_COMPOSE) $(PUBLIC_COMPOSE) $(LOCAL_COMPOSE)
 COMPOSE_TEST := docker compose -f docker-compose.yml -f compose/test.yml
 TOOLS        := $(COMPOSE_BASE) --profile tools run --rm tools
 OPENAPI_RUN  := $(COMPOSE_BASE) --profile platform run --rm --no-deps --user $(UID):$(GID)
@@ -66,16 +68,17 @@ up: services/portal/.env ## dev app (api-dev in watch mode, web-dev with Vite ho
 	@echo "dev web: http://localhost:$${WEB_DEV_PORT:-7401}  dev api: http://localhost:$${API_DEV_PORT:-7402}  (make serve keeps running on WEB_PORT)"
 
 
-serve: services/portal/.env ## production images: the gateway on 0.0.0.0:WEB_PORT in front of the web app, the api and the services, reachable from other devices over Tailscale
+serve: services/portal/.env ## production images: the gateway on 0.0.0.0:WEB_PORT in front of the web app, the api and the services
 	$(if $(TELEMETRY_COMPOSE),$(COMPOSE_SERVE) --profile telemetry up -d $(TELEMETRY_SERVICES))
 	$(if $(ERRORS_COMPOSE),$(COMPOSE_SERVE) --profile errors up -d $(ERRORS_SERVICES))
 	$(if $(ANALYTICS_COMPOSE),$(COMPOSE_SERVE) --profile analytics up -d $(ANALYTICS_SERVICES))
 	$(COMPOSE_SERVE) --profile ai --profile platform up --build -d db kafka mailpit billing campaigns insights documents clamav $(AI_SERVICES)
 	$(COMPOSE_SERVE) --profile tools run --rm --build migrate
 	$(COMPOSE_SERVE) up --build -d --wait api web gateway
+	$(if $(LOCAL_SERVICES),$(COMPOSE_SERVE) up -d $(LOCAL_SERVICES))
 	-$(MAKE) seed-campaigns
 	-$(MAKE) seed-documents
-	@echo "web: http://localhost:$${WEB_PORT:-7400}  from other devices: http://<tailscale-ip>:$${WEB_PORT:-7400}"
+	@echo "web: http://localhost:$${WEB_PORT:-7400}"
 
 down: ## stop everything, the production app and the dev app
 	$(COMPOSE_TEST) --profile tools --profile test --profile e2e --profile ai --profile platform --profile dev down --remove-orphans
