@@ -15,7 +15,7 @@ if (!FormatRegistry.Has('date-time')) {
   FormatRegistry.Set('date-time', (value) => DATE_TIME.test(value) && !Number.isNaN(Date.parse(value)));
 }
 
-export function fieldErrors<T extends TSchema>(schema: T, value: unknown): FieldError[] {
+function fieldErrors<T extends TSchema>(schema: T, value: unknown): FieldError[] {
   return [...Value.Errors(schema, value)].map((error) => ({
     path: dottedPath(error.path),
     message: error.message,

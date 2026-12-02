@@ -2,7 +2,9 @@ import fastifyCookie from '@fastify/cookie';
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import Fastify from 'fastify';
 import { describe, expect, it } from 'vitest';
-import type { AuthResult, AuthService } from './auth.service.js';
+import type { AuthResult } from './auth.types.js';
+import type { LoginService } from './login.service.js';
+import { ProviderSignInService } from './provider-sign-in.service.js';
 import { signInController } from './sign-in.controller.js';
 import type { SignInProvider } from './sign-in-providers.js';
 
@@ -34,15 +36,17 @@ async function appWith(provider: SignInProvider, known: string[]) {
       const session: AuthResult = { accessToken: 'a', refreshToken: 'r', user: {} as AuthResult['user'] };
       return session;
     },
-  } as Pick<AuthService, 'loginVerified'> as AuthService;
+  } as Pick<LoginService, 'loginVerified'> as LoginService;
   const app = Fastify().withTypeProvider<TypeBoxTypeProvider>();
   await app.register(fastifyCookie);
   await app.register(
-    signInController(service, {
-      providers: [provider],
-      publicBaseUrl: BASE,
-      cookie: { secure: false, maxAgeSeconds: 60 },
-    }),
+    signInController(
+      new ProviderSignInService({ login: service, providers: [provider], publicBaseUrl: BASE }),
+      {
+        secure: false,
+        maxAgeSeconds: 60,
+      },
+    ),
     { prefix: '/api/v1' },
   );
   return { app, asked };

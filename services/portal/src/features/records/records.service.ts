@@ -27,12 +27,12 @@ import {
   type RecordKind,
 } from './records.schema.js';
 import type { NotificationsService } from '../notifications/notifications.service.js';
-import type { RecordDataByKind } from '../../common/record-data.js';
+import type { RecordDataByKind } from '../../domain/record-data.js';
 
 export type CreateRecordInput = { kind: RecordKind; occurredAt: string; data: unknown };
 
-export const OWNER_KINDS: ReadonlySet<RecordKind> = new Set(OWNER_RECORD_KINDS);
-export const EXPLAINABLE_KINDS: ReadonlySet<RecordKind> = new Set(EXPLAINABLE_RECORD_KINDS);
+const OWNER_KINDS: ReadonlySet<RecordKind> = new Set(OWNER_RECORD_KINDS);
+const EXPLAINABLE_KINDS: ReadonlySet<RecordKind> = new Set(EXPLAINABLE_RECORD_KINDS);
 
 const RECORD_DELETE_WINDOW_MS = 24 * 60 * 60 * 1000;
 

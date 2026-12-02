@@ -4,7 +4,7 @@ import type { NewUser, User } from '../../src/db/schema/users.js';
 import { baseRow, stripUndefined } from './ids.js';
 import type { FakeUsersRepository } from './users.repository.js';
 
-export function materializeClinic(row: NewClinic): Clinic {
+function materializeClinic(row: NewClinic): Clinic {
   const base = baseRow();
   return {
     id: row.id ?? base.id,

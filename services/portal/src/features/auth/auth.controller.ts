@@ -25,10 +25,11 @@ import {
   UpdateProfileBody,
 } from './auth.schema.js';
 import { errorResponses, NoBody, secured } from '../../common/schema.js';
-import type { AuthResult, AuthService } from './auth.service.js';
+import type { AuthServices } from './auth.services.js';
+import type { AuthResult } from './auth.types.js';
 
 export function authController(
-  service: AuthService,
+  service: AuthServices,
   tokens: TokenService,
   cookieSecure: boolean,
 ): FastifyPluginAsyncTypebox {
@@ -51,7 +52,7 @@ export function authController(
           response: { 201: AuthResponse, 202: LoginLinkSentResponse, ...errorResponses(400, 409) },
         },
       },
-      async (request, reply) => created(reply, await service.register(request.body)),
+      async (request, reply) => created(reply, await service.registration.register(request.body)),
     );
 
     app.post(
@@ -65,7 +66,8 @@ export function authController(
           response: { 201: AuthResponse, 202: LoginLinkSentResponse, ...errorResponses(400, 409, 429) },
         },
       },
-      async (request, reply) => created(reply, await service.signupClinic(request.body, request.ip)),
+      async (request, reply) =>
+        created(reply, await service.registration.signupClinic(request.body, request.ip)),
     );
 
     app.post(
@@ -81,7 +83,7 @@ export function authController(
         },
       },
       async (request, reply) => {
-        await service.forgotPassword(request.body);
+        await service.login.forgotPassword(request.body);
         return reply.status(204).send();
       },
     );
@@ -99,7 +101,7 @@ export function authController(
         },
       },
       async (request, reply) => {
-        await service.sendLoginLink(request.body);
+        await service.login.sendLoginLink(request.body);
         return reply.status(204).send();
       },
     );
@@ -115,7 +117,7 @@ export function authController(
           response: { 200: AuthResponse, ...errorResponses(400) },
         },
       },
-      async (request, reply) => send(reply, 200, await service.loginWithLink(request.body.token)),
+      async (request, reply) => send(reply, 200, await service.login.loginWithLink(request.body.token)),
     );
 
     app.post(
@@ -129,7 +131,7 @@ export function authController(
           response: { 200: AuthResponse, ...errorResponses(400) },
         },
       },
-      async (request, reply) => send(reply, 200, await service.activate(request.body)),
+      async (request, reply) => send(reply, 200, await service.login.activate(request.body)),
     );
 
     app.post(
@@ -145,7 +147,8 @@ export function authController(
           response: { 200: AuthResponse, ...errorResponses(400, 401, 403) },
         },
       },
-      async (request, reply) => send(reply, 200, await service.switchRole(request.user, request.body.role)),
+      async (request, reply) =>
+        send(reply, 200, await service.sessions.switchRole(request.user, request.body.role)),
     );
 
     app.post(
@@ -159,7 +162,7 @@ export function authController(
           response: { 200: AuthResponse, ...errorResponses(400, 401) },
         },
       },
-      async (request, reply) => send(reply, 200, await service.login(request.body)),
+      async (request, reply) => send(reply, 200, await service.login.login(request.body)),
     );
 
     app.post(
@@ -175,7 +178,7 @@ export function authController(
       async (request, reply) => {
         const refreshToken = request.cookies[REFRESH_COOKIE];
         if (!refreshToken) return reply.status(204).send();
-        return send(reply, 200, await service.refresh(refreshToken));
+        return send(reply, 200, await service.sessions.refresh(refreshToken));
       },
     );
 
@@ -207,7 +210,7 @@ export function authController(
           response: { 200: MeResponse, ...errorResponses(401) },
         },
       },
-      async (request) => service.me(request.user.sub, request.user.role, request.user.demo),
+      async (request) => service.sessions.me(request.user.sub, request.user.role, request.user.demo),
     );
 
     app.patch(
@@ -224,7 +227,7 @@ export function authController(
         },
       },
       async (request) =>
-        service.updateProfile(request.user.sub, request.body, request.user.role, request.user.demo),
+        service.profile.updateProfile(request.user.sub, request.body, request.user.role, request.user.demo),
     );
 
     app.post(
@@ -239,7 +242,7 @@ export function authController(
         },
       },
       async (request, reply) => {
-        await service.verifyEmail(request.body.token);
+        await service.registration.verifyEmail(request.body.token);
         return reply.status(204).send();
       },
     );
@@ -258,7 +261,7 @@ export function authController(
         },
       },
       async (request, reply) => {
-        await service.resendVerification(request.user.sub);
+        await service.registration.resendVerification(request.user.sub);
         return reply.status(204).send();
       },
     );
@@ -277,7 +280,7 @@ export function authController(
         },
       },
       async (request) =>
-        service.changeEmail(request.user.sub, request.body, request.user.role, request.user.demo),
+        service.profile.changeEmail(request.user.sub, request.body, request.user.role, request.user.demo),
     );
 
     app.post(
@@ -294,7 +297,7 @@ export function authController(
         },
       },
       async (request, reply) => {
-        const result = await service.changePassword(
+        const result = await service.profile.changePassword(
           request.user.sub,
           request.body,
           request.user.role,

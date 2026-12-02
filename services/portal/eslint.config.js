@@ -2,29 +2,6 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import importPlugin from 'eslint-plugin-import';
 
-const noComments = {
-  meta: {
-    type: 'suggestion',
-    schema: [],
-    messages: {
-      comment: 'No comments. Name things so the code explains itself; record decisions in docs/adr.',
-    },
-  },
-  create(context) {
-    return {
-      Program() {
-        for (const comment of context.sourceCode.getAllComments()) {
-          const text = comment.value.trim();
-          const directive = /^(eslint|global\s|@ts-|prettier-ignore)/.test(text);
-          const reference = comment.type === 'Line' && text.startsWith('/ <reference');
-          if (comment.type === 'Shebang' || directive || reference) continue;
-          context.report({ loc: comment.loc, messageId: 'comment' });
-        }
-      },
-    };
-  },
-};
-
 export default tseslint.config(
   { ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'src/db/migrations/**'] },
   js.configs.recommended,
@@ -62,11 +39,6 @@ export default tseslint.config(
   {
     files: ['**/*.cjs'],
     languageOptions: { sourceType: 'commonjs', globals: { module: 'writable', require: 'readonly' } },
-  },
-  {
-    files: ['**/*.{ts,tsx,js,mjs,cjs}'],
-    plugins: { local: { rules: { 'no-comments': noComments } } },
-    rules: { 'local/no-comments': 'error' },
   },
   {
     files: ['src/**/*.ts'],

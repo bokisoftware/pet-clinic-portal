@@ -5,7 +5,7 @@ import {
   reminderText,
   requestedText,
   vaccinationDueText,
-} from '../../../common/notify-text.js';
+} from '../../../domain/notify-text.js';
 import { addDays } from '../../../common/time.js';
 import type { NewAppointment } from '../../schema/appointments.js';
 import type { NewNotification } from '../../schema/notifications.js';

@@ -2,7 +2,7 @@ import { Type } from '@sinclair/typebox';
 import { formatAmount } from '../../common/clients/billing-client.js';
 import { matches } from '../../common/http/validation.js';
 import { Id } from '../../common/schema.js';
-import { formatWhen } from '../../common/notify-text.js';
+import { formatWhen } from '../../domain/notify-text.js';
 import { DAY_MS, type Clock } from '../../common/time.js';
 import type { AppointmentsRepo } from '../appointments/appointments.repository.js';
 import type { ClinicsRepo } from '../clinics/clinics.repository.js';
@@ -61,7 +61,7 @@ const CampaignMessage = Type.Object({
 export type PlatformEventOutcome = 'handled' | 'duplicate' | 'stale' | 'ignored' | 'invalid';
 
 export const NOTIFY_WITHIN_MS = 7 * DAY_MS;
-export const NO_SHOW_ALERT_AHEAD_MS = 7 * DAY_MS;
+const NO_SHOW_ALERT_AHEAD_MS = 7 * DAY_MS;
 
 type EventHandler = (data: unknown) => Promise<Notice | PlatformEventOutcome>;
 

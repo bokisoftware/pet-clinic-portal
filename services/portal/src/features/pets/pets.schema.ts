@@ -1,12 +1,12 @@
 import type { MultipartFile } from '@fastify/multipart';
 import { Type } from '@sinclair/typebox';
 import { AdminClinicId, DateOnly, DateTimeOut, Id, Nullable, StringEnum } from '../../common/schema.js';
-import { PET_SEXES, PET_SPECIES } from '../../common/vocabulary.js';
+import { PET_SEXES, PET_SPECIES } from '../../domain/vocabulary.js';
 
 export const SpeciesSchema = StringEnum(PET_SPECIES, {
   title: 'PetSpecies',
 });
-export const SexSchema = StringEnum(PET_SEXES, { title: 'PetSex' });
+const SexSchema = StringEnum(PET_SEXES, { title: 'PetSex' });
 
 export const PetResponse = Type.Object(
   {
@@ -58,11 +58,6 @@ export const PhotoUploadBody = Type.Object(
 export const PhotoResponse = {
   content: { 'image/*': { schema: Type.Unsafe<Buffer>({ type: 'string', format: 'binary' }) } },
 };
-
-export const ArchivePetResponse = Type.Object(
-  { pet: PetResponse, cancelledAppointments: Type.Integer() },
-  { title: 'ArchivePetResult' },
-);
 
 export const PatientResponse = Type.Object(
   {

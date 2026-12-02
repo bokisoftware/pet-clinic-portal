@@ -1,11 +1,11 @@
 import { Type } from '@sinclair/typebox';
 import { completeJson } from '../../../common/ai/agent-call.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
-import { ConversationTriage } from '../../../common/triage.js';
+import { ConversationTriage } from '../../../domain/triage.js';
 
-export const TRIAGE_REASON_CHARS = 120;
+const TRIAGE_REASON_CHARS = 120;
 
-export const InboxTriageOutput = Type.Object({
+const InboxTriageOutput = Type.Object({
   ...ConversationTriage.properties,
   reason: Type.String({ minLength: 1 }),
 });
@@ -18,7 +18,7 @@ export type InboxTriageInput = {
   messages: { from: 'owner' | 'clinic'; at: string; body: string }[];
 };
 
-export const INBOX_TRIAGE_TIMEOUT_MS = 10_000;
+const INBOX_TRIAGE_TIMEOUT_MS = 10_000;
 const INBOX_TRIAGE_MAX_TOKENS = 300;
 
 export class InboxTriageAgent {

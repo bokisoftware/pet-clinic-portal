@@ -1,5 +1,5 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
-import { ALLOWED_DURATIONS, DEFAULT_DURATION_MINUTES } from '../../common/booking.js';
+import { ALLOWED_DURATIONS, DEFAULT_DURATION_MINUTES } from '../../domain/booking.js';
 import { MetaResponse } from './meta.schema.js';
 import { OWNER_RECORD_KINDS } from '../records/records.schema.js';
 

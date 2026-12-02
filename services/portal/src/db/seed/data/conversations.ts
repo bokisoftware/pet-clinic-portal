@@ -1,7 +1,7 @@
 import { HOUR_MS } from '../../../common/time.js';
 import type { conversationReads, NewConversation, NewMessage } from '../../schema/messaging.js';
 import { must, type Manifest } from '../manifest.js';
-import type { ConversationStatus } from '../../../common/vocabulary.js';
+import type { ConversationStatus } from '../../../domain/vocabulary.js';
 
 type ReadRow = typeof conversationReads.$inferInsert;
 

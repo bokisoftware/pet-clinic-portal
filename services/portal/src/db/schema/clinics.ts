@@ -1,9 +1,9 @@
 import { sql } from 'drizzle-orm';
 import { boolean, jsonb, pgTable, text, uniqueIndex } from 'drizzle-orm/pg-core';
 import { idColumn, timestamps } from './_shared.js';
-import type { OpeningHours } from '../../common/opening-hours.js';
+import type { OpeningHours } from '../../domain/opening-hours.js';
 
-export { WEEKDAYS, type OpeningHours, type Weekday } from '../../common/opening-hours.js';
+export { WEEKDAYS, type OpeningHours, type Weekday } from '../../domain/opening-hours.js';
 
 export const clinics = pgTable(
   'clinics',

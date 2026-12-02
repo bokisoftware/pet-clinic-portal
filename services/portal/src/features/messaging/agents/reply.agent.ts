@@ -9,8 +9,8 @@ export type ReplyContext = {
   messages: { from: 'owner' | 'clinic'; author: string; at: string; body: string }[];
 };
 
-export const REPLY_MAX_TOKENS = 700;
-export const REPLY_TIMEOUT_MS = 30_000;
+const REPLY_MAX_TOKENS = 700;
+const REPLY_TIMEOUT_MS = 30_000;
 
 export class ReplyAgent {
   constructor(private readonly provider: ModelProvider) {}

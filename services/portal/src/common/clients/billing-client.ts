@@ -54,7 +54,7 @@ export interface InvoiceSource {
 
 export const NO_INVOICES: InvoiceSource = { recentForPet: async () => [], summary: async () => null };
 
-export function toRevenueFacts(body: Static<typeof RevenueSummary>): RevenueFacts {
+function toRevenueFacts(body: Static<typeof RevenueSummary>): RevenueFacts {
   const total = body.totals[0];
   return {
     currency: total?.currency ?? null,

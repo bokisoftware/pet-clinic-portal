@@ -18,11 +18,11 @@ import {
   PET_SPECIES,
   RECORD_KINDS,
   URGENCIES,
-} from '../../../common/vocabulary.js';
+} from '../../../domain/vocabulary.js';
 import { EnumOf, Id } from '../../../common/schema.js';
-import type { ImagingModality } from '../../../common/vocabulary.js';
-import { VisitMedication } from '../../../common/record-data.js';
-import { OpeningHoursSchema, TimeOfDay } from '../../../common/opening-hours.js';
+import type { ImagingModality } from '../../../domain/vocabulary.js';
+import { VisitMedication } from '../../../domain/record-data.js';
+import { OpeningHoursSchema, TimeOfDay } from '../../../domain/opening-hours.js';
 
 const IsoDate = Type.String({ pattern: '^\\d{4}-\\d{2}-\\d{2}$' });
 const GeneratedRecordData = Type.Union([

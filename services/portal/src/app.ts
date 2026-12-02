@@ -26,7 +26,6 @@ import { appointmentsController } from './features/appointments/appointments.con
 import { assistantController } from './features/assistant/assistant.controller.js';
 import { authController } from './features/auth/auth.controller.js';
 import { signInController } from './features/auth/sign-in.controller.js';
-import { OidcSignInProvider } from './features/auth/sign-in-providers.js';
 import { briefingController } from './features/briefing/briefing.controller.js';
 import { campaignsController } from './features/campaigns/campaigns.controller.js';
 import { clientsController } from './features/clients/clients.controller.js';
@@ -138,11 +137,9 @@ async function registerControllers(
     [
       demoController({
         demo: services.demo,
-        budget: services.aiBudget,
-        auth: services.auth,
+        visits: services.demoVisits,
         tokens,
         cookieSecure: config.cookieSecure,
-        ipSalt: config.demo.ipSalt,
         trustCloudflare: config.demo.trustCfIp,
       }),
       '/api/v1/demo',
@@ -150,10 +147,9 @@ async function registerControllers(
     [metaController(), '/api/v1/meta'],
     [authController(services.auth, tokens, config.cookieSecure), '/api/v1'],
     [
-      signInController(services.auth, {
-        providers: config.signIn.map((provider) => new OidcSignInProvider(provider)),
-        publicBaseUrl: config.mail.publicBaseUrl,
-        cookie: { secure: config.cookieSecure, maxAgeSeconds: tokens.refreshTtlSeconds },
+      signInController(services.signIn, {
+        secure: config.cookieSecure,
+        maxAgeSeconds: tokens.refreshTtlSeconds,
       }),
       '/api/v1',
     ],

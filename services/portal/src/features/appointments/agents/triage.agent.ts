@@ -1,10 +1,10 @@
 import { Type, type Static } from '@sinclair/typebox';
 import { completeJson } from '../../../common/ai/agent-call.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
-import { URGENCIES } from '../../../common/vocabulary.js';
+import { URGENCIES } from '../../../domain/vocabulary.js';
 import { EnumOf } from '../../../common/schema.js';
 
-export const TriageOutput = Type.Object({
+const TriageOutput = Type.Object({
   urgency: EnumOf(URGENCIES),
   note: Type.String({ minLength: 1 }),
 });
@@ -12,7 +12,7 @@ export const TriageOutput = Type.Object({
 export type TriageInput = { reason: string; species: string; ageYears: number | null };
 export type TriageResult = Static<typeof TriageOutput>;
 
-export const TRIAGE_TIMEOUT_MS = 8000;
+const TRIAGE_TIMEOUT_MS = 8000;
 const TRIAGE_MAX_TOKENS = 400;
 
 export class TriageAgent {

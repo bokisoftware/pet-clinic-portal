@@ -1,7 +1,7 @@
 import { Type } from '@sinclair/typebox';
 import { UrgencySchema } from '../appointments/appointments.schema.js';
 import { DateTimeOut, Id, Nullable, StringEnum } from '../../common/schema.js';
-import { ASSISTANT_MESSAGE_ROLES } from '../../common/vocabulary.js';
+import { ASSISTANT_MESSAGE_ROLES } from '../../domain/vocabulary.js';
 
 export const AskBody = Type.Object(
   {

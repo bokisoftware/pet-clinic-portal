@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { Type, type Static } from '@sinclair/typebox';
 import { parseOrThrow } from '../../common/http/validation.js';
-import { USER_ROLES } from '../../common/vocabulary.js';
+import { USER_ROLES } from '../../domain/vocabulary.js';
 import { EnumOf, Id } from '../../common/schema.js';
 
 const ManifestSchema = Type.Object({

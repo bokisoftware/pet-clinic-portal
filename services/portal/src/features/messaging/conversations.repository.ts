@@ -19,7 +19,7 @@ import { owners } from '../../db/schema/owners.js';
 import { pets } from '../../db/schema/pets.js';
 import { users } from '../../db/schema/users.js';
 import { inClinic } from '../../db/scoped.js';
-import type { UserRole } from '../../common/vocabulary.js';
+import type { UserRole } from '../../domain/vocabulary.js';
 import { firstRow } from '../../db/rows.js';
 
 export type ConversationRow = {
@@ -33,7 +33,7 @@ export type ConversationRow = {
   unread: boolean;
 };
 
-export type AttachmentMeta = { id: string; width: number; height: number };
+type AttachmentMeta = { id: string; width: number; height: number };
 
 export type MessageRow = {
   message: Message;

@@ -12,7 +12,7 @@ import {
 } from '../../src/db/schema/notifications.js';
 import { baseRow } from './ids.js';
 
-export function materializeNotification(row: NewNotification): Notification {
+function materializeNotification(row: NewNotification): Notification {
   const base = baseRow();
   return notificationRow({
     id: row.id ?? base.id,

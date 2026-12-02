@@ -2118,7 +2118,8 @@
           "enabled",
           "turnstileSiteKey",
           "resetHourUtc",
-          "leaseMinutes"
+          "leaseMinutes",
+          "inbox"
         ],
         "properties": {
           "enabled": {
@@ -2139,6 +2140,9 @@
           },
           "leaseMinutes": {
             "type": "integer"
+          },
+          "inbox": {
+            "type": "boolean"
           }
         }
       },

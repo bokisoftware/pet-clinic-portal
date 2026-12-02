@@ -5,7 +5,7 @@ import { ValidationError } from '../http/errors.js';
 
 export const MIN_PASSWORD_LENGTH = 10;
 export const MAX_PASSWORD_LENGTH = 128;
-export const MIN_PASSWORD_SCORE = 3;
+const MIN_PASSWORD_SCORE = 3;
 const FALLBACK_ADVICE = 'Use a longer password that is not a common word, name or pattern.';
 
 zxcvbnOptions.setOptions({

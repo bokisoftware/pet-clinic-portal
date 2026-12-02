@@ -9,7 +9,6 @@ import {
 } from '../../common/auth/auth.js';
 import { clientIp } from '../../common/http/client-ip.js';
 import { ForbiddenError } from '../../common/http/errors.js';
-import { ipGroup } from '../../common/http/ip-group.js';
 import { AuthResponse, LogoutResponse } from '../auth/auth.schema.js';
 import { errorResponses, secured } from '../../common/schema.js';
 import {
@@ -22,17 +21,15 @@ import {
   TutorialParams,
   TutorialProgress,
 } from './demo.schema.js';
-import type { AiBudgetService } from './ai-budget.service.js';
-import type { AuthResult, AuthService } from '../auth/auth.service.js';
+import type { AuthResult } from '../auth/auth.types.js';
+import type { DemoVisitService } from './demo-visit.service.js';
 import type { DemoService } from './demo.service.js';
 
 export type DemoControllerDeps = {
   demo: DemoService;
-  budget: AiBudgetService;
-  auth: AuthService;
+  visits: DemoVisitService;
   tokens: TokenService;
   cookieSecure: boolean;
-  ipSalt: string;
   trustCloudflare: boolean;
 };
 
@@ -72,11 +69,12 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
           response: { 201: AuthResponse, ...errorResponses(400, 403, 429, 503) },
         },
       },
-      async (request, reply) => {
-        const ip = clientIp(request, deps.trustCloudflare);
-        const started = await deps.demo.start(ip, ipGroup(ip, deps.ipSalt), request.body.turnstileToken);
-        return send(reply, 201, await deps.auth.issueDemo(started.userId, started.sessionId));
-      },
+      async (request, reply) =>
+        send(
+          reply,
+          201,
+          await deps.visits.start(clientIp(request, deps.trustCloudflare), request.body.turnstileToken),
+        ),
     );
 
     app.post(
@@ -93,11 +91,8 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
           response: { 200: AuthResponse, ...errorResponses(400, 401, 403) },
         },
       },
-      async (request, reply) => {
-        const sessionId = demoSession(request);
-        const userId = await deps.demo.userFor(sessionId, request.body.role);
-        return send(reply, 200, await deps.auth.issueDemo(userId, sessionId, request.body.role === 'admin'));
-      },
+      async (request, reply) =>
+        send(reply, 200, await deps.visits.switchRole(demoSession(request), request.body.role)),
     );
 
     app.post(
@@ -131,13 +126,7 @@ export function demoController(deps: DemoControllerDeps): FastifyPluginAsyncType
           response: { 200: DemoSessionResponse, ...errorResponses(401, 403) },
         },
       },
-      async (request) => {
-        const sessionId = demoSession(request);
-        const info = await deps.demo.info(sessionId);
-        const group = ipGroup(clientIp(request, deps.trustCloudflare), deps.ipSalt);
-        const left = await deps.budget.left(sessionId, group);
-        return { ...info, aiCallsLeft: left.calls, aiExhausted: left.exhausted };
-      },
+      async (request) => deps.visits.session(demoSession(request), clientIp(request, deps.trustCloudflare)),
     );
 
     app.get(

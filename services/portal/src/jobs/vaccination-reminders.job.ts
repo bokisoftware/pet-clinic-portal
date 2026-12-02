@@ -1,5 +1,5 @@
 import type { Config } from '../common/config.js';
-import { vaccinationDueText } from '../common/notify-text.js';
+import { vaccinationDueText } from '../domain/notify-text.js';
 import { addDays, utcDateIso, type Clock } from '../common/time.js';
 import type { RecordsRepo } from '../features/records/records.repository.js';
 import type { NotificationsService } from '../features/notifications/notifications.service.js';

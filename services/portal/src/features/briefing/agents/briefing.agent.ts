@@ -3,7 +3,7 @@ import { aiNotWritten, UpstreamError } from '../../../common/http/errors.js';
 import { completeJson } from '../../../common/ai/agent-call.js';
 import { toPlainText } from '../../../common/ai/plain-text.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
-import { TONES, type Tone } from '../../../common/vocabulary.js';
+import { TONES, type Tone } from '../../../domain/vocabulary.js';
 import { EnumOf } from '../../../common/schema.js';
 
 export type BriefingTone = Tone;
@@ -18,8 +18,8 @@ const ModelBriefing = Type.Object({
 });
 type ModelBriefing = Static<typeof ModelBriefing>;
 
-export const BRIEFING_MAX_TOKENS = 2000;
-export const BRIEFING_TIMEOUT_MS = 45_000;
+const BRIEFING_MAX_TOKENS = 2000;
+const BRIEFING_TIMEOUT_MS = 45_000;
 const MAX_ITEMS = 5;
 
 export function groundedItems(raw: ModelBriefing, facts: readonly BriefingFact[]): BriefingItem[] {

@@ -1,7 +1,7 @@
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '../../common/auth/password-policy.js';
 import { Type } from '@sinclair/typebox';
 import { ClinicSlug, Id, Nullable, StringEnum } from '../../common/schema.js';
-import { DATE_ORDERS, HOUR_CYCLES, USER_ROLES, type UserRole } from '../../common/vocabulary.js';
+import { DATE_ORDERS, HOUR_CYCLES, USER_ROLES, type UserRole } from '../../domain/vocabulary.js';
 
 const STAFF_ROLES = ['vet', 'admin'] as const satisfies readonly UserRole[];
 export const RoleSchema = StringEnum(USER_ROLES, { title: 'Role' });

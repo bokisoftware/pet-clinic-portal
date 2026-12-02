@@ -57,12 +57,12 @@ const ModelCampaignDraft = Type.Object({
 });
 type ModelCampaignDraft = Static<typeof ModelCampaignDraft>;
 
-export const CAMPAIGN_DRAFT_MAX_TOKENS = 900;
-export const CAMPAIGN_DRAFT_TIMEOUT_MS = 30_000;
+const CAMPAIGN_DRAFT_MAX_TOKENS = 900;
+const CAMPAIGN_DRAFT_TIMEOUT_MS = 30_000;
 export const MAX_NAME_CHARS = 80;
-export const MAX_SUBJECT_CHARS = 120;
+const MAX_SUBJECT_CHARS = 120;
 export const MAX_BODY_CHARS = 2000;
-export const MAX_CTA_LABEL_CHARS = 40;
+const MAX_CTA_LABEL_CHARS = 40;
 
 function line(text: string, max: number): string {
   return toPlainText(text).replace(/\s+/g, ' ').trim().slice(0, max).trim();

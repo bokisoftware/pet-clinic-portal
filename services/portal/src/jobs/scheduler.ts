@@ -5,7 +5,8 @@ import type { AppointmentsRepo } from '../features/appointments/appointments.rep
 import type { OutboxRepo } from '../features/platform-events/outbox.repository.js';
 import type { RateLimitsRepo } from '../features/auth/rate-limits.repository.js';
 import type { RecordsRepo } from '../features/records/records.repository.js';
-import { FAILED_LOGIN_WINDOW_MS, SIGNUP_WINDOW_MS } from '../features/auth/auth.service.js';
+import { FAILED_LOGIN_WINDOW_MS } from '../features/auth/login.service.js';
+import { SIGNUP_WINDOW_MS } from '../features/auth/registration.service.js';
 import type { NotificationsService } from '../features/notifications/notifications.service.js';
 import { runAppointmentReminders } from './appointment-reminders.job.js';
 import { runVaccinationReminders } from './vaccination-reminders.job.js';
@@ -32,11 +33,11 @@ export const JOB_NAMES = [
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
-export const EVENT_RETENTION_MS = 7 * DAY_MS;
+const EVENT_RETENTION_MS = 7 * DAY_MS;
 const DAILY_QUOTA_MS = 25 * 60 * 60 * 1000;
-export const RATE_LIMIT_RETENTION_MS = Math.max(FAILED_LOGIN_WINDOW_MS, SIGNUP_WINDOW_MS, DAILY_QUOTA_MS);
+const RATE_LIMIT_RETENTION_MS = Math.max(FAILED_LOGIN_WINDOW_MS, SIGNUP_WINDOW_MS, DAILY_QUOTA_MS);
 
-export const JOB_SCHEDULES: Record<JobName, string> = {
+const JOB_SCHEDULES: Record<JobName, string> = {
   'vaccination-reminders': '0 * * * *',
   'appointment-reminders': '*/15 * * * *',
   'event-retention': '30 3 * * *',

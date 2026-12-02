@@ -1,10 +1,10 @@
 import { Type } from '@sinclair/typebox';
 import { AdminClinicId, DateOnly, DateTimeOut, Id, Nullable, StringEnum } from '../../common/schema.js';
 import { SpeciesSchema } from '../pets/pets.schema.js';
-import { TONES } from '../../common/vocabulary.js';
+import { TONES } from '../../domain/vocabulary.js';
 
 export const ANALYTICS_PERIODS = ['30d', '90d', '12m', 'custom'] as const;
-export const KPI_UNITS = ['count', 'rate', 'money'] as const;
+const KPI_UNITS = ['count', 'rate', 'money'] as const;
 const Period = StringEnum(ANALYTICS_PERIODS, {
   title: 'AnalyticsPeriod',
   description:

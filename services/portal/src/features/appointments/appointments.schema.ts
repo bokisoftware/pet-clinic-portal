@@ -1,8 +1,8 @@
 import { Type } from '@sinclair/typebox';
 import { AdminClinicId, DateTime, DateTimeOut, Id, Nullable, StringEnum } from '../../common/schema.js';
 import { RecordResponse } from '../records/records.schema.js';
-import { APPOINTMENT_STATUSES } from '../../common/vocabulary.js';
-import { UrgencySchema } from '../../common/triage.js';
+import { APPOINTMENT_STATUSES } from '../../domain/vocabulary.js';
+import { UrgencySchema } from '../../domain/triage.js';
 
 export const AppointmentStatusSchema = StringEnum(APPOINTMENT_STATUSES, { title: 'AppointmentStatus' });
 
@@ -71,7 +71,7 @@ export const AppointmentQuery = Type.Object({
 });
 
 export const WEIGHT_TRENDS = ['up', 'down', 'stable'] as const;
-export const WeightTrendDirection = StringEnum(WEIGHT_TRENDS, { title: 'WeightTrendDirection' });
+const WeightTrendDirection = StringEnum(WEIGHT_TRENDS, { title: 'WeightTrendDirection' });
 
 export const BriefResponse = Type.Object(
   {

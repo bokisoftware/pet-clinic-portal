@@ -2,17 +2,17 @@ import { index, jsonb, pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-or
 import { idColumn, timestamps } from './_shared.js';
 import { clinics } from './clinics.js';
 import { users } from './users.js';
-import { NOTIFICATION_KINDS, type NotificationKind } from '../../common/vocabulary.js';
+import { NOTIFICATION_KINDS, type NotificationKind } from '../../domain/vocabulary.js';
 import {
   notificationDataSchema,
   type NotificationData,
   type NotificationDataByKind,
-} from '../../common/notification-data.js';
+} from '../../domain/notification-data.js';
 
 export const notificationKind = pgEnum('notification_kind', NOTIFICATION_KINDS);
-export type { NotificationKind } from '../../common/vocabulary.js';
+export type { NotificationKind } from '../../domain/vocabulary.js';
 
-export type { NotificationData, NotificationDataByKind } from '../../common/notification-data.js';
+export type { NotificationData, NotificationDataByKind } from '../../domain/notification-data.js';
 
 export type NotificationContent = {
   [K in NotificationKind]: { kind: K; data: NotificationDataByKind[K] };

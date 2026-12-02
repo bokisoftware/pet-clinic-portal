@@ -9,7 +9,7 @@ import {
 
 export const MAX_TOOL_CALLS = 5;
 
-export type ToolTrace = { name: string; arguments: Record<string, unknown>; result: unknown };
+type ToolTrace = { name: string; arguments: Record<string, unknown>; result: unknown };
 export type AnalyticsAnswer = { answer: string; toolCalls: ToolTrace[] };
 export type AnalyticsQuestion = { question: string; today: string; clinic?: { id: string; name: string } };
 

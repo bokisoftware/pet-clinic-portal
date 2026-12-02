@@ -2,10 +2,10 @@ import { Type } from '@sinclair/typebox';
 import { completeJson } from '../../../common/ai/agent-call.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
 
-export const QUICK_REPLIES_MAX = 3;
-export const QUICK_REPLY_CHARS = 80;
+const QUICK_REPLIES_MAX = 3;
+const QUICK_REPLY_CHARS = 80;
 
-export const QuickRepliesOutput = Type.Object({ suggestions: Type.Array(Type.String()) });
+const QuickRepliesOutput = Type.Object({ suggestions: Type.Array(Type.String()) });
 
 export type QuickRepliesInput = {
   viewer: 'owner' | 'vet';
@@ -25,7 +25,7 @@ const RULES = {
   vet: 'The vet speaks for the clinic: keep the tone professional and use only facts that appear in the conversation or the records. Never invent results, doses, diagnoses or appointment times; when an examination is needed, suggest booking a visit, and when it sounds urgent, suggest calling the clinic.',
 };
 
-export const QUICK_REPLIES_TIMEOUT_MS = 15_000;
+const QUICK_REPLIES_TIMEOUT_MS = 15_000;
 const QUICK_REPLIES_MAX_TOKENS = 300;
 
 export class QuickRepliesAgent {

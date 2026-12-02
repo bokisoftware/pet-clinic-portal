@@ -8,8 +8,8 @@ assistant and agents, the demo sandboxes and the outbox that publishes every dom
 
 **Layout**: one folder per feature under `src/features/` (controller, service, TypeBox
 schema, repositories and the feature's AI agents with their prompts), `src/db/` for the Drizzle
-tables, migrations and seed, `src/jobs/`, and `src/common/` for auth, config, errors, enumerations
-(`vocabulary.ts`), the AI provider interface (`common/ai/`), realtime, Kafka and tracing. Wiring
+tables, migrations and seed, `src/jobs/`, `src/domain/` for the rules and enumerations every feature shares
+(`vocabulary.ts`, booking rules, opening hours, notification text), and `src/common/` for auth, config, errors, the AI provider interface (`common/ai/`), realtime, Kafka and tracing. Wiring
 is by hand in `src/app.ts`; `src/telemetry.ts` starts OpenTelemetry when
 `OTEL_EXPORTER_OTLP_ENDPOINT` is set, in production and under `make up` alike.
 
@@ -122,14 +122,22 @@ group), `src/features/demo/demo.repository.ts` (`SKIP LOCKED` leasing),
   `clients/`, `events/`, `realtime/` and `ai/`.
 - **Between features only repositories, schemas and exported types cross.** `NotificationsService`
   stays the one shared service. Controllers never reach a repository or `db/`.
-- **Every enumeration is written once,** in `common/vocabulary.ts`. Drizzle, TypeBox and the TS types
+- **`src/domain/`** holds what every feature shares about the clinic itself: enumerations, booking
+  rules, opening hours, appointment statuses, triage, notification text and record data. It imports
+  only `common/time` and `common/schema`.
+- **A feature has one service per job.** Auth is `LoginService`, `RegistrationService`,
+  `SessionsService` and `ProfileService` (built together by `createAuthServices`), with
+  `ProviderSignInService` for Google and Microsoft and `AccountMail` for the emails they send; a
+  failed account email is logged and does not fail the request. The demo's entry flow is
+  `DemoVisitService`. Dashboard figures are computed in `analytics/dashboard-figures.ts` and
+  `analytics/insight-facts.ts`; `AnalyticsService` loads and delegates.
+- **Every enumeration is written once,** in `domain/vocabulary.ts`. Drizzle, TypeBox and the TS types
   are built from it.
 - **Service input and result types are `Static<>` of the schema** where they describe the same data.
 
 What follows from it:
 
 - Routes, the OpenAPI document, the database and the events are unchanged.
-- `.dependency-cruiser.cjs` encodes the rules above, and `make depcruise` enforces them.
 - Built prompts land in `dist/features/<feature>/agents/` (the Dockerfile copies the `.md` files after
   `tsc`). Migrations and seed land in `dist/db/`, and the compose, Kubernetes and Podman commands run
   `dist/db/migrate.js` and `dist/db/seed/index.js`.
@@ -137,11 +145,10 @@ What follows from it:
 ### Feature folders with one-way dependencies
 
 The backend is organised by feature: `features/<feature>/` holds its controller, service, schemas,
-repositories and agents, next to `jobs/`, `db/` (schema, migrations, seed) and `common/`. Inside a
+repositories and agents, next to `jobs/`, `db/` (schema, migrations, seed), `domain/` and `common/`. Inside a
 feature a controller imports its services and schemas, a service its repositories and agents, a
 repository only `db/` and `common/`. The full table is under Feature Rules in
-[`docs/README.md`](../../docs/README.md#4-feature-rules). `dependency-cruiser`
-(`services/portal/.dependency-cruiser.cjs`) encodes the rules and runs in `make check`.
+[`docs/backend.md`](../../docs/backend.md#feature-rules).
 
 Deliberate allowances, each visible as a named rule in the config:
 
@@ -157,7 +164,6 @@ What follows from it:
 - A new feature touches one file per layer; there is no feature folder to discover.
 - Cross-entity logic lives in the service that owns the use case, which receives every
   repository it needs in its constructor.
-- An attempt to import across a boundary fails `make depcruise` with the rule name.
 
 ### Manual dependency injection in app.ts
 
@@ -345,7 +351,7 @@ app (`make up`, services `api-dev` and `web-dev`). The socket.io Postgres adapte
 true })` in `src/server.ts`): every emit is relayed to the other instances over `LISTEN/NOTIFY`, and
 payloads above Postgres's notification limit go through the `socket_io_attachments` table
 (migration 0027). It uses its own pool of two connections. Tests build the app without it, except
-`test/integration/realtime-fanout.test.ts`, which connects a browser socket to one instance and
+`test/integration/messaging/realtime-fanout.test.ts`, which connects a browser socket to one instance and
 emits from another.
 
 What follows from it:

@@ -72,7 +72,7 @@ async function insertInChunks<T extends PgTable>(
     await db.insert(table).values(rows.slice(index, index + size));
 }
 
-export type SeedOptions = { bulk: boolean };
+export type SeedOptions = { bulk: boolean; password?: string | null };
 
 type Hashes = { password: string; sandboxPassword: string };
 
@@ -252,7 +252,7 @@ export async function runSeed(
 ): Promise<SeedResult> {
   const manifest = loadManifest();
   const hashes = {
-    password: await bcrypt.hash(manifest.password, 10),
+    password: await bcrypt.hash(options.password ?? manifest.password, 10),
     sandboxPassword: await bcrypt.hash(randomBytes(32).toString('hex'), 10),
   };
   const rows = seedRows(manifest, { now, bulk: options.bulk, hashes });
@@ -285,7 +285,10 @@ async function main(config: Config): Promise<void> {
   }
   const { db, close } = createDb(config.databaseUrl);
   try {
-    const result = await runSeed(db, createProvider(config.ai, {}));
+    const result = await runSeed(db, createProvider(config.ai, {}), new Date(), {
+      bulk: true,
+      password: config.seedPassword,
+    });
     log.info(result, 'seed complete');
   } finally {
     await close();

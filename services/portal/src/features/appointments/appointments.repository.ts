@@ -12,7 +12,7 @@ import { owners } from '../../db/schema/owners.js';
 import { pets } from '../../db/schema/pets.js';
 import { users } from '../../db/schema/users.js';
 import { inClinic } from '../../db/scoped.js';
-import { OPEN_STATUSES } from '../../common/appointment-status.js';
+import { OPEN_STATUSES } from '../../domain/appointment-status.js';
 import { firstRow } from '../../db/rows.js';
 
 export type OpenAppointments = { startingFrom: Date; vetUserId?: string; petId?: string };

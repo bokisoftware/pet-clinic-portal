@@ -10,7 +10,7 @@ import type { JwtConfig } from '../config.js';
 import { ForbiddenError, UnauthorizedError } from '../http/errors.js';
 import { currentContext } from '../http/request-context.js';
 import { parseDuration } from '../time.js';
-import { USER_ROLES, type UserRole } from '../vocabulary.js';
+import { USER_ROLES, type UserRole } from '../../domain/vocabulary.js';
 import { EnumOf } from '../schema.js';
 
 export type Role = UserRole;
@@ -130,7 +130,7 @@ export async function requireService(request: FastifyRequest): Promise<void> {
     throw new ForbiddenError('This endpoint is for other Pet Portal services');
 }
 
-export function isRole(value: unknown): value is Role {
+function isRole(value: unknown): value is Role {
   return value === 'owner' || value === 'vet' || value === 'admin';
 }
 
@@ -154,7 +154,7 @@ export function verifyToken(secret: string, token: string | undefined): JwtUser 
   }
 }
 
-export const API_SERVICE_SUBJECT = '00000000-0000-4000-8000-00000000a001';
+const API_SERVICE_SUBJECT = '00000000-0000-4000-8000-00000000a001';
 
 export class TokenService {
   private readonly signAccessToken;

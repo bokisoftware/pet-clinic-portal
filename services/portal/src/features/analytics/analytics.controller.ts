@@ -3,7 +3,8 @@ import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { requireRole } from '../../common/auth/auth.js';
 import { AnalyticsQuery, DashboardResponse, InsightsQuery, InsightsResponse } from './analytics.schema.js';
 import { errorResponses, secured } from '../../common/schema.js';
-import type { AnalyticsRange, AnalyticsService } from './analytics.service.js';
+import type { AnalyticsService } from './analytics.service.js';
+import type { AnalyticsRange } from './analytics.types.js';
 
 function rangeOf(query: { period?: AnalyticsRange['period']; from?: string; to?: string }): AnalyticsRange {
   const custom = query.period === 'custom' || (query.period === undefined && query.from !== undefined);

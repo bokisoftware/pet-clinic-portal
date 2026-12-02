@@ -1,6 +1,6 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { optionalViewer, requireRole } from '../../common/auth/auth.js';
-import { DEFAULT_DURATION_MINUTES } from '../../common/booking.js';
+import { DEFAULT_DURATION_MINUTES } from '../../domain/booking.js';
 import {
   AvailabilityQuery,
   AvailabilityResponse,

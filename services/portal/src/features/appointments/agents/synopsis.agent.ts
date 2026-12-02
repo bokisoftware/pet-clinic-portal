@@ -1,4 +1,4 @@
-import type { ModelRecord } from '../../../common/record-data.js';
+import type { ModelRecord } from '../../../domain/record-data.js';
 import { aiNotWritten, UpstreamError } from '../../../common/http/errors.js';
 import { completeText } from '../../../common/ai/agent-call.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';

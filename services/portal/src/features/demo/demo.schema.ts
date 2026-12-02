@@ -1,7 +1,7 @@
 import { Type } from '@sinclair/typebox';
 import { DateTimeOut, Nullable, StringEnum } from '../../common/schema.js';
-import { USER_ROLES } from '../../common/vocabulary.js';
-import { TUTORIAL_STATES, type UserRole } from '../../common/vocabulary.js';
+import { USER_ROLES } from '../../domain/vocabulary.js';
+import { TUTORIAL_STATES, type UserRole } from '../../domain/vocabulary.js';
 
 export const DEMO_ROLES = ['vet', 'owner', 'admin'] as const satisfies readonly UserRole[];
 export const DemoConfigResponse = Type.Object(
@@ -10,6 +10,7 @@ export const DemoConfigResponse = Type.Object(
     turnstileSiteKey: Nullable(Type.String()),
     resetHourUtc: Type.Integer(),
     leaseMinutes: Type.Integer(),
+    inbox: Type.Boolean(),
   },
   { title: 'DemoConfig' },
 );

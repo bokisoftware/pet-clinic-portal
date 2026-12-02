@@ -3,7 +3,7 @@ import { aiNotWritten, UpstreamError } from '../../../common/http/errors.js';
 import { answerJson } from '../../../common/ai/agent-call.js';
 import { toPlainText } from '../../../common/ai/plain-text.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
-import { TONES, type Tone } from '../../../common/vocabulary.js';
+import { TONES, type Tone } from '../../../domain/vocabulary.js';
 import { EnumOf } from '../../../common/schema.js';
 
 export type InsightTone = Tone;
@@ -21,8 +21,8 @@ const ModelInsights = Type.Object({
 });
 type ModelInsights = Static<typeof ModelInsights>;
 
-export const INSIGHTS_MAX_TOKENS = 2000;
-export const INSIGHTS_TIMEOUT_MS = 45_000;
+const INSIGHTS_MAX_TOKENS = 2000;
+const INSIGHTS_TIMEOUT_MS = 45_000;
 const MAX_FINDINGS = 6;
 const MAX_FOLLOW_UPS = 2;
 const MAX_HEADLINE = 90;

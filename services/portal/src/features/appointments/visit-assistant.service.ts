@@ -3,8 +3,8 @@ import { AnswerCache } from '../../common/ai/answer-cache.js';
 import type { ModelProvider } from '../../common/ai/provider.js';
 import { ConflictError, NotFoundError } from '../../common/http/errors.js';
 import { addDaysIso, ageInYears, DAY_MS, utcDateIso, zonedDateIso, type Clock } from '../../common/time.js';
-import type { Urgency } from '../../common/vocabulary.js';
-import { isModelRecord, type ModelRecord } from '../../common/record-data.js';
+import type { Urgency } from '../../domain/vocabulary.js';
+import { isModelRecord, type ModelRecord } from '../../domain/record-data.js';
 import type { RecordRow } from '../../db/schema/records.js';
 import type { ClinicsRepo } from '../clinics/clinics.repository.js';
 import type { OwnersRepo } from '../clients/owners.repository.js';
@@ -80,7 +80,7 @@ export function recordsOfVisit(records: RecordRow[], startsAt: Date, timeZone: s
     .sort((first, second) => first.occurredAt.getTime() - second.occurredAt.getTime());
 }
 
-export function recordsForSynopsis(records: RecordRow[]): RecordRow[] {
+function recordsForSynopsis(records: RecordRow[]): RecordRow[] {
   const newestFirst = [...records].sort(
     (first, second) => second.occurredAt.getTime() - first.occurredAt.getTime(),
   );
@@ -96,7 +96,7 @@ export function recordsForSynopsis(records: RecordRow[]): RecordRow[] {
   return newestFirst.filter((record) => chosen.has(record));
 }
 
-export function toModelRecord(record: RecordRow): ModelRecord {
+function toModelRecord(record: RecordRow): ModelRecord {
   const model = {
     kind: record.kind,
     occurredAt: utcDateIso(record.occurredAt),
@@ -107,7 +107,7 @@ export function toModelRecord(record: RecordRow): ModelRecord {
   throw new Error(`record ${record.id} holds data that does not fit a ${record.kind} record`);
 }
 
-export function dueVaccinations(
+function dueVaccinations(
   records: RecordRow[],
   now: Date,
   timeZone = FALLBACK_TIME_ZONE,
@@ -130,7 +130,7 @@ export function dueVaccinations(
   return due.sort((first, second) => first.nextDueAt.localeCompare(second.nextDueAt));
 }
 
-export function weightTrend(records: RecordRow[]): Brief['lastWeight'] {
+function weightTrend(records: RecordRow[]): Brief['lastWeight'] {
   const weights = records
     .filter((record): record is Extract<RecordRow, { kind: 'weight' }> => record.kind === 'weight')
     .sort((first, second) => second.occurredAt.getTime() - first.occurredAt.getTime());

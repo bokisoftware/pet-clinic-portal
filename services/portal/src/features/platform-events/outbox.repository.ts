@@ -19,7 +19,7 @@ export interface ConsumedEventsRepo {
   markConsumed(id: string, type: string): Promise<boolean>;
 }
 
-export const ISOLATE_AFTER_ATTEMPTS = 3;
+const ISOLATE_AFTER_ATTEMPTS = 3;
 export const DEAD_AFTER_ATTEMPTS = 6;
 const RELAY_LOCK = sql`hashtext('petportal.outbox.relay')`;
 const MAX_ERROR_LENGTH = 2000;

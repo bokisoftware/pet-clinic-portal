@@ -15,7 +15,7 @@ export type DemoGuardOptions = {
   trustCloudflare: boolean;
 };
 
-export const AI_FALLBACK_HEADER = 'x-ai-fallback';
+const AI_FALLBACK_HEADER = 'x-ai-fallback';
 
 const UPLOADS = new Set(['PUT /api/v1/pets/:id/photo', 'POST /api/v1/conversations/:id/images']);
 

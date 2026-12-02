@@ -22,7 +22,7 @@ export type SocketPluginOptions = {
   demoSweepMs?: number;
 };
 
-export const FANOUT_TABLE = 'socket_io_attachments';
+const FANOUT_TABLE = 'socket_io_attachments';
 const FANOUT_POOL_SIZE = 2;
 const DEMO_ROOM_PREFIX = 'demo:';
 

@@ -1,5 +1,5 @@
 import { Type, type Static } from '@sinclair/typebox';
-import type { ModelRecord } from '../../../common/record-data.js';
+import type { ModelRecord } from '../../../domain/record-data.js';
 import { aiNotWritten, UpstreamError } from '../../../common/http/errors.js';
 import { completeJson } from '../../../common/ai/agent-call.js';
 import { toPlainText } from '../../../common/ai/plain-text.js';
@@ -25,8 +25,8 @@ const ModelHomeCare = Type.Object({
 });
 type ModelHomeCare = Static<typeof ModelHomeCare>;
 
-export const HOME_CARE_MAX_TOKENS = 900;
-export const HOME_CARE_TIMEOUT_MS = 30_000;
+const HOME_CARE_MAX_TOKENS = 900;
+const HOME_CARE_TIMEOUT_MS = 30_000;
 export const HOME_CARE_MAX_CHARS = 2000;
 const MAX_LINE_CHARS = 240;
 const MAX_WATCH_LINES = 6;

@@ -13,9 +13,9 @@ import {
 } from 'drizzle-orm/pg-core';
 import { idColumn, timestamps } from './_shared.js';
 import { clinics } from './clinics.js';
-import { USER_ROLES, type DateOrder, type HourCycle } from '../../common/vocabulary.js';
+import { USER_ROLES, type DateOrder, type HourCycle } from '../../domain/vocabulary.js';
 
-export type { DateOrder, HourCycle, UserRole } from '../../common/vocabulary.js';
+export type { DateOrder, HourCycle, UserRole } from '../../domain/vocabulary.js';
 export type UserPreferences = {
   timeZone?: string;
   dateOrder?: DateOrder;

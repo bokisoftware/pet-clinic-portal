@@ -1,5 +1,5 @@
 import type { Config } from '../common/config.js';
-import { reminderText } from '../common/notify-text.js';
+import { reminderText } from '../domain/notify-text.js';
 import { addHours, type Clock } from '../common/time.js';
 import type { AppointmentsRepo } from '../features/appointments/appointments.repository.js';
 import type { NotificationsService } from '../features/notifications/notifications.service.js';

@@ -9,7 +9,7 @@ import {
   reminderText,
   requestedText,
   vaccinationDueText,
-} from '../../../common/notify-text.js';
+} from '../../../domain/notify-text.js';
 import { addHours, addMinutes, DAY_MS, HOUR_MS } from '../../../common/time.js';
 import type { NewAppointment } from '../../schema/appointments.js';
 import type {

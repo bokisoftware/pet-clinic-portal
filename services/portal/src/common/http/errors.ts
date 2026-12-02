@@ -10,7 +10,7 @@ import type {
 export const PROBLEM_JSON = 'application/problem+json';
 
 export type FieldError = { path: string; message: string };
-export type ProblemBody = {
+type ProblemBody = {
   type: string;
   title: string;
   status: number;
@@ -25,7 +25,7 @@ export function aiNotWritten(thing: string): string {
   return `${thing} could not be written. Try again.`;
 }
 
-export class AppError extends Error {
+class AppError extends Error {
   constructor(
     public readonly code: string,
     message: string,

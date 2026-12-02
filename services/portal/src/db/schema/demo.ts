@@ -13,7 +13,7 @@ import {
 import { idColumn } from './_shared.js';
 import { clinics } from './clinics.js';
 import { users } from './users.js';
-import type { TutorialState } from '../../common/vocabulary.js';
+import type { TutorialState } from '../../domain/vocabulary.js';
 
 export type TutorialProgress = Record<string, TutorialState>;
 export type DemoActivity = Record<string, true>;

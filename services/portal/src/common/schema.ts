@@ -73,12 +73,12 @@ export function Nullable<T extends TSchema>(schema: T) {
   return Type.Union([schema, Type.Null()]);
 }
 
-export const FieldErrorSchema = Type.Object(
+const FieldErrorSchema = Type.Object(
   { path: Type.String(), message: Type.String() },
   { title: 'FieldError' },
 );
 
-export const ProblemDetails = Type.Object(
+const ProblemDetails = Type.Object(
   {
     type: Type.String(),
     title: Type.String(),

@@ -3,10 +3,10 @@ import { idColumn, timestamps } from './_shared.js';
 import { clinics } from './clinics.js';
 import { owners } from './owners.js';
 import { pets } from './pets.js';
-import { ASSISTANT_MESSAGE_ROLES, type Urgency } from '../../common/vocabulary.js';
+import { ASSISTANT_MESSAGE_ROLES, type Urgency } from '../../domain/vocabulary.js';
 
 export const assistantMessageRole = pgEnum('assistant_message_role', ASSISTANT_MESSAGE_ROLES);
-export type { AssistantMessageRole } from '../../common/vocabulary.js';
+export type { AssistantMessageRole } from '../../domain/vocabulary.js';
 
 export type StoredCitation = { recordId?: string; articleId?: string; label: string };
 export type StoredSuggestedAppointment = {

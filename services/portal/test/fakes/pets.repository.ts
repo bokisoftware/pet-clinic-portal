@@ -4,7 +4,7 @@ import { baseRow, stripUndefined } from './ids.js';
 import type { FakeOwnersRepository } from './owners.repository.js';
 import type { FakeUsersRepository } from './users.repository.js';
 
-export function materializePet(row: NewPet): Pet {
+function materializePet(row: NewPet): Pet {
   const base = baseRow();
   return {
     id: row.id ?? base.id,

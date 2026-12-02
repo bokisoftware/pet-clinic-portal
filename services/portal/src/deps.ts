@@ -1,4 +1,4 @@
-import { mailerFor } from './common/mail/mailer.js';
+import { mailerFor } from './common/mailer.js';
 import { BudgetedProvider } from './common/ai/budgeted.provider.js';
 import { createProvider } from './common/ai/create-provider.js';
 import type { ModelProvider } from './common/ai/provider.js';
@@ -8,7 +8,7 @@ import { BillingHttpClient, type InvoiceSource } from './common/clients/billing-
 import type { Config } from './common/config.js';
 import { errorMessage } from './common/http/errors.js';
 import { InsightsHttpClient, type ClinicInsightsSource } from './common/clients/insights-client.js';
-import { createLogger } from './common/observability/logger.js';
+import { createLogger, type Logger } from './common/observability/logger.js';
 import { NoopPublisher, type NotificationPublisher } from './common/realtime/publisher.js';
 import { currentContext } from './common/http/request-context.js';
 import { MINUTE_MS, parseDuration, systemClock, utcDateIso, type Clock } from './common/time.js';
@@ -63,7 +63,11 @@ import { AiBudgetService } from './features/demo/ai-budget.service.js';
 import { AppointmentsService } from './features/appointments/appointments.service.js';
 import { VisitAssistantService } from './features/appointments/visit-assistant.service.js';
 import { AssistantService } from './features/assistant/assistant.service.js';
-import { AuthService } from './features/auth/auth.service.js';
+import { DemoVisitService } from './features/demo/demo-visit.service.js';
+import { AccountMail } from './features/auth/account-mail.js';
+import { ProviderSignInService } from './features/auth/provider-sign-in.service.js';
+import { OidcSignInProvider } from './features/auth/sign-in-providers.js';
+import { createAuthServices, type AuthServices } from './features/auth/auth.services.js';
 import { BriefingService } from './features/briefing/briefing.service.js';
 import { CampaignsService } from './features/campaigns/campaigns.service.js';
 import { ClientsService } from './features/clients/clients.service.js';
@@ -80,7 +84,7 @@ import { RecordsService } from './features/records/records.service.js';
 import { ReportsService } from './features/internal/reports.service.js';
 import { SCRIPTED_ANSWERS } from './scripted-answers.js';
 
-export type Repos = {
+type Repos = {
   users: UsersRepo;
   owners: OwnersRepo;
   clinics: ClinicsRepo;
@@ -101,11 +105,13 @@ export type Repos = {
   campaignAudience: CampaignAudienceRepo;
 };
 
-export type Services = {
+type Services = {
   demo: DemoService;
   aiSettings: AiSettingsService;
   aiBudget: AiBudgetService;
-  auth: AuthService;
+  auth: AuthServices;
+  signIn: ProviderSignInService;
+  demoVisits: DemoVisitService;
   clinics: ClinicsService;
   clients: ClientsService;
   messaging: MessagingService;
@@ -146,7 +152,7 @@ export type DepOverrides = {
   clinicInsights?: ClinicInsightsSource;
 };
 
-export function createRepos(db: Db): Repos {
+function createRepos(db: Db, config: Config): Repos {
   return {
     users: new UsersRepository(db),
     owners: new OwnersRepository(db),
@@ -162,7 +168,7 @@ export function createRepos(db: Db): Repos {
     outbox: new OutboxRepository(db),
     conversations: new ConversationsRepository(db),
     medications: new MedicationsRepository(db),
-    demo: new DemoRepository(db),
+    demo: new DemoRepository(db, config.demo.sandboxes),
     rateLimits: new RateLimitsRepository(db),
     analytics: new AnalyticsRepository(db),
     campaignAudience: new CampaignAudienceRepository(db),
@@ -232,6 +238,56 @@ type ServiceParts = {
 
 const TOKEN_LEEWAY_MS = MINUTE_MS;
 
+function createAccessServices(
+  { config, repos, clock, publisher, tokens, aiBudget, clients, db }: ServiceParts,
+  log: (name: string) => Logger,
+) {
+  const demo = new DemoService({
+    repo: repos.demo,
+    config: config.demo,
+    human: config.demo.turnstileSecret
+      ? new TurnstileCheck(config.demo.turnstileSecret, log('turnstile'))
+      : new NoHumanCheck(),
+    clock,
+    invoices: clients.invoices,
+    ending: {
+      holdMs: config.demo.releaseHoldMs ?? parseDuration(config.jwt.accessTtl) + TOKEN_LEEWAY_MS,
+      sockets: publisher,
+    },
+    rebuild: (clinicId, now) => rebuildSandbox(db, clinicId, now),
+    log: log('demo'),
+  });
+  const mail = new AccountMail({
+    mailer: mailerFor(config.mail),
+    publicBaseUrl: config.mail.publicBaseUrl,
+    log: log('account-mail'),
+  });
+  const auth = createAuthServices({
+    ...repos,
+    clock,
+    tokens,
+    demoSessions: demo,
+    mail,
+  });
+  return {
+    demo,
+    mail,
+    auth,
+    demoVisits: new DemoVisitService({
+      demo,
+      budget: aiBudget,
+      sessions: auth.sessions,
+      ipSalt: config.demo.ipSalt,
+    }),
+    signIn: new ProviderSignInService({
+      login: auth.login,
+      providers: config.signIn.map((signIn) => new OidcSignInProvider(signIn)),
+      publicBaseUrl: config.mail.publicBaseUrl,
+      log: log('sign-in'),
+    }),
+  };
+}
+
 function createServices({
   config,
   repos,
@@ -247,36 +303,22 @@ function createServices({
   const notifications = new NotificationsService(repos.notifications, publisher, clock, log('notifications'));
   const { invoices } = clients;
   const shared = { ...repos, notifications, provider, clock, invoices };
-  const demo = new DemoService({
-    repo: repos.demo,
-    config: config.demo,
-    human: config.demo.turnstileSecret
-      ? new TurnstileCheck(config.demo.turnstileSecret, log('turnstile'))
-      : new NoHumanCheck(),
-    clock,
-    invoices,
-    ending: {
-      holdMs: config.demo.releaseHoldMs ?? parseDuration(config.jwt.accessTtl) + TOKEN_LEEWAY_MS,
-      sockets: publisher,
-    },
-    rebuild: (clinicId, now) => rebuildSandbox(db, clinicId, now),
-  });
+  const access = createAccessServices(
+    { config, repos, clock, publisher, tokens, aiBudget, clients, db, provider },
+    log,
+  );
+  const { demo, mail, auth } = access;
   const aiSettings = new AiSettingsService({ users: repos.users, clinics: repos.clinics });
   return {
     demo,
     aiBudget,
     aiSettings,
-    auth: new AuthService({
-      ...shared,
-      tokens,
-      options: { demoSessions: demo },
-      mailer: mailerFor(config.mail),
-      publicBaseUrl: config.mail.publicBaseUrl,
-    }),
+    auth,
+    demoVisits: access.demoVisits,
+    signIn: access.signIn,
     clinics: new ClinicsService({
       ...shared,
-      mailer: mailerFor(config.mail),
-      publicBaseUrl: config.mail.publicBaseUrl,
+      mail,
     }),
     clients: new ClientsService(repos.owners, repos.users, repos.clinics, clock),
     medications: new MedicationsService(repos.medications),
@@ -313,7 +355,7 @@ export function buildDeps(config: Config, overrides: DepOverrides = {}): Deps {
   const clock = overrides.clock ?? systemClock;
   const publisher = overrides.publisher ?? new NoopPublisher();
   const tokens = new TokenService(config.jwt);
-  const repos: Repos = { ...createRepos(db), ...overrides.repos };
+  const repos: Repos = { ...createRepos(db, config), ...overrides.repos };
   const aiBudget = new AiBudgetService(repos.demo, config.demo.budgets, clock);
   const provider = modelProvider({
     config,

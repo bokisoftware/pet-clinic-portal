@@ -14,7 +14,7 @@ import {
   UnauthorizedError,
   ValidationError,
 } from '../../common/http/errors.js';
-import { AuthService } from '../auth/auth.service.js';
+import { createAuthServices, type AuthServices } from '../auth/auth.services.js';
 import { ClientsService, INVITE_TTL_MS } from './clients.service.js';
 
 const jwt = { secret: 'unit-test-secret-unit-test-secret', accessTtl: '1h', refreshTtl: '7d' };
@@ -26,7 +26,7 @@ describe('ClientsService', () => {
   let pets: FakePetsRepository;
   let clock: FakeClock;
   let service: ClientsService;
-  let auth: AuthService;
+  let auth: AuthServices;
   let clinics: FakeClinicsRepository;
   let vetA: Actor;
   let vetB: Actor;
@@ -40,7 +40,7 @@ describe('ClientsService', () => {
     clinics.users = users;
     clock = new FakeClock(new Date('2026-06-15T10:00:00.000Z'));
     service = new ClientsService(owners, users, clinics, clock);
-    auth = new AuthService({
+    auth = createAuthServices({
       users,
       owners,
       clinics,
@@ -123,10 +123,10 @@ describe('ClientsService', () => {
   it('the client cannot log in until they open the invite link; the link works once and expires', async () => {
     const linda = await addLinda();
     const login = () =>
-      auth.login({ clinicSlug: 'north', email: 'linda@test.com', password: 'tall-otter-sails-42' });
+      auth.login.login({ clinicSlug: 'north', email: 'linda@test.com', password: 'tall-otter-sails-42' });
     await expect(login()).rejects.toBeInstanceOf(UnauthorizedError);
     await expect(
-      auth.register({
+      auth.registration.register({
         clinicSlug: 'north',
         email: 'linda@test.com',
         password: 'tall-otter-sails-42',
@@ -140,10 +140,10 @@ describe('ClientsService', () => {
     expect(invite.expiresAt.getTime()).toBe(clock.now().getTime() + INVITE_TTL_MS);
     const token = new URL(invite.path, 'http://x').searchParams.get('token') ?? '';
 
-    const activated = await auth.activate({ token, password: 'tall-otter-sails-42' });
+    const activated = await auth.login.activate({ token, password: 'tall-otter-sails-42' });
     expect(activated.user).toMatchObject({ email: 'linda@test.com', clinicSlug: 'north', role: 'owner' });
     await expect(login()).resolves.toBeTruthy();
-    await expect(auth.activate({ token, password: 'quiet-harbor-lamp-73' })).rejects.toBeInstanceOf(
+    await expect(auth.login.activate({ token, password: 'quiet-harbor-lamp-73' })).rejects.toBeInstanceOf(
       ValidationError,
     );
     await expect(service.invite(vetA, linda.owner.id)).rejects.toBeInstanceOf(ConflictError);
@@ -155,11 +155,11 @@ describe('ClientsService', () => {
     const second = await service.invite(vetA, linda.owner.id);
     const tokenOf = (path: string) => new URL(path, 'http://x').searchParams.get('token') ?? '';
     await expect(
-      auth.activate({ token: tokenOf(first.path), password: 'tall-otter-sails-42' }),
+      auth.login.activate({ token: tokenOf(first.path), password: 'tall-otter-sails-42' }),
     ).rejects.toBeInstanceOf(ValidationError);
     clock.set(new Date(second.expiresAt.getTime() + 1));
     await expect(
-      auth.activate({ token: tokenOf(second.path), password: 'tall-otter-sails-42' }),
+      auth.login.activate({ token: tokenOf(second.path), password: 'tall-otter-sails-42' }),
     ).rejects.toBeInstanceOf(ValidationError);
     await expect(service.invite(vetB, linda.owner.id)).rejects.toBeInstanceOf(NotFoundError);
   });
@@ -171,24 +171,22 @@ describe('ClientsService', () => {
     );
     const invite = await service.invite(vetA, lena.owner.id);
     const token = new URL(invite.path, 'http://x').searchParams.get('token') ?? '';
-    const sandboxAuth = new AuthService({
+    const sandboxAuth = createAuthServices({
       users,
       owners,
       clinics,
       tokens: new TokenService(jwt),
       clock,
       rateLimits: new FakeRateLimitsRepository(),
-      options: {
-        demoSessions: {
-          isLive: async () => true,
-          isOpen: async () => true,
-          isSandboxClinic: async (id: string) => id === clinicA,
-        },
+      demoSessions: {
+        isLive: async () => true,
+        isOpen: async () => true,
+        isSandboxClinic: async (id: string) => id === clinicA,
       },
     });
-    await expect(sandboxAuth.activate({ token, password: 'tall-otter-sails-42' })).rejects.toBeInstanceOf(
-      ValidationError,
-    );
+    await expect(
+      sandboxAuth.login.activate({ token, password: 'tall-otter-sails-42' }),
+    ).rejects.toBeInstanceOf(ValidationError);
     expect((await users.findById(lena.owner.userId))?.passwordHash).toBeNull();
   });
 });

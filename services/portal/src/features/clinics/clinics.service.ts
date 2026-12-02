@@ -1,5 +1,5 @@
 import { hashInviteToken, newInviteToken } from '../../common/auth/invite-token.js';
-import type { Mailer } from '../../common/mail/mailer.js';
+import type { AccountMail } from '../auth/account-mail.js';
 import { assertStrongPassword } from '../../common/auth/password-policy.js';
 import { assertClinicScope, forbidInDemo, isDemoAdmin, type Actor } from '../../common/auth/actor.js';
 import {
@@ -10,7 +10,7 @@ import {
   overlaps,
   SLOT_STEP_MS,
   type DurationMinutes,
-} from '../../common/booking.js';
+} from '../../domain/booking.js';
 import {
   ConflictError,
   ForbiddenError,
@@ -18,7 +18,7 @@ import {
   ValidationError,
   type FieldError,
 } from '../../common/http/errors.js';
-import { formatWhen } from '../../common/notify-text.js';
+import { formatWhen } from '../../domain/notify-text.js';
 import { hashPassword } from '../../common/auth/password.js';
 import { MINUTE_MS, type Clock } from '../../common/time.js';
 import { canonicalTimeZone } from '../../common/timezone.js';
@@ -77,8 +77,7 @@ export type ClinicsDeps = {
   owners: OwnersRepo;
   notifications: NotificationsService;
   clock: Clock;
-  mailer?: Mailer;
-  publicBaseUrl?: string;
+  mail?: AccountMail;
 };
 
 export class ClinicsService {
@@ -255,14 +254,7 @@ export class ClinicsService {
       inviteTokenHash: hashInviteToken(token),
       inviteExpiresAt: new Date(this.deps.clock.now().getTime() + STAFF_INVITE_MS),
     });
-    const link = `${this.deps.publicBaseUrl ?? ''}/reset?token=${encodeURIComponent(token)}`;
-    await this.deps.mailer
-      ?.send({
-        to: user.email,
-        subject: `You were added to ${clinicName} on Pet Portal`,
-        text: `Open this link within seven days to set your password:\n\n${link}`,
-      })
-      .catch(() => undefined);
+    await this.deps.mail?.staffInvite(user.email, clinicName, token);
   }
 
   async updateStaff(

@@ -1,7 +1,7 @@
 import type { RecordsRepo } from '../records/records.repository.js';
 import { type Actor, clinicFor, requireOwner } from '../../common/auth/actor.js';
 import type { ModelProvider } from '../../common/ai/provider.js';
-import { mayMove, statusesThatMayMoveTo } from '../../common/appointment-status.js';
+import { mayMove, statusesThatMayMoveTo } from '../../domain/appointment-status.js';
 import {
   allowedDurationsText,
   hoursText,
@@ -10,7 +10,7 @@ import {
   MIN_LEAD_MS,
   overlaps,
   OWNER_CANCEL_WINDOW_MS,
-} from '../../common/booking.js';
+} from '../../domain/booking.js';
 import {
   ConflictError,
   errorMessage,
@@ -28,7 +28,7 @@ import {
   requestedText,
   movedText,
   type NotificationText,
-} from '../../common/notify-text.js';
+} from '../../domain/notify-text.js';
 import { silentLogger, type WarnLogger } from '../../common/observability/logger.js';
 import { ageInYears, MINUTE_MS, type Clock } from '../../common/time.js';
 import type { Appointment, AppointmentStatus } from '../../db/schema/appointments.js';

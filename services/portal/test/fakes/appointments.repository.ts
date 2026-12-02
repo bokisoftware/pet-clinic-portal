@@ -1,5 +1,5 @@
-import { OPEN_STATUSES } from '../../src/common/appointment-status.js';
-import { overlaps } from '../../src/common/booking.js';
+import { OPEN_STATUSES } from '../../src/domain/appointment-status.js';
+import { overlaps } from '../../src/domain/booking.js';
 import type {
   AdminFilters,
   AppointmentFilters,
@@ -20,7 +20,7 @@ import type { FakeUsersRepository } from './users.repository.js';
 
 const OPEN = new Set<string>(OPEN_STATUSES);
 
-export function materializeAppointment(row: NewAppointment): Appointment {
+function materializeAppointment(row: NewAppointment): Appointment {
   const base = baseRow();
   return {
     id: row.id ?? base.id,

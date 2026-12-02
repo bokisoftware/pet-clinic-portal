@@ -1,3 +1,4 @@
+import { silentLogger, type WarnLogger } from '../../common/observability/logger.js';
 import { NO_INVOICES, type InvoiceSource } from '../../common/clients/billing-client.js';
 import type { DemoConfig } from '../../common/config.js';
 import { DEMO_ACTIVITY } from './demo-guard.js';
@@ -12,20 +13,20 @@ import type { HumanCheck } from './turnstile.js';
 import type { DemoRepo, DemoSessionView } from './demo.repository.js';
 import type { TutorialProgress } from '../../db/schema/demo.js';
 import type { DEMO_ROLES, DemoConfigResponse, DemoSessionResponse } from './demo.schema.js';
-import type { TutorialState } from '../../common/vocabulary.js';
+import type { TutorialState } from '../../domain/vocabulary.js';
 import type { Static } from '@sinclair/typebox';
 
-export const RESET_HOUR_UTC = 3;
+const RESET_HOUR_UTC = 3;
 const LIVE_CHECK_MS = MINUTE_MS;
 const MAX_CACHED_SESSIONS = 5000;
 
-export interface DemoSockets {
+interface DemoSockets {
   disconnectDemo(sessionId: string): void;
 }
 
 export type DemoEnding = { holdMs: number; sockets: DemoSockets };
 
-export type SandboxRebuilder = (clinicId: string, now: Date) => Promise<unknown>;
+type SandboxRebuilder = (clinicId: string, now: Date) => Promise<unknown>;
 
 const NO_ENDING: DemoEnding = { holdMs: 0, sockets: { disconnectDemo: () => {} } };
 
@@ -49,6 +50,7 @@ export type DemoDeps = {
   invoices?: InvoiceSource;
   ending?: DemoEnding;
   rebuild?: SandboxRebuilder;
+  log?: WarnLogger;
 };
 
 const MAX_REBUILD_WAITS = 12;
@@ -91,6 +93,7 @@ export class DemoService {
       turnstileSiteKey: this.deps.config.turnstileSiteKey || null,
       resetHourUtc: RESET_HOUR_UTC,
       leaseMinutes: Math.round(this.deps.config.leaseMs / MINUTE_MS),
+      inbox: this.deps.config.inbox,
     };
   }
 
@@ -181,6 +184,9 @@ export class DemoService {
         await this.deps.repo.markRebuilt(clinicId);
         this.wake();
       }
+    } catch (err) {
+      (this.deps.log ?? silentLogger).warn({ err }, 'A used demo clinic could not be rebuilt');
+      throw err;
     } finally {
       this.wake();
     }

@@ -2,7 +2,7 @@ import { Type } from '@sinclair/typebox';
 import { AI_FEATURES } from '../../common/ai/features.js';
 import { StringEnum } from '../../common/schema.js';
 
-export const AiFeatureKey = StringEnum(AI_FEATURES, {
+const AiFeatureKey = StringEnum(AI_FEATURES, {
   title: 'AiFeature',
   description: 'One AI feature that can be switched on or off',
 });

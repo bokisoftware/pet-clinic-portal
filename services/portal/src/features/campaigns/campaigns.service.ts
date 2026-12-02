@@ -10,8 +10,8 @@ import { petSpecies, type PetSpecies } from '../../db/schema/pets.js';
 import type { CampaignAudienceResponse, UserContactResponse } from '../internal/internal.schema.js';
 import type { Static } from '@sinclair/typebox';
 
-export const VACCINATION_DUE_WINDOW_DAYS = 30;
-export const DRAFT_NO_VISIT_MONTHS = [3, 6, 12, 24] as const;
+const VACCINATION_DUE_WINDOW_DAYS = 30;
+const DRAFT_NO_VISIT_MONTHS = [3, 6, 12, 24] as const;
 
 export type Audience = Static<typeof CampaignAudienceResponse>;
 

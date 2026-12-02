@@ -14,7 +14,7 @@ RUN --mount=type=cache,target=/pnpm-store,uid=1000,gid=1000 \
 
 FROM deps AS dev
 COPY --chown=node:node tsconfig.json tsconfig.build.json vitest.config.ts vitest.int.config.ts \
-     drizzle.config.ts eslint.config.js .prettierrc .prettierignore .dependency-cruiser.cjs ./
+     drizzle.config.ts eslint.config.js .prettierrc .prettierignore ./
 ENV NODE_ENV=development
 EXPOSE 3000 9229
 CMD ["pnpm", "dev"]

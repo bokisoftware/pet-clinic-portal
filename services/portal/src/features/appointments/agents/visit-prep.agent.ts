@@ -5,7 +5,7 @@ import { toPlainText } from '../../../common/ai/plain-text.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
 import { readableFacts } from './synopsis.agent.js';
 
-export type VisitPrepRecord = { kind: string; occurredAt: string; data: unknown };
+type VisitPrepRecord = { kind: string; occurredAt: string; data: unknown };
 export type VisitPrepInput = {
   petName: string;
   species: string;
@@ -19,8 +19,8 @@ export type VisitPrepInput = {
 const ModelVisitPrep = Type.Object({ lines: Type.Array(Type.String()) });
 type ModelVisitPrep = Static<typeof ModelVisitPrep>;
 
-export const VISIT_PREP_MAX_TOKENS = 400;
-export const VISIT_PREP_TIMEOUT_MS = 20_000;
+const VISIT_PREP_MAX_TOKENS = 400;
+const VISIT_PREP_TIMEOUT_MS = 20_000;
 export const MAX_PREP_LINES = 5;
 const MAX_LINE_CHARS = 200;
 

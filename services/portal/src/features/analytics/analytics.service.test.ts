@@ -6,24 +6,21 @@ import { RecordingProvider } from '../../../test/fakes/recording-provider.js';
 import type { InvoiceSource, RevenueFacts } from '../../common/clients/billing-client.js';
 import { NotFoundError, ValidationError } from '../../common/http/errors.js';
 import type { AnalyticsRepo, AnalyticsWindow, DashboardRows } from './analytics.repository.js';
+import { AnalyticsService } from './analytics.service.js';
 import {
-  AnalyticsService,
   busiestTimes,
   combineRevenue,
-  figureFacts,
   fullMonths,
-  kpiTone,
   newPatientBuckets,
   noShowTrend,
-  periodDays,
   reasonMix,
-  ruleFindings,
   speciesMix,
-  topUp,
   weeklyOutcomes,
   weekStarts,
-  type Kpi,
-} from './analytics.service.js';
+} from './dashboard-figures.js';
+import { figureFacts, kpiTone, ruleFindings, topUp } from './insight-facts.js';
+import { periodDays } from './analytics-range.js';
+import { type Kpi } from './analytics.types.js';
 
 const hours = { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null };
 const TODAY = '2026-10-31';

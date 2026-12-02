@@ -6,7 +6,7 @@ import { retrieve, type RetrievalSources } from '../../common/ai/retrieval.js';
 import { NO_INVOICES, type InvoiceSource } from '../../common/clients/billing-client.js';
 import { errorMessage, ForbiddenError, NotFoundError, RateLimitError } from '../../common/http/errors.js';
 import { silentLogger, type WarnLogger } from '../../common/observability/logger.js';
-import { recordCitationLabel } from '../../common/notify-text.js';
+import { recordCitationLabel } from '../../domain/notify-text.js';
 import { utcDateIso, zonedDateIso, type Clock } from '../../common/time.js';
 import type {
   AssistantConversationsRepo,
@@ -23,14 +23,14 @@ import type { Pet } from '../../db/schema/pets.js';
 import type { CitationSchema, AskResponse } from './assistant.schema.js';
 import type { Static } from '@sinclair/typebox';
 
-export type Citation = Static<typeof CitationSchema>;
+type Citation = Static<typeof CitationSchema>;
 export type AssistantAnswer = Omit<Static<typeof AskResponse>, 'conversationId' | 'title'>;
 export type AssistantReply = AssistantAnswer & { conversationId: string; title: string };
 export type AssistantConversationView = AssistantConversationSummary;
 export type AssistantMessageView = AssistantMessage;
 export type AssistantThread = { conversation: AssistantConversation; messages: AssistantMessage[] };
 
-export const TITLE_LENGTH = 80;
+const TITLE_LENGTH = 80;
 
 const RETRIEVED_PASSAGES = 5;
 const SUGGESTED_VISIT_MINUTES = 30;

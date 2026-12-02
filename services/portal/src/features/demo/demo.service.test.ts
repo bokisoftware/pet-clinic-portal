@@ -11,6 +11,8 @@ const config: DemoConfig = {
   enabled: true,
   leaseMs: LEASE_MS,
   sessionsPerIpHour: 2,
+  sandboxes: 10,
+  inbox: true,
   ipSalt: 'salt',
   trustCfIp: false,
   budgets: { sessionCalls: 5, ipDailyCalls: 10, dailyCalls: 100, dailyUsd: 1 },
@@ -100,6 +102,27 @@ describe('DemoService', () => {
     await service.rebuildUsed();
     expect(rebuilt).toEqual(['clinic-a', 'clinic-b']);
     await expect(service.info(first.sessionId)).rejects.toBeInstanceOf(UnauthorizedError);
+  });
+
+  it('logs a rebuild that fails', async () => {
+    const failure = new Error('rebuild failed');
+    const warnings: unknown[][] = [];
+    const failing = new DemoService({
+      repo,
+      config,
+      human,
+      clock,
+      rebuild: async () => {
+        throw failure;
+      },
+      log: { warn: (...args: unknown[]) => warnings.push(args) },
+    });
+    const first = await failing.start('ip', 'g1', 't');
+    await failing.end(first.sessionId);
+    await failing.idle();
+    clock.advance(1000);
+    await expect(failing.rebuildUsed()).rejects.toBe(failure);
+    expect(warnings).toEqual([[{ err: failure }, 'A used demo clinic could not be rebuilt']]);
   });
 
   it('never rebuilds a clinic that is still in use', async () => {
@@ -203,6 +226,7 @@ describe('DemoService', () => {
       turnstileSiteKey: null,
       resetHourUtc: 3,
       leaseMinutes: 120,
+      inbox: true,
     });
     expect(nextReset(new Date('2026-11-01T02:00:00Z')).toISOString()).toBe('2026-11-01T03:00:00.000Z');
     expect(nextReset(new Date('2026-11-01T03:00:00Z')).toISOString()).toBe('2026-11-02T03:00:00.000Z');

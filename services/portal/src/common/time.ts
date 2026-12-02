@@ -99,7 +99,7 @@ export function toZonedParts(date: Date, timeZone: string): ZonedParts {
   };
 }
 
-export function zoneOffsetMs(date: Date, timeZone: string): number {
+function zoneOffsetMs(date: Date, timeZone: string): number {
   const parts = toZonedParts(date, timeZone);
   const asUtc = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
   return asUtc - Math.floor(date.getTime() / 1000) * 1000;

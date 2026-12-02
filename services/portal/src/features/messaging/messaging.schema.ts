@@ -1,12 +1,12 @@
 import type { MultipartFile } from '@fastify/multipart';
 import { Type } from '@sinclair/typebox';
 import { DateTimeOut, Id, Nullable, StringEnum } from '../../common/schema.js';
-import { CONVERSATION_STATUSES } from '../../common/vocabulary.js';
-import { ConversationTriage } from '../../common/triage.js';
+import { CONVERSATION_STATUSES } from '../../domain/vocabulary.js';
+import { ConversationTriage } from '../../domain/triage.js';
 
 const ConversationStatusSchema = StringEnum(CONVERSATION_STATUSES, { title: 'ConversationStatus' });
 
-export const ConversationTriageSchema = ConversationTriage;
+const ConversationTriageSchema = ConversationTriage;
 
 export const ConversationResponse = Type.Object(
   {

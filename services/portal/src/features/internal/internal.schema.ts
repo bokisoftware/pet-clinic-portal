@@ -60,7 +60,7 @@ export const ReportDataResponse = Type.Object(
   { title: 'ReportData' },
 );
 
-export const AudienceFilterSchema = Type.Object(
+const AudienceFilterSchema = Type.Object(
   {
     species: Type.Optional(Type.Array(SpeciesSchema, { maxItems: 6, uniqueItems: true })),
     vaccinationDue: Type.Optional(Type.Boolean()),

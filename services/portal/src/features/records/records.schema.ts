@@ -10,11 +10,10 @@ import {
   StringEnum,
 } from '../../common/schema.js';
 import type { TSchema } from '@sinclair/typebox';
-import { inOrder, NOTE_FORMATS, RECORD_KINDS, type RecordKind } from '../../common/vocabulary.js';
+import { inOrder, NOTE_FORMATS, RECORD_KINDS, type RecordKind } from '../../domain/vocabulary.js';
 import {
   WeightData,
   VaccinationData,
-  VisitMedication,
   MedicationData,
   VisitData,
   NoteData,
@@ -24,7 +23,7 @@ import {
   AllergyData,
   RECORD_DATA_SCHEMAS,
   RecordDataSchema,
-} from '../../common/record-data.js';
+} from '../../domain/record-data.js';
 
 export type { RecordKind };
 
@@ -49,20 +48,7 @@ export function withExplainable<T extends { kind: RecordKind }>(record: T): T & 
   return { ...record, explainable: EXPLAINABLE_RECORD_KINDS.includes(record.kind) };
 }
 
-export {
-  WeightData,
-  VaccinationData,
-  VisitMedication,
-  MedicationData,
-  VisitData,
-  NoteData,
-  LabData,
-  ImagingData,
-  ProcedureData,
-  AllergyData,
-  RECORD_DATA_SCHEMAS,
-  RecordDataSchema,
-};
+export { VisitData, RECORD_DATA_SCHEMAS, RecordDataSchema };
 
 function recordBody<const K extends RecordKind, D extends TSchema>(kind: K, title: string, data: D) {
   return Type.Object({ kind: KindValues([kind]), occurredAt: DateTime, data }, { title });
@@ -119,7 +105,7 @@ export const RecordsQuery = Type.Object({
   clinicId: AdminClinicId,
 });
 
-export const NoteFormatSchema = StringEnum(NOTE_FORMATS, { title: 'NoteFormat' });
+const NoteFormatSchema = StringEnum(NOTE_FORMATS, { title: 'NoteFormat' });
 
 export const RefineNotesBody = Type.Object(
   {

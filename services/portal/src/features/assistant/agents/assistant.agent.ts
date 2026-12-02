@@ -5,10 +5,10 @@ import { toPlainText } from '../../../common/ai/plain-text.js';
 import type { Message, ModelProvider } from '../../../common/ai/provider.js';
 import { describeAgo, withDateFacts } from '../../../common/ai/record-facts.js';
 import type { KnowledgeHit, RecordContext } from '../../../common/ai/retrieval.js';
-import { URGENCIES, type Urgency } from '../../../common/vocabulary.js';
+import { URGENCIES, type Urgency } from '../../../domain/vocabulary.js';
 import { EnumOf } from '../../../common/schema.js';
 
-export const AssistantOutput = Type.Object({
+const AssistantOutput = Type.Object({
   answer: Type.String({ minLength: 1 }),
   citations: Type.Array(
     Type.Object({ recordId: Type.Optional(Type.String()), articleId: Type.Optional(Type.String()) }),
@@ -38,7 +38,7 @@ export type AssistantAnswer = {
   urgency?: Urgency;
 };
 
-export const MAX_HISTORY_TURNS = 4;
+const MAX_HISTORY_TURNS = 4;
 
 export class AssistantAgent {
   constructor(private readonly provider: ModelProvider) {}

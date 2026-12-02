@@ -1,10 +1,8 @@
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '../../common/auth/password-policy.js';
 import { Type } from '@sinclair/typebox';
-import { DEFAULT_DURATION_MINUTES } from '../../common/booking.js';
+import { DEFAULT_DURATION_MINUTES } from '../../domain/booking.js';
 import { ClinicSlug, DateOnly, DateTimeOut, Id } from '../../common/schema.js';
-import { OpeningHoursSchema } from '../../common/opening-hours.js';
-
-export { OpeningHoursSchema };
+import { OpeningHoursSchema } from '../../domain/opening-hours.js';
 
 export const ClinicResponse = Type.Object(
   {
@@ -109,7 +107,7 @@ export const AvailabilityQuery = Type.Object({
   durationMinutes: Type.Optional(Type.Integer({ default: DEFAULT_DURATION_MINUTES })),
 });
 
-export const SlotSchema = Type.Object({ startsAt: DateTimeOut, endsAt: DateTimeOut }, { title: 'Slot' });
+const SlotSchema = Type.Object({ startsAt: DateTimeOut, endsAt: DateTimeOut }, { title: 'Slot' });
 
 export const AvailabilityResponse = Type.Object(
   {

@@ -9,7 +9,7 @@ export type UsageEntry = {
   costUsd: number | null;
 };
 
-export interface AiUsageRepo {
+interface AiUsageRepo {
   record(day: string, provider: string, usage: UsageEntry): Promise<void>;
 }
 

@@ -37,7 +37,7 @@ export interface ModelProvider {
   rerank?(query: string, documents: string[]): Promise<number[]>;
 }
 
-export type UsageKind = 'chat' | 'embed' | 'rerank';
+type UsageKind = 'chat' | 'embed' | 'rerank';
 export type Usage = { kind: UsageKind; inputTokens: number; outputTokens: number; costUsd: number | null };
 export type UsageListener = (usage: Usage) => void;
 

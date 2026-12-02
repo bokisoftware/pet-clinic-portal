@@ -1,9 +1,11 @@
-import type { MailConfig } from './mail/mailer.js';
+import type { MailConfig } from './mailer.js';
 import { readFileSync } from 'node:fs';
 import { Type, type Static } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
 import { EMBEDDING_DIMENSIONS } from './ai/provider.js';
 import { parseDuration } from './time.js';
+
+const MIN_SEED_PASSWORD = 12;
 
 const EnvSchema = Type.Object({
   NODE_ENV: Type.Union([Type.Literal('development'), Type.Literal('test'), Type.Literal('production')], {
@@ -72,7 +74,10 @@ const EnvSchema = Type.Object({
   DEMO_IP_SALT: Type.String({ default: '' }),
   DEMO_TRUST_CF_IP: Type.Boolean({ default: false }),
   DEMO_RELEASE_HOLD_MS: Type.Optional(Type.Integer({ minimum: 0 })),
-  DEMO_AI_SESSION_CALLS: Type.Integer({ minimum: 0, default: 40 }),
+  DEMO_SANDBOXES: Type.Integer({ minimum: 1, default: 10 }),
+  DEMO_INBOX: Type.Boolean({ default: true }),
+  SEED_PASSWORD: Type.String({ default: '' }),
+  DEMO_AI_SESSION_CALLS: Type.Integer({ minimum: 0, default: 10 }),
   DEMO_AI_IP_DAILY_CALLS: Type.Integer({ minimum: 0, default: 120 }),
   DEMO_AI_DAILY_CALLS: Type.Integer({ minimum: 0, default: 3000 }),
   DEMO_AI_DAILY_USD: Type.Number({ minimum: 0, default: 2 }),
@@ -133,6 +138,8 @@ export type DemoConfig = {
   enabled: boolean;
   leaseMs: number;
   sessionsPerIpHour: number;
+  sandboxes: number;
+  inbox: boolean;
   ipSalt: string;
   trustCfIp: boolean;
   releaseHoldMs?: number | undefined;
@@ -161,6 +168,7 @@ export type Config = {
   vaccinationReminderDays: number;
   appointmentReminderHours: number;
   demo: DemoConfig;
+  seedPassword: string | null;
   errorTracking: ErrorTrackingConfig;
   mail: MailConfig;
   signIn: SignInProviderConfig[];
@@ -256,6 +264,8 @@ function demoConfig(env: Env): Config['demo'] {
     enabled: env.DEMO_MODE,
     leaseMs,
     sessionsPerIpHour: env.DEMO_SESSIONS_PER_IP_HOUR,
+    sandboxes: env.DEMO_SANDBOXES,
+    inbox: env.DEMO_INBOX,
     ipSalt: env.DEMO_IP_SALT || env.JWT_SECRET,
     trustCfIp: env.DEMO_TRUST_CF_IP,
     releaseHoldMs: env.DEMO_RELEASE_HOLD_MS,
@@ -297,6 +307,7 @@ export function parseConfig(source: Record<string, string | undefined>): Config 
     vaccinationReminderDays: env.VACCINATION_REMINDER_DAYS,
     appointmentReminderHours: env.APPOINTMENT_REMINDER_HOURS,
     demo: demoConfig(env),
+    seedPassword: seedPasswordOf(env),
     mail: {
       host: env.SMTP_HOST || null,
       port: env.SMTP_PORT,
@@ -366,4 +377,11 @@ function signInProviders(env: {
       clientSecret: env.MICROSOFT_CLIENT_SECRET,
     });
   return providers;
+}
+
+function seedPasswordOf(env: Env): string | null {
+  if (env.SEED_PASSWORD === '') return null;
+  if (env.SEED_PASSWORD.length < MIN_SEED_PASSWORD)
+    throw invalid([`SEED_PASSWORD: at least ${MIN_SEED_PASSWORD} characters, or empty for the default`]);
+  return env.SEED_PASSWORD;
 }

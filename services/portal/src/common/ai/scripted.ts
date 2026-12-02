@@ -2,7 +2,7 @@ import { isRecord, parseJson } from './json.js';
 import type { CompleteRequest, Completion } from './provider.js';
 
 export type ScriptedReply = Omit<Completion, 'usage'>;
-export type ScriptedAnswer = (input: Record<string, unknown>, request: CompleteRequest) => ScriptedReply;
+type ScriptedAnswer = (input: Record<string, unknown>, request: CompleteRequest) => ScriptedReply;
 export type ScriptBook = Readonly<Record<string, ScriptedAnswer>>;
 
 export function agentOf(system: string): string {

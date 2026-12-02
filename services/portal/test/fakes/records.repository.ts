@@ -7,7 +7,7 @@ import type { FakeUsersRepository } from './users.repository.js';
 
 type Lookups = { pets?: FakePetsRepository; owners?: FakeOwnersRepository; users?: FakeUsersRepository };
 
-export function materializeRecord(row: NewRecord): RecordRow {
+function materializeRecord(row: NewRecord): RecordRow {
   const base = baseRow();
   return recordRow({
     id: row.id ?? base.id,

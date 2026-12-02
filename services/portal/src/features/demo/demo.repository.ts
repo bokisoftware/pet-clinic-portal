@@ -50,7 +50,10 @@ export interface DemoRepo {
 }
 
 export class DemoRepository implements DemoRepo {
-  constructor(private readonly db: Db) {}
+  constructor(
+    private readonly db: Db,
+    private readonly sandboxes: number,
+  ) {}
 
   async lease(ipGroup: string, now: Date, leaseMs: number, holdMs: number): Promise<LeasedSandbox | null> {
     const until = new Date(now.getTime() + leaseMs);
@@ -58,6 +61,7 @@ export class DemoRepository implements DemoRepo {
       const picked = await tx.execute<{ clinic_id: string }>(sql`
         select clinic_id from demo_sandboxes
         where (leased_until is null or leased_until < ${now}) and not dirty
+          and clinic_id in (select clinic_id from demo_sandboxes order by clinic_id limit ${this.sandboxes})
         order by last_leased_at asc nulls first, clinic_id
         limit 1
         for update skip locked`);
@@ -165,7 +169,7 @@ export class DemoRepository implements DemoRepo {
 
   async poolSize(): Promise<number> {
     const [row] = await this.db.select({ total: count() }).from(demoSandboxes);
-    return row?.total ?? 0;
+    return Math.min(row?.total ?? 0, this.sandboxes);
   }
 
   async setTutorial(sessionId: string, progress: TutorialProgress): Promise<void> {

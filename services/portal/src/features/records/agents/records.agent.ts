@@ -2,15 +2,15 @@ import { Type, type Static } from '@sinclair/typebox';
 import { UpstreamError } from '../../../common/http/errors.js';
 import { completeJson, completeText } from '../../../common/ai/agent-call.js';
 import type { ModelProvider } from '../../../common/ai/provider.js';
-import type { NoteFormat } from '../../../common/vocabulary.js';
-import type { RecordDataByKind } from '../../../common/record-data.js';
+import type { NoteFormat } from '../../../domain/vocabulary.js';
+import type { RecordDataByKind } from '../../../domain/record-data.js';
 
 export type PetContext = { name: string; species: string };
 export type { NoteFormat };
 export type RefineContext = PetContext & { ageYears: number | null };
 
 export type VisitDraft = RecordDataByKind['visit'];
-export type VisitMedicationDraft = VisitDraft['medications'][number];
+type VisitMedicationDraft = VisitDraft['medications'][number];
 
 const ModelVisitDraft = Type.Object({
   diagnosis: Type.String(),
@@ -26,10 +26,10 @@ const ModelVisitDraft = Type.Object({
 type ModelVisitDraft = Static<typeof ModelVisitDraft>;
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-export const SUMMARY_MAX_TOKENS = 500;
-export const SUMMARY_TIMEOUT_MS = 15_000;
-export const REFINE_MAX_TOKENS = 900;
-export const REFINE_TIMEOUT_MS = 30_000;
+const SUMMARY_MAX_TOKENS = 500;
+const SUMMARY_TIMEOUT_MS = 15_000;
+const REFINE_MAX_TOKENS = 900;
+const REFINE_TIMEOUT_MS = 30_000;
 
 const FORMATS: Record<NoteFormat, { name: string; shape: string }> = {
   prose: {

@@ -3,13 +3,13 @@ import { idColumn, timestamps } from './_shared.js';
 import { clinics } from './clinics.js';
 import { pets } from './pets.js';
 import { users } from './users.js';
-import { RECORD_KINDS, type RecordKind } from '../../common/vocabulary.js';
-import { RECORD_DATA_SCHEMAS, type RecordData, type RecordDataByKind } from '../../common/record-data.js';
+import { RECORD_KINDS, type RecordKind } from '../../domain/vocabulary.js';
+import { RECORD_DATA_SCHEMAS, type RecordData, type RecordDataByKind } from '../../domain/record-data.js';
 
 export const recordKind = pgEnum('record_kind', RECORD_KINDS);
-export type { AllergySeverity, ImagingModality, LabFlag, RecordKind } from '../../common/vocabulary.js';
+export type { AllergySeverity, ImagingModality, LabFlag, RecordKind } from '../../domain/vocabulary.js';
 
-export type { RecordData, RecordDataByKind, VisitMedication } from '../../common/record-data.js';
+export type { RecordData, RecordDataByKind, VisitMedication } from '../../domain/record-data.js';
 
 export const records = pgTable(
   'records',

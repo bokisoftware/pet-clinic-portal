@@ -10,8 +10,8 @@ export type Explanation = { text: string; fallback: boolean };
 
 const ModelExplanation = Type.Object({ text: Type.String() });
 
-export const EXPLAIN_MAX_TOKENS = 600;
-export const EXPLAIN_TIMEOUT_MS = 30_000;
+const EXPLAIN_MAX_TOKENS = 600;
+const EXPLAIN_TIMEOUT_MS = 30_000;
 const MAX_TEXT = 4000;
 
 export class RecordExplainAgent {

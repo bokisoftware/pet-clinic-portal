@@ -1,11 +1,9 @@
-import { Type, type Static, type TSchema } from '@sinclair/typebox';
-import { DateTimeOut, Id, KindUnion, KindValues, Nullable, StringEnum } from '../../common/schema.js';
-import { NOTIFICATION_KINDS } from '../../common/vocabulary.js';
-import { NOTIFICATION_GROUPS } from '../../common/notification-data.js';
+import { Type, type TSchema } from '@sinclair/typebox';
+import { DateTimeOut, Id, KindUnion, KindValues, Nullable } from '../../common/schema.js';
+import type { NOTIFICATION_KINDS } from '../../domain/vocabulary.js';
+import { NOTIFICATION_GROUPS } from '../../domain/notification-data.js';
 
-export const NotificationKindSchema = StringEnum(NOTIFICATION_KINDS, { title: 'NotificationKind' });
-
-type NotificationKind = Static<typeof NotificationKindSchema>;
+type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
 function notification<const K extends readonly NotificationKind[], D extends TSchema>(
   kinds: K,

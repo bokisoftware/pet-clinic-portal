@@ -113,7 +113,7 @@ export class FakeUsersRepository implements UsersRepo {
   }
 }
 
-export function materializeUser(row: NewUser): User {
+function materializeUser(row: NewUser): User {
   const base = baseRow();
   return {
     id: row.id ?? base.id,

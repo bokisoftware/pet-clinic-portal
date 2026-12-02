@@ -1,7 +1,7 @@
 import { Type } from '@sinclair/typebox';
 import { DateTimeOut, Id } from '../../common/schema.js';
 
-export const CareArticleSummary = Type.Object(
+const CareArticleSummary = Type.Object(
   {
     id: Id,
     title: Type.String(),
