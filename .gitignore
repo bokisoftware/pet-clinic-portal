@@ -14,3 +14,4 @@ e2e/playwright-report/
 /local
 compose/local.yml
 tunnel-token.txt
+.wrangler/

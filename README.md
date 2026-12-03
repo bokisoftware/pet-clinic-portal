@@ -264,6 +264,10 @@ then use the visitor address Cloudflare reports in `CF-Connecting-IP`, which a v
 defines after the gateway. It is git-ignored, for services that belong to one host only, such as
 a tunnel client.
 
+`make deploy-web` builds the web app and publishes it to Cloudflare as static files, using the
+settings in `deploy/cloudflare`. Requests under `/api/` and `/socket.io/` skip those files and go
+to the gateway.
+
 For an uptime monitor: `/api/v1/health`, `/api/billing/health`, `/api/campaigns/health`,
 `/api/insights/health` and `/api/documents/health` answer 200 when the service and its database
 are up and 503 when they are not.

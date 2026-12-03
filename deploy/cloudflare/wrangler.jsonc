@@ -1,0 +1,11 @@
+{
+  "name": "pet-clinic-portal-web",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [{ "pattern": "petclinicportal.com/*", "zone_name": "petclinicportal.com" }]
+}

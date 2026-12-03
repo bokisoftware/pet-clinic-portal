@@ -190,7 +190,7 @@ test-web: ## frontend unit tests
 E2E_COMPOSE          := $(COMPOSE_TEST) -p pet-portal-e2e --profile e2e
 E2E_PLATFORM_COMPOSE := $(COMPOSE_TEST) -p pet-portal-e2e-platform --profile e2e-platform
 
-.PHONY: test-e2e-platform test-e2e-snapshots test-e2e-layout serve-app
+.PHONY: test-e2e-platform test-e2e-snapshots test-e2e-layout serve-app deploy-web
 
 test-e2e: ## playwright against the production images (api + web, fake AI, demo mode), with axe and screenshots
 	mkdir -p e2e/report
@@ -207,6 +207,13 @@ test-e2e-snapshots: ## regenerate the screenshot baselines in tests/visual insid
 	$(E2E_COMPOSE) build api-e2e web-e2e gateway-e2e e2e
 	$(E2E_COMPOSE) run --rm e2e pnpm playwright test --project=visual --project=visual-phone --update-snapshots; \
 	status=$$?; $(E2E_COMPOSE) down -v --remove-orphans; exit $$status
+
+deploy-web: ## build the web app and publish it to Cloudflare as static files (deploy/cloudflare, needs a wrangler login)
+	$(COMPOSE_BASE) -f compose/serve.yml build web
+	rm -rf deploy/cloudflare/dist
+	id=$$(docker create pet-portal-web:serve) && docker cp $$id:/usr/share/nginx/html deploy/cloudflare/dist && docker rm $$id >/dev/null
+	cp deploy/cloudflare/_headers deploy/cloudflare/dist/_headers
+	cd deploy/cloudflare && npx --yes wrangler@4 deploy
 
 serve-app: ## rebuild and restart only the api, web and gateway of the serve stack, with the same AI, demo, telemetry and errors switches as make serve
 	$(COMPOSE_SERVE) up --build -d --wait --no-deps api web gateway
