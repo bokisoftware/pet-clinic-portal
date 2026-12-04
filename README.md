@@ -7,10 +7,13 @@ services in three languages, joined by Kafka.
 > no email leaves the machine and payments run in test mode. Please don't enter real personal or
 > medical information.
 
+**Live demo: [petclinicportal.com](https://petclinicportal.com)**. "Explore a sample clinic" opens a
+private copy of a seeded clinic, with no sign-up.
 License: MIT ([`LICENSE`](LICENSE)).
 
 | Clinic portal | Owner portal on a phone | Guide | Telemetry |
 |---|---|---|---|
+| ![Today in the clinic portal](docs/images/clinic-today.png) | ![Owner home on a phone](docs/images/owner-home-phone.png) | ![Guide](docs/images/tour.png) | ![Grafana dashboard](docs/images/grafana.png) |
 
 ## Scope
 
@@ -33,7 +36,7 @@ how the seams are cut and tested.
 | AI | `services/portal/src/common/ai/` (provider interface, agents, budgets, feature catalog), `services/portal/src/features/ai-settings/` (switches and the gate) |
 | Demo sandboxes | `services/portal/src/features/demo/demo.repository.ts` (`SKIP LOCKED` leasing), `services/portal/src/db/seed/rebuild.ts`, `tools/seedgen/` |
 | Quality gates | `Makefile`, `e2e/tests/layout/`, [`e2e/README.md`](e2e/README.md) |
-| Deployment | `docker-compose*.yml`, [`deploy/README.md`](deploy/README.md) |
+| Deployment | `docker-compose.yml`, `compose/`, `deploy/cloudflare/`, [`deploy/README.md`](deploy/README.md) |
 | Security | [`SECURITY.md`](SECURITY.md), [threat model](docs/threat-model.md) |
 | Design reasoning | [`docs/decisions.md`](docs/decisions.md): outbox, delivery, ordering, failures, contracts, the monolith trade-off |
 
@@ -381,7 +384,6 @@ it: [`docs/operations.md#credentials-and-secrets`](docs/operations.md#credential
 ## Code rules
 
 - No comments in code; what a comment would say goes into a name, a type, a test or a README.
-  Linters in all three languages enforce it.
 - Component folders have a fixed shape and a component file holds only the component
   ([`frontend/README.md`](frontend/README.md)).
 - Medication search uses the UK Veterinary Medicines Directorate Product Information Database

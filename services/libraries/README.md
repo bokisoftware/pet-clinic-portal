@@ -48,8 +48,8 @@ library may reference which.
 - **Persistence behind interfaces in both services**: a unit-of-work store with one repository per
   aggregate plus a query interface for read models (`IInvoiceQueries`, `ICampaignStatsQueries`).
   EF Core is referenced by Infrastructure only.
-- **Tests per layer**: one unit-test project per src project that references only that project,
-  one top-level type per file and no comments. `IDE0130` makes namespaces follow folders.
+- **Tests per layer**: one unit-test project per src project that references only that project.
+  `IDE0130` makes namespaces follow folders.
 - **One build config** in `services/` (`global.json`, CPM, `.editorconfig`, coverage settings, tool
   manifest, `.dockerignore`), with `services/` as the image build context and `services.slnx`
   opening both services.
