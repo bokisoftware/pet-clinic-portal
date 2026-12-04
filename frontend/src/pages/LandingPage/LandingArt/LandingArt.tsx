@@ -66,11 +66,13 @@ export function LandingArt({ className }: Props) {
       data-testid="landing-art"
       data-animal={shape.name}
     >
-      <polygon className="band" points="500,900 1440,132 1440,230 620,900" />
-      <polygon className="field" points="620,900 1440,230 1440,900" />
-      <polygon className="stripe" points="800,900 1440,377 1440,450 890,900" />
-      <g transform={`translate(1110, ${850 - shape.height * scale}) scale(${scale})`}>
-        <path className="animal" d={shape.path} />
+      <polygon className="band" points="500,900 4260,-2172 4380,-2172 620,900" />
+      <polygon className="field" points="620,900 4380,-2172 6000,-2172 6000,900" />
+      <polygon className="stripe" points="800,900 4560,-2172 4650,-2172 890,900" />
+      <g className="spot">
+        <g transform={`translate(1008, ${850 - shape.height * scale}) scale(${scale})`}>
+          <path className="animal" d={shape.path} />
+        </g>
       </g>
     </svg>
   );

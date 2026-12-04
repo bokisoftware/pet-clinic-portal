@@ -19,4 +19,10 @@
   .animal {
     fill: var(--mui-palette-common-white);
   }
+
+  @media (width <= 899px) {
+    .spot {
+      transform: translateX(102px);
+    }
+  }
 }
