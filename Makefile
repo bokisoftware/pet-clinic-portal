@@ -190,7 +190,7 @@ test-web: ## frontend unit tests
 E2E_COMPOSE          := $(COMPOSE_TEST) -p pet-portal-e2e --profile e2e
 E2E_PLATFORM_COMPOSE := $(COMPOSE_TEST) -p pet-portal-e2e-platform --profile e2e-platform
 
-.PHONY: test-e2e-platform test-e2e-snapshots test-e2e-layout serve-app deploy-web
+.PHONY: test-e2e-platform test-e2e-snapshots test-e2e-layout serve-app deploy-web deploy-monitor
 
 test-e2e: ## playwright against the production images (api + web, fake AI, demo mode), with axe and screenshots
 	mkdir -p e2e/report
@@ -214,6 +214,9 @@ deploy-web: ## build the web app and publish it to Cloudflare as static files (d
 	id=$$(docker create pet-portal-web:serve) && docker cp $$id:/usr/share/nginx/html deploy/cloudflare/dist && docker rm $$id >/dev/null
 	cp deploy/cloudflare/_headers deploy/cloudflare/dist/_headers
 	cd deploy/cloudflare && npx --yes wrangler@4 deploy
+
+deploy-monitor: ## publish the uptime monitor to Cloudflare (deploy/cloudflare/monitor.js, needs a wrangler login)
+	cd deploy/cloudflare && npx --yes wrangler@4 deploy -c monitor.jsonc
 
 serve-app: ## rebuild and restart only the api, web and gateway of the serve stack, with the same AI, demo, telemetry and errors switches as make serve
 	$(COMPOSE_SERVE) up --build -d --wait --no-deps api web gateway

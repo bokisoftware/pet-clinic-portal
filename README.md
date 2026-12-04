@@ -268,9 +268,11 @@ a tunnel client.
 settings in `deploy/cloudflare`. Requests under `/api/` and `/socket.io/` skip those files and go
 to the gateway.
 
-For an uptime monitor: `/api/v1/health`, `/api/billing/health`, `/api/campaigns/health`,
-`/api/insights/health` and `/api/documents/health` answer 200 when the service and its database
-are up and 503 when they are not.
+`/api/v1/health`, `/api/billing/health`, `/api/campaigns/health`, `/api/insights/health` and
+`/api/documents/health` answer 200 when the service and its database are up and 503 when they are
+not. `make deploy-monitor` publishes a Cloudflare Worker (`deploy/cloudflare/monitor.js`) that
+fetches the five every five minutes and emails once when a service has failed two checks in a
+row, and once when it is back. The address it writes to is the Worker secret `ALERT_TO`.
 
 ## AI features
 
