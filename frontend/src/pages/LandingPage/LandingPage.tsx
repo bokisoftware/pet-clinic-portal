@@ -9,6 +9,8 @@ import { homeFor } from '../../auth/store';
 import { useAuth } from '../../auth/useAuth';
 import { LandingArt } from './LandingArt';
 
+const SOURCE_URL = 'https://github.com/bokisoftware/pet-clinic-portal';
+
 export function LandingPage() {
   const { status, user } = useAuth();
   if (status === 'authenticated' && user) return <Navigate to={homeFor(user)} replace />;
@@ -69,6 +71,9 @@ export function LandingPage() {
           </Link>
           <Link component={RouterLink} to={PUBLIC.privacy} variant="body2">
             Privacy
+          </Link>
+          <Link href={SOURCE_URL} variant="body2" data-testid="landing-source">
+            Source code
           </Link>
         </nav>
       </footer>
