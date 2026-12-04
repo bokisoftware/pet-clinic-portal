@@ -9,6 +9,7 @@ services in three languages, joined by Kafka.
 
 **Live demo: [petclinicportal.com](https://petclinicportal.com)**. "Explore a sample clinic" opens a
 private copy of a seeded clinic, with no sign-up.
+
 License: MIT ([`LICENSE`](LICENSE)).
 
 | Clinic portal | Owner portal on a phone | Guide | Telemetry |
